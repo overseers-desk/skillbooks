@@ -1,0 +1,5 @@
+raw/
+extracted/
+staging/
+*.tar.zst
+*-fetch-log.tsv
