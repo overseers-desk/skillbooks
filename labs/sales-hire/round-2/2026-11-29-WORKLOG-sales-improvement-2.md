@@ -40,6 +40,8 @@ Inside a Kimi room everything the writer starts runs on Kimi too: the sentence r
 
 **Cut off, 29 November.** All four writers were stopped after 26 to 27 minutes by Kimi's 5-hour usage limit, which the profile's other sessions share; the error names no time of reset, and the service took requests again ten minutes later. Each had a first draft by minute 11 to 13 (Opus: minute 8 to 11 on the same posts) and was part-way through the checks. The room tool ranked the pages as they stood: I 2.88, K 2.38, G 4.12, C 4.75. These are ranks of unfinished pages, G's of a text that lost 58 words in rendering, and are not the result. Each writer's session is saved and can be resumed in its room; a page finished that way is ranked under a label of its own.
 
+**Resumed, 29 November.** The writers of I and C were resumed first, G and K to follow. I's writer ended cleanly after 24 more minutes, 51 in all against 27 for Opus, and its page of 642 words ranked 2.75 by eight judges: the page before round 1 ranked 1.69, the page under `33dd2626` 2.62 and Opus's under `80350f5b` 1.38. C's writer was cut off by the same limit a second time, 47 minutes on and 74 in all against 42 for Opus, and its page is not ranked; G and K were not started again. One finished CV of four says nothing about Kimi as a writer: CVs of one text differ by about a rank.
+
 ## Where the material is
 
 Outside folder `/var/local/aesop/sales-voice`, test `round-2/b3`: rooms `b2-<post>-80350f5b-1`, pages, batches and sealed judges, `b2-run.log`.
