@@ -4,11 +4,9 @@ Which questions the prose-stethoscope skill puts to a reader can share one call 
 
 ## Problem
 
-A module of the skill is one question put to a fresh reader: a prompt file such as `flow.md`, scoring every sentence on one to nine offences. The skill's script, `stethoscope.py`, runs each module as a `claude -p` call of its own, so a draft is read once for every module. A caller may add modules of its own, and the method that has used the skill most checks each CV under ten, eight of the skill's and two it wrote, with two runs each: twenty calls a draft.
+A module of the skill is one question put to a fresh reader: a prompt file such as `flow.md`, scoring every sentence from 0 to 9 on one to nine offences. A score of 4 or more is a flag. The skill's script, `stethoscope.py`, runs each module as a `claude -p` call of its own, so a draft is read once for every module. A caller may add modules of its own. The caller that has used the skill most, a private method for writing job applications, checks each CV under ten modules, eight of the skill's and two it wrote, with two runs each: twenty calls a draft, which this page calls a listen.
 
 The number of calls was taken from the number of modules. Nothing on record compares modules sharing a call with the same modules asked apart. The reader-stumble-scores lab asked each later question alone because a criterion added to the flow module's call moved, by one point, a score that sat on the line between flagged and not. That is an observation about one borderline score, not a comparison of arrangements.
-
-Throughout, a score of 4 or more is a flag, as in the skill.
 
 ## What was known before the first call here
 
@@ -21,7 +19,7 @@ From the corpus beside this folder, which holds every module call the skill and 
 From a study of the skill's readers on twelve procedures written for agents, 575 calls made on 29 November 2026 by another session for the skill's owner. Its record is kept outside every repository, because most of its texts are private. The figures are as its author reports them and were not measured again here:
 
 - A reader that receives the plugin's start-up text scores the faults module's total 47% higher, defensive 35% higher and explained-to 50% higher than a reader in a sealed room, which receives none of it. Every call in the corpus is of the first kind.
-- One call holding fifteen scores (flow's nine, faults' five, and a candidate score for a line louder than its matter) lowered faults' total, defensive, glib and explained-to by 32% to 56%. Flow's scores stayed within 14%, except repetition, which rose 28%, and register-shift, which fell 68%.
+- One call holding fifteen scores (flow's nine, faults' five, and one that study was trying out, for a line louder than its matter) lowered faults' total, defensive, glib and explained-to by 32% to 56%. Flow's scores stayed within 14%, except repetition, which rose 28%, and register-shift, which fell 68%.
 - With the criteria placed ahead of the text, the same four faults scores fell 25% to 43%. With the text read as two halves in two calls, they rose 17% to 23%.
 - It tested no module that scores what kind of author a text shows. Those are eight of the ten calls in a CV listen.
 
@@ -35,9 +33,11 @@ A shared call opens with the reader line, the sentence telling the reader who re
 
 ## Texts
 
-- **cv1 to cv6**: six CVs from the corpus, one author's, each heard under a different reader line. Of the 43 reader lines with a complete listen on 28 November, six were taken in ascending order of the SHA-1 of the line's first 80 characters, and for each the latest version heard. Two of the six are for one post, read by two different readers. Each keeps the wording and facts its listen used, for ten modules: flow, faults, height, level, frame, learning-path, work and must-not-conclude from the skill, and restate and grain, which the method that called the skill supplied as module files of its own and which this repository does not hold.
+- **cv1 to cv6**: six CVs from the corpus, one author's, each heard under a different reader line. Of the 43 reader lines with a complete listen on 28 November, six were taken in ascending order of the SHA-1 of the line's first 80 characters, so that nobody chose them, and for each the latest version heard. Two of the six are for one post, read by two different readers. Each keeps the wording and facts its listen used, for ten modules: flow, faults, height, level, frame, learning-path, work and must-not-conclude from the skill, and restate and grain, which the method that called the skill supplied as module files of its own and which this repository does not hold.
 - **own101, own102, own104**: the three versions of that author's CV which carry his recorded objections and the lines he kept. They are texts 101, 102 and 104 of the private root the reader-stumble-scores lab reads through `--root`, whose location that lab leaves out of its record. Seven modules: the skill's eight less frame, for which these texts carry no fact.
 - **essay001, essay004, essay015, essay016**: the reader-stumble-scores lab's texts of those numbers, with flow, faults and height. With three modules, authors would hold height alone, so these run separate and one.
+
+The lab's texts carry expectations taken from the author's record. A flag expectation is a place a module should score. A quiet is a line he kept on purpose, which it should not score, and a quiet is broken when it does. Each flag expectation carries the strength of its source: `owner`, he objected in words; `accepted`, someone working with him objected and he accepted it; `audit`, an AI cut the line and he did not restore it; `reading`, a supervising session's reading alone.
 
 The CVs and every run on them are private and sit in `private/`, which git ignores. Results on them are given as counts.
 
@@ -50,7 +50,7 @@ The CVs and every run on them are private and sit in `private/`, which git ignor
   2. For each module, how often a sentence flagged in a run of a shared call is flagged in a run of separate calls, beside the same figure between two separate runs; and the sum of its scores over a text under each arrangement.
   3. Tokens and reported cost of one run of each arrangement.
   4. Rows of a shared reply whose fields do not hold the number of scores asked for.
-- Against sharing a call would count: a flag of strength `owner` or `accepted` that separate calls meet and the shared call loses; a module's sum falling or rising in at least five of the six CVs by more than its two separate runs differ; agreement with separate runs clearly below their agreement with each other.
+- Against sharing a call would count: a flag of strength `owner` or `accepted` that separate calls meet and the shared call loses; a module's sum of scores over a CV falling or rising, in at least five of the six CVs, by more than the difference between its two separate runs' sums; agreement with separate runs clearly below their agreement with each other.
 - One wording of the shared prompt, fixed in `scripts/arrange.py` before any call. A second wording is a new arrangement, not a repair of this one.
 
 ## Results with readers launched as the skill launches them
@@ -59,7 +59,7 @@ The 44 shared calls were made on 29 November 2026. All returned a complete reply
 
 ### A shared call reports less
 
-Flags a run, over the six corpus CVs:
+Flags a run, over the six corpus CVs, a sentence flagged on two offences counting twice:
 
 | Module | separate | authors | one |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Flags a run, over the six corpus CVs:
 | restate | 4.2 | 1.0 | 2.0 |
 | grain | 1.8 | 1.8 | 1.3 |
 
-The mark set beforehand was a module's sum of scores falling in at least five of the six CVs by more than its two separate runs differ. Height, level, frame, learning-path and restate reach it under authors; those five and flow reach it under one. No module rose by as much in more than one CV.
+The mark set beforehand was a module's sum of scores falling, in at least five of the six CVs, by more than the difference between its two separate runs' sums. Height, level, frame, learning-path and restate reach it under authors; those five and flow reach it under one. No module rose by as much in more than one CV.
 
 ### Part of it is a lower score and part a sentence no longer heard
 
@@ -93,14 +93,14 @@ Where both separate runs flagged a score, what the shared runs gave it, counted 
 | restate | 8 / 15 / 6 / 7 of 36 | 18 / 14 / 2 / 2 of 36 |
 | grain | 7 / 4 / 0 / 1 of 12 | 5 / 4 / 0 / 3 of 12 |
 
-Lowering the line does not restore the separate reader. With a shared call's 3 counted as a flag, it has 18% to 67% of its flags in common with a separate run, where two separate runs have 56% to 100% in common. A module's scores over every sentence of a CV correlate 0.56 to 0.89 between two separate runs and 0.46 to 0.80 between a shared run and a separate one. Must-not-conclude and learning-path lose least; frame, work and restate lose most.
+Counting a shared call's 3 as a flag does not restore the separate reader. So counted, it has 18% to 67% of its flags in common with a separate run, where two separate runs have 56% to 100% in common. A module's scores over every sentence of a CV correlate 0.56 to 0.89 between two separate runs and 0.46 to 0.80 between a shared run and a separate one. Must-not-conclude and learning-path lose least; frame, work and restate lose most.
 
 ### Against the author's record
 
 - **own101**, the first version. Separate calls met 4 of 8 `owner` flags, 3 of 7 `audit`, 2 of 6 `reading` and the 1 `accepted`. Authors met 2, 0, 2 and 1; one met 2, 0, 1 and 1. No quiet of four was broken under any arrangement.
-- **own102.** The record holds a single run made with today's prompt for one module, so one separate run is compared: it met the 1 `accepted` flag and 2 of 5 `reading`. Each shared arrangement, over two runs, met 0 and 1.
+- **own102.** For one module the record holds a single run made with the prompt as the lab's files now assemble it, so one separate run is compared: it met the 1 `accepted` flag and 2 of 5 `reading`. Each shared arrangement, over two runs, met 0 and 1.
 - **own104**, the final version. All three arrangements met 2 of 3 `reading` flags. Separate calls broke 3 of 3 quiets, lines the author kept; each shared arrangement broke 1.
-- **The essays**, one call of flow, faults and height, against the recorded runs of flow on all four texts and of faults on two. The same flags were met as by separate calls (2 of 6, none set, 3 of 4, 1 of 1) and no quiet was broken. Faults' sum of scores was a third lower on both chapters, 170 to 114 and 178 to 116. Flow's moved both ways.
+- **The essays**, one call of flow, faults and height, against the recorded runs of flow on all four texts and of faults on two. The same flags were met as by separate calls (2 of 6, none set, 3 of 4, 1 of 1) and no quiet was broken. Faults' sum of scores was a third lower on the two texts with recorded faults runs, essay015 and essay016: 170 to 114 and 178 to 116. Flow's moved both ways.
 
 ### Cost of one run on a corpus CV
 
@@ -118,7 +118,8 @@ Every row held the number of scores asked for. In 4 of the 44 replies, every row
 
 ### What this shows and what it leaves open
 
-- For a CV under seven to ten modules, one call and three calls are a quieter reader than ten calls, by the marks set before running. On the first CV version they met half the author's own objections that separate calls met, and none of the audit cuts.
+- No module of a CV came through a shared call unchanged. Grain flagged as often under authors as apart, and must-not-conclude kept about two thirds of the flags both separate runs agreed on. Height, level, frame, work and restate lost half or more.
+- For a CV checked under seven to ten modules, one call and three calls are a quieter reader than ten calls, by the marks set before running. On the first CV version they met 2 of 8 `owner` flags where separate calls met 4, and no `audit` flag where separate calls met 3.
 - The quieter reader also broke fewer of the lines the author kept, 1 of 3 against 3 of 3 on the final version. Three quiets are too few to say which reader is nearer his judgment there.
 - For an essay under three modules, one call met every recorded objection separate calls met.
 - Every reader here received the plugin's start-up text. Sealed readers, a second wording of the shared prompt, and a second author's CVs are untried.
@@ -132,4 +133,4 @@ scripts/arrange.py [--cap USD] [--mode clean|primed] [--runs N] <material.json>:
 scripts/compare.py <runs-dir> <materials-dir> [--separate <archive>] [--cells <root> ...] [--mode clean|primed]
 ```
 
-A material file holds one text as its modules' prompts. `<prompt>+<format>` is a pair of the reader-stumble-scores lab's three-digit ids, as in `003+015`. `--mode primed` launches a reader as the skill does. `--mode clean` launches it in a sealed room made as the undercover skill makes one, a new room for every call.
+A material file holds one text as its modules' prompts. `arrange.py` launches readers as the skill does unless `--mode clean` is given. `<prompt>+<format>` is a pair of the reader-stumble-scores lab's three-digit ids, as in `003+015`. `--mode primed` launches a reader as the skill does. `--mode clean` launches it in a sealed room made as the undercover skill makes one, a new room for every call.

@@ -47,7 +47,7 @@ if __name__ == "__main__":
             if c is not None:
                 res[m]["separate"].append(c)
             for arr in ("authors", "one"):
-                if arr not in got or (arr == "authors" and m in compare.SHARED):
+                if arr not in got or (arr == "authors" and m in compare.APART):
                     continue
                 for r in got[arr]:
                     x = vec(r)
@@ -83,5 +83,5 @@ if __name__ == "__main__":
                 continue
             cell = lambda runs, m: f"{statistics.mean(compare.total(r, m) for r in runs):.0f} / {statistics.mean(len(compare.flags(r, m)) for r in runs):.1f}"
             out = [f"{m}: separate {cell(sep, m)}" + "".join(f", {a} {cell(got[a], m)}" for a in ("authors", "one")
-                   if a in got and not (a == "authors" and m in compare.SHARED)) for m in material["modules"] if m in sep[0]["mods"]]
+                   if a in got and not (a == "authors" and m in compare.APART)) for m in material["modules"] if m in sep[0]["mods"]]
             print(f"- {mid}. " + "; ".join(out))

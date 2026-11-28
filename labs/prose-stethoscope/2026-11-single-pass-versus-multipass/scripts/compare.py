@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arrange
 
 FLAG = 4
-SHARED = ("flow", "faults")  # the modules the authors arrangement leaves in calls of their own
+APART = ("flow", "faults")  # the modules the authors arrangement leaves in calls of their own
 
 
 def options(args):
@@ -91,19 +91,20 @@ def load(runs_dir, mid, material, archive, roots, mode):
 
 
 def whole(arr, runs, sep):
-    """An authors run holds the shared call alone; flow and faults come from the separate run of the same number."""
+    """An authors run holds the shared call alone; flow and faults come from the separate run of the same number,
+    the separate runs taken in turn where a text has fewer of them."""
     if arr != "authors" or not sep:
         return runs
     done = []
     for i, r in enumerate(runs):
         s = sep[i % len(sep)]
         mods, tok = dict(r["mods"]), dict(r["tok"])
-        for m in SHARED:
+        for m in APART:
             if m in s["mods"]:
                 mods[m] = s["mods"][m]
                 if m in s["tok"]:
                     tok[m] = s["tok"][m]
-        done.append(dict(r, mods=mods, tok=tok, calls=r["calls"] + sum(m in s["mods"] for m in SHARED)))
+        done.append(dict(r, mods=mods, tok=tok, calls=r["calls"] + sum(m in s["mods"] for m in APART)))
     return done
 
 
@@ -196,7 +197,7 @@ if __name__ == "__main__":
             if not material["source"].startswith("corpus ") or not sep:
                 continue
             for m in modules:
-                if arr == "authors" and m in SHARED:
+                if arr == "authors" and m in APART:
                     continue
                 sums[m][arr][mid] = [total(r, m) for r in runs]
                 nflag[m][arr].append(statistics.mean(len(flags(r, m)) for r in runs))

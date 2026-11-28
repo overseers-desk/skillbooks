@@ -7,7 +7,7 @@ writes one). An arrangement says which modules share a call:
   authors   the modules other than flow and faults in one call
   one       every module in one call
 A shared call keeps each module's criteria word for word as a group, and asks for one field of scores per
-group. mode primed launches a reader as the skill does today; clean launches it in a sealed room made as the
+group. mode primed launches a reader as the skill does; clean launches it in a sealed room made as the
 undercover skill makes one, a new room for each call, since a room is clean for its first session only.
 A call whose output file exists is skipped. No call starts once the ledger passes the cap."""
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time
@@ -51,6 +51,7 @@ def shared(material, names):
         if p["ground"] != plain:
             ground += f" In group {n} alone: {p['ground']}"
         why = re.search(r"why: (.*?)\. Describe", p["output"]).group(1)
+        # a module of several scores words its reason for its own form; only a one-score module's wording is a rule
         if len(material["modules"][n]["columns"]) == 1 and why != PLAIN_WHY:
             rules.append(f"In group {n} the why gives, {why}.")
         rules += [f"In group {n}: {s[0].lower()}{s[1:]}" for s in re.findall(r"(Where [^.]*\.)", p["output"])]
@@ -142,8 +143,8 @@ def one(job, mode, cap, out_dir):
     tin = sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
     with lock:
         open(ledger, "a").write(f"{os.path.basename(out)}\t{res.get('cost') or 0}\n")
-    # a sealed room adds under a thousand tokens to the prompt and the plugin's start-up text about fifteen thousand;
-    # a third of the prompt's characters is more tokens than it holds
+    # a clean call reads under a thousand tokens beside its prompt, and one that received the plugin's start-up text
+    # about fifteen thousand; 3000 sits between them, over a count of the prompt's tokens that errs high
     if mode == "clean" and tin > len(prompt) / 3 + 3000:
         return f"NOT CLEAN, not kept: {os.path.basename(out)} in={tin}"
     ok = "END" in res["result"] and "API Error" not in res["result"]
@@ -156,7 +157,7 @@ def one(job, mode, cap, out_dir):
 
 
 if __name__ == "__main__":
-    args, opt = sys.argv[1:], {"--cap": "25", "--mode": "clean", "--runs": "2", "--out": os.path.join(HERE, "private", "runs")}
+    args, opt = sys.argv[1:], {"--cap": "25", "--mode": "primed", "--runs": "2", "--out": os.path.join(HERE, "private", "runs")}
     while args and args[0] in opt:
         opt[args[0]] = args[1]
         args = args[2:]
