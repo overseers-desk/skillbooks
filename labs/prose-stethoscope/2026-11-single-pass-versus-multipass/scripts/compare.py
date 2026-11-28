@@ -1,40 +1,48 @@
 #!/usr/bin/env python3
-"""Set the arrangements of each text beside one another: scores, flags, expectations met, tokens and cost.
+"""Set the arrangements of each text beside one another: expectations met, flags, scores, tokens and cost.
 usage: compare.py <runs-dir> <materials-dir> [--separate <archive>] [--cells <root> ...] [--mode clean|primed]
-The runs are arrange.py's. Under --mode primed the separate arrangement can come from calls already on record:
-with --separate, a corpus text's own listen is read from that archive; with --cells, a lab text's runs are
-read from the cells under those roots, counting only runs made with the prompt the material holds."""
+The runs are arrange.py's, each reply parsed again here. Under --mode primed the separate arrangement can come
+from calls already on record: with --separate, a corpus text's own listen is read from that archive; with
+--cells, a lab text's runs are read from the cells under those roots, counting only runs made with the prompt
+the material holds. The second table is over the corpus texts alone, whose separate runs are complete.
+A score below 2 counts as none, since a module asked alone reports no row below 2."""
 import collections, glob, json, os, re, statistics, sys, tarfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import arrange
 
-args = sys.argv[1:]
-runs_dir, mat_dir = args[0], args[1]
-archive = args[args.index("--separate") + 1] if "--separate" in args else None
-roots = []
-if "--cells" in args:
-    for a in args[args.index("--cells") + 1:]:
-        if a.startswith("--"):
-            break
-        roots.append(a)
-mode = args[args.index("--mode") + 1] if "--mode" in args else "primed"
 FLAG = 4
+SHARED = ("flow", "faults")  # the modules the authors arrangement leaves in calls of their own
 
 
-def recorded(material):
-    """The separate calls a corpus text's own listen made: one run file's worth of rows for each of its runs."""
+def options(args):
+    archive = args[args.index("--separate") + 1] if "--separate" in args else None
+    roots = []
+    if "--cells" in args:
+        for a in args[args.index("--cells") + 1:]:
+            if a.startswith("--"):
+                break
+            roots.append(a)
+    return archive, roots, args[args.index("--mode") + 1] if "--mode" in args else "primed"
+
+
+def tokens(u):
+    return sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")), u.get("output_tokens") or 0
+
+
+def recorded(material, archive):
+    """A corpus text's own listen: for each of its runs, every module's rows and tokens."""
     unit = material["source"].split(" ", 1)[1]
     by = collections.defaultdict(list)
     with tarfile.open(archive, "r:zst") as tf:
         for m in sorted((m for m in tf if m.isfile() and m.name.startswith(unit + "/")), key=lambda m: m.name):
             r = json.load(tf.extractfile(m))
-            rows = {}
-            for p, s, sc, _ in re.findall(r"^\s*P?(\d+)\.(\d+)\t([\d ,]+)\t(.*)$", r["reply"], re.M):
-                rows[f"{int(p)}.{int(s)}"] = [int(x) for x in re.findall(r"\d", sc)][:len(r["criteria"])]
-            u = r["usage"]
-            by[r["module"]].append({"rows": rows, "tin": sum(u[k] or 0 for k in u if k != "output_tokens"), "tout": u["output_tokens"] or 0, "cost": None})
-    return by
+            rows = arrange.parse(r["reply"], material, [r["module"]])[0]
+            by[r["module"]].append(({k: v[r["module"]] for k, v in rows.items()}, tokens(r["usage"])))
+    n = min(len(v) for v in by.values())
+    return [{"mods": {m: by[m][i][0] for m in by}, "tok": {m: by[m][i][1] for m in by}, "calls": len(by)} for i in range(n)]
 
 
-def cells(material):
+def cells(material, roots):
     """A lab text's recorded runs, module by module, as {module: [{sentence: [scores]}, ...]}."""
     back = {str(v): k for k, v in material["where"].items()}
     text = material["source"].split()[-1]
@@ -50,54 +58,52 @@ def cells(material):
     return by
 
 
-def load(mid, material):
-    """{arrangement: [run, ...]}, a run being {module: {sentence: [scores]}} with its tokens and cost."""
-    out = {}
+def load(runs_dir, mid, material, archive, roots, mode):
+    """{arrangement: [run, ...]}: a run holds each module's rows, each module's tokens, and what its replies cost."""
     files = collections.defaultdict(list)
     for f in glob.glob(f"{runs_dir}/{mid}__*__{mode}__r*.json"):
         d = json.load(open(f))
         if d["complete"]:
             files[(d["arrangement"], d["run"])].append(d)
+    out = {}
     for (arr, r), ds in sorted(files.items()):
-        run = {"mods": collections.defaultdict(dict), "tin": 0, "tout": 0, "cost": 0.0, "misfit": 0, "calls": len(ds)}
+        run = {"mods": collections.defaultdict(dict), "tok": {}, "cost": 0.0, "misfit": 0, "regrouped": 0, "calls": len(ds)}
         for d in ds:
-            for k, row in d["rows"].items():
+            rows, _, bad, regrouped = arrange.parse(d["result"], material, d["modules"])
+            for k, row in rows.items():
                 for m, sc in row.items():
                     run["mods"][m][k] = sc
-            u = d.get("usage") or {}
-            run["tin"] += sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-            run["tout"] += u.get("output_tokens") or 0
+            for m in d["modules"]:
+                run["mods"].setdefault(m, {})
+            run["tok"][d["call"]] = tokens(d.get("usage") or {})
             run["cost"] += d.get("cost") or 0
-            run["misfit"] += d["misfit_rows"]
-            run["covered"] = run.get("covered", []) + d["modules"]
+            run["misfit"] += bad
+            run["regrouped"] += regrouped
         out.setdefault(arr, []).append(run)
-    if archive and material["source"].startswith("corpus ") and mode == "primed":
-        by = recorded(material)
-        n = min(len(v) for v in by.values())
-        out["separate"] = [{"mods": {m: by[m][i]["rows"] for m in by}, "tin": sum(by[m][i]["tin"] for m in by),
-                            "tout": sum(by[m][i]["tout"] for m in by), "cost": None, "misfit": 0, "calls": len(by),
-                            "covered": list(by)} for i in range(n)]
-    if roots and material["source"].startswith("lab ") and mode == "primed":
-        by = cells(material)
-        if by:
-            n = min(len(v) for v in by.values())
-            out["separate"] = [{"mods": {m: by[m][i] for m in by}, "tin": 0, "tout": 0, "cost": None, "misfit": 0,
-                                "calls": len(by), "covered": list(by)} for i in range(n)]
+    if mode == "primed" and "separate" not in out:
+        if archive and material["source"].startswith("corpus "):
+            out["separate"] = recorded(material, archive)
+        elif roots and material["source"].startswith("lab "):
+            by = cells(material, roots)
+            if by:
+                out["separate"] = [{"mods": {m: by[m][i] for m in by}, "tok": {}, "calls": len(by)} for i in range(min(len(v) for v in by.values()))]
     return out
 
 
 def whole(arr, runs, sep):
-    """An authors run covers only the modules it holds; flow and faults come from the separate run of the same number."""
+    """An authors run holds the shared call alone; flow and faults come from the separate run of the same number."""
     if arr != "authors" or not sep:
         return runs
     done = []
     for i, r in enumerate(runs):
         s = sep[i % len(sep)]
-        mods = dict(r["mods"])
-        for m in ("flow", "faults"):
+        mods, tok = dict(r["mods"]), dict(r["tok"])
+        for m in SHARED:
             if m in s["mods"]:
                 mods[m] = s["mods"][m]
-        done.append(dict(r, mods=mods))
+                if m in s["tok"]:
+                    tok[m] = s["tok"][m]
+        done.append(dict(r, mods=mods, tok=tok, calls=r["calls"] + sum(m in s["mods"] for m in SHARED)))
     return done
 
 
@@ -106,12 +112,7 @@ def flags(run, m):
 
 
 def total(run, m):
-    return sum(sum(sc) for sc in run["mods"].get(m, {}).values())
-
-
-def agree(a, b, m):
-    fa, fb = flags(a, m), flags(b, m)
-    return (2 * len(fa & fb), len(fa) + len(fb))
+    return sum(x for sc in run["mods"].get(m, {}).values() for x in sc if x >= 2)
 
 
 def expectations(material, runs, modules):
@@ -133,11 +134,11 @@ def expectations(material, runs, modules):
             use = [(m, i) for m, i, c in cols if offences == "any" or c in offences.split(",")]
             if not use or not rows:
                 continue
-            hot = lambda r, k: k in r and any(r[k].get(m, [0] * 9)[i] >= FLAG for m, i in use if m in r[k])
+            hot = lambda r, k: k in r and any(r[k][m][i] >= FLAG for m, i in use if m in r[k])
             listed = lambda r: list(r) if sents == "all" else sents.split(",")
             if kind == "flag":
                 won = sum(any(hot(r, k) for k in listed(r)) for r in rows) * 2 > len(rows)
-                src = (re.match(r"\[(\w+)", label) or re.search(r"\[(\w+)\]", label))
+                src = re.match(r"\[(\w+)", label)
                 src = src.group(1) if src else "unmarked"
                 tot[src] += 1
                 met[src] += won
@@ -149,51 +150,76 @@ def expectations(material, runs, modules):
     return ", ".join(f"{s} {met[s]}/{tot[s]}" for s in tot) or "none set", f"{quiet[0]}/{quiet[1]}"
 
 
+def rates(runs_dir, mode):
+    """Dollars a token of input and of output, fitted to what this folder's own calls were billed."""
+    xs = []
+    for f in glob.glob(f"{runs_dir}/*__{mode}__r*.json"):
+        d = json.load(open(f))
+        if d.get("cost") and d.get("usage"):
+            xs.append((*tokens(d["usage"]), d["cost"]))
+    if len(xs) < 3:
+        return None
+    a11, a12, a22 = sum(i * i for i, o, c in xs), sum(i * o for i, o, c in xs), sum(o * o for i, o, c in xs)
+    b1, b2 = sum(i * c for i, o, c in xs), sum(o * c for i, o, c in xs)
+    det = a11 * a22 - a12 * a12
+    return (b1 * a22 - b2 * a12) / det, (a11 * b2 - a12 * b1) / det
+
+
 if __name__ == "__main__":
-    sums = collections.defaultdict(lambda: collections.defaultdict(list))   # module -> arrangement -> [per-text mean total]
+    runs_dir, mat_dir = sys.argv[1], sys.argv[2]
+    archive, roots, mode = options(sys.argv[3:])
+    rate = rates(runs_dir, mode)
+    sums = collections.defaultdict(lambda: collections.defaultdict(dict))  # module -> arrangement -> text -> [sum per run]
     agr = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
-    cost = collections.defaultdict(list)
-    print("| Text | Arrangement | Runs | Calls a run | Flags met, by source | Quiets broken | Rows at 4+ a run | Misfit rows | Tokens in / out a run | Cost a run |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    nflag = collections.defaultdict(lambda: collections.defaultdict(list))
+    print("| Text | Arrangement | Runs | Calls a run | Flags met, by source | Quiets broken | Sentences flagged a run | Rows that do not fit | Rows regrouped | Tokens in / out a run | Cost a run |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for path in sorted(glob.glob(f"{mat_dir}/*.json")):
         mid = os.path.splitext(os.path.basename(path))[0]
         material = json.load(open(path))
-        got = load(mid, material)
+        got = load(runs_dir, mid, material, archive, roots, mode)
         sep = got.get("separate")
         for arr in ("separate", "authors", "one"):
             if arr not in got:
                 continue
             runs = whole(arr, got[arr], sep)
-            modules = [m for m in material["modules"] if any(m in r["mods"] or m in r.get("covered", []) for r in runs)]
+            modules = [m for m in material["modules"] if any(m in r["mods"] for r in runs)]
             fl, qu = expectations(material, runs, modules)
             per = " ".join(str(len({k for m in modules for k, _ in flags(r, m)})) for r in runs)
-            raw = got[arr]
-            tin, tout = statistics.mean(r["tin"] for r in raw), statistics.mean(r["tout"] for r in raw)
-            c = [r["cost"] for r in raw if r["cost"]]
-            print(f"| {mid} | {arr} | {len(runs)} | {raw[0]['calls']} | {fl} | {qu} | {per} | {sum(r['misfit'] for r in raw)} | {tin:,.0f} / {tout:,.0f} | {'$%.2f' % statistics.mean(c) if c else ''} |")
-            cost[(mid[:2], arr)].append((tin, tout, statistics.mean(c) if c else None))
+            tin = statistics.mean(sum(t[0] for t in r["tok"].values()) for r in runs)
+            tout = statistics.mean(sum(t[1] for t in r["tok"].values()) for r in runs)
+            cost = f"${rate[0] * tin + rate[1] * tout:.2f}" if rate and tin else ""
+            print(f"| {mid} | {arr} | {len(runs)} | {runs[0]['calls']} | {fl} | {qu} | {per} | {sum(r.get('misfit', 0) for r in runs)} | "
+                  f"{sum(r.get('regrouped', 0) for r in runs)} | {f'{tin:,.0f} / {tout:,.0f}' if tin else ''} | {cost} |")
+            if not material["source"].startswith("corpus ") or not sep:
+                continue
             for m in modules:
-                sums[m][arr].append((mid, statistics.mean(total(r, m) for r in runs), [total(r, m) for r in runs]))
-            if sep:
-                for m in modules:
-                    pairs = [(a, b) for a in runs for b in sep] if arr != "separate" else [(sep[i], sep[j]) for i in range(len(sep)) for j in range(i + 1, len(sep))]
-                    for a, b in pairs:
-                        x, y = agree(a, b, m)
-                        agr[m][arr][0] += x
-                        agr[m][arr][1] += y
-    print("\n| Module | Sum of scores a text: separate | authors | one | Texts where authors is lower / higher than separate by more than the two separate runs differ | the same for one | Flag agreement with a separate run: separate | authors | one |")
-    print("|---|---|---|---|---|---|---|---|---|")
+                if arr == "authors" and m in SHARED:
+                    continue
+                sums[m][arr][mid] = [total(r, m) for r in runs]
+                nflag[m][arr].append(statistics.mean(len(flags(r, m)) for r in runs))
+                pairs = [(a, b) for a in runs for b in sep] if arr != "separate" else [(sep[i], sep[j]) for i in range(len(sep)) for j in range(i + 1, len(sep))]
+                for a, b in pairs:
+                    fa, fb = flags(a, m), flags(b, m)
+                    agr[m][arr][0] += 2 * len(fa & fb)
+                    agr[m][arr][1] += len(fa) + len(fb)
+    if rate:
+        print(f"\nCost is tokens at the rates this folder's calls were billed: ${rate[0] * 1e6:.2f} a million in, ${rate[1] * 1e6:.2f} a million out.")
+    print("\nOver the corpus texts:\n")
+    print("| Module | Sum of scores a text: separate | authors | one | Flags a run: separate | authors | one | Texts where authors is lower / higher than separate by more than the separate runs differ | the same for one | Flags shared with a separate run: separate | authors | one |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for m in sums:
-        cell = lambda arr: f"{statistics.mean(x[1] for x in sums[m][arr]):.1f}" if sums[m].get(arr) else ""
+        mean = lambda arr: f"{statistics.mean(statistics.mean(v) for v in sums[m][arr].values()):.1f}" if sums[m].get(arr) else ""
+        nf = lambda arr: f"{statistics.mean(nflag[m][arr]):.1f}" if nflag[m].get(arr) else ""
         def moved(arr):
-            base = {mid: (mean, runs) for mid, mean, runs in sums[m].get("separate", [])}
             lo = hi = n = 0
-            for mid, mean, _ in sums[m].get(arr, []):
-                if mid in base:
+            for mid, v in sums[m].get(arr, {}).items():
+                base = sums[m]["separate"].get(mid)
+                if base:
                     n += 1
-                    spread = max(base[mid][1]) - min(base[mid][1])
-                    lo += mean < base[mid][0] - spread
-                    hi += mean > base[mid][0] + spread
+                    spread = max(base) - min(base)
+                    lo += statistics.mean(v) < statistics.mean(base) - spread
+                    hi += statistics.mean(v) > statistics.mean(base) + spread
             return f"{lo} / {hi} of {n}" if n else ""
         ag = lambda arr: f"{agr[m][arr][0] / agr[m][arr][1]:.0%}" if agr[m][arr][1] else ""
-        print(f"| {m} | {cell('separate')} | {cell('authors')} | {cell('one')} | {moved('authors')} | {moved('one')} | {ag('separate')} | {ag('authors')} | {ag('one')} |")
+        print(f"| {m} | {mean('separate')} | {mean('authors')} | {mean('one')} | {nf('separate')} | {nf('authors')} | {nf('one')} | {moved('authors')} | {moved('one')} | {ag('separate')} | {ag('authors')} | {ag('one')} |")

@@ -80,18 +80,24 @@ def calls(material, arrangement):
 
 
 def parse(reply, material, names):
-    """Rows as {paragraph.sentence: {module: [scores]}}, their reasons, and the rows whose fields do not fit."""
+    """Rows as {paragraph.sentence: {module: [scores]}}, their reasons, the rows whose scores do not fit, and
+    the rows that held the right number of scores in other fields than asked for, which are read in order."""
     counts = [len(material["modules"][n]["columns"]) for n in names]
-    rows, whys, bad = {}, {}, 0
+    rows, whys, bad, regrouped = {}, {}, 0, 0
     for p, s, rest in re.findall(r"^\s*P?(\d+)\.(\d+)\t(.*)$", reply, re.M):
         f = rest.split("\t")
-        scores = [[int(x) for x in re.findall(r"\d", c)] for c in f[:len(names)]]
-        if len(f) <= len(names) or any(re.search(r"[^\d ,]", c) for c in f[:len(names)]) or [len(v) for v in scores] != counts:
+        k = 0
+        while k < len(f) and f[k].strip() and not re.search(r"[^\d ,]", f[k]):
+            k += 1
+        digits = [int(x) for c in f[:k] for x in re.findall(r"\d", c)]
+        if len(digits) != sum(counts):
             bad += 1
             continue
-        rows[f"{int(p)}.{int(s)}"] = dict(zip(names, scores))
-        whys[f"{int(p)}.{int(s)}"] = " ".join(" ".join(f[len(names):]).split())
-    return rows, whys, bad
+        regrouped += [len(re.findall(r"\d", c)) for c in f[:k]] != counts
+        it = iter(digits)
+        rows[f"{int(p)}.{int(s)}"] = {n: [next(it) for _ in range(c)] for n, c in zip(names, counts)}
+        whys[f"{int(p)}.{int(s)}"] = " ".join(" ".join(f[k:]).split())
+    return rows, whys, bad, regrouped
 
 
 def launch(prompt, mode):
@@ -141,10 +147,10 @@ def one(job, mode, cap, out_dir):
     if mode == "clean" and tin > len(prompt) / 3 + 3000:
         return f"NOT CLEAN, not kept: {os.path.basename(out)} in={tin}"
     ok = "END" in res["result"] and "API Error" not in res["result"]
-    rows, whys, bad = parse(res["result"], material, names) if ok else ({}, {}, 0)
+    rows, whys, bad, regrouped = parse(res["result"], material, names) if ok else ({}, {}, 0, 0)
     json.dump({"material": mid, "arrangement": arrangement, "call": label, "modules": names, "mode": mode, "run": r, "model": MODEL,
                "complete": ok, "prompt_sha": hashlib.sha256(prompt.encode()).hexdigest()[:12], "prompt_chars": len(prompt),
-               "rows": rows, "whys": whys, "misfit_rows": bad, **res}, open(out, "w"), indent=1, ensure_ascii=False)
+               "rows": rows, "whys": whys, "misfit_rows": bad, "regrouped_rows": regrouped, **res}, open(out, "w"), indent=1, ensure_ascii=False)
     return (f"{'ok ' if ok else 'BAD'} {os.path.basename(out)} in={tin} out={u.get('output_tokens')} ${res.get('cost')} "
             f"{res['secs']}s rows={len(rows)} misfit={bad} {res.get('error', '')}")
 
