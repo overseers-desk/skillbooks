@@ -28,6 +28,7 @@ From a study of the skill's readers on twelve procedures written for agents, 575
 - **separate**: each module in a call of its own, its prompt sent as the skill's script sends it.
 - **authors**: flow and faults as in separate, and every other module in one call.
 - **one**: every module in one call.
+- **rounds**: one reader in one session. It gets the first module's prompt as the skill sends it, then each later module's question alone, a round each, with the text and its own earlier replies still before it. A round returns that module's rows and no other. Setting the modules' columns side by side, and joining their reasons, stays with the caller, as it does for separate calls.
 
 A shared call opens with the reader line, the sentence telling the reader who reads the text, and gives the text once. Then come each module's criteria word for word under the heading `Group <module>:`, numbered as in the module. It asks for one row per sentence where any score is 2 or more, holding one field of comma-separated scores for each group and a reason led by each group's name. A rule a module's own prompt adds to its reason is kept and named for its group. `scripts/arrange.py --show <material>:<arrangement>` prints the prompts and calls nothing.
 
@@ -52,6 +53,15 @@ The CVs and every run on them are private and sit in `private/`, which git ignor
   4. Rows of a shared reply whose fields do not hold the number of scores asked for.
 - Against sharing a call would count: a flag of strength `owner` or `accepted` that separate calls meet and the shared call loses; a module's sum of scores over a CV falling or rising, in at least five of the six CVs, by more than the difference between its two separate runs' sums; agreement with separate runs clearly below their agreement with each other.
 - One wording of the shared prompt, fixed in `scripts/arrange.py` before any call. A second wording is a new arrangement, not a repair of this one.
+- Rounds were added after the three arrangements above had been run, and fixed before any call of their own. They run on the nine CVs and the four essays, twice each, the modules in the order the Texts section gives, with readers launched as the skill launches them, under the same measures and marks. A sealed room is clean for its first session only, so rounds are not run with sealed readers. Each module sits at one place in the order, so what its place does to it is not separated from the module.
+
+## With and without the plugin's start-up text
+
+Whether the start-up text makes the reader more useful, where useful means meeting the author's recorded objections without scoring the lines he kept. A higher score says nothing on that by itself.
+
+- **Texts and modules.** The reader-stumble-scores lab's texts that carry expectations for faults (013 to 017, 019, 021 to 026, 030 and 031), with faults; essay001, essay004, essay015 and essay016 with flow, faults and height; own101, own102 and own104 with their seven modules.
+- **The two readers.** The reader that receives the start-up text is the runs on record in the lab's cells. The reader that does not is a sealed room, each module in a call of its own: three runs on the public texts, two on the private ones.
+- **Decided before running.** For each module, over the same number of runs of each reader: flags met by strength and quiets broken, flags a run, and how many flags two runs of one reader have in common. The start-up text makes the reader more useful if with it the reader meets more `owner` or `accepted` flags and breaks no more quiets. It makes the reader less useful if with it the reader breaks more quiets and meets no more of those flags. Anything else is reported as a trade, in counts.
 
 ## Results with readers launched as the skill launches them
 
@@ -129,7 +139,7 @@ Every row held the number of scores asked for. In 4 of the 44 replies, every row
 ```
 scripts/material.py corpus <archive> <unit> <out.json>
 scripts/material.py lab <lab-dir> <texts-root> <text-id> <out.json> <module>=<prompt>+<format> ...
-scripts/arrange.py [--cap USD] [--mode clean|primed] [--runs N] <material.json>:<arrangement> ...
+scripts/arrange.py [--cap USD] [--mode clean|primed] [--runs N] [--jobs N] <material.json>:<arrangement> ...
 scripts/compare.py <runs-dir> <materials-dir> [--separate <archive>] [--cells <root> ...] [--mode clean|primed]
 ```
 
