@@ -110,7 +110,7 @@ def launch(prompt, mode):
     try:
         p = subprocess.run(argv, input=prompt, capture_output=True, text=True, timeout=1200, **kw)
         d = json.loads(p.stdout[p.stdout.index("{"):])
-    except Exception as e:  # a failed call is recorded as one
+    except Exception as e:
         return {"result": "", "error": f"{type(e).__name__}: {str(e)[:200]}", "secs": round(time.time() - t0)}
     finally:
         if mode != "primed":
@@ -136,6 +136,8 @@ def one(job, mode, cap, out_dir):
     tin = sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
     with lock:
         open(ledger, "a").write(f"{os.path.basename(out)}\t{res.get('cost') or 0}\n")
+    # a sealed room adds under a thousand tokens to the prompt and the plugin's start-up text about fifteen thousand;
+    # a third of the prompt's characters is more tokens than it holds
     if mode == "clean" and tin > len(prompt) / 3 + 3000:
         return f"NOT CLEAN, not kept: {os.path.basename(out)} in={tin}"
     ok = "END" in res["result"] and "API Error" not in res["result"]

@@ -4,10 +4,10 @@ usage: material.py corpus <archive> <unit> <out.json>
        material.py lab <lab-dir> <texts-root> <text-id> <out.json> <module>=<prompt>+<format> ...
 corpus takes the prompts a past listen sent, from the lab's corpus archive, so each keeps the wording and
 facts of that listen. lab assembles them from the reader-stumble-scores lab's prompts, formats and criteria
-for a text under texts-root, and keeps the text's expectations and how its sentences are numbered."""
+for a text under texts-root, and keeps the text's expectations, how its sentences are numbered, and the
+lab cell each module's recorded runs sit in."""
 import json, os, sys, tarfile
 
-COLUMNS = {"flow": 9, "faults": 5}
 ORDER = ["flow", "faults", "height", "level", "frame", "learning-path", "work", "must-not-conclude", "restate", "grain"]
 
 
@@ -24,9 +24,10 @@ def lab(lab_dir, root, text, out, pairs):
     sys.path.insert(0, os.path.join(lab_dir, "scripts"))
     import run
     run.DATA = os.path.abspath(root)
-    mods = {}
+    mods, cells = {}, {}
     for pair in pairs:
         name, pf = pair.split("=")
+        cells[name] = pf
         p, f = pf.split("+")
         ids = [c.strip() for c in run.load(f"{run.ROOT}/formats/{f}.md")[0]["criteria"][0].split(",")]
         mods[name] = {"columns": [run.load(f"{run.ROOT}/criteria/{c}.md")[0]["offence"][0] for c in ids], "prompt": run.render(p, f, text)}
@@ -36,7 +37,7 @@ def lab(lab_dir, root, text, out, pairs):
         for si, _ in enumerate(run.SPLIT.split(x), 1):
             k += 1
             where[f"{pi}.{si}"] = k
-    json.dump({"source": f"lab text {text}", "modules": mods, "where": where,
+    json.dump({"source": f"lab text {text}", "modules": mods, "cells": cells, "where": where,
                "expectations": {kind: meta.get(kind, []) for kind in ("flag", "quiet", "contested")}}, open(out, "w"), indent=1, ensure_ascii=False)
 
 
