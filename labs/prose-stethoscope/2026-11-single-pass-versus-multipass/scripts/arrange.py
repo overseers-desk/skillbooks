@@ -31,11 +31,10 @@ def parts(prompt):
     while re.match(r"\[P\d+\] ", paras[k]):
         k += 1
     tail = paras[k + 1:]  # paras[k] is the module's own sentence about scoring
-    c = 0
-    while re.match(r"\d+\. ", tail[c]):
-        c += 1
-    return {"reader": head.strip(), "text": "\n\n".join(paras[:k]), "criteria": "\n\n".join(tail[:c]),
-            "ground": tail[c], "output": tail[c + 1], "after": tail[c + 2:]}
+    w = next(i for i, x in enumerate(tail) if x.startswith("Write a TSV and nothing else."))
+    # a criterion can run over several paragraphs: a fact given as a document, such as an advertisement, sits inside it
+    return {"reader": head.strip(), "text": "\n\n".join(paras[:k]), "criteria": "\n\n".join(tail[:w - 1]),
+            "ground": tail[w - 1], "output": tail[w], "after": tail[w + 1:]}
 
 
 def shared(material, names):

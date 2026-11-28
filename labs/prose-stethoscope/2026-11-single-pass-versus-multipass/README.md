@@ -31,7 +31,7 @@ A shared call gives the reader line and the text once, then each module's criter
 
 ## Texts
 
-- **cv1 to cv6**: six CVs from the corpus, one author's, each written for a different post. Of the 43 posts with a complete listen on 28 November, six were taken in the order of a hash of their reader line, and for each the latest version heard. Each keeps the wording and facts its listen used: flow, faults, height, level, frame, learning-path, work, must-not-conclude, and two modules of the calling method's own, restate and grain.
+- **cv1 to cv6**: six CVs from the corpus, one author's, each heard under a different reader line. Of the 43 reader lines with a complete listen on 28 November, six were taken in the order of a hash of the line, and for each the latest version heard. Two of the six are for one post, read by two different readers. Each keeps the wording and facts its listen used: flow, faults, height, level, frame, learning-path, work, must-not-conclude, and two modules of the calling method's own, restate and grain.
 - **own101, own102, own104**: the three versions of that author's CV which carry his recorded objections and the lines he kept, held in a private root. Seven modules; these texts carry no fact for frame.
 - **essay001, essay004, essay015, essay016**: the reader-stumble-scores lab's texts of those numbers, with flow, faults and height.
 
