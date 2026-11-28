@@ -53,6 +53,76 @@ The CVs and every run on them are private and sit in `private/`, which git ignor
 - Against sharing a call would count: a flag of strength `owner` or `accepted` that separate calls meet and the shared call loses; a module's sum falling or rising in at least five of the six CVs by more than its two separate runs differ; agreement with separate runs clearly below their agreement with each other.
 - One wording of the shared prompt, fixed in `scripts/arrange.py` before any call. A second wording is a new arrangement, not a repair of this one.
 
+## Results with readers launched as the skill launches them
+
+The 44 shared calls were made on 29 November 2026. All returned a complete reply, at $11.55 as the CLI reports cost. The separate arrangement is the runs already on record: for the six corpus CVs their listens of 28 November, and for the lab texts the cells on record, compared on the modules those cells hold. `scripts/compare.py` and `scripts/shift.py` print every figure below.
+
+### A shared call reports less
+
+Flags a run, over the six corpus CVs:
+
+| Module | separate | authors | one |
+|---|---|---|---|
+| flow | 14.2 | as separate | 9.1 |
+| faults | 3.0 | as separate | 1.4 |
+| height | 0.9 | 0.0 | 0.2 |
+| level | 1.1 | 0.3 | 0.4 |
+| frame | 4.3 | 1.7 | 1.8 |
+| learning-path | 0.2 | 0.1 | 0.2 |
+| work | 1.5 | 0.3 | 0.3 |
+| must-not-conclude | 3.0 | 2.0 | 2.5 |
+| restate | 4.2 | 1.0 | 2.0 |
+| grain | 1.8 | 1.8 | 1.3 |
+
+The mark set beforehand was a module's sum of scores falling in at least five of the six CVs by more than its two separate runs differ. Height, level, frame, learning-path and restate reach it under authors; those five and flow reach it under one. No module rose by as much in more than one CV.
+
+### Part of it is a lower score and part a sentence no longer heard
+
+Where both separate runs flagged a score, what the shared runs gave it, counted over the six CVs and both shared runs:
+
+| Module | authors: 4 or more / 3 / 2 / nothing | one: 4 or more / 3 / 2 / nothing |
+|---|---|---|
+| flow | | 80 / 22 / 4 / 16 of 122 |
+| faults | | 8 / 13 / 2 / 1 of 24 |
+| height | 0 / 4 / 1 / 5 of 10 | 0 / 3 / 4 / 3 of 10 |
+| level | 3 / 5 / 1 / 3 of 12 | 5 / 4 / 1 / 2 of 12 |
+| frame | 11 / 11 / 3 / 11 of 36 | 11 / 10 / 1 / 14 of 36 |
+| learning-path | 1 / 0 / 0 / 1 of 2 | 0 / 1 / 0 / 1 of 2 |
+| work | 3 / 2 / 3 / 2 of 10 | 0 / 3 / 3 / 4 of 10 |
+| must-not-conclude | 18 / 1 / 3 / 8 of 30 | 22 / 2 / 0 / 6 of 30 |
+| restate | 8 / 15 / 6 / 7 of 36 | 18 / 14 / 2 / 2 of 36 |
+| grain | 7 / 4 / 0 / 1 of 12 | 5 / 4 / 0 / 3 of 12 |
+
+Lowering the line does not restore the separate reader. With a shared call's 3 counted as a flag, it has 18% to 67% of its flags in common with a separate run, where two separate runs have 56% to 100% in common. A module's scores over every sentence of a CV correlate 0.56 to 0.89 between two separate runs and 0.46 to 0.80 between a shared run and a separate one. Must-not-conclude and learning-path lose least; frame, work and restate lose most.
+
+### Against the author's record
+
+- **own101**, the first version. Separate calls met 4 of 8 `owner` flags, 3 of 7 `audit`, 2 of 6 `reading` and the 1 `accepted`. Authors met 2, 0, 2 and 1; one met 2, 0, 1 and 1. No quiet of four was broken under any arrangement.
+- **own102.** The record holds a single run made with today's prompt for one module, so one separate run is compared: it met the 1 `accepted` flag and 2 of 5 `reading`. Each shared arrangement, over two runs, met 0 and 1.
+- **own104**, the final version. All three arrangements met 2 of 3 `reading` flags. Separate calls broke 3 of 3 quiets, lines the author kept; each shared arrangement broke 1.
+- **The essays**, one call of flow, faults and height, against the recorded runs of flow on all four texts and of faults on two. The same flags were met as by separate calls (2 of 6, none set, 3 of 4, 1 of 1) and no quiet was broken. Faults' sum of scores was a third lower on both chapters, 170 to 114 and 178 to 116. Flow's moved both ways.
+
+### Cost of one run on a corpus CV
+
+| Arrangement | Calls | Tokens in | Tokens out | Cost |
+|---|---|---|---|---|
+| separate | 10 | 175,500 | 20,100 | $1.72 |
+| authors | 3 | 54,800 | 12,300 | $0.65 |
+| one | 1 | 20,300 | 8,700 | $0.32 |
+
+Cost is tokens at the rates fitted to these calls' bills, $7.59 a million in and $19.28 a million out. Of the separate arrangement's input, about 156,000 tokens are the plugin's start-up text, received once by each of ten calls.
+
+### The reply's form
+
+Every row held the number of scores asked for. In 4 of the 44 replies, every row gave the one-score groups as a single comma-separated list, where a field each was asked for. Those rows are read in order and counted apart.
+
+### What this shows and what it leaves open
+
+- For a CV under seven to ten modules, one call and three calls are a quieter reader than ten calls, by the marks set before running. On the first CV version they met half the author's own objections that separate calls met, and none of the audit cuts.
+- The quieter reader also broke fewer of the lines the author kept, 1 of 3 against 3 of 3 on the final version. Three quiets are too few to say which reader is nearer his judgment there.
+- For an essay under three modules, one call met every recorded objection separate calls met.
+- Every reader here received the plugin's start-up text. Sealed readers, a second wording of the shared prompt, and a second author's CVs are untried.
+
 ## Running
 
 ```

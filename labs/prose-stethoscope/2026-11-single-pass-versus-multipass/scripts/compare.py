@@ -184,6 +184,8 @@ if __name__ == "__main__":
                 continue
             runs = whole(arr, got[arr], sep)
             modules = [m for m in material["modules"] if any(m in r["mods"] for r in runs)]
+            if sep:  # a text whose recorded separate runs lack a module is compared on the modules they hold
+                modules = [m for m in modules if m in sep[0]["mods"]]
             fl, qu = expectations(material, runs, modules)
             per = " ".join(str(len({k for m in modules for k, _ in flags(r, m)})) for r in runs)
             tin = statistics.mean(sum(t[0] for t in r["tok"].values()) for r in runs)
