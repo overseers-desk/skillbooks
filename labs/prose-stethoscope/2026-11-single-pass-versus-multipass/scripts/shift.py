@@ -14,6 +14,9 @@ import arrange, compare
 import stethoscope  # for the rule that splits a paragraph into sentences
 
 
+SHARING = [a for a in compare.ARRANGEMENTS if a != "separate"]
+
+
 def corr(x, y):
     n = len(x)
     mx, my = sum(x) / n, sum(y) / n
@@ -46,7 +49,7 @@ if __name__ == "__main__":
             c = corr(s1, s2)
             if c is not None:
                 res[m]["separate"].append(c)
-            for arr in ("authors", "one"):
+            for arr in SHARING:
                 if arr not in got or (arr == "authors" and m in compare.APART):
                     continue
                 for r in got[arr]:
@@ -61,15 +64,17 @@ if __name__ == "__main__":
                         f3, f4 = {i for i, z in enumerate(x) if z >= 3}, {i for i, z in enumerate(s) if z >= 4}
                         at3[m][arr][0] += 2 * len(f3 & f4)
                         at3[m][arr][1] += len(f3) + len(f4)
-    print("| Module | Correlation of scores over every sentence: two separate runs | authors with separate | one with separate | Where both separate runs flag, authors gives 4+ / 3 / 2 / nothing | one gives | Flags in common, shared at 3+ with separate at 4+: authors | one |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| Module | Correlation of scores over every sentence: two separate runs | " + " | ".join(f"{a} with separate" for a in SHARING) + " | "
+          + " | ".join(f"Where both separate runs flag, {a} gives 4+ / 3 / 2 / nothing" for a in SHARING) + " | "
+          + " | ".join(f"Flags in common, {a} at 3+ with separate at 4+" for a in SHARING) + " |")
+    print("|" + "---|" * (2 + 3 * len(SHARING)))
     for m in res:
         c = lambda a: f"{statistics.mean(res[m][a]):.2f}" if res[m].get(a) else ""
         def f(a):
             t = fate[m][a]
             return " / ".join(str(t[k]) for k in ("4+", "3", "2", "nothing")) + f" of {sum(t.values())}" if t else ""
         sh = lambda a: f"{at3[m][a][0] / at3[m][a][1]:.0%}" if at3[m][a][1] else ""
-        print(f"| {m} | {c('separate')} | {c('authors')} | {c('one')} | {f('authors')} | {f('one')} | {sh('authors')} | {sh('one')} |")
+        print(f"| {m} | {c('separate')} | " + " | ".join([c(a) for a in SHARING] + [f(a) for a in SHARING] + [sh(a) for a in SHARING]) + " |")
     if roots:
         print("\nLab texts, each module's sum of scores / flags a run:\n")
         for path in sorted(glob.glob(f"{mat_dir}/*.json")):
@@ -82,6 +87,6 @@ if __name__ == "__main__":
             if not sep:
                 continue
             cell = lambda runs, m: f"{statistics.mean(compare.total(r, m) for r in runs):.0f} / {statistics.mean(len(compare.flags(r, m)) for r in runs):.1f}"
-            out = [f"{m}: separate {cell(sep, m)}" + "".join(f", {a} {cell(got[a], m)}" for a in ("authors", "one")
+            out = [f"{m}: separate {cell(sep, m)}" + "".join(f", {a} {cell(got[a], m)}" for a in SHARING
                    if a in got and not (a == "authors" and m in compare.APART)) for m in material["modules"] if m in sep[0]["mods"]]
             print(f"- {mid}. " + "; ".join(out))

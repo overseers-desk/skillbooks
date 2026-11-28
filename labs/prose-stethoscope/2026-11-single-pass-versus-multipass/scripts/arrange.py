@@ -151,11 +151,14 @@ def session(job, mode, cap, out_dir):
     with lock:
         if spent(ledger) >= cap:
             return f"cap reached, not run: {mid} rounds r{r}"
-    sid, lines = None, []
+    sid, lines, billed = None, [], 0.0
     for k, (n, prompt) in enumerate(turns, 1):
         res = launch(prompt, mode, resume=sid)
         sid = sid or res.get("session")
         u = res.get("usage") or {}
+        if res.get("cost") is not None:  # a resumed session reports what the whole session has cost so far
+            res["session_cost"], res["cost"] = res["cost"], res["cost"] - billed
+            billed = res["session_cost"]
         with lock:
             open(ledger, "a").write(f"{os.path.basename(path(n))}\t{res.get('cost') or 0}\n")
         ok = "END" in res["result"] and "API Error" not in res["result"]
