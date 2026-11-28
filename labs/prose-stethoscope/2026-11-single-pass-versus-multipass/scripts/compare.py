@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arrange
 
 FLAG = 4
-APART = ("flow", "faults")  # the modules the authors arrangement leaves in calls of their own
-ARRANGEMENTS = ("separate", "authors", "one", "rounds")
+APART = ("flow", "faults")  # the modules the three arrangement leaves in calls of their own
+ARRANGEMENTS = ("separate", "three", "one", "rounds", "rounds-reversed")
 
 
 def options(args):
@@ -93,9 +93,9 @@ def load(runs_dir, mid, material, archive, roots, mode):
 
 
 def whole(arr, runs, sep):
-    """An authors run holds the shared call alone; flow and faults come from the separate run of the same number,
+    """An three run holds the shared call alone; flow and faults come from the separate run of the same number,
     the separate runs taken in turn where a text has fewer of them."""
-    if arr != "authors" or not sep:
+    if arr != "three" or not sep:
         return runs
     done = []
     for i, r in enumerate(runs):
@@ -207,7 +207,7 @@ if __name__ == "__main__":
             if not material["source"].startswith("corpus ") or not sep:
                 continue
             for m in modules:
-                if arr == "authors" and m in APART:
+                if arr == "three" and m in APART:
                     continue
                 sums[m][arr][mid] = [total(r, m) for r in runs]
                 nflag[m][arr].append(statistics.mean(len(flags(r, m)) for r in runs))

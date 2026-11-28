@@ -4,12 +4,14 @@ usage: arrange.py [--cap USD] [--mode clean|primed] [--runs N] [--jobs N] [--out
 A material file holds one text as its modules' prompts, each as the skill's script sends it (material.py
 writes one). An arrangement says which modules share a call:
   separate  each module in a call of its own, its prompt sent unchanged
-  authors   the modules other than flow and faults in one call
+  three   the modules other than flow and faults in one call
   one       every module in one call
   rounds    one reader, one session: the first module's prompt as the skill sends it, then each later
             module's question alone, a round each, the reader keeping the text and its earlier replies
+  rounds-reversed  the same, the modules asked last to first
 A shared call keeps each module's criteria word for word as a group, and asks for one field of scores per
-group. A round returns its own module's rows and no other; setting the columns side by side is the caller's work. mode primed launches a reader as the skill does; clean launches it in a sealed room made as the
+group. A round returns its own module's rows and no other; setting the columns side by side is the caller's work.
+--mode primed launches a reader as the skill does; clean launches it in a sealed room made as the
 undercover skill makes one, a new room for each call, since a room is clean for its first session only.
 A call whose output file exists is skipped. No call starts once the ledger passes the cap."""
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time
@@ -75,17 +77,18 @@ def calls(material, arrangement):
     names = list(material["modules"])
     if arrangement == "separate":
         return [(n, [n], material["modules"][n]["prompt"]) for n in names]
-    if arrangement == "authors":
+    if arrangement == "three":
         group = [n for n in names if n not in ("flow", "faults")]
-        return [("authors", group, shared(material, group))]
+        return [("three", group, shared(material, group))]
     if arrangement == "one":
         return [("one", names, shared(material, names))]
-    if arrangement == "rounds":
+    if arrangement in ("rounds", "rounds-reversed"):
+        names = names if arrangement == "rounds" else names[::-1]
         turns = [(names[0], material["modules"][names[0]]["prompt"])]
         for n in names[1:]:
             p = parts(material["modules"][n]["prompt"])
             turns.append((n, "\n\n".join([BRIDGE, p["scale"], p["criteria"], p["ground"], p["output"]] + p["after"])))
-        return [("rounds", names, turns)]
+        return [(arrangement, names, turns)]
     sys.exit(f"no arrangement named {arrangement}")
 
 
@@ -142,15 +145,15 @@ def spent(ledger):
 def session(job, mode, cap, out_dir):
     """The rounds of one reader: each turn resumes the session the first one opened, and is kept as a call of its module."""
     mid, material, arrangement, label, names, turns, r = job
-    path = lambda n: os.path.join(out_dir, f"{mid}__rounds__{n}__{mode}__r{r}.json")
+    path = lambda n: os.path.join(out_dir, f"{mid}__{arrangement}__{n}__{mode}__r{r}.json")
     ledger = os.path.join(out_dir, "ledger.tsv")
     if mode != "primed":
         return "rounds runs with --mode primed: a sealed room is clean for its first session only"
     if os.path.exists(path(names[-1])):
-        return f"skip {mid} rounds r{r}"
+        return f"skip {mid} {arrangement} r{r}"
     with lock:
         if spent(ledger) >= cap:
-            return f"cap reached, not run: {mid} rounds r{r}"
+            return f"cap reached, not run: {mid} {arrangement} r{r}"
     sid, lines, billed = None, [], 0.0
     for k, (n, prompt) in enumerate(turns, 1):
         res = launch(prompt, mode, resume=sid)
@@ -163,7 +166,7 @@ def session(job, mode, cap, out_dir):
             open(ledger, "a").write(f"{os.path.basename(path(n))}\t{res.get('cost') or 0}\n")
         ok = "END" in res["result"] and "API Error" not in res["result"]
         rows, whys, bad, regrouped = parse(res["result"], material, [n]) if ok else ({}, {}, 0, 0)
-        json.dump({"material": mid, "arrangement": "rounds", "call": n, "modules": [n], "round": k, "mode": mode, "run": r, "model": MODEL,
+        json.dump({"material": mid, "arrangement": arrangement, "call": n, "modules": [n], "round": k, "mode": mode, "run": r, "model": MODEL,
                    "complete": ok, "prompt_sha": hashlib.sha256(prompt.encode()).hexdigest()[:12], "prompt_chars": len(prompt),
                    "rows": rows, "whys": whys, "misfit_rows": bad, "regrouped_rows": regrouped, **res}, open(path(n), "w"), indent=1, ensure_ascii=False)
         lines.append(f"{'ok ' if ok else 'BAD'} {os.path.basename(path(n))} round {k} in={u.get('input_tokens')}+{u.get('cache_creation_input_tokens')} "
@@ -174,7 +177,7 @@ def session(job, mode, cap, out_dir):
 
 
 def one(job, mode, cap, out_dir):
-    if job[2] == "rounds":
+    if job[2].startswith("rounds"):
         return session(job, mode, cap, out_dir)
     mid, material, arrangement, label, names, prompt, r = job
     out = os.path.join(out_dir, f"{mid}__{arrangement}__{label}__{mode}__r{r}.json")

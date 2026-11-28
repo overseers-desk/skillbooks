@@ -2,7 +2,7 @@
 """Write a material file for arrange.py: one text as its modules' prompts, each as the skill's script sends it.
 usage: material.py corpus <archive> <unit> <out.json>
        material.py lab <lab-dir> <texts-root> <text-id> <out.json> <module>=<prompt>+<format> ...
-corpus takes the prompts a past listen sent, from the lab's corpus archive, so each keeps the wording and
+corpus takes the prompts a past listen sent, from the corpus archive beside the lab folders, so each keeps the wording and
 facts of that listen. lab assembles them from the reader-stumble-scores lab's prompts, formats and criteria
 for a text under texts-root, and keeps the text's expectations, how its sentences are numbered, and the
 lab cell each module's recorded runs sit in."""
