@@ -91,6 +91,30 @@ By the rule set beforehand for a module moving:
 - Under three, height, level, frame, learning-path and restate fell. Under one, those five and flow did.
 - Under rounds no module fell. Learning-path rose, in six CVs of six. Faults rose in four, short of the rule's five.
 
+### The order of the rounds
+
+The second order, the same modules last to first, ran on the six corpus CVs on 29 November 2026: 120 rounds in 12 sessions, every reply complete, at $5.43. Flags a run:
+
+| Module | separate | rounds, flow first | rounds, grain first |
+|---|---|---|---|
+| flow | 14.2 | 12.1, asked first | 5.9, asked last |
+| faults | 3.0 | 4.5, second | 2.2, ninth |
+| height | 0.9 | 0.8 | 0.2 |
+| level | 1.1 | 0.9 | 0.6 |
+| frame | 4.3 | 4.2 | 3.0 |
+| learning-path | 0.2 | 0.8, sixth | 0.5, fifth |
+| work | 1.5 | 1.9 | 1.0 |
+| must-not-conclude | 3.0 | 3.6 | 3.5 |
+| restate | 4.2 | 4.9, ninth | 2.9, second |
+| grain | 1.8 | 2.4, last | 2.3, first |
+| all ten | 34.2 | 36.1 | 22.1 |
+
+- Faults and learning-path do not rise in the second order, so their rise in the first is owed to what was asked before them.
+- The second order lowers other modules. By the rule for a module moving, flow, height and restate fell, in six, five and five CVs of six; level and frame fell in three and four. Flow, asked last, kept 53 of the 122 flags both separate runs agree on, where it kept 100 asked first.
+- Place alone does not explain it. In the first order restate and grain are asked ninth and tenth and do not fall; in the second, restate is asked second and falls. What the two orders differ in is the reply that opens the session: flow's, the longest table of the ten, or grain's, among the shortest. A reader in a session seems to keep to the measure of its own earlier replies. That is a reading of these figures and was not tested by itself.
+- Read sentence by sentence, the flags the first order adds to faults and learning-path are remarks the separate reader also makes, at 3 where the round gives 4. The flow flags the second order loses are mostly the body of a CV repeating its summary, and with them a few plain ambiguities, such as "the company" where two companies have been named.
+- A run in the second order cost $0.45, less than the first order's $0.61, since the longest reply comes last and is never read back.
+
 ### What becomes of a flag both separate runs agree on
 
 Counted over the six CVs and both runs of each arrangement, as 4 or more / 3 / 2 / nothing:
@@ -136,8 +160,8 @@ A round returns the module's rows as a separate call does, and nothing in a tabl
 
 ### What this shows and what it leaves open
 
-- Rounds keep the separate reader at about a third of its cost. No module fell, flags the separate runs agree on were kept, and on the first CV version rounds met every objection of the author's that separate calls met and one more, and scored one of the four lines he kept.
-- Two modules score higher in a round than alone: learning-path in every CV and faults in four of six. Faults is asked second, straight after flow, and learning-path sixth. Each module sits at one place in the order, so the place and the module are not separated.
+- With flow asked first, rounds keep the separate reader at about a third of its cost. No module fell, flags the separate runs agree on were kept, and on the first CV version rounds met every objection of the author's that separate calls met and one more, and scored one of the four lines he kept.
+- The order of the rounds is part of the instrument. Asked last to first, the same ten modules raised 22 flags a run where separate calls raise 34, and flow lost more than half of its own. In the first order faults and learning-path score higher than alone.
 - One reply for several modules is a quieter reader. For a CV checked under seven to ten modules, one call and three calls each lost five or six modules by the rule set before running. On the first CV version they met 2 of 8 `owner` flags where separate calls met 4, and no `audit` flag where separate calls met 3.
 - The quieter reader also broke fewer of the lines the author kept, 1 of 3 against 3 of 3 on the final version. Three quiets are too few to say which reader is nearer his judgment there.
 - For an essay under three modules, one call met every recorded objection separate calls met.
