@@ -345,7 +345,7 @@ Written on 29 November 2026 before any of their calls, and committed before the 
 
 | Test | State | Decision | Commit holding the result |
 |---|---|---|---|
-| 5: flow and faults cut to their kept columns | first rule: decided. Second rule: written, running | First rule: all three cuts fail | first rule: ed37873a |
+| 5: flow and faults cut to their kept columns | decided under both rules | First rule: all three cuts fail. Second rule: flow-five and faults-three fail, each on one run in four scoring a kept line; flow-three not run to four runs | first rule: ed37873a; second rule: this commit |
 | 6: level and must-not-conclude as one module | second rule written, no call yet | | |
 | 3: frame folded into must-not-conclude | second rule written, no call yet | | |
 | 1: restate | rule written | | |
@@ -536,6 +536,61 @@ What the cut columns raise under the shipped calls (measured, flags a run summed
 
   They break two kept lines, repetition at 101:30 and 102:33.
 - *On the 17 faults texts:* explained-to 0.8, lowered-standing 1.0. Lowered-standing meets 015:10 (`author` and `owner`); they break no quiet.
+
+**Test 5 under the second rule: flow-five and faults-three fail** (measured). Four runs a cell on both sides. That took 60 further calls, and one rerun of a control call (the fourth shipped flow on 004) whose reply gave one row ten scores for flow's nine; the rerun is counted in its place. Flow-three was not brought to four runs and is not judged by this rule. Each figure is control / cut / spread, summed over the test's texts; flags and objections are per run.
+
+| Cut and score | Flags a run | Objections met | Kept lines scored | Score |
+|---|---|---|---|---|
+| flow-five: forgotten-beat | 2.25 / 3.50 / 0.83 | 0.50 / 0.25 / 0.33 | 0.00 / 0.25 / 0.00, fails | fails |
+| flow-five: unanchored-reference | 15.00 / 22.00 / 2.00 | 2.75 / 3.75 / 0.50 | 1.75 / 1.75 / 0.50 | undecided |
+| flow-five: missing-link | 9.00 / 9.25 / 2.67 | 2.25 / 2.25 / 1.17 | 0.50 / 0.50 / 0.33 | stands |
+| flow-five: contradiction | 4.25 / 6.75 / 0.83 | 0.00 / 0.00 / 0.00 | 0.00 / 0.25 / 0.00, fails | fails |
+| flow-five: long-dependency | 5.00 / 6.50 / 0.67 | 1.00 / 0.75 / 0.00 | 0.25 / 0.00 / 0.50 | undecided |
+| faults-three: total | 30.00 / 33.25 / 4.00 | 5.25 / 6.00 / 1.50 | 0.75 / 1.00 / 0.83 | stands |
+| faults-three: defensive | 5.00 / 9.00 / 0.67 | 1.25 / 2.00 / 0.50 | 0.00 / 0.25 / 0.00, fails | fails |
+| faults-three: glib | 51.25 / 65.75 / 5.50 | 8.00 / 10.00 / 2.00 | 2.75 / 3.00 / 0.50 | undecided |
+
+How little decides it. Every failure is one run in four scoring a kept line that none of the four control runs scored, where the control's spread is therefore zero:
+
+- flow-five's forgotten-beat at 004:14, the deliberate deferral;
+- flow-five's contradiction at 016:71–73;
+- faults-three's defensive at 104:27, the line the author shaped.
+
+A measure the control never raises has no spread, so the rule fails a cut at its first run there. At those three places the test cannot tell a new fault from noise.
+
+Leave those out, and what remains is this:
+
+- No kept score falls past the yardstick on flags or objections, except long-dependency's objections: they go from 1.00 to 0.75 (101:23, 4 of 4 runs to 3 of 4), past a spread of 0 and short of a third.
+- What moves is that the cuts raise more. The rule calls such a rise undecided.
+- Missing-link and total stand.
+
+One loss the sums hide. Faults-three's total at 017:85, an objection of strength `author`, falls from 4 of 4 runs to 1 of 4, as it fell under the first rule (3 of 3 to 1 of 3), while glib takes the line (0 of 4 to 3 of 4). Total's objections still rise overall, 5.25 to 6.00, on its gains in 013.
+
+What the test could catch, as the smallest fall it calls a failure (measured from the control's spread):
+
+| Score | Flags a run | Objections met |
+|---|---|---|
+| forgotten-beat | just past 0.83, of 2.25 | just past 0.33, of 0.50: the hiccup's share falling from 2 of 4 runs to 0 |
+| unanchored-reference | 5.0, of 15.0 | 0.92, of 2.75 |
+| missing-link | 3.0, of 9.0 | just past 1.17, of 2.25 |
+| contradiction | 1.42, of 4.25 | it meets none |
+| long-dependency | 1.67, of 5.0 | 0.33, of 1.0 |
+| total | 10.0, of 30.0 | 1.75, of 5.25 |
+| defensive | 1.67, of 5.0 | just past 0.5, of 1.25 |
+| glib | 17.1, of 51.3 | 2.67, of 8.0 |
+
+So it could not catch a fall of less than about a third of a score's figure, nor one objection's share moving by a run in four; it can catch a rise on a kept line the control never scores, but only by failing the cut at the first such run.
+
+What the cut columns raise under the shipped calls, four runs (measured):
+
+- *Over the seven flow texts:*
+  - repetition: 21.0 flags a run, 1.5 objections met a run, 2.5 kept lines scored a run;
+  - purpose-unclear: 3.25 flags a run;
+  - register-shift: 2.0 flags a run, 0.75 objections, at 001:11;
+  - out-of-order: 0.5 flags a run.
+- *Over the 17 faults texts:*
+  - explained-to: 0.75 flags a run;
+  - lowered-standing: 1.0 flags a run, 1.0 objections, at 015:10.
 
 ## What was wrong in the records
 

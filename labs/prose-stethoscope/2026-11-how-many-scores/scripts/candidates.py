@@ -266,6 +266,11 @@ def second(label, kept, sets_c, sets_n, cfile):
         print(f"| {sc} | " + " | ".join(f"{a:.2f} / {b:.2f} / {d:.2f} ({w})" for a, b, d, w in zip(c, n, s, v)) + f" | {word} |")
     word = "fails" if "fails" in scores else "stands" if all(x == "stands" for x in scores) else "undecided"
     print(f"\nCandidate: **{word}**.")
+    # what the test can catch: a change fails only past the spread and at least a third of the control's figure
+    print("\nSmallest change the rule calls a failure (a fall on the first two measures, a rise on the third; '>' means just past):")
+    for sc in kept:
+        c, s = measure(sets_c, sc), spread(sets_c, sc)
+        print(f"- {sc}: " + "; ".join(f"{m} {'>' if x / 3 <= sp else ''}{max(sp, x / 3):.2f} of {x:.2f}" for m, x, sp in zip(MEASURES, c, s)))
     print("\nObjections and kept lines whose share of runs differs, control then candidate:")
     for sc in kept:
         diff = []
