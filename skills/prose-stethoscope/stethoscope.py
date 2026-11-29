@@ -21,6 +21,13 @@ import argparse, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPLIT = re.compile(r'(?<=[.?!:])\s+(?=[A-Z"*“‘])')
 BRIDGE = "A further question on the same text, scored by itself."
+GONE = {  # modules that were removed and which module now asks their question, so a caller's old list stops with the new name
+    "height": "footing, whose score it is", "level": "impression, as one of its two scores",
+    "must-not-conclude": "impression, as its score unwanted, whose fact is now --fact unwanted",
+    "frame": "impression, as a clause of its score unwanted, which reads whom the author is to be taken for from --fact taken-for",
+    "learning-path": "selection, as one of its two scores", "work": "selection, as one of its two scores",
+    "infantilization": "faults, which runs by default: its score shouted, with explained-to and total",
+}
 
 
 def front(path):
@@ -111,6 +118,9 @@ def main():
         facts[k] = v
     named = base()
     asked = [m.strip() for v in a.modules for m in v.split(",") if m.strip()]
+    for m in asked:
+        if m.lstrip("-") in GONE:
+            sys.exit(f"--modules {m}: no such module now; its question is asked by {GONE[m.lstrip('-')]}")
     off = [m[1:] for m in asked if m.startswith("-")]
     for m in off:
         if (m, False) not in named:
@@ -154,8 +164,9 @@ def main():
         if "END" not in reply or "API Error" in reply:
             print(f"-\t{r}\t" + "\t".join("no complete reply" if n == name else "" for n in heads) + "\t" + " ".join(reply.split())[:200] + "\t")
             continue
-        # a reader sometimes puts a comma where the TAB before the reason belongs, so either ends the scores
-        for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(cols) - 1}}}\d) *[\t,](.*)$", reply, re.M):
+        # a reader sometimes puts a comma where the TAB before the reason belongs, so either ends the scores; a module
+        # that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after the scores
+        for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(cols) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
             cell = ",".join(x + "*" * (x >= "4") for x in re.findall(r"\d", sc))
             rows.setdefault((int(p), int(s), r), {})[name] = (cell, f"{name}: {' '.join(why.split()).replace('|', '/')}")
     for (p, s, r), row in sorted(rows.items()):

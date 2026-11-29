@@ -1,8 +1,8 @@
 ---
 runs: by-default
-columns: total, defensive, glib, explained-to, lowered-standing
+columns: total, defensive, glib, explained-to, shouted
 can-start: untried
-can-start-why: Not tried first. Its prompt has no place for the reader line, so a session it opened would not tell the later modules who reads. Asked second, after flow, it scored higher than alone.
+can-start-why: Not tried first. Its prompt has no place for the reader line, so a session it opened would not tell the later modules who reads. Asked second, after flow, in every session of several modules it was tried in.
 ---
 The text, each paragraph starting with its number:
 
@@ -14,7 +14,7 @@ Score each sentence on the five offences below. A score is roughly how many read
 2. Defensive: score 0 to 9 how likely a reader is to wonder at this sentence whom it is answering, because it defends against or denies something nobody has said.
 3. Glib: score 0 to 9 how likely a reader is to find this sentence glib: a confident line that sounds settled and says less than it seems to, or a line shaped as a saying where a plain statement belongs: two clauses joined by "and" or "so", the second capping the first, as in "The kitchen is where a restaurant is made, and the menu is how it is sold" or "A recipe is a list of steps, and steps are what a cook can follow"; nearly every reader hears that shape, whatever the line says. A quotation, a saying offered as one, or verse does not count.
 4. Explained to: score 0 to 9 how likely a reader is to feel talked down to at this sentence, because it tells them what any adult already knows or can see for themselves.
-5. Lowered standing: score 0 to 9 how likely a reader is to take the author less seriously at this sentence because the author lowers their own standing to speak on the point.
+5. Shouted at: score 0 to 9 how likely a reader is to feel shouted at or ruled over at this sentence, because its wording, its typography or a label on it claims more urgency, importance or authority than what it asks of them.
 
 Spelling and grammar do not count.
 
