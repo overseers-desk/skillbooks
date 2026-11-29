@@ -926,7 +926,7 @@ So a question written as a whole closes about half the distance between the stap
 
 On CV 101 level meets 16,17 and 18,19 in 2 of 3 runs and its other three objections in 3 of 3, where the shipped arrangement meets all five in 3 of 3. Unwanted meets its three in 3 of 3 and work its two recorded flags in 3 of 3, as shipped.
 
-**What tests 6 to 23 come to.** Pasting together questions that were each tuned alone costs the weaker score a third of its recorded objections or more. Writing the question as a whole costs level about a sixth and the other scores tried nothing that shows. Three scores and five in one question cost more than two; none of those was written as a whole. So a module above the sentence can be one question holding two scores. Each score added to a question moves the others by something like half a point, which is why a module's recorded objections have to be run again whenever its question changes.
+**What tests 6 to 23 come to.** Pasting together questions that were each tuned alone costs the weaker score a third of its recorded objections or more. Writing the question as a whole costs level about a sixth and the other scores tried nothing that shows. Three scores and five in one question cost more than two; none of those was written as a whole. So a module above the sentence can be one question holding two scores. Each score added to a question moves the others, by half a point to a point when wordings are pasted and less when the question is written as a whole, which is why a module's recorded objections have to be run again whenever its question changes.
 
 ### Faults met in the runner and the records
 
