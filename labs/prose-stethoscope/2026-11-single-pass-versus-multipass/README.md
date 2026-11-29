@@ -124,6 +124,28 @@ Fixed before any call of their own, to tell apart three readings of the two orde
 - **grain, flow, then the rest.** Grain's reply is short. If flow holds here, flow suffers only when it comes late.
 - **height, level, frame, faults, flow, then the rest.** Flow fifth, to see how far it falls by the middle.
 
+The four ran on 29 November 2026: 480 rounds in 48 sessions, every reply complete, at $25.12. Flags a run, with the module's place in the order in brackets:
+
+| Module | separate | flow first | flow, then nine reversed | restate, flow | grain, flow | flow fifth | last to first |
+|---|---|---|---|---|---|---|---|
+| flow | 14.2 | 12.1 (1) | 11.8 (1) | 11.8 (2) | 5.8 (2) | 5.2 (5) | 5.9 (10) |
+| faults | 3.0 | 4.5 (2) | 2.9 (10) | 4.0 (3) | 2.1 (3) | 2.6 (4) | 2.2 (9) |
+| height | 0.9 | 0.8 (3) | 0.2 (9) | 0.7 (4) | 0.2 (4) | 0.8 (1) | 0.2 (8) |
+| level | 1.1 | 0.9 (4) | 0.4 (8) | 1.2 (5) | 0.3 (5) | 1.4 (2) | 0.6 (7) |
+| frame | 4.3 | 4.2 (5) | 3.2 (7) | 3.7 (6) | 2.5 (6) | 4.2 (3) | 3.0 (6) |
+| learning-path | 0.2 | 0.8 (6) | 0.5 (6) | 0.8 (7) | 0.5 (7) | 0.4 (6) | 0.5 (5) |
+| work | 1.5 | 1.9 (7) | 1.2 (5) | 1.5 (8) | 0.5 (8) | 0.9 (7) | 1.0 (4) |
+| must-not-conclude | 3.0 | 3.6 (8) | 3.2 (4) | 3.3 (9) | 3.2 (9) | 3.3 (8) | 3.5 (3) |
+| restate | 4.2 | 4.9 (9) | 4.2 (3) | 4.3 (1) | 2.8 (10) | 2.6 (9) | 2.9 (2) |
+| grain | 1.8 | 2.4 (10) | 3.2 (2) | 2.4 (10) | 2.6 (1) | 1.3 (10) | 2.3 (1) |
+| all ten | 34.2 | 36.1 | 31.0 | 33.8 | 20.6 | 22.8 | 22.2 |
+
+- Flow is not special. Asked second it holds after restate and loses more than half after grain. What it needs is a long reply opening the session, its own or restate's.
+- The opening reply sets the level of the session. The three orders opened by flow or restate raise 31 to 36 flags a run. The three opened by grain or height raise 21 to 23.
+- Height and level also fade with distance. Behind a flow opening they hold at third and fourth place and fall at ninth and eighth. Frame and work fade less.
+- Must-not-conclude and grain hold in every order, and restate holds wherever the opening is long.
+- So an order that keeps the separate reader opens with flow or restate and asks height, level, frame and faults next. Two of the six orders tried are of that kind, and they raise 36.1 and 33.8 flags a run where separate calls raise 34.2.
+
 ### What becomes of a flag both separate runs agree on
 
 Counted over the six CVs and both runs of each arrangement, as 4 or more / 3 / 2 / nothing:
