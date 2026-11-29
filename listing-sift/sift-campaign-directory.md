@@ -30,7 +30,7 @@ Campaign directories are named `{name}.sift`, where `{name}` is the applicant's 
 
 ## Campaign configuration
 
-`campaign.yaml` holds this campaign's choices: the applicant's, and any a phase had to make. Its keys are defined in `campaign-schema.yaml`, kept with the methodology. It says what kind of listing the campaign evaluates and for whom, where Sweep looks, what the applicant weighs in a listing and on what scales, the figures Fit and Target work with, and what the campaign adds to the registry. What is true of every campaign of its kind is in the kind's domain document under `domains/` and is not repeated in `campaign.yaml`.
+`campaign.yaml` holds this campaign's choices: the applicant's, and any a phase had to make. Its keys are defined in `campaign-schema.yaml`, kept with the methodology. It says what kind of listing the campaign evaluates and for whom, where Sweep looks, what the applicant weighs in a listing and on what scales, the figures Fit and Target work with, and what the campaign adds to the registry. What is true of every campaign of its kind is in the kind's domain document under `domains/` and is not repeated in `campaign.yaml`. Nor is what the applicant profile holds, a fact of the applicant or the applicant's own decision about it: a choice of the configuration's that turns on one names the profile's entry for it.
 
 A choice a phase needed and did not find in the configuration is written into it and named under its `unconfirmed` key, for the applicant to agree with or correct.
 
