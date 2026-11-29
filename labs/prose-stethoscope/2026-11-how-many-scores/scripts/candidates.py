@@ -62,6 +62,7 @@ SPEC = {
     9: [(f"t9-conlevel-{b}", b, f"{CAND}/conclusions-level/must-not-conclude.md", {}) for b in CVS],
     10: [(f"t10-conall-{b}", b, f"{CAND}/conclusions-all/must-not-conclude.md", {}) for b in CVS]
         + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
+    21: [(f"t21-flowm-{b}", b, f"{CAND}/flow-merged/flow.md", {}) for b in ESSAYS + CVS],
     18: [(f"t18-stance-{b}", b, f"{CAND}/stance/stance.md", {}) for b in CVS],
     19: [(f"t19-selection-{b}", b, f"{CAND}/selection/selection.md", {}) for b in CVS],
     20: [(f"t20-plain-{b}", b, f"{CAND}/stance-plain/stance-plain.md", {}) for b in ESSAYS + FOOT],
@@ -493,6 +494,14 @@ def judge(args):
         sets_n = [(text_key(b), candidate(f"t10-conall-{b}")) for b in CVS]
         second("conclusions-all: level's, frame's and learning-path's questions as sentences of the fact, against the modules apart",
                ["must-not-conclude"], sets_c, sets_n, "candidates/conclusions-all/must-not-conclude.md")
+    if want in (None, 21):
+        print("## Test 21")
+        bases = ESSAYS + CVS
+        sets_c = [(text_key(b), control(b, "flow", 4)) for b in bases]
+        sets_n = [(text_key(b), candidate(f"t21-flowm-{b}")) for b in bases]
+        second("flow-merged: out-of-order folded into unanchored-reference, purpose-unclear into missing-link", FLOW7, sets_c, sets_n,
+               "candidates/flow-merged/flow.md")
+        gone(sets_c, ["out-of-order", "purpose-unclear"])
     if want in (None, 18):
         print("## Test 18")
         frame = lambda b: candidate("t3-frame-own101" if b == "own101" else f"t13-frame-{b}")

@@ -817,6 +817,12 @@ That is five tests read after the fact. What the axes predict for the rest, fixe
 
 If these five come out as predicted, a module above the sentence is an axis: stance, narration, selection, each one question holding its scores. If a same-axis grouping fails, or a cross-axis one holds, the axes do not decide what can share a question, and that is reported as it falls.
 
+### Test 21: two of flow's scores folded into their kin
+
+Written on 30 November 2026 before its calls. Flow's nine scores were each added as one more kind of stumble, which is the same habit one level down. Test 7 took two of them out and found a reader about a tenth louder. Taking a score out is not the only way to have fewer: a need can be met by changing the shape of a score that exists. What a reader does when a sentence is hard to follow comes to fewer kinds than nine: a word whose referent cannot be found, a join that does not hold, a clash with what was said, a sentence that cannot be held in mind, a change of voice. Out-of-order is the first of these seen from the other side, a thing relied on that only comes later. Purpose-unclear is the second, a sentence that delivers no point where the join promised one.
+
+`candidates/flow-merged/flow.md` asks seven scores, with those two written into unanchored-reference and missing-link as a second clause each, and nothing else changed. Essays 001, 004, 015 and 016 and CVs 101, 102 and 104 against flow as shipped: 28 calls. Decided now: the fold is supported if no kept score fails by the second rule, counting the reading fixed for tests 7 to 12; the hiccup's share of runs is reported beside the 4 of 14 on record.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.

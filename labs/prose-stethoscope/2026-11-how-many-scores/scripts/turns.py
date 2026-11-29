@@ -28,6 +28,9 @@ ARRANGEMENTS = {
     # must-not-conclude's fact, and no infantilization module
     "cv-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}), ("level", "level", {}),
                  ("learning-path", "learning-path", {}), ("work", "work", {}), ("must-not-conclude", C.MNCF, FRAME)],
+    # a module for each of the owner's axes above the sentence: stance, narration, selection
+    "cv-axes": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("stance", f"{CAND}/stance/stance.md", {}),
+                ("learning-path", "learning-path", {}), ("selection", f"{CAND}/selection/selection.md", {})],
     "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
     "brief-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {})],
 }
