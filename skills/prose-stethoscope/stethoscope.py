@@ -5,12 +5,13 @@ reply beside its prompt. --replies DIR prints one table from the replies, a row 
 reader scored and a column for each module, holding its scores in the order its header names.
 One reader answers a run's modules in turn, the first that can start a session opening: --prompts prints a line
 a run: the opening prompt's path, then each later question's, to send that reader one at a time. With --parallel,
-or when one module is named or none named can start a session, each module gets a reader of its own and a line is one path.
+or when one module runs or none can start a session, each module gets a reader of its own and a line is one path.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
-       [--module M ...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
+       [--module M ...] [--without M ...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its columns, then the prompt, with {text} where the draft goes
 and a {slot} for each thing the caller supplies. --module takes the name of one beside this script or
-the path of one anywhere; without it the flow and faults modules run. --fact fills a module's slot with
+the path of one anywhere, and runs it after the modules whose files say runs: always or by-default;
+--without turns off one of the latter. --fact fills a module's slot with
 a sentence, or with a file's text when the value starts with @; a slot left unfilled stops the run.
 A first line starting with '#' is taken as the title and not read. Paragraphs are separated by blank lines;
 each list item, table row and later heading is read as a unit of its own, and fenced blocks and ::: fence
@@ -22,11 +23,22 @@ SPLIT = re.compile(r'(?<=[.?!:])\s+(?=[A-Z"*“‘])')
 BRIDGE = "A further question on the same text, scored by itself."
 
 
+def front(path):
+    """A module file's front matter and prompt."""
+    head, body = open(path).read()[4:].split("\n---\n", 1)
+    return dict(line.split(": ", 1) for line in head.split("\n")), body
+
+
+def base():
+    """The modules beside this script that run unless turned off, as (name, whether it always runs), those that always run first."""
+    runs = {f[:-3]: front(os.path.join(HERE, f))[0].get("runs") for f in sorted(os.listdir(HERE)) if f.endswith(".md") and f != "SKILL.md"}
+    return [(n, True) for n, r in runs.items() if r == "always"] + [(n, False) for n, r in runs.items() if r == "by-default"]
+
+
 def template(module, starts=False):
     """A module's name, columns and prompt, from a name beside this script or a path; with starts, also whether it can open a session."""
     path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
-    head, body = open(path).read()[4:].split("\n---\n", 1)
-    meta = dict(line.split(": ", 1) for line in head.split("\n"))
+    meta, body = front(path)
     out = os.path.splitext(os.path.basename(path))[0], [c.strip() for c in meta["columns"].split(",")], body.rstrip("\n")
     return out + (meta.get("can-start") == "yes",) if starts else out
 
@@ -69,7 +81,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("draft")
     ap.add_argument("--reader", default="The intended reader comes to this text fresh and has read nothing before it.")
-    ap.add_argument("--module", action="append")
+    ap.add_argument("--module", action="append", default=[])
+    ap.add_argument("--without", action="append", default=[])
     ap.add_argument("--fact", action="append", default=[])
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--parallel", action="store_true")
@@ -93,8 +106,14 @@ def main():
             except OSError:
                 sys.exit(f"--fact {k}: cannot read {v[1:]}")
         facts[k] = v
+    named = base()
+    for m in a.without:
+        if (m, True) in named or (m, False) not in named:
+            sys.exit(f"--without {m}: " + ("it always runs" if (m, True) in named else "it runs only when named"))
+    names = [n for n, _ in named if n not in a.without]
+    names += [m for m in a.module if os.path.splitext(os.path.basename(m))[0] not in names]
     mods = []
-    for module in a.module or ["flow", "faults"]:
+    for module in names:
         name, cols, body, starts = template(module, starts=True)
         for k, v in facts.items():
             body = body.replace("{" + k + "}", v)
@@ -105,7 +124,7 @@ def main():
     folder = a.prompts or a.replies
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
-        print("a reader for each module: " + ("one module is named" if len(mods) < 2 else "none named can start a session"), file=sys.stderr)
+        print("a reader for each module: " + ("one module runs" if len(mods) < 2 else "none can start a session"), file=sys.stderr)
     mods.sort(key=lambda m: m is not first)  # the opening module to the front, the rest as named
     jobs, files, lines = [], [], []
     for r in range(1, a.runs + 1):

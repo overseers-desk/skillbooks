@@ -1,4 +1,5 @@
 ---
+runs: by-default
 columns: total, defensive, glib, explained-to, lowered-standing
 can-start: untried
 can-start-why: Not tried first. Its prompt has no place for the reader line, so a session it opened would not tell the later modules who reads. Asked second, after flow, it scored higher than alone.
