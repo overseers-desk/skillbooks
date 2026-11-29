@@ -764,6 +764,15 @@ The recut is the arrangement tests 3 and 8 support: faults with shouted in lower
 
 Three runs a cell, one author's texts, and two briefs written for the lab.
 
+### Test 13: one module for a text read to size up its author
+
+Written on 30 November 2026 before its calls. The owner's answer to the recut above was that must-not-conclude is a score dressed as a module, made as #277 says the others were, one module for each need; and that a new need should change the shape of an existing module and not add one. Tests 6, 9, 10 and 12 do not answer him. Each stapled two finished questions together, their criteria pasted word for word, and none was a module written as one question.
+
+`candidates/author/author.md` is that module: one statement of what the caller says about the author and the reader, then five scores, each asking what the sentence does to the picture the reader forms of the author. They are the present must-not-conclude, frame, learning-path, work and level, in that order. Level is last because in flow the later scores kept more of their flags than the earlier ones, and in test 6 it was first and fell. The columns keep their present names so the record's objections can be counted. Height stays outside it, since an essay loads height and none of these.
+
+- **Texts and runs.** CVs 101, 102 and 104, four runs, against the five modules alone: 12 calls, and 8 for frame alone on 102 and 104, which had no sealed runs.
+- **The rule** is the second rule, with the reading fixed for tests 7 to 12. The module is supported if no score fails. A score that fails is reworded inside the module, at most twice, on 101 and 102, with 104 held out for the last wording.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.

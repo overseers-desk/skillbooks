@@ -60,6 +60,8 @@ SPEC = {
     9: [(f"t9-conlevel-{b}", b, f"{CAND}/conclusions-level/must-not-conclude.md", {}) for b in CVS],
     10: [(f"t10-conall-{b}", b, f"{CAND}/conclusions-all/must-not-conclude.md", {}) for b in CVS]
         + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
+    13: [(f"t13-author-{b}", b, f"{CAND}/author/author.md", {}) for b in CVS]
+        + [(f"t13-frame-{b}", b, "frame", {"frame": "taken-for"}) for b in ("own102", "own104")],
     12: [(f"t12-selection-{b}", b, f"{CAND}/selection/selection.md", {}) for b in CVS]
         + [(f"ctl-{b}-work", b, "work", {}) for b in ("own102", "own104")],
     11: [(f"t11-conheight-{b}", b, "must-not-conclude", {"must-not-conclude": HEIGHT_FACT}) for b in ESSAYS]
@@ -479,6 +481,15 @@ def judge(args):
         sets_n = [(text_key(b), candidate(f"t10-conall-{b}")) for b in CVS]
         second("conclusions-all: level's, frame's and learning-path's questions as sentences of the fact, against the modules apart",
                ["must-not-conclude"], sets_c, sets_n, "candidates/conclusions-all/must-not-conclude.md")
+    if want in (None, 13):
+        print("## Test 13")
+        AUTHOR = ["must-not-conclude", "frame", "learning-path", "work", "level"]
+        frame = lambda b: candidate("t3-frame-own101" if b == "own101" else f"t13-frame-{b}")
+        sets_c = [(text_key(b), [{**a, **f, **l, **w, **v} for a, f, l, w, v in zip(control(b, "must-not-conclude", 4), frame(b), control(b, "learning-path", 4),
+                                                                                  control(b, "work", 4), control(b, "level", 4))]) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t13-author-{b}")) for b in CVS]
+        second("author: must-not-conclude, frame, learning-path, work and level as one question, against each alone", AUTHOR, sets_c, sets_n,
+               "candidates/author/author.md")
     if want in (None, 12):
         print("## Test 12")
         sets_c = [(text_key(b), [{**w, **l} for w, l in zip(control(b, "work", 4), control(b, "learning-path", 4))]) for b in CVS]
