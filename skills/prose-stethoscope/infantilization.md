@@ -1,5 +1,7 @@
 ---
 columns: infantilization
+can-start: untried
+can-start-why: Not tried in a session of several modules, first or later.
 ---
 {reader}
 

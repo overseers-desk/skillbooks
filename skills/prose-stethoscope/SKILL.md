@@ -78,6 +78,8 @@ A draft that draws no flag has not been cleared of these.
 
 `labs/prose-stethoscope/2026-11-reader-stumble-scores/` in the skillbooks repository holds the test texts, every criterion wording tried, the runs, and the matrix of each reader against what each text should and should not raise.
 
+A module's `can-start` line says whether it can be the first module asked of one reader who then answers the others in turn, an arrangement that lab's neighbour, `labs/prose-stethoscope/2026-11-single-pass-versus-multipass/`, tried and the script does not offer. The reply that opens such a session sets how freely the reader reports for the rest of it.
+
 Most modules above the sentence were tested on one author's CV and essay chapters, against his objections and what he kept on purpose. His CV and one whole chapter are private, so the lab gives their results as counts. Four other people's CVs were run to check that the modules do not score a CV for being one. His record holds no objection about framing, so `frame` was tested on three short texts written for the lab, a speaker's bio, a founder's pitch and a consultant's page, and then run on one CV.
 
 `infantilization` was tested with the reader named as an agent that will carry out the text. The texts were a procedure written for the lab, with seven lines in the forms that same author's rules for writing procedures for agents name, and its twin with those lines rewritten; and an excerpt of one of his own procedures for agents, before and after he struck its labels of urgency. The excerpt holds private details, so the lab gives its results as counts.

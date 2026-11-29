@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Print a prompt and format as the skill ships them: one module file, its columns in the front matter
-and the caller's slots left open. usage: module.py <prompt> <format>"""
+and the caller's slots left open. The skill's own files add a can-start line, which is not this lab's to print.
+usage: module.py <prompt> <format>"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run import ROOT, load

@@ -1,5 +1,7 @@
 ---
 columns: level
+can-start: untried
+can-start-why: Not tried first. Its reply is short, and both short replies tried as openings, height's and a module of a caller's own, lowered every module asked after them.
 ---
 {reader}
 
