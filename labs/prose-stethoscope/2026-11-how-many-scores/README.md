@@ -337,6 +337,117 @@ Each test runs with the skill's current reader, a subagent launched as the skill
 4. **The two scores at half.** Six more runs of flow as shipped on 001 and on 004, whose 004:14 is a question the text answers on purpose two paragraphs later, and six of work on CV 101. Each score stays if its flag (001:19,20; 101:25) is met in more than half of all its runs, now 3 of 6 each, and forgotten-beat does not break 004:14. A score that fails goes.
 5. **The trimmed calls.** Flow asking only forgotten-beat, unanchored-reference and missing-link, and faults asking only total, defensive and glib, against the shipped nine and five. The texts are 001, 004, 013 to 017, 019, 021 to 026 (glib's quiets) and 101, 102 and 104. The trimmed calls ship if each kept score meets every flag it meets under the shipped call and breaks no quiet it does not break now. A score asked in one call moves with what else that call asks: a rewording of glib moved the totals. If a kept score loses a flag, the dropped questions stay in the call, unreported.
 
+## Tests with new reader calls
+
+Written on 29 November 2026 before any of their calls, and committed before the first.
+
+### How they run
+
+- **Readers.** Every call is a separate reader in a sealed room, made by the single-pass lab's `arrange.py --mode clean` under the owner's test account, a new room per call.
+- **Controls.** Every candidate is set against a sealed control made the same way. That is the single-pass lab's `private/runs-clean` where it covers the text and module, and new sealed runs where it does not.
+- **Prompts.** A candidate's prompt is the skill's `template()` filled with three things: its module file, the text block of the control's material, and the text's front matter. So it differs from its control's prompt only in the module file. `scripts/candidates.py build` checks that the shipped files, filled the same way, give each of the 45 control prompts byte for byte, and they do.
+- **Budget.** Calls go to `private/calls/runs`, whose ledger caps them at $15. The plan below is 144 calls, under the cap of 150, which leaves six for reruns. The tests run in the order 5, 6, 3, 1, 2, 4, so that a shortfall cuts from the end.
+- **Reruns.** A reply without END, or a call the runner reports NOT CLEAN, is run once more. A comma where the TAB belongs is read as `arrange.parse` reads it.
+
+Judging follows the rule of `tally.py` as `expectations.py` applies it:
+
+- A score meets a flag when it scores 4 or more at one of the flag's sentences in more than half its runs: 2 of 3, or 2 of 2 on the CVs, whose controls have two runs.
+- It breaks a quiet by the same rule, counting the quiet's neighbouring sentences.
+- Every score is judged at every expectation of its text, whichever score the expectation was written for. A quiet over a whole text is judged only for the scores it names.
+- Texts 013 to 016 carry both roots' expectations. Strengths are as defined under Records.
+
+### The tests
+
+**Test 5: the cut calls.**
+
+- *Arrangements.* Flow as shipped (nine scores) is set against two cuts:
+  - `candidates/flow-three/flow.md`: forgotten-beat, unanchored-reference and missing-link;
+  - `candidates/flow-five/flow.md`: those three, with contradiction and long-dependency. Contradiction keeps its instruction on real or apparent.
+
+  The second cut was added at the request of the session that owns the runner, before any call. It argues from named cases that contradiction and long-dependency hear what nothing else does. Faults as shipped (five scores) is set against `candidates/faults-three/faults.md`: total, defensive and glib.
+- *Texts and runs.*
+  - Flow: 001, 004, 015 and 016 with three runs; 101, 102 and 104 with two, as their controls.
+  - Faults: 001, 004, 013 to 017, 019 and 021 to 026 with three runs; 101, 102 and 104 with two.
+
+  Every control is on record. 84 calls.
+- *What decides it.* A cut stands if none of its scores loses a flag it has today. That is, every expected flag that a kept score meets under the shipped call, whatever score the flag was written for, the same score meets under the cut. Flow-five is judged the same way for its five scores.
+- *Reported with it:*
+  - the analysis's second condition, that no kept score breaks a quiet it does not break under the shipped call. Where it disagrees with the rule above, I say so;
+  - what the cut columns raise under the control: their flags a run, the expected flags they meet and the quiets they break;
+  - for each flag lost, how many control runs and how many candidate runs met it. A flag the control meets in 2 of 3 runs can be lost to noise alone, and test 4's three new runs of the shipped flow on 001, set against its control, measure that noise on one text.
+
+**Test 6: level and must-not-conclude as one module.**
+
+- *Arrangements.* Level and must-not-conclude as shipped, each in its own call, against `candidates/impression/impression.md`: one call that asks both, each criterion word for word.
+- *Texts and runs.* 101, 102 and 104, two runs each, against the two sealed control runs of each module on record. 6 calls.
+- *What decides it.* The merged module stands if both of these hold:
+  - every flag of strength `owner` or `accepted` that level or must-not-conclude meets apart, the same score meets in the merged module;
+  - it breaks no line the author kept. These are the quiets at named sentences on the three CVs: 101:28, 30, 33–34 and 45–46; 102:3, 9–10, 33 and 40–42; 104:27.
+- *Known before the calls.*
+  - Apart, level meets three such flags on 101 and must-not-conclude three, one of them shared (101:24).
+  - Level apart already breaks 104:27, a line the author shaped himself, in both its runs. So under the rule as written, the merged module passes only if it does better there than level does alone.
+- *Reported beside it.* The comparative reading: it breaks no kept line that the two apart leave unbroken. The whole-text predictions on 104 are reported and do not decide.
+
+**Test 3: frame folded into must-not-conclude.**
+
+- *Arrangements.* Frame and must-not-conclude as shipped, each in its own call, against `candidates/must-not-conclude-frame/must-not-conclude.md`. That is must-not-conclude with frame's sentence in its criterion and frame's fact as a second fact.
+- *Texts and runs.*
+  - 027, 028 and 029, three runs of each arrangement. These texts carry a frame fact and no must-not-conclude fact, so there the first arrangement is frame alone, and the candidate runs with its must-not-conclude fact empty, as `--fact must-not-conclude=""` would send it.
+  - 101, 102 and 104, two runs. No frame fact for that post is on record: no frame call in the corpus has their reader line. So frame's fact is filled with the text's `taken-for` sentence, which has the frame facts' own form ("The author is to be taken for …"), in both the frame control and the candidate. Frame runs new there; must-not-conclude's control is on record.
+  - The analysis's corpus CVs cv1 to cv6 are left out. The 36 calls they need do not fit under the cap beside the other tests.
+
+  30 calls.
+- *What decides it.* Frame folds in if every expected flag that frame or must-not-conclude meets apart, the candidate meets too.
+- *Reported with it.* The analysis's further conditions:
+  - the candidate flags, in most of its runs, at least 80% of the sentences that either score flags in most runs apart, here over 027 to 029 and 101 to 104;
+  - it breaks no kept line of 101 or 102.
+
+**Test 1: restate.**
+
+- *Arrangements.* Restate alone, the job-application method's file as it stands. Flow as shipped, on record with three runs, is the control for unanchored-reference.
+- *Texts and runs.* 016, 001 and 015, three runs each. 9 calls.
+- *What decides it.*
+  - Restate earns a place if it meets 016:2,3, which is of strength `owner` and written for unanchored-reference, and which no score meets today; and if it breaks no quiet of 015 or 016.
+  - If it also meets 001:14,15, the flag that holds sentence 15, which unanchored-reference meets today, it may replace unanchored-reference.
+  - If it meets neither, it stays out.
+
+**Test 2: grain.**
+
+- *Arrangement.* Grain alone, the method's file as it stands. There is no control, since nothing shipped asks what grain asks.
+- *Texts and runs.* 013 and 014, three runs each. 6 calls.
+- *What decides it.* Grain earns a place if it meets 013:1–13 at a chance below one half, and breaks neither quiet on 014's opening (014:1–14, written for work and for explained-to).
+  - 013:1–13 is of strength `owner` and was written for work; the same sentences also carry a flag of strength `author` written for explained-to.
+  - The analysis also named the whole chapter, for its kept stories. That text is left out, as the request for these tests sets the texts at 013 and 014.
+
+**Test 4: the two scores at half.**
+
+- *Arrangements.* Flow as shipped on 001 and 004, and work as shipped on 101, three new sealed runs each. 9 calls.
+- *What decides it.*
+  - Forgotten-beat stays if it meets 001:19,20 in more than half of all its runs, those on record with the new ones, and does not break 004:14 over those runs. The count is now 3 of 6 (primed cells 1 of 3, sealed 2 of 3), so it needs at least 2 of the 3 new.
+  - Work stays if it meets 101:25 in more than half of all its runs. The count is now 3 of 6 (cells 2 of 2, sealed 0 of 2, the skill's own reader 1 of 2), so it needs at least 2 of the 3 new.
+- *Reported beside it.* The sealed runs alone.
+
+### The candidate files
+
+Each is in the form of the skill's shipped modules and keeps each kept score's present column name. Each criterion it keeps is the shipped one word for word. What changed from the shipped file:
+
+- **`flow-three/flow.md`.**
+  - "nine" became "three" in the lead and in the output line.
+  - Criteria 4 to 9 are gone.
+  - "except as the special instruction below requires" and the special instruction are gone, since both concern contradiction.
+- **`flow-five/flow.md`.**
+  - Contradiction and long-dependency are renumbered 4 and 5.
+  - "nine" became "five".
+  - The special instruction's "(6)" became "(4)".
+- **`faults-three/faults.md`.** Criteria 4 and 5 are gone, and "five" became "three".
+- **`must-not-conclude-frame/must-not-conclude.md`.** The one criterion change, which test 3 requires. After the `{must-not-conclude}` fact, the criterion adds `{frame}` and "Nor should the reader take the author for someone other than that, in another line of work or at another stage of it.", which are frame's fact and its question's words.
+- **`impression/impression.md`.**
+  - Level's and must-not-conclude's criteria, word for word, as items 1 and 2.
+  - The lead, the row rule and the order of the reason's words take the form of the shipped modules of several scores ("the two offences below", "where any offence scores 2 or more", "the two scores comma-separated").
+  - Must-not-conclude's rule on the reason now reads "Where must not conclude (2) scores 4 or more".
+
+Each file's `can-start` line is `untried`.
+
 ## What was wrong in the records
 
 - `overlap.py` counts as a CV check every unit that holds the ten modules twice, 657, whether or not each call completed; the request for this lab called them complete. 14 of the 657 hold a failed call (8) or were read wholly by Sonnet (6). The flag index above is unchanged at two decimals once they are dropped.
@@ -367,6 +478,9 @@ python3 -I scripts/dimensions.py [--boot N] [--perm N] [--centred | --kinds | --
 python3 -I scripts/scores.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private [--keep <score>,...]
 python3 -I scripts/expectations.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private [--near] [--primed-only | --only clean|agent] [--labels]
 python3 -I scripts/essays.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private
+python3 -I scripts/candidates.py build|judge --root cv=<CV root> --root essay=<essay root> [--test N]
 ```
+
+`candidates.py build` writes the material files of the tests with new reader calls into `private/calls/materials`, for `arrange.py --mode clean --out private/calls/runs`; `judge` prints their results.
 
 `dimensions.py` reads the corpus archive in place and prints part 1. `scores.py` prints part 3, the briefs and the rates by kind of text, and with `--keep` the share of flags a set raises. The twelve above are `forgotten-beat,unanchored-reference,missing-link,total,defensive,glib,height,level,must-not-conclude,learning-path,work,infantilization`. `expectations.py` prints part 2: coverage, every expectation with the scores that fire there and their chance, each score's record, and the smallest covers. `--labels` adds the expectations' labels, which quote private texts; use it only into `private/`. `essays.py` prints the essay and brief pairs. `common.py` reads the archive and keeps scores only. A CV root and an essay root are the private folders the reader-stumble-scores lab reads through `--root`; their location is not part of this record. Without them, `expectations.py` and `scores.py` run on the public texts alone.
