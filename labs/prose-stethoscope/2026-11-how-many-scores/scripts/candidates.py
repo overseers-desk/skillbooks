@@ -35,6 +35,8 @@ FRAME_TEXTS = ["027", "028", "029"]
 BRIEFS = ["faults030", "faults031"]
 HEIGHT_FACT = ("The reader should not come away concluding that the author stands below their own subject: that as they write they are "
                "still finding it out, guessing at it, or taking it from others, where the reader expects them to know it for themselves.")
+OTHER = {"cv103": ("cv", "103"), "chap021": ("essay", "021"), "chap022": ("essay", "022"), "chap023": ("essay", "023")}  # texts with no sealed runs on record
+FOOT = ["cv103", "chap021", "chap022", "chap023"]
 FLOW7 = ["forgotten-beat", "unanchored-reference", "missing-link", "repetition", "contradiction", "register-shift", "long-dependency"]
 FAULTSX = ["total", "defensive", "glib", "explained-to"]
 MNCF = f"{CAND}/must-not-conclude-frame/must-not-conclude.md"
@@ -60,6 +62,9 @@ SPEC = {
     9: [(f"t9-conlevel-{b}", b, f"{CAND}/conclusions-level/must-not-conclude.md", {}) for b in CVS],
     10: [(f"t10-conall-{b}", b, f"{CAND}/conclusions-all/must-not-conclude.md", {}) for b in CVS]
         + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
+    16: [(f"t16-chosen-{b}", b, f"{CAND}/chosen/chosen.md", {}) for b in CVS],
+    17: [(f"t17-footing-{b}", b, f"{CAND}/footing/footing.md", {}) for b in FOOT]
+        + [(f"ctl-{b}-{m}", b, m, {}) for b in FOOT for m in ("height", "learning-path")],
     14: [(f"t14-standing-{b}", b, f"{CAND}/standing/standing.md", {}) for b in CVS],
     15: [(f"t15-footing-{b}", b, f"{CAND}/footing/footing.md", {}) for b in ESSAYS + CVS]
         + [(f"ctl-{b}-height", b, "height", {}) for b in CVS],
@@ -96,14 +101,15 @@ def base(b, rootd):
         tid, label = m["source"].split()[-1], "cv" if b.startswith("own") else "lab"
         text = arrange.parts(next(iter(m["modules"].values()))["prompt"])["text"]
         return m, text, m["where"], tid, label
-    run.DATA = rootd["lab"]
-    text = "\n\n".join(f"[P{n}] {x}" for n, x in enumerate(run.paragraphs(b), 1))
+    label, tid = OTHER.get(b, ("lab", b))
+    run.DATA = rootd[label]
+    text = "\n\n".join(f"[P{n}] {x}" for n, x in enumerate(run.paragraphs(tid), 1))
     where, k = {}, 0
-    for pi, x in enumerate(run.paragraphs(b), 1):
+    for pi, x in enumerate(run.paragraphs(tid), 1):
         for si, _ in enumerate(run.SPLIT.split(x), 1):
             k += 1
             where[f"{pi}.{si}"] = k
-    return None, text, where, b, "lab"
+    return None, text, where, tid, label
 
 
 def build(args):
@@ -121,7 +127,7 @@ def build(args):
             for k, v in extra.items():
                 facts[k] = facts[v] if v in facts else v
             name, cols, prompt = fill(module, facts, text)
-            if mid.startswith("ctl-"):
+            if mid.startswith("ctl-") and m:  # a base with no control material has no prompt on record to match
                 assert prompt == m["modules"][name]["prompt"], f"{mid}: not the control's prompt"
             json.dump({"source": f"lab text {tid}", "root": label, "test": test, "base": b, "module_file": os.path.relpath(module, LAB) if module.startswith(LAB) else module,
                        "modules": {name: {"columns": cols, "prompt": prompt}}, "where": where},
@@ -161,7 +167,7 @@ def load(args):
 
 def text_key(b):
     m = CMATS.get(b)
-    return KEYS[("cv" if b.startswith("own") else "lab", m["source"].split()[-1])] if m else KEYS[("lab", b)]
+    return KEYS[("cv" if b.startswith("own") else "lab", m["source"].split()[-1])] if m else KEYS[OTHER.get(b, ("lab", b))]
 
 
 def candidate(mid, upto=None):
@@ -484,6 +490,19 @@ def judge(args):
         sets_n = [(text_key(b), candidate(f"t10-conall-{b}")) for b in CVS]
         second("conclusions-all: level's, frame's and learning-path's questions as sentences of the fact, against the modules apart",
                ["must-not-conclude"], sets_c, sets_n, "candidates/conclusions-all/must-not-conclude.md")
+    if want in (None, 16):
+        print("## Test 16")
+        sets_c = [(text_key(b), [{**l, **w} for l, w in zip(control(b, "level", 4), control(b, "work", 4))]) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t16-chosen-{b}")) for b in CVS]
+        second("chosen: level and work as two findings of one question on what the author chose to tell, against each alone", ["level", "work"],
+               sets_c, sets_n, "candidates/chosen/chosen.md")
+    if want in (None, 17):
+        print("## Test 17")
+        sets_c = [(text_key(b), [{**h, **p} for h, p in zip(control(b, "height", 4), control(b, "learning-path", 4))]) for b in FOOT]
+        sets_n = [(text_key(b), candidate(f"t17-footing-{b}")) for b in FOOT]
+        second("footing on the owner's two spoken CV examples and the whole chapter: height and learning-path as findings of one question, against each alone",
+               ["height", "learning-path"], sets_c, sets_n, "candidates/footing/footing.md")
+        print("\nLowered-standing in the same replies: flags a run by text " + "; ".join(f"{k} {per_run(a, 'lowered-standing'):.2f}" for k, a in sets_n))
     if want in (None, 14):
         print("## Test 14")
         frame = lambda b: candidate("t3-frame-own101" if b == "own101" else f"t13-frame-{b}")
