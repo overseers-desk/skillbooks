@@ -14,7 +14,7 @@ From the corpus beside this folder, which holds every module call the skill and 
 
 - **Cost.** A listen to a CV, ten modules run twice in twenty calls, wrote a median 338,000 tokens of input and 36,700 of output. The workstation those calls ran on has a plugin of its owner's installed, private to him, which at the start of every session adds a document of working rules for agents. This page calls it the plugin's start-up text. It is about 15,600 tokens, and it reaches every call whatever flags the script passes. Over twenty calls that text is nine tenths of the input. About 86% of output is the reader's thinking, the rest its table.
 - **Noise.** Over 744 CV listens, where one run of a module flags a sentence, the other run of the same module flags it in 60% (work) to 77% (must-not-conclude) of cases. An arrangement is judged against that, not against full agreement.
-- **Overlap.** Of 18,157 sentences some module flagged, 41% were flagged by two or more modules.
+- **Overlap.** Of 18,157 sentences some module flagged, 41% were flagged by two or more modules. Taken pair by pair over the 657 listens in which all ten modules ran twice, and as a share of the flags of whichever module of the pair has fewer: flow and restate flag the same sentence in 71%, learning-path and restate in 48%, frame and must-not-conclude in 46%, level and must-not-conclude in 32%, level and frame in 30%, height and level in 7%. `scripts/overlap.py` prints every pair.
 
 From a study of the skill's readers on twelve procedures written for agents, 575 calls made on 29 November 2026 by another session for the skill's owner. Its record is kept outside every repository, because most of its texts are private. The figures are as its author reports them and were not measured again here:
 
@@ -237,6 +237,7 @@ scripts/material.py lab <lab-dir> <texts-root> <text-id> <out.json> <module>=<pr
 scripts/arrange.py [--cap USD] [--mode clean|primed] [--runs N] [--jobs N] <material.json>:<arrangement> ...
 scripts/compare.py <runs-dir> <materials-dir> [--separate <archive>] [--cells <root> ...] [--mode clean|primed]
 scripts/shift.py <runs-dir> <materials-dir> <archive> [--cells <root> ...]
+scripts/overlap.py <archive>
 scripts/readers.py <clean-runs-dir> <materials-dir> --cells <root> ... [--lines]
 ```
 
