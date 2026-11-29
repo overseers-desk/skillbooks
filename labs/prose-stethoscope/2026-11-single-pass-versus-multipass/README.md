@@ -28,7 +28,7 @@ From a study of the skill's readers on twelve procedures written for agents, 575
 - **separate**: each module in a call of its own, its prompt sent as the skill's script sends it.
 - **three**: three calls. Flow and faults each in a call of its own as in separate, and every other module together in the third.
 - **one**: every module in one call.
-- **rounds**: one reader in one session. It gets the first module's prompt as the skill sends it, then each later module's question alone, a round each, with the text and its own earlier replies still before it. A round returns that module's rows and no other. Setting the modules' scores side by side in one table, and joining their reasons, stays with the caller, as it does for separate calls.
+- **multi-turn**: one reader in one session. It gets the first module's prompt as the skill sends it, then each later module's question alone, a turn each, with the text and its own earlier replies still before it. A turn returns that module's rows and no other. Setting the modules' scores side by side in one table, and joining their reasons, stays with the caller, as it does for separate calls.
 
 A shared call opens with the reader line, the sentence telling the reader who reads the text, and gives the text once. Then come each module's criteria word for word under the heading `Group <module>:`, numbered as in the module. It asks for one row per sentence where any score is 2 or more, holding one field of comma-separated scores for each group and a reason led by each group's name. A rule a module's own prompt adds to its reason is kept and named for its group. `scripts/arrange.py --show <material>:<arrangement>` prints the prompts and calls nothing.
 
@@ -56,34 +56,34 @@ The CVs and every run on them are private and sit in `private/`, which git ignor
 - Against sharing a call would count: a flag of strength `owner` or `accepted` that separate calls meet and the shared call loses; agreement with separate runs clearly below their agreement with each other; and a module moving. A module moves when its sum of scores over a CV falls or rises, in at least five of the six CVs, by more than the difference between its two separate runs' sums.
 - One wording of the shared prompt, fixed in `scripts/arrange.py` before any call. A second wording is a new arrangement, not a repair of this one.
 
-### Rounds
+### Multi-turn
 
-Rounds were fixed before any call of their own, after the other three arrangements had been run.
+Multi-turn was fixed before any call of its own, after the other three arrangements had been run.
 
-- They run on the nine CVs and the four essays, twice each, with readers launched as the skill launches them, under the same measures and the same three things that count against.
+- It runs on the nine CVs and the four essays, twice each, with readers launched as the skill launches them, under the same measures and the same three things that count against.
 - The modules are asked in this order, less any a text does not carry: flow, faults, height, level, frame, learning-path, work, must-not-conclude, restate, grain.
-- A sealed room is clean for its first session only, so rounds are not run with sealed readers.
+- A sealed room is clean for its first session only, so multi-turn is not run with sealed readers.
 - Each module sits at one place in the order, so what its place does to it is not separated from the module. A second order, the same modules last to first, is run on the six corpus CVs, twice each, to separate them. It was fixed after the first order's results and before any call of its own. A module that moves in the first order and not in the second owes the move to its place.
 
-### Rounds with the skill's own reader
+### The chain with the skill's own reader
 
-The skill's readers are now subagents, which receive none of the plugin's start-up text, and its script offers rounds as `--rounds`: one reader is launched for a run and works through a chain of files, each naming the next once its reply is written. A question that reaches a reader as a file it opens, inside one working turn, is not the resumed session of the rounds above, so it is tested again.
+The skill's readers are now subagents, which receive none of the plugin's start-up text, and its script once ran the chain through a flag it has since dropped; its default is multi-turn, with `--parallel` for a reader a module. The chain launches one reader for a run, which works through a chain of files, each naming the next once its reply is written. A question that reaches a reader as a file it opens, inside one working pass, is not the resumed session of the multi-turn above, so it is tested again.
 
 - **Pilot, already seen when this was written.** On cv1, two chain readers and ten separate readers. Neither chain reader opened a file before writing the reply before it, and a chain cost about half of ten separate readers.
-- **Texts.** cv1, cv2 and cv3 with their ten modules, and own101 with its seven. Two runs of separate readers and two of rounds on each, the modules in the first order above. cv1's two chains and one of its separate runs are the pilot's.
+- **Texts.** cv1, cv2 and cv3 with their ten modules, and own101 with its seven. Two runs of separate readers and two of the chain on each, the modules in the first order above. cv1's two chains and one of its separate runs are the pilot's.
 - **Control.** Fresh separate readers of the same agent type. The separate runs on record carried the start-up text and do not serve.
 - **Measures.** Flags a run by module; what becomes of a flag both separate runs agree on; on own101, flags met and quiets broken by the rule of the lab's `tally.py`; tokens and time of a run.
-- **Against rounds.** A module moving down by the rule above, counted over the three CVs; an `owner` or `accepted` flag that separate readers meet and rounds lose; a reader that opens a file before its reply is written; a chain that costs no less than its separate readers.
+- **Against the chain.** A module moving down by the rule above, counted over the three CVs; an `owner` or `accepted` flag that separate readers meet and the chain loses; a reader that opens a file before its reply is written; a chain that costs no less than its separate readers.
 
 ## Results with readers launched as the skill launches them
 
-The shared calls and the rounds were made on 29 November 2026: 44 shared calls at $11.55 and 186 rounds in 26 sessions at $12.89, as the CLI reports cost. Every reply was complete. The separate arrangement is the runs already on record: for the six corpus CVs their listens of 28 November, and for the lab texts the cells on record, compared on the modules those cells hold. `scripts/compare.py` and `scripts/shift.py` print every figure below.
+The shared calls and the multi-turn sessions were made on 29 November 2026: 44 shared calls at $11.55 and 186 turns in 26 sessions at $12.89, as the CLI reports cost. Every reply was complete. The separate arrangement is the runs already on record: for the six corpus CVs their listens of 28 November, and for the lab texts the cells on record, compared on the modules those cells hold. `scripts/compare.py` and `scripts/shift.py` print every figure below.
 
-### One reply for several modules reports less; rounds do not
+### One reply for several modules reports less; multi-turn does not
 
 Flags a run, the mean number of flags in one run of the arrangement on one CV, over the six corpus CVs. A sentence flagged on two offences counts twice.
 
-| Module | separate | three | one | rounds |
+| Module | separate | three | one | multi-turn |
 |---|---|---|---|---|
 | flow | 14.2 | as separate | 9.1 | 12.1 |
 | faults | 3.0 | as separate | 1.4 | 4.5 |
@@ -99,13 +99,13 @@ Flags a run, the mean number of flags in one run of the arrangement on one CV, o
 By the rule set beforehand for a module moving:
 
 - Under three, height, level, frame, learning-path and restate fell. Under one, those five and flow did.
-- Under rounds no module fell. Learning-path rose, in six CVs of six. Faults rose in four, short of the rule's five.
+- Under multi-turn no module fell. Learning-path rose, in six CVs of six. Faults rose in four, short of the rule's five.
 
-### The order of the rounds
+### The order of the turns
 
-The second order, the same modules last to first, ran on the six corpus CVs on 29 November 2026: 120 rounds in 12 sessions, every reply complete, at $5.43. Flags a run:
+The second order, the same modules last to first, ran on the six corpus CVs on 29 November 2026: 120 turns in 12 sessions, every reply complete, at $5.43. Flags a run:
 
-| Module | separate | rounds, flow first | rounds, grain first |
+| Module | separate | multi-turn, flow first | multi-turn, grain first |
 |---|---|---|---|
 | flow | 14.2 | 12.1, asked first | 5.9, asked last |
 | faults | 3.0 | 4.5, second | 2.2, ninth |
@@ -122,7 +122,7 @@ The second order, the same modules last to first, ran on the six corpus CVs on 2
 - Faults and learning-path do not rise in the second order, so their rise in the first is owed to what was asked before them.
 - The second order lowers other modules. By the rule for a module moving, flow, height and restate fell, in six, five and five CVs of six; level and frame fell in three and four. Flow, asked last, kept 53 of the 122 flags both separate runs agree on, where it kept 100 asked first.
 - Place alone does not explain it. In the first order restate and grain are asked ninth and tenth and do not fall; in the second, restate is asked second and falls. What the two orders differ in is the reply that opens the session: flow's, the longest table of the ten, or grain's, among the shortest. A reader in a session seems to keep to the measure of its own earlier replies. That is a reading of these figures and was not tested by itself.
-- Read sentence by sentence, the flags the first order adds to faults and learning-path are remarks the separate reader also makes, at 3 where the round gives 4. The flow flags the second order loses are mostly the body of a CV repeating its summary, and with them a few plain ambiguities, such as "the company" where two companies have been named.
+- Read sentence by sentence, the flags the first order adds to faults and learning-path are remarks the separate reader also makes, at 3 where the turn gives 4. The flow flags the second order loses are mostly the body of a CV repeating its summary, and with them a few plain ambiguities, such as "the company" where two companies have been named.
 - A run in the second order cost $0.45, less than the first order's $0.61, since the longest reply comes last and is never read back.
 
 ### Four further orders
@@ -134,7 +134,7 @@ Fixed before any call of their own, to tell apart three readings of the two orde
 - **grain, flow, then the rest.** Grain's reply is short. If flow holds here, flow suffers only when it comes late.
 - **height, level, frame, faults, flow, then the rest.** Flow fifth, to see how far it falls by the middle.
 
-The four ran on 29 November 2026: 480 rounds in 48 sessions, every reply complete, at $25.12. Flags a run, with the module's place in the order in brackets:
+The four ran on 29 November 2026: 480 turns in 48 sessions, every reply complete, at $25.12. Flags a run, with the module's place in the order in brackets:
 
 | Module | separate | flow first | flow, then nine reversed | restate, flow | grain, flow | flow fifth | last to first |
 |---|---|---|---|---|---|---|---|
@@ -160,7 +160,7 @@ The four ran on 29 November 2026: 480 rounds in 48 sessions, every reply complet
 
 Counted over the six CVs and both runs of each arrangement, as 4 or more / 3 / 2 / nothing:
 
-| Module | three | one | rounds |
+| Module | three | one | multi-turn |
 |---|---|---|---|
 | flow | | 80 / 22 / 4 / 16 of 122 | 100 / 20 / 0 / 2 of 122 |
 | faults | | 8 / 13 / 2 / 1 of 24 | 20 / 4 / 0 / 0 of 24 |
@@ -175,14 +175,14 @@ Counted over the six CVs and both runs of each arrangement, as 4 or more / 3 / 2
 
 Under three and one, part of the loss is a lower score and part a sentence no longer heard. Counting their 3 as a flag does not restore the separate reader: so counted, a shared call has 18% to 67% of its flags in common with a separate run, where two separate runs have 56% to 100% in common.
 
-A module's scores over every sentence of a CV correlate 0.56 to 0.89 between two separate runs. Between a shared call and a separate run they correlate 0.46 to 0.80, and between a rounds run and a separate run 0.51 to 0.83. A rounds run has nearly as many flags in common with a separate run as two separate runs have with each other for flow, faults, frame, must-not-conclude and restate (62% to 82%, against 67% to 83%). For height, level, learning-path, work and grain, where a run holds one or two flags, it has fewer (36% to 57%, against 56% to 100%).
+A module's scores over every sentence of a CV correlate 0.56 to 0.89 between two separate runs. Between a shared call and a separate run they correlate 0.46 to 0.80, and between a multi-turn run and a separate run 0.51 to 0.83. A multi-turn run has nearly as many flags in common with a separate run as two separate runs have with each other for flow, faults, frame, must-not-conclude and restate (62% to 82%, against 67% to 83%). For height, level, learning-path, work and grain, where a run holds one or two flags, it has fewer (36% to 57%, against 56% to 100%).
 
 ### Against the author's record
 
-- **own101**, the first version. Separate calls met 4 of 8 `owner` flags, 3 of 7 `audit`, 2 of 6 `reading` and the 1 `accepted`. The three-call arrangement met 2, 0, 2 and 1; one call met 2, 0, 1 and 1; rounds met 5, 3, 2 and 1. Of four quiets, rounds broke 1 and the others none.
-- **own102.** For one module the record holds a single run made with the prompt as the lab's files now assemble it, so one separate run is compared: it met the 1 `accepted` flag and 2 of 5 `reading`. Each shared arrangement, over two runs, met 0 and 1. Rounds met 1 and 2.
-- **own104**, the final version. Every arrangement met 2 of 3 `reading` flags. Of 3 quiets, separate calls broke 3, rounds 2, and each shared arrangement 1.
-- **The essays**, against the recorded runs of flow on all four texts and of faults on two. One call met the same flags as separate calls: 2 of 6 on essay001, none set on essay004, 3 of 4 on essay015 and 1 of 1 on essay016. Rounds met one fewer on essay015 (2 of 4) and the same elsewhere. No quiet was broken. On essay015 and essay016, the two texts with recorded faults runs, faults' sum of scores was 170 and 178 under separate calls, 114 and 116 in one call, and 164 and 180 in rounds.
+- **own101**, the first version. Separate calls met 4 of 8 `owner` flags, 3 of 7 `audit`, 2 of 6 `reading` and the 1 `accepted`. The three-call arrangement met 2, 0, 2 and 1; one call met 2, 0, 1 and 1; multi-turn met 5, 3, 2 and 1. Of four quiets, multi-turn broke 1 and the others none.
+- **own102.** For one module the record holds a single run made with the prompt as the lab's files now assemble it, so one separate run is compared: it met the 1 `accepted` flag and 2 of 5 `reading`. Each shared arrangement, over two runs, met 0 and 1. Multi-turn met 1 and 2.
+- **own104**, the final version. Every arrangement met 2 of 3 `reading` flags. Of 3 quiets, separate calls broke 3, multi-turn 2, and each shared arrangement 1.
+- **The essays**, against the recorded runs of flow on all four texts and of faults on two. One call met the same flags as separate calls: 2 of 6 on essay001, none set on essay004, 3 of 4 on essay015 and 1 of 1 on essay016. Multi-turn met one fewer on essay015 (2 of 4) and the same elsewhere. No quiet was broken. On essay015 and essay016, the two texts with recorded faults runs, faults' sum of scores was 170 and 178 under separate calls, 114 and 116 in one call, and 164 and 180 in multi-turn.
 
 ### Cost of one run on a corpus CV
 
@@ -191,26 +191,26 @@ A module's scores over every sentence of a CV correlate 0.56 to 0.89 between two
 | separate | 10 | 168,200 | 7,300 | 20,100 | $1.75 |
 | three | 3 | 53,100 | 1,700 | 12,300 | $0.67 |
 | one | 1 | 18,100 | 2,200 | 8,700 | $0.32 |
-| rounds | 10 rounds | 34,900 | 255,000 | 14,100 | $0.61 |
+| multi-turn | 10 turns | 34,900 | 255,000 | 14,100 | $0.61 |
 
-A call made here is costed at its bill, and a call taken from the record at the rates fitted to those bills, $8.00 a million input tokens read new and $20.00 a million output tokens. Input read new includes what a call writes to the cache. Of the separate arrangement's input, about 156,000 tokens are the plugin's start-up text, received once by each of ten calls. A rounds session writes that text to the cache once and reads it back nine times.
+A call made here is costed at its bill, and a call taken from the record at the rates fitted to those bills, $8.00 a million input tokens read new and $20.00 a million output tokens. Input read new includes what a call writes to the cache. Of the separate arrangement's input, about 156,000 tokens are the plugin's start-up text, received once by each of ten calls. A multi-turn session writes that text to the cache once and reads it back nine times.
 
 ### The reply's form
 
-A round returns the module's rows as a separate call does, and nothing in a table is edited. Of the 2,469 rows of all rounds, 1 did not hold the number of scores asked for. In the shared calls every row held the number asked for, and in 4 of the 44 replies every row gave the one-score groups as a single comma-separated list, where a field each was asked for. Those rows are read in order and counted apart.
+A turn returns the module's rows as a separate call does, and nothing in a table is edited. Of the 2,469 rows of all turns, 1 did not hold the number of scores asked for. In the shared calls every row held the number asked for, and in 4 of the 44 replies every row gave the one-score groups as a single comma-separated list, where a field each was asked for. Those rows are read in order and counted apart.
 
 ### What this shows and what it leaves open
 
-- With flow asked first, rounds keep the separate reader at about a third of its cost. No module fell, flags the separate runs agree on were kept, and on the first CV version rounds met every objection of the author's that separate calls met and one more, and scored one of the four lines he kept.
-- The order of the rounds is part of the instrument. Asked last to first, the same ten modules raised 22 flags a run where separate calls raise 34, and flow lost more than half of its own. In the first order faults and learning-path score higher than alone.
+- With flow asked first, multi-turn keeps the separate reader at about a third of its cost. No module fell, flags the separate runs agree on were kept, and on the first CV version multi-turn met every objection of the author's that separate calls met and one more, and scored one of the four lines he kept.
+- The order of the turns is part of the instrument. Asked last to first, the same ten modules raised 22 flags a run where separate calls raise 34, and flow lost more than half of its own. In the first order faults and learning-path score higher than alone.
 - One reply for several modules is a quieter reader. For a CV checked under seven to ten modules, one call and three calls each lost five or six modules by the rule set before running. On the first CV version they met 2 of 8 `owner` flags where separate calls met 4, and no `audit` flag where separate calls met 3.
 - The quieter reader also broke fewer of the lines the author kept, 1 of 3 against 3 of 3 on the final version. Three quiets are too few to say which reader is nearer his judgment there.
 - For an essay under three modules, one call met every recorded objection separate calls met.
-- Every reader in this section received the plugin's start-up text. Rounds with sealed readers, a second wording of the shared prompt, and a second author's CVs are untried.
+- Every reader in this section received the plugin's start-up text. Multi-turn with sealed readers, a second wording of the shared prompt, and a second author's CVs are untried.
 
 ## Results with the skill's own reader
 
-Run on 29 November 2026: 82 readers for the chain and its separate control, the pilot's twelve among them, and two more readers that were sent each module as a message of its own. A subagent reports no bill, so cost here is tokens at $8.00 a million read new, $0.64 read from cache and $20.00 written. `scripts/files.py` writes the prompt files, `scripts/collect.py` gathers the replies and each reader's tokens, and `scripts/compare.py --mode agent` prints the figures.
+Run on 29 November 2026: 82 readers for the chain and its separate control, the pilot's twelve among them, and two more readers run multi-turn, each module sent to it as a message of its own. A subagent reports no bill, so cost here is tokens at $8.00 a million read new, $0.64 read from cache and $20.00 written. `scripts/files.py` writes the prompt files, `scripts/collect.py` gathers the replies and each reader's tokens, and `scripts/compare.py --mode agent` prints the figures.
 
 ### The chain does what it is told and costs about half
 
@@ -240,9 +240,9 @@ By the rule for a module moving, none fell in all three CVs; height and restate 
 
 ### On the author's record it loses his objections to level
 
-own101, two runs of each. The third column is the same reader with each module sent to it as a message of its own, the first holding the whole prompt and each later one the question alone.
+own101, two runs of each. The third column is the same reader run multi-turn, each module sent to it as a message of its own, the first holding the whole prompt and each later one the question alone.
 
-| | separate | chain | a message a module |
+| | separate | chain | multi-turn |
 |---|---|---|---|
 | `owner` flags met | 6 of 8 | 3 of 8 | 6 of 8 |
 | `audit` flags met | 2 of 7 | 0 of 7 | 1 of 7 |
@@ -254,11 +254,11 @@ own101, two runs of each. The third column is the same reader with each module s
 
 The three `owner` flags the chain loses are all level's.
 
-### A message a module, on the three CVs
+### Multi-turn, on the three CVs
 
-Fixed before its calls: against it would count a module falling in all three CVs by the rule above, or an `owner` flag lost on own101. Six readers, two on each of cv1, cv2 and cv3, each launched by a small calling agent that sent it the ten modules one message at a time, in the first order above. Flags a run:
+Fixed before its calls: against it would count a module falling in all three CVs by the rule above, or an `owner` flag lost on own101. Six readers, two on each of cv1, cv2 and cv3, each launched by a small calling agent that sent it the ten modules one turn at a time, in the first order above. Flags a run:
 
-| Module | separate | chain | a message a module |
+| Module | separate | chain | multi-turn |
 |---|---|---|---|
 | flow | 14.2 | 13.8 | 14.0 |
 | faults | 2.0 | 4.0 | 3.8 |
@@ -273,21 +273,36 @@ Fixed before its calls: against it would count a module falling in all three CVs
 | all ten | 34.9 | 30.7 | 36.1 |
 | readers' cost of a run | $1.11 | $0.61 | $1.00 |
 
-- No module fell in all three CVs. Height, frame and restate fell in one each. Faults and learning-path rose in two, as they do after flow in every form of rounds.
+- No module fell in all three CVs. Height, frame and restate fell in one each. Faults and learning-path rose in two, as they do after flow in every form of multi-turn.
 - A run's flags have as many in common with a separate run as two separate runs have with each other: flow 75% against 80%, frame 79% against 84%, must-not-conclude 91% against 88%, grain 70% against 62%.
 - Every reader answered each module in the turn that asked it. Two readers wrote a reply twice, within that same turn, to mend its form.
-- The readers cost 88%, 94% and 91% of their separate readers. A reader sent ten messages reads its own growing record back each time, 600,000 to 700,000 tokens from cache a run, which takes most of what it saves by starting once.
+- The readers cost 88%, 94% and 91% of their separate readers. A reader taken through ten turns reads its own growing record back each time, 600,000 to 700,000 tokens from cache a run, which takes most of what it saves by starting once.
 - Four readers first wrote an empty or placeholder file under a wrong name, and have no way to remove it.
 
 ### What this shows
 
 - The chain fails by what was fixed beforehand: separate readers meet three `owner` flags that it loses.
-- The loss belongs to the chain's single working turn and not to rounds. Sent each module as a message of its own, the same reader meets every `owner` flag separate readers meet.
-- A message a module hears what separate readers hear, on the three CVs and on the author's record, and it is hardly a saving. Its readers cost 84% to 94% of separate readers, and the session that sends the messages takes a turn for each.
-- So with this reader rounds can stand in for a reader a module, and save about a tenth. What rounds saved in the runs above was the plugin's start-up text, which this reader does not receive.
+- The loss belongs to the chain's single working pass and not to multi-turn. Run multi-turn, the same reader meets every `owner` flag separate readers meet.
+- Multi-turn hears what separate readers hear, on the three CVs and on the author's record, and it is hardly a saving. Its readers cost 84% to 94% of separate readers, and the calling session spends a step on each module.
+- So with this reader multi-turn can stand in for a reader a module, and save about a tenth. What multi-turn saved in the runs above was the plugin's start-up text, which this reader does not receive.
 - Two slips of form in about 160 replies: one row set with a comma where the TAB before the reason belongs, and one reply without END.
 - On this workstation a reader is not wholly out of the plugin's reach. When a reply it writes holds a name the plugin guards, a hook's warning lands in the reader's context; three chain readers reported one.
 - One author's CVs and two runs of each arrangement.
+
+### What the skill does, and why
+
+The skill's default is multi-turn, tested above. One reader answers a run's modules a turn each, a turn being one module's question and the reader's reply to it. For each run the script prints one line of file paths: the opening module's whole prompt, then each later module's question alone. The calling session launches a reader with the first path, and sends it each later path as a message of its own once the reply before is written. Each module's file says in a `can-start` line whether it can open a session. The module that opens is the first one named whose line says yes, which among the skill's modules only flow's does, and the rest follow in the order the caller names them. With `--parallel` each module gets a separate reader, which until this change was the skill's only arrangement. The same happens where one module is named, or none named can open. The script no longer has the flag that ran the chain.
+
+Why multi-turn is the default:
+
+- It passed both tests fixed beforehand for hearing what separate readers hear: no module fell in all three CVs, and on own101 it met the same 6 of 8 `owner` flags.
+- Its readers cost about a tenth less than separate readers. That is hardly a saving, as the list above says, and would not by itself be worth the change.
+- It starts one reader for a run where ten modules with separate readers start ten. This is the reason of the skill's owner. The sessions that call the skill for him often check several CVs at once, about six, and each check with separate readers starts ten or twenty readers together. He observed, with medium to high confidence and without measuring, that such bursts brought his workstation near to freezing for a minute or two, about once in fifteen minutes while several CVs were being written.
+- He also judged that a caller would expect to ask for parallel readers by a parameter, and to get multi-turn without one.
+
+The skill asks callers to name the modules in the order flow, faults, height, level, frame, then the others. Six orders were compared above with the earlier reader, which received the plugin's start-up text, and with this reader only this one was run. In the six, a session kept to the measure of the reply that opened it, so flow, whose reply is the longest, opens. Height and level faded when asked late, so they come early. Faults and learning-path score higher after flow than alone, with this reader as with the earlier one.
+
+Whether multi-turn takes longer on the clock than separate readers was not measured. It is serial, so a longer wait for each draft is to be expected.
 
 ## With and without the plugin's start-up text
 
@@ -317,7 +332,7 @@ Whether the start-up text makes the reader more useful, where useful means meeti
 - **Score by score**, flags a run over the texts, with the text and without: total 37.7 and 27.0, glib 52.7 and 43.3, defensive 7.8 and 6.5, flow's unanchored reference 23.7 and 14.0, its long dependency 7.0 and 4.3, its register-shift 0.0 and 2.2.
 - **The join the reader-stumble-scores lab was built on**, the forgotten beat at sentence 19 of its text 001, scores 3, 3 and 4 in three runs with the text and 3, 4 and 4 without. It sits on the cut-off under both. The deliberate deferral of text 004 scores 3 in every run of both.
 - **Steadiness.** Two runs of faults have 70% of their flags in common with the text and 66% without; two runs of flow, 66% and 71%.
-- **Cost.** A run of seven modules on one of the author's CVs, each in a sealed call of its own, cost $0.35. The same seven modules as rounds with the start-up text cost $0.47.
+- **Cost.** A run of seven modules on one of the author's CVs, each in a sealed call of its own, cost $0.35. The same seven modules as multi-turn with the start-up text cost $0.47.
 - **Limits.** The runs with the text were made over two weeks in which the text itself changed, and the runs without it on one day. The private texts have two runs of each reader. Every text is one author's.
 
 ## Running
@@ -329,7 +344,7 @@ scripts/arrange.py [--cap USD] [--mode clean|primed] [--runs N] [--jobs N] <mate
 scripts/compare.py <runs-dir> <materials-dir> [--separate <archive>] [--cells <root> ...] [--mode clean|primed]
 scripts/shift.py <runs-dir> <materials-dir> <archive> [--cells <root> ...]
 scripts/overlap.py <archive>
-scripts/files.py <material.json> <folder> <separate|rounds> [runs]
+scripts/files.py <material.json> <folder> <separate|chain> [runs]
 scripts/collect.py <agents-dir> <materials-dir> <out-dir> [<transcripts-dir>]
 scripts/readers.py <clean-runs-dir> <materials-dir> --cells <root> ... [--lines]
 ```

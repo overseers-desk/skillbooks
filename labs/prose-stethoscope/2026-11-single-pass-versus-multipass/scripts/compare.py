@@ -12,7 +12,7 @@ import arrange
 
 FLAG = 4
 APART = ("flow", "faults")  # the modules the three arrangement leaves in calls of their own
-ARRANGEMENTS = ("separate", "three", "one", "rounds", "rounds-reversed", *arrange.ORDERS, "messages")
+ARRANGEMENTS = ("separate", "three", "one", "chain", "multi-turn", "multi-turn-reversed", *arrange.ORDERS)
 
 
 def options(args):

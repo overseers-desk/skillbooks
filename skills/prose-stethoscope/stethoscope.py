@@ -3,10 +3,11 @@
 --prompts DIR writes a prompt file for each module and run and prints their paths; a reader writes its
 reply beside its prompt. --replies DIR prints one table from the replies, a row for each sentence a
 reader scored and a column for each module, holding its scores in the order its header names.
-With --rounds one reader answers a run's modules in turn, the first that can start a session opening:
---prompts then prints a line a run: the opening prompt's path, then each later question's, to send that reader one at a time.
+One reader answers a run's modules in turn, the first that can start a session opening: --prompts prints a line
+a run: the opening prompt's path, then each later question's, to send that reader one at a time. With --parallel,
+or when one module is named or none named can start a session, each module gets a reader of its own and a line is one path.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
-       [--module M ...] [--fact name="..." | name=@file ...] [--runs N] [--rounds]
+       [--module M ...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its columns, then the prompt, with {text} where the draft goes
 and a {slot} for each thing the caller supplies. --module takes the name of one beside this script or
 the path of one anywhere; without it the flow and faults modules run. --fact fills a module's slot with
@@ -71,7 +72,7 @@ def main():
     ap.add_argument("--module", action="append")
     ap.add_argument("--fact", action="append", default=[])
     ap.add_argument("--runs", type=int, default=1)
-    ap.add_argument("--rounds", action="store_true")
+    ap.add_argument("--parallel", action="store_true")
     where = ap.add_mutually_exclusive_group(required=True)
     where.add_argument("--prompts")
     where.add_argument("--replies")
@@ -102,8 +103,8 @@ def main():
             sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
         mods.append((name, cols, body.replace("{text}", text), starts))
     folder = a.prompts or a.replies
-    first = next((m for m in mods if m[3]), None) if a.rounds and len(mods) > 1 else None
-    if a.rounds and not first:
+    first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
+    if not a.parallel and not first:
         print("a reader for each module: " + ("one module is named" if len(mods) < 2 else "none named can start a session"), file=sys.stderr)
     mods.sort(key=lambda m: m is not first)  # the opening module to the front, the rest as named
     jobs, files, lines = [], [], []

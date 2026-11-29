@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Turn the reply files of readers the session launched into run files compare.py reads, under the mode "agent".
 usage: collect.py <agents-dir> <materials-dir> <out-dir> [<transcripts-dir>]
-agents-dir holds <material>/<separate|rounds>/<module>.<run>.reply, as files.py lays them out. With a
+agents-dir holds <material>/<separate|rounds|messages>/<module>.<run>.reply, as files.py lays them out.
+The folders keep the names they had when the readers ran, `rounds` for the chain and `messages` for multi-turn,
+because the readers' transcripts are matched to them by path and the prompt files quote those paths; FOLDER_ARRANGEMENT
+maps each to the arrangement name the run files carry. With a
 transcripts folder, each reader's tokens are read from its transcript, found by the prompt path it was
 launched with; a chain's tokens are kept on its opening module. Cost is an estimate at $8.00 a million input
 tokens read new, $0.64 read from cache and $20.00 written. The order in which a chain reader read and wrote
@@ -9,6 +12,7 @@ its files is printed, with any file opened before the reply before it was writte
 import glob, json, os, sys
 
 agents, mat_dir, out = sys.argv[1:4]
+FOLDER_ARRANGEMENT = {"rounds": "chain", "messages": "multi-turn"}
 RATE = (8e-6, 0.64e-6, 20e-6)
 use, order = {}, {}
 if len(sys.argv) > 4:
@@ -34,6 +38,7 @@ os.makedirs(out, exist_ok=True)
 n = 0
 for reply in sorted(glob.glob(f"{agents}/*/*/*.reply")):
     mid, arr = reply.split(os.sep)[-3:-1]
+    arr = FOLDER_ARRANGEMENT.get(arr, arr)
     module, run = os.path.basename(reply)[:-6].rsplit(".", 1)
     text = open(reply).read()
     head = os.path.abspath(reply[:-6] + ".prompt")

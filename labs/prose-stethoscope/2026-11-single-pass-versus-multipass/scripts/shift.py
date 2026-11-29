@@ -14,7 +14,7 @@ import arrange, compare
 import stethoscope  # for the rule that splits a paragraph into sentences
 
 
-SHARING = [a for a in compare.ARRANGEMENTS if a != "separate"]
+SHARING = [a for a in compare.ARRANGEMENTS if a not in ("separate", "chain")] + ["chain"]  # the chain has no run in private/runs; its column stays last, empty
 
 
 def corr(x, y):

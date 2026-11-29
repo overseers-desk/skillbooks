@@ -6,12 +6,12 @@ writes one). An arrangement says which modules share a call:
   separate  each module in a call of its own, its prompt sent unchanged
   three   the modules other than flow and faults in one call
   one       every module in one call
-  rounds    one reader, one session: the first module's prompt as the skill sends it, then each later
-            module's question alone, a round each, the reader keeping the text and its earlier replies
-  rounds-reversed  the same, the modules asked last to first
-  rounds-<order>   the same, in an order ORDERS names
+  multi-turn  one reader, one session: the first module's prompt as the skill sends it, then each later
+            module's question alone, a turn each, the reader keeping the text and its earlier replies
+  multi-turn-reversed  the same, the modules asked last to first
+  multi-turn-<order>   the same, in an order ORDERS names
 A shared call keeps each module's criteria word for word as a group, and asks for one field of scores per
-group. A round returns its own module's rows and no other; setting the columns side by side is the caller's work.
+group. A turn returns its own module's rows and no other; setting the columns side by side is the caller's work.
 --mode primed launches a reader as the skill does; clean launches it in a sealed room made as the
 undercover skill makes one, a new room for each call, since a room is clean for its first session only.
 A call whose output file exists is skipped. No call starts once the ledger passes the cap."""
@@ -26,11 +26,11 @@ SCALE = ("Score each sentence on the offences below. They come in groups, and ea
          "A score is roughly how many intended readers in ten would meet the problem at that sentence (0 = none, 9 = nearly all).")
 PLAIN_WHY = "in at most 15 words, what the reader meets at this sentence"
 BRIDGE = "A further question on the same text, scored by itself."
-ORDERS = {  # further orders of the rounds; a module a text does not carry is left out
-    "rounds-flow-reversed": "flow grain restate must-not-conclude work learning-path frame level height faults",
-    "rounds-restate-flow": "restate flow faults height level frame learning-path work must-not-conclude grain",
-    "rounds-grain-flow": "grain flow faults height level frame learning-path work must-not-conclude restate",
-    "rounds-flow-fifth": "height level frame faults flow learning-path work must-not-conclude restate grain",
+ORDERS = {  # further orders of the turns; a module a text does not carry is left out
+    "multi-turn-flow-reversed": "flow grain restate must-not-conclude work learning-path frame level height faults",
+    "multi-turn-restate-flow": "restate flow faults height level frame learning-path work must-not-conclude grain",
+    "multi-turn-grain-flow": "grain flow faults height level frame learning-path work must-not-conclude restate",
+    "multi-turn-flow-fifth": "height level frame faults flow learning-path work must-not-conclude restate grain",
 }
 lock = threading.Lock()
 
@@ -89,10 +89,10 @@ def calls(material, arrangement):
         return [("three", group, shared(material, group))]
     if arrangement == "one":
         return [("one", names, shared(material, names))]
-    if arrangement in ("rounds", "rounds-reversed") or arrangement in ORDERS:
+    if arrangement in ("multi-turn", "multi-turn-reversed") or arrangement in ORDERS:
         if arrangement in ORDERS:
             names = [n for n in ORDERS[arrangement].split() if n in names]
-        elif arrangement == "rounds-reversed":
+        elif arrangement == "multi-turn-reversed":
             names = names[::-1]
         turns = [(names[0], material["modules"][names[0]]["prompt"])]
         for n in names[1:]:
@@ -156,12 +156,12 @@ def spent(ledger):
 
 
 def session(job, mode, cap, out_dir):
-    """The rounds of one reader: each turn resumes the session the first one opened, and is kept as a call of its module."""
+    """The turns of one reader: each turn resumes the session the first one opened, and is kept as a call of its module."""
     mid, material, arrangement, label, names, turns, r = job
     path = lambda n: os.path.join(out_dir, f"{mid}__{arrangement}__{n}__{mode}__r{r}.json")
     ledger = os.path.join(out_dir, "ledger.tsv")
     if mode != "primed":
-        return "rounds runs with --mode primed: a sealed room is clean for its first session only"
+        return "multi-turn runs with --mode primed: a sealed room is clean for its first session only"
     if os.path.exists(path(names[-1])):
         return f"skip {mid} {arrangement} r{r}"
     with lock:
@@ -179,10 +179,10 @@ def session(job, mode, cap, out_dir):
             open(ledger, "a").write(f"{os.path.basename(path(n))}\t{res.get('cost') or 0}\n")
         ok = "END" in res["result"] and "API Error" not in res["result"]
         rows, whys, bad, regrouped = parse(res["result"], material, [n]) if ok else ({}, {}, 0, 0)
-        json.dump({"material": mid, "arrangement": arrangement, "call": n, "modules": [n], "round": k, "mode": mode, "run": r, "model": MODEL,
+        json.dump({"material": mid, "arrangement": arrangement, "call": n, "modules": [n], "turn": k, "mode": mode, "run": r, "model": MODEL,
                    "complete": ok, "prompt_sha": hashlib.sha256(prompt.encode()).hexdigest()[:12], "prompt_chars": len(prompt),
                    "rows": rows, "whys": whys, "misfit_rows": bad, "regrouped_rows": regrouped, **res}, open(path(n), "w"), indent=1, ensure_ascii=False)
-        lines.append(f"{'ok ' if ok else 'BAD'} {os.path.basename(path(n))} round {k} in={u.get('input_tokens')}+{u.get('cache_creation_input_tokens')} "
+        lines.append(f"{'ok ' if ok else 'BAD'} {os.path.basename(path(n))} turn {k} in={u.get('input_tokens')}+{u.get('cache_creation_input_tokens')} "
                      f"read={u.get('cache_read_input_tokens')} out={u.get('output_tokens')} ${res.get('cost')} {res['secs']}s rows={len(rows)} {res.get('error', '')}")
         if not ok or not sid:
             break
@@ -190,7 +190,7 @@ def session(job, mode, cap, out_dir):
 
 
 def one(job, mode, cap, out_dir):
-    if job[2].startswith("rounds"):
+    if job[2].startswith("multi-turn"):
         return session(job, mode, cap, out_dir)
     mid, material, arrangement, label, names, prompt, r = job
     out = os.path.join(out_dir, f"{mid}__{arrangement}__{label}__{mode}__r{r}.json")
@@ -227,7 +227,7 @@ if __name__ == "__main__":
         material = json.load(open(args[1].split(":")[0]))
         for label, names, prompt in calls(material, args[1].split(":")[1]):
             for n, p in (prompt if isinstance(prompt, list) else [(label, prompt)]):
-                print(f"=== {n}: {', '.join(names) if n == label else 'a round'}\n{p}\n")
+                print(f"=== {n}: {', '.join(names) if n == label else 'a turn'}\n{p}\n")
         sys.exit()
     os.makedirs(opt["--out"], exist_ok=True)
     jobs = []

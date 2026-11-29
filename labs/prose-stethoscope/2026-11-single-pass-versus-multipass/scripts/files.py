@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write a material's prompt files for readers the session launches, and print the paths to launch.
-usage: files.py <material.json> <folder> <separate|rounds> [runs]
-separate writes each module's prompt as the skill's script does. rounds writes one chain a run through the
+usage: files.py <material.json> <folder> <separate|chain> [runs]
+separate writes each module's prompt as the skill's script does. chain writes one chain a run through the
 skill's own chain builder, the modules in the material's order. A reply already beside a file is removed."""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,7 @@ material, folder, arrangement = json.load(open(sys.argv[1])), os.path.abspath(sy
 prompts = [(n, v["prompt"]) for n, v in material["modules"].items()]
 os.makedirs(folder, exist_ok=True)
 for run in range(1, int(sys.argv[4]) + 1 if len(sys.argv) > 4 else 2):
-    if arrangement == "rounds":
+    if arrangement == "chain":
         files = stethoscope.chain(prompts, arrange.parts(prompts[0][1])["text"], folder, run)
     else:
         files = [(os.path.join(folder, f"{n}.{run}.prompt"), p) for n, p in prompts]
