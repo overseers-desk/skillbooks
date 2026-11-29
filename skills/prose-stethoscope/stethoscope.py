@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Listen to a prose draft: run each module on it as a pass of its own and print one table, a row for each
-sentence a reader scored and a column for each module, holding its scores in the order its header names.
-usage: stethoscope.py <draft.md> [--reader "who reads it and what they have read"] [--module M ...]
-       [--fact name="..." | name=@file ...] [--runs N] [--model M]
+"""Listen to a prose draft, each module a pass of its own by a reader the calling session launches.
+--prompts DIR writes a prompt file for each module and run and prints their paths; a reader writes its
+reply beside its prompt. --replies DIR prints one table from the replies, a row for each sentence a
+reader scored and a column for each module, holding its scores in the order its header names.
+usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
+       [--module M ...] [--fact name="..." | name=@file ...] [--runs N]
 A module is a file: front matter naming its columns, then the prompt, with {text} where the draft goes
 and a {slot} for each thing the caller supplies. --module takes the name of one beside this script or
 the path of one anywhere; without it the flow and faults modules run. --fact fills a module's slot with
@@ -10,8 +12,7 @@ a sentence, or with a file's text when the value starts with @; a slot left unfi
 A first line starting with '#' is taken as the title and not read. Paragraphs are separated by blank lines;
 each list item, table row and later heading is read as a unit of its own, and fenced blocks and ::: fence
 lines are skipped."""
-import argparse, json, os, re, subprocess, sys, tempfile
-from concurrent.futures import ThreadPoolExecutor
+import argparse, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPLIT = re.compile(r'(?<=[.?!:])\s+(?=[A-Z"*“‘])')
@@ -52,19 +53,6 @@ def units(lines):
     return [u for u in out if u]
 
 
-def call(prompt, model):
-    try:
-        p = subprocess.run(["claude", "-p", "--model", model, "--tools", "", "--system-prompt", "You are a careful reader of prose.",
-                            "--setting-sources", "", "--strict-mcp-config", "--output-format", "json"],
-                           input=prompt, cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=900)
-    except (subprocess.TimeoutExpired, OSError) as e:
-        return f"call failed: {e}"
-    try:
-        return json.loads(p.stdout[p.stdout.index("{"):]).get("result") or ""
-    except ValueError:
-        return p.stdout[-300:] or p.stderr[-300:]
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("draft")
@@ -72,7 +60,9 @@ def main():
     ap.add_argument("--module", action="append")
     ap.add_argument("--fact", action="append", default=[])
     ap.add_argument("--runs", type=int, default=1)
-    ap.add_argument("--model", default="claude-opus-5-5")
+    where = ap.add_mutually_exclusive_group(required=True)
+    where.add_argument("--prompts")
+    where.add_argument("--replies")
     a = ap.parse_args()
     lines = open(a.draft).read().strip().split("\n")
     if lines and lines[0].startswith("#"):
@@ -99,13 +89,14 @@ def main():
         if unfilled:
             sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
         jobs += [(name, cols, body.replace("{text}", text), r) for r in range(1, a.runs + 1)]
-    def run(j):
-        reply = call(j[2], a.model)
-        print(f"{j[0]} pass, run {j[3]}: done", file=sys.stderr, flush=True)
-        return reply
-    print(f"{len(jobs)} calls on {a.model}, a minute or more each", file=sys.stderr, flush=True)
-    with ThreadPoolExecutor(6) as ex:
-        replies = list(ex.map(run, jobs))
+    paths = [os.path.join(a.prompts or a.replies, f"{name}.{r}.prompt") for name, _, _, r in jobs]
+    if a.prompts:
+        os.makedirs(a.prompts, exist_ok=True)
+        for path, job in zip(paths, jobs):
+            open(path, "w").write(job[2] + "\n")
+            print(path)
+        return
+    replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p in paths)]
 
     heads, rows = {name: cols for name, cols, _, _ in jobs}, {}
     print("sentence\trun\t" + "\t".join(f"{n}:{','.join(c)}" for n, c in heads.items()) + "\twhy\ttext")
