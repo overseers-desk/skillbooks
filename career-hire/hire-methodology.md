@@ -70,7 +70,7 @@ Establish, and mark each line with where it came from (the advertisement, the ca
 
 An inference in `brief.md` is an assumption, and goes into the register with a confidence score: what this hirer wants, who reads first, what level the post is. Low-confidence rows that much of the document depends on are the ones to put at the top for the candidate. A reader line carries what the advertisement and the candidate said; an assumption put there comes back as the reader's finding.
 
-H closes with four sentences, which Examine hands to its readers:
+H closes with four sentences, which Examine hands to its readers, each under the name the reader asks for it by:
 
 - the **reader line**: who reads, and what they have read before this;
 - **reading-for**: the decision the reader is making, and nothing about the field;
