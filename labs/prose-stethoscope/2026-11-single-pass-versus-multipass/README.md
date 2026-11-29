@@ -210,7 +210,7 @@ A turn returns the module's rows as a separate call does, and nothing in a table
 
 ## Results with the skill's own reader
 
-Run on 29 November 2026: 82 readers for the chain and its separate control, the pilot's twelve among them, and two more readers run multi-turn, each module sent to it as a message of its own. A subagent reports no bill, so cost here is tokens at $8.00 a million read new, $0.64 read from cache and $20.00 written. `scripts/files.py` writes the prompt files, `scripts/collect.py` gathers the replies and each reader's tokens, and `scripts/compare.py --mode agent` prints the figures.
+Run on 29 November 2026: 82 readers for the chain and its separate control, the pilot's twelve among them, and eight more readers run multi-turn, two on own101 and six on the three CVs, each module sent to it as a message of its own. A subagent reports no bill, so cost here is tokens at $8.00 a million read new, $0.64 read from cache and $20.00 written. `scripts/files.py` writes the prompt files, `scripts/collect.py` gathers the replies and each reader's tokens, and `scripts/compare.py --mode agent` prints the figures.
 
 ### The chain does what it is told and costs about half
 
@@ -291,7 +291,7 @@ Fixed before its calls: against it would count a module falling in all three CVs
 
 ### What the skill does, and why
 
-The skill's default is multi-turn, tested above. One reader answers a run's modules a turn each, a turn being one module's question and the reader's reply to it. For each run the script prints one line of file paths: the opening module's whole prompt, then each later module's question alone. The calling session launches a reader with the first path, and sends it each later path as a message of its own once the reply before is written. Each module's file says in a `can-start` line whether it can open a session. The module that opens is the first one named whose line says yes, which among the skill's modules only flow's does, and the rest follow in the order the caller names them. With `--parallel` each module gets a separate reader, which until this change was the skill's only arrangement. The same happens where one module is named, or none named can open. The script no longer has the flag that ran the chain.
+The skill's default is multi-turn, tested above. One reader answers a run's modules a turn each, a turn being one module's question and the reader's reply to it. For each run the script prints one line of file paths: the opening module's whole prompt, then each later module's question alone. The calling session launches a reader with the first path, and sends it each later path as a message of its own once the reply before is written. Each module's file says in a `can-start` line whether it can open a session. The module that opens is the first one named whose line says yes, which among the skill's modules only flow's does, and the rest follow in the order the caller names them. With `--parallel` each module gets a separate reader. The same happens where one module is named, or none named can open.
 
 Why multi-turn is the default:
 
@@ -300,7 +300,7 @@ Why multi-turn is the default:
 - It starts one reader for a run where ten modules with separate readers start ten. This is the reason of the skill's owner. The sessions that call the skill for him often check several CVs at once, about six, and each check with separate readers starts ten or twenty readers together. He observed, with medium to high confidence and without measuring, that such bursts brought his workstation near to freezing for a minute or two, about once in fifteen minutes while several CVs were being written.
 - He also judged that a caller would expect to ask for parallel readers by a parameter, and to get multi-turn without one.
 
-The skill asks callers to name the modules in the order flow, faults, height, level, frame, then the others. Six orders were compared above with the earlier reader, which received the plugin's start-up text, and with this reader only this one was run. In the six, a session kept to the measure of the reply that opened it, so flow, whose reply is the longest, opens. Height and level faded when asked late, so they come early. Faults and learning-path score higher after flow than alone, with this reader as with the earlier one.
+The skill asks callers to name the modules in the order flow, faults, height, level, frame, then the others. Six orders were compared above with the earlier reader, which received the plugin's start-up text, and with this reader only this one was run. In the six, a session seemed to keep to the measure of the reply that opened it, so flow, whose reply is the longest, opens. Height and level faded when asked late, so they come early. Faults scores higher after flow than alone with both readers. Learning-path did so in every CV with the earlier reader and in two of three with this one.
 
 Whether multi-turn takes longer on the clock than separate readers was not measured. It is serial, so a longer wait for each draft is to be expected.
 
@@ -344,7 +344,7 @@ scripts/arrange.py [--cap USD] [--mode clean|primed] [--runs N] [--jobs N] <mate
 scripts/compare.py <runs-dir> <materials-dir> [--separate <archive>] [--cells <root> ...] [--mode clean|primed]
 scripts/shift.py <runs-dir> <materials-dir> <archive> [--cells <root> ...]
 scripts/overlap.py <archive>
-scripts/files.py <material.json> <folder> <separate|chain> [runs]
+scripts/files.py <material.json> <folder> <separate|multi-turn> [runs]
 scripts/collect.py <agents-dir> <materials-dir> <out-dir> [<transcripts-dir>]
 scripts/readers.py <clean-runs-dir> <materials-dir> --cells <root> ... [--lines]
 ```

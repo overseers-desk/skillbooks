@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Listen to a prose draft, each module a pass of its own by a reader the calling session launches.
+"""Listen to a prose draft: readers the calling session launches answer its modules, one question at a time.
 --prompts DIR writes a prompt file for each module and run and prints their paths; a reader writes its
 reply beside its prompt. --replies DIR prints one table from the replies, a row for each sentence a
 reader scored and a column for each module, holding its scores in the order its header names.
@@ -31,7 +31,7 @@ def template(module, starts=False):
     return out + (meta.get("can-start") == "yes",) if starts else out
 
 
-def chain(prompts, text, folder, run):
+def turns(prompts, text, folder, run):
     """One run's files for a single reader, in the order it is sent them, as (path, content): the first module's whole
     prompt, then each later module's question alone."""
     return [(os.path.join(os.path.abspath(folder), f"{name}.{run}.prompt"), p if not i else BRIDGE + "\n\n" + p.split(text, 1)[1].strip())
@@ -110,7 +110,7 @@ def main():
     jobs, files, lines = [], [], []
     for r in range(1, a.runs + 1):
         prompts = [(m[0], m[2]) for m in mods]
-        mine = chain(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
+        mine = turns(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
         files += mine
         lines += ["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]
         jobs += [(m[0], m[1], None, r) for m in mods]
