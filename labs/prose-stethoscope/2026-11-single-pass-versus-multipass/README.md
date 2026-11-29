@@ -254,12 +254,37 @@ own101, two runs of each. The third column is the same reader with each module s
 
 The three `owner` flags the chain loses are all level's.
 
+### A message a module, on the three CVs
+
+Fixed before its calls: against it would count a module falling in all three CVs by the rule above, or an `owner` flag lost on own101. Six readers, two on each of cv1, cv2 and cv3, each launched by a small calling agent that sent it the ten modules one message at a time, in the first order above. Flags a run:
+
+| Module | separate | chain | a message a module |
+|---|---|---|---|
+| flow | 14.2 | 13.8 | 14.0 |
+| faults | 2.0 | 4.0 | 3.8 |
+| height | 0.8 | 0.0 | 0.2 |
+| level | 1.7 | 0.5 | 1.3 |
+| frame | 3.2 | 2.7 | 3.8 |
+| learning-path | 0.2 | 0.0 | 0.7 |
+| work | 1.7 | 1.2 | 0.7 |
+| must-not-conclude | 4.2 | 3.7 | 4.8 |
+| restate | 4.2 | 3.8 | 4.5 |
+| grain | 2.7 | 1.0 | 2.3 |
+| all ten | 34.9 | 30.7 | 36.1 |
+| readers' cost of a run | $1.11 | $0.61 | $1.00 |
+
+- No module fell in all three CVs. Height, frame and restate fell in one each. Faults and learning-path rose in two, as they do after flow in every form of rounds.
+- A run's flags have as many in common with a separate run as two separate runs have with each other: flow 75% against 80%, frame 79% against 84%, must-not-conclude 91% against 88%, grain 70% against 62%.
+- Every reader answered each module in the turn that asked it. Two readers wrote a reply twice, within that same turn, to mend its form.
+- The readers cost 88%, 94% and 91% of their separate readers. A reader sent ten messages reads its own growing record back each time, 600,000 to 700,000 tokens from cache a run, which takes most of what it saves by starting once.
+- Four readers first wrote an empty or placeholder file under a wrong name, and have no way to remove it.
+
 ### What this shows
 
 - The chain fails by what was fixed beforehand: separate readers meet three `owner` flags that it loses.
 - The loss belongs to the chain's single working turn and not to rounds. Sent each module as a message of its own, the same reader meets every `owner` flag separate readers meet.
-- A message a module is not a saving. Its reader costs 85% of separate readers, and the session that sends the messages takes a turn for each, re-reading its own context every time.
-- So with this reader no form of rounds tried here replaces a reader for each module. What rounds saved in the runs above was the plugin's start-up text, which this reader does not receive.
+- A message a module hears what separate readers hear, on the three CVs and on the author's record, and it is hardly a saving. Its readers cost 84% to 94% of separate readers, and the session that sends the messages takes a turn for each.
+- So with this reader rounds can stand in for a reader a module, and save about a tenth. What rounds saved in the runs above was the plugin's start-up text, which this reader does not receive.
 - Two slips of form in about 160 replies: one row set with a comma where the TAB before the reason belongs, and one reply without END.
 - On this workstation a reader is not wholly out of the plugin's reach. When a reply it writes holds a name the plugin guards, a hook's warning lands in the reader's context; three chain readers reported one.
 - One author's CVs and two runs of each arrangement.
