@@ -886,6 +886,48 @@ Work's fall in tests 12, 16 and 19 is a fall in flags a run only. Work alone mee
 
 Beside it, two controls asked of the earlier tests: four more runs each of height alone on its eight texts and of work alone on the three CVs, so that each loss can be set beside the same question's own split.
 
+### Results of tests 22 and 23
+
+128 sealed calls; with every test from 7 on, 566 calls at $25.45 by the runner's ledger.
+
+**Each loss beside the same question's own split.** Four further runs alone of height and of work, and the eight of level.
+
+| Score, on its recorded objections | Alone, first four runs | Alone, later runs | In company |
+|---|---|---|---|
+| level, 7 objections on CVs 101 and 102 | 23 of 28 run-lines | 24 of 27 | with frame 40 of 56; with must-not-conclude 16 of 28; with work 15 of 28; with height and frame 17 of 28; one of five 6 of 28 |
+| height, 3 objections on the essays | 8 of 12 | 8 of 12 | with lowered-standing 6 of 12; with that and learning-path 6 of 12; flags a run 4.0 and 4.5 alone, 2.0 and 1.5 in company |
+| work, 1 objection on CV 101 | 0 of 4, 4.0 flags a run | 1 of 4, 2.5 flags a run | with learning-path 0 of 4 and 2.2; with level 2 of 4 and 2.5; with must-not-conclude 0 of 4 and 0.5; one of five 2 of 4 and 2.5 |
+
+Level's and height's losses are beyond what the scores show against themselves. Work's are not, but for the one beside must-not-conclude: its verdicts in tests 12, 13 and 16 rested on flags a run, which work alone moves as far between its own two sets of runs.
+
+**Test 22: impression written as a whole.** Three wordings, the limit, tuned on CVs 101 and 102.
+
+| Question | Level's 7 objections, run-lines scored | Must-not-conclude's 4 | Kept lines of either scored |
+|---|---|---|---|
+| each alone | 47 of 55, 85% | 12 of 16 | none |
+| the stapled pair of test 6 | 16 of 28, 57% | 11 of 16 | 1 of 64 |
+| first wording, four runs | 15 of 28, 54% | 10 of 16 | 1 of 64 |
+| second wording, four runs | 11 of 28, 39% | 12 of 16 | 4 of 64 |
+| third wording, four tuning runs | 18 of 28, 64% | 12 of 16 | none |
+| third wording, frozen, all eight runs | 40 of 56, 71% | 24 of 32 | none |
+
+No wording reaches the 80% set for tuning, so by that rule none passes. The third, frozen, scores level's objections in 22 of 28 run-lines in its four later runs. Counting an objection met when more than half its runs score it, level alone meets six of the seven and the third wording five; the one it loses, 101:16,17, is scored in exactly 4 of 8. On CV 104, held out, the two score the same sentences in most runs as level alone does, the line the author shaped among them (3 of 4 runs, against 8 of 8 alone), and the unwanted score adds two sentences to the two must-not-conclude alone flags, which is frame's clause at work.
+
+So a question written as a whole closes about half the distance between the stapled pair and the scores asked alone, on level; it costs must-not-conclude nothing; and it scores no line the author kept. Asking each score above the sentence alone is therefore not proven necessary. What a whole question costs level, on the record there is, is about one run in six of its objections.
+
+**Test 23: selection written as a whole.** One wording, eight runs a CV. Work's recorded flags are scored exactly as work alone scores them (101:40 and 101:51,52 in 8 of 8, 101:25 in 1 of 8), with 3.12 flags a run against 3.25 and the same one kept line in one run of 64. Learning-path's are scored in 8 of 8 on CV 104, as alone, and in 3 of 8 on 102:24,25, against 5 of 8 alone. The stapled pair of test 12 had work's two at 6 of 8.
+
+**A module as a question, asked in turns.** `cv-whole` in `scripts/turns.py` asks five questions of one sealed reader on a CV: flow, faults with shouted, height, impression in its third wording, selection as a whole. Three runs on each of CVs 101, 102 and 104, against the shipped eight turns; with every arrangement above, 551 turns at $22.52.
+
+| Arrangement | Turns | Objections scored by some score, summed shares of runs | Kept lines scored | Flags a run | Cost of a run |
+|---|---|---|---|---|---|
+| shipped | 8 | 9.33 of 10 | 4.75 of 9 | 129.0 | $0.29 |
+| five modules, each one question | 5 | 9.67 of 10 | 4.33 of 9 | 105.7 | $0.26 |
+
+On CV 101 level meets 16,17 and 18,19 in 2 of 3 runs and its other three objections in 3 of 3, where the shipped arrangement meets all five in 3 of 3. Unwanted meets its three in 3 of 3 and work its two recorded flags in 3 of 3, as shipped.
+
+**What tests 6 to 23 come to.** Pasting together questions that were each tuned alone costs the weaker score a third of its recorded objections or more. Writing the question as a whole costs level about a sixth and the other scores tried nothing that shows. Three scores and five in one question cost more than two; none of those was written as a whole. So a module above the sentence can be one question holding two scores. Each score added to a question moves the others by something like half a point, which is why a module's recorded objections have to be run again whenever its question changes.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.
