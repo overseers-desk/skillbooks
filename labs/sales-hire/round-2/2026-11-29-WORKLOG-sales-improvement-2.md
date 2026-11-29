@@ -15,7 +15,7 @@ Does a CV written under the selling frame rank better among other candidates' CV
 ## Stages
 
 - **Stage 1:** posts C, G, I, K, H, E, A and F, whose controls rank 4.88, 3.62, 2.62, 2.50, 2.25, 2.25, 2.12 and 2.00. J (1.62) and L (1.00) are at the top and left out.
-- **Stage 2, on the owner's word after stage 1:** the other applications whose control, once ranked, has a mean rank of 2.00 or more, the line stage 1 draws, one selling CV each. New posts are added in place of a second CV on a post already tested: a second selling CV on a post still meets that post's one control, whose own run-to-run spread stays in the difference.
+- **The other eighteen, on the owner's word after stage 1:** the sixteen other applications written again after round 1, and J and L, one selling CV each. Fourteen have a control at 2.00 or more and count toward the result; four are at the top and are reported beside it. New posts were added in place of a second CV on a post already tested: a second selling CV on a post still meets that post's one control, whose own run-to-run spread stays in the difference.
 
 ## What counts, fixed before any CV was judged
 
@@ -85,6 +85,45 @@ Post I's control has sixteen judges, the others eight. The counts of changes are
 
 Against the page each post sends, which for C, G, I and K is an earlier page than its control, the selling CV ranks better on C (3.88 against 4.50), I (1.38 against 1.69) and F (1.62 against 2.00), level on G, H and E, and worse on K (2.88 against 2.38) and A. C and F send the selling CV since 29 November (candidate's repository `a86cf46f`). I keeps its page of 26 November on the owner's word, which was given before the selling CV's rank was known; a level post keeps the page it sends. Choosing pages is delivery to the candidate, not part of the test.
 
-The reading goes to the owner; what follows is on his word.
+### The other eighteen, 29 November
 
-Of the other applications, sixteen have a ranked control (`delivery/ranks.tsv` in the outside folder); fourteen stand at 2.00 or more and are stage 2's posts, and two, at 1.38 and 1.12, are at the top. The eight applications whose rewrite was cut off join once written and ranked.
+Eighteen selling CVs, 176 judges, none void, all on Opus. The writers' sessions cost 229.82 dollars at API prices and took 20 to 58 minutes each, 32 on average; the judges cost 33.96. A writer's figure leaves out the readers and judges it starts itself, which run as sessions of their own. All of it ran on the judges' token; no writer was cut off.
+
+| Post | Page before round 1 | Control | Selling CV | Gain | Changes marked sell : check |
+|---|---|---|---|---|---|
+| X | 5.25 | 4.81 | 5.06 | -0.25 | 10 : 28 |
+| P | 4.50 | 3.75 | 4.50 | -0.75 | 9 : 33 |
+| S | 3.75 | 3.62 | 3.06 | +0.56 | 27 : 21 |
+| Q | 3.94 | 3.56 | 3.50 | +0.06 | 18 : 32 |
+| U | 3.00 | 3.38 | 3.50 | -0.12 | 16 : 8, and 26 clauses said again |
+| M | 2.75 | 3.00 | 2.88 | +0.12 | not counted by the writer |
+| B | 2.25 | 2.69 | 2.75 | -0.06 | 29 : 13 |
+| R | 3.50 | 2.69 | 3.94 | -1.25 | 33 : 9 |
+| D | 5.00 | 2.62 | 2.62 | 0.00 | 13 : 15 |
+| Y | 3.44 | 2.50 | 2.25 | +0.25 | 15 : 10 |
+| T | 3.06 | 2.38 | 1.75 | +0.63 | not counted by the writer |
+| W | 2.25 | 2.38 | 2.25 | +0.13 | 26 : 10 |
+| Z | 2.75 | 2.38 | 2.31 | +0.07 | 6 : 40 |
+| O | 3.19 | 2.25 | 2.69 | -0.44 | 18 : 15 |
+| J | 2.06 | 1.62 | 1.38 | +0.25 | 23 : 13 |
+| V | 1.50 | 1.38 | 1.50 | -0.12 | 5 : 7 |
+| N | 1.69 | 1.12 | 1.38 | -0.25 | 12 : 27 |
+| L | 1.00 | 1.00 | 1.00 | 0.00 | 28 : 34 |
+
+The fourteen with a control at 2.00 or more: mean gain -0.08, standard error 0.13, seven better and seven worse. The four at the top (J, V, N, L): -0.03.
+
+### The result over all posts
+
+**Not shown, and a gain of half a rank is ruled out.** Over the twenty-two posts with a control at 2.00 or more, the selling CV ranks 0.06 better than its control, standard error 0.12: eleven better, two level, nine worse. Two standard errors either way run from 0.18 worse to 0.30 better.
+
+- **Stage 1's gain was chance.** Its eight posts gave +0.30 and the next fourteen -0.08. The gains differ from post to post with a standard deviation of 0.56, less than the 0.7 that two CVs of one text differ by, so the spread is what writing a CV twice gives.
+- **The lead on the middle and rear posts went with it.** Posts with a control at 2.50 or worse: +0.07 over fourteen, against +0.62 on stage 1's four. Posts from 2.00 to 2.49: +0.03 over eight.
+- **The writers took the frame up, and it did not reach the rank.** In sixteen of the eighteen that counted, 288 of 603 changes (48%) were marked sell, as 52% were in stage 1. The share does not go with the gain: the largest loss (R, -1.25) had the highest share, 33 of 42.
+- **No harm at the top**: -0.03 over four posts.
+- The two parts differ in the account the writers ran on and, for the sixteen, in ten judges against eight; the model, the method, the candidate file and the room tool are the same.
+
+What the test does not say: whether a frame written otherwise would move rank. It tested one wording, about 24 changed lines of 219 on a text that already asks what the employer needs done. A rewording of the whole text is in round 1's variants and has not been ranked.
+
+### Which page ranks best on each post
+
+Of the eighteen, with the page before round 1 beside the two: the selling CV ranks best on six (S, Q, Y, T, Z, J), the control on six (X, P, R, O, V, N), the page before round 1 on three (U, M, B), and three are level (D between the control and the selling CV, W between the selling CV and the page before, L among all three). None of the eighteen has been put in the candidate's folder; which page each post sends is the owner's to say. A page chosen as the best of three by one ranking each owes part of its lead to its draw.
