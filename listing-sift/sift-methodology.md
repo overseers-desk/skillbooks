@@ -63,11 +63,11 @@ A grant-seeking campaign might use research alignment, funding amount, instituti
 
 The percentage estimates how likely the applicant is to be selected if they respond. It is computed in three steps:
 
-1. **Base estimate** (`pct_base`, 0–100). Compare the listing's stated requirements against the applicant profile. Every unmet hard requirement reduces the base significantly.
+1. **Base estimate** (`pct_base`, 0–100). Compare the listing's stated requirements against the applicant profile. Each hard gate (step 3) lowers the base, by how firmly the employer is likely to hold to it.
 
 2. **Amplifiers**. The campaign defines tags for circumstances that raise the applicant's odds beyond what matching the stated requirements shows. Each tag that applies multiplies `pct_base` by the campaign's factor, and the tags compound: at a factor of 1.15, one tag turns 40 into 46 and two turn it into 53. The factor is a judgement of how much one such circumstance is worth, and the configuration states it; 1.15 is where a campaign with no outcomes to judge from starts. The result stops at 95, because the product can pass 100 and no response is certain to be chosen.
 
-3. **Hard gates**. Requirements the listing states as required, which the applicant does not meet, and which block candidacy entirely (credentials, certifications, years of specific experience). A requirement the listing only prefers is not a gate, and neither is one the configuration rules out as a gate for this applicant. Listed explicitly so the applicant can see them before investing effort.
+3. **Hard gates**. Requirements the listing states as required that the applicant does not meet (credentials, certifications, years of specific experience). A requirement the listing only prefers is not a gate, and neither is one the configuration rules out as a gate for this applicant. Gates enter the score through `pct_base` and are listed so the applicant can see them before investing effort. A gate does not by itself decide the disposition: Target skips a listing for a gate only where the configuration or the applicant says so.
 
 The amplifier tags are the campaign's own. A grant campaign might define `interdisciplinary`, `industry-partnership`, `emerging-market`. The methodology defines the amplifier mechanics; the campaign defines the tags.
 
@@ -177,7 +177,7 @@ Discover all potentially relevant listings. Cast wide. Do not score or filter �
    - Assign an `id` following the campaign's ID format
    - Write one row to the registry with all Sweep columns filled. Leave Fit and Target columns empty
 4. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came.
-5. Deduplicate by URL. If the same listing appears on multiple sources, keep the primary source (publisher's own site preferred over aggregator mirrors), and record in `source` every source that found it. A listing the registry already holds gets no new row; its row gains the source that found it again
+5. Deduplicate by listing, not only by URL: the same post at another address (on the employer's own board and on a job board, say) is the same listing, known by its publisher, title and place. If the same listing appears on multiple sources, keep the primary source (publisher's own site preferred over aggregator mirrors), and record in `source` every source that found it. A listing the registry already holds gets no new row; its row gains the source that found it again
 6. Output: updated registry with new rows appended. Sweep tells the applicant how many listings each source found and how many of those the registry already held. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
 
 ### What Sweep does NOT do
@@ -264,7 +264,7 @@ For each scored listing, decide whether to respond and how the response is to be
 
 ### Process
 
-For each row where `decision` is empty, and each row marked `watch`:
+For each row where `decision` is empty and `alive` is not `no`, and each row marked `watch`. A listing found dead before it was decided keeps an empty `decision`; `alive` records its end:
 
 1. Place each listing in its cell of the matrix by the configuration's thresholds. Present the scored shortlist to the applicant with each listing's cell, sorted by `stars` descending, then `pct` descending.
 2. For each listing the applicant marks as `respond` or `network-approach`:
