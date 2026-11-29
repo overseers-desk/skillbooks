@@ -51,7 +51,7 @@ Then one working folder per application, holding:
 
 These files are HIRE's own, and HIRE writes nowhere else.
 
-Where research about the post is already on file (the advertisement as archived, background on the employer), it is the first source for `brief.md`; a score or an opinion found in it is somebody's inference, and is marked as that. `brief.md` and the application's rows in the register name the posting by the identifier that research gives it. When the document is sent, that is recorded in the application's `examine.md`.
+Where research about the post is already on file (the advertisement as archived, background on the employer), it is the first source for `brief.md`; a score or an opinion found in it is somebody's inference, and is marked as that. `brief.md` opens with a line of its own, "Posting" and the identifier that research gives the posting, so that the folder can be found from that research and the research from the folder; the application's rows in the register name it by the same identifier. When the document is sent, that is recorded in the application's `examine.md`.
 
 A file's time is read from the clock when it is written (`cases/a-task-reported-done-without-the-act-that-finishes-it.md`).
 

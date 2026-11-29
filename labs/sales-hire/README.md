@@ -1,12 +1,12 @@
 # The lab for HIRE
 
-Versions of `sales-hire/hire-methodology.md` that are being compared with each other, and what the comparisons found. A consumer follows the method in `sales-hire/`. Nothing in this folder is the method.
+Versions of `career-hire/hire-methodology.md` that are being compared with each other, and what the comparisons found. A consumer follows the method in `career-hire/`. Nothing in this folder is the method.
 
 ## When a change comes here, and when it goes straight into the method
 
-A change goes straight into `sales-hire/` when it is believed to help and can be rolled back if a later run shows a regression. The history of that folder is then the record.
+A change goes straight into `career-hire/` when it is believed to help and can be rolled back if a later run shows a regression. The history of that folder is then the record.
 
-Since 28 November 2026 the series works this first way, by the owner's choice between the two: a change is made in `sales-hire/`, and every test names the commit of the method and the commit of the candidate's file it ran on, so that a regression is met by going back to a commit. A writer under test is given a copy of `sales-hire/` taken from the commit named.
+Since 28 November 2026 the series works this first way, by the owner's choice between the two: a change is made in `career-hire/`, and every test names the commit of the method and the commit of the candidate's file it ran on, so that a regression is met by going back to a commit. A writer under test is given a copy of the method's folder taken from the commit named.
 
 A change came here, in round 1, when it has to stand beside other versions at the same time. That was the case for a test laid out as a matrix, versions by posts by repeat runs. `round-1/variants/` and its `make-variants.py` are that round's record, and no version is added to them.
 
@@ -22,11 +22,11 @@ Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N.
 - `modules/`, where a round has any, holds questions put to a reader about the page, one file each.
 - Data files hold the round's comparisons, with posts named by role.
 
-A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `sales-hire/hire-methodology.md` as an ordinary commit, and the next round starts from there.
+A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `career-hire/hire-methodology.md` as an ordinary commit, and the next round starts from there.
 
 ## A reader's question is a module
 
-A question put to a reader about the page is tested here as a module file, and copied into `sales-hire/modules/` by an ordinary commit when it has held. The method's text names which modules to run and what to do with their answers. It does not carry the question itself, so a question never has two homes.
+A question put to a reader about the page is tested here as a module file, and copied into `career-hire/modules/` by an ordinary commit when it has held. The method's text names which modules to run and what to do with their answers. It does not carry the question itself, so a question never has two homes.
 
 ## What stays outside this repository
 
