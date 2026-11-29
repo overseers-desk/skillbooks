@@ -205,7 +205,7 @@ A fault that stands in the method: its check that a CV speaks in one person lets
 
 ## Left over that is not a test
 
-- Which CV a post sends is delivery, not a test. By the owner's rule each of the twenty-six ranked posts sends its best-ranked CV, a level rank keeping the one already sent: the selling CV for nine (C, F, I, J, Q, S, T, Y, Z), its file name ending `-ss`; the method's for eleven (A, D, E, H, L, N, O, P, R, V, X); an earlier CV for six (B, G, K, M, U, W). Eight further applications, cut off part-written at his weekly limit, are being finished.
+- Which CV a post sends is delivery, not a test. Each of the twenty-six sends its best-ranked CV, by the owner's rule: the selling CV for nine (C, F, I, J, Q, S, T, Y, Z), its file name ending `-ss`; the method's for eleven (A, D, E, H, L, N, O, P, R, V, X); an earlier CV for six (B, G, K, M, U, W). Eight more, cut off at his weekly limit, are being finished.
 - The method carries no version tag. The name is the owner's.
 
 ## Cost
