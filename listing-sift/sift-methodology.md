@@ -198,7 +198,7 @@ Investigate is Sonnet-tier work: structured fetch, conversion, and factual resea
 
 ### Process
 
-For each row in the registry that lacks a dossier file:
+For each row in the registry that lacks a dossier file, taking first, where there are more than can be investigated soon, the rows most like the listings Fit has kept before:
 
 1. **Fetch the listing.** Try a plain fetch first. Where it is refused or comes back empty, fetch through a browser, with a skill for it where one is installed. Agents working in parallel take turns with the browser.
 2. **Convert HTML to markdown.** Strip navigation, footers, cookie banners, and other boilerplate if identifiable.
