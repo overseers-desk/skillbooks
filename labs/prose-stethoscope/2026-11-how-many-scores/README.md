@@ -345,9 +345,9 @@ Written on 29 November 2026 before any of their calls, and committed before the 
 
 | Test | State | Decision | Commit holding the result |
 |---|---|---|---|
-| 5: flow and faults cut to their kept columns | decided under both rules | First rule: all three cuts fail. Second rule: flow-five and faults-three fail, each on one run in four scoring a kept line; flow-three not run to four runs | first rule: ed37873a; second rule: this commit |
-| 6: level and must-not-conclude as one module | second rule written, no call yet | | |
-| 3: frame folded into must-not-conclude | second rule written, no call yet | | |
+| 5: flow and faults cut to their kept columns | decided under both rules | First rule: all three cuts fail. Second rule: flow-five and faults-three fail, each on one run in four scoring a kept line; flow-three not run to four runs | first rule: ed37873a; second rule: ab1165a9 |
+| 6: level and must-not-conclude as one module | runs made; one control rerun for a slip in form, then judged | | |
+| 3: frame folded into must-not-conclude | run and judged | Undecided: both falls pass the spread and are under a third | this commit |
 | 1: restate | rule written | | |
 | 2: grain | rule written | | |
 | 4: the two scores at half | rule written, two new runs a cell in place of three | | |
@@ -591,6 +591,28 @@ What the cut columns raise under the shipped calls, four runs (measured):
 - *Over the 17 faults texts:*
   - explained-to: 0.75 flags a run;
   - lowered-standing: 1.0 flags a run, 1.0 objections, at 015:10.
+
+**Test 3: undecided** (measured). The file is `candidates/must-not-conclude-frame/must-not-conclude.md`. Texts 027, 028, 029 and 101, four runs a cell on both sides: 32 calls, with must-not-conclude's two further control runs on 101, made for test 6.
+
+| Measure | Frame and must-not-conclude apart | Candidate | Spread | Smallest fall that fails |
+|---|---|---|---|---|
+| Flags a run | 16.00 | 14.50 | 0.67 | 5.33 |
+| Objections met | 4.50 | 3.75 | 0.33 | 1.50 |
+| Kept lines scored | 0.00 | 0.00 | 0.00 | any rise |
+
+Both falls pass the spread and stay under a third, so the rule calls the candidate undecided. The places:
+
+- *Must-not-conclude's three strong objections on 101* (3, 12, 24) are met in 4 of 4 runs apart and 4 of 4 in the candidate.
+- *What falls is two objections of strength `owner` written for other scores.*
+  - 101:9, written for level: must-not-conclude met it apart in 2 of 4 runs, the candidate in 0 of 4.
+  - 101:25, written for work: frame met it apart in 4 of 4 runs, with the `taken-for` sentence as its fact, and the candidate in 3 of 4.
+- *On 101 as a whole,* the two modules apart flag 10 sentences a run between them; the candidate flags 7.
+- *On 027 to 029* (reported, not deciding):
+  - frame's three constructed flags are met in 4 of 4 runs both ways;
+  - flags a run are 6.0 apart and 7.5 in the candidate;
+  - the candidate scores a constructed quiet (029:1,2,3,6) in 2 of 4 runs, where frame scores it in none.
+
+What it could catch. A fall in objections fails the candidate only past 1.5, so the candidate could lose one of must-not-conclude's three strong objections outright, a fall of 1.0, and still not fail; it would have to lose the equivalent of one and a half. A fall of less than 5.3 flags a run cannot fail it.
 
 ## What was wrong in the records
 
