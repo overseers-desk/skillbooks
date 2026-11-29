@@ -6,7 +6,7 @@ The texts and cells are the reader-stumble-scores lab's, plus each private root 
 adds the separate calls the single-pass lab made in sealed rooms and with the skill's own reader on those texts.
 A score counts on a text when its module ran there in its shipped wording, the cell's runs made with the prompt as
 the files now assemble it (the rule of the lab's tally.py); --near also counts earlier formats that ask the same
-criterion (flow 003+006, faults 005+016 for its four unchanged criteria, learning-path 003+028); --primed-only drops
+criterion, the prompts and formats in NEAR; --primed-only drops
 the sealed and skill-reader runs; --only clean or --only agent keeps the sealed runs or the skill's own reader's runs
 alone, with no cells. A flag is met by a score when more than half of that score's runs score 4 or more at
 one of its sentences; a quiet is broken by the rule of tally.py. Labels quote private texts, so they print only with

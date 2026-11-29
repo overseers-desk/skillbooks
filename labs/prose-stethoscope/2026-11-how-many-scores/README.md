@@ -25,21 +25,21 @@ Neither the design nor the rules is recorded elsewhere in this repository.
 
 ## The reshape the tests support
 
-Issue 278 proposes that the skill ask five modules, each one question, in place of its nine module files. Objections and kept lines are defined under "Second rule for tests 3, 5 and 6". A run-line is one objection in one run, scored when the run gives 4 or more at one of its sentences.
+Issue 278 proposes that the skill ask five modules, each one question, in place of its nine module files. Objections, kept lines and their summed shares of runs are defined under "Second rule for tests 3, 5 and 6". A run-line is one objection in one run, scored when the run gives 4 or more at one of its sentences.
 
 | Module | Scores | Tests | What decided it | Built from |
 |---|---|---|---|---|
 | flow | the nine, unchanged | 5, 7, 21 | Seven scores, two dropped or folded in, hear the objections within flow's own split; but forgotten-beat then scores the deferral 004:14, a kept line, in 4 of 11 runs, where flow as shipped scores it in 0 of 10 | `skills/prose-stethoscope/flow.md` |
 | faults | total, defensive, glib, explained-to, shouted | 5, 8 | No score fails (test 8). Height alone meets lowered-standing's one objection, 015:10, in 4 of 4 runs. Shouted flags the four loud lines of brief 030 in 4 of 4 runs and nothing on the other 18 texts | `candidates/faults-swap/faults.md` |
 | footing | height | 11, 15, 17, 20 | Every pasting lowered height: beside lowered-standing its flags a run on the essays fall from 4.00 to 2.00 (test 20). Test 11 carried its question as must-not-conclude's fact without loss, but no essay loads impression. No whole wording was tried | `skills/prose-stethoscope/height.md` |
-| impression | level, unwanted, with frame a clause of unwanted | 3, 6, 9, 10, 13, 14, 16, 18, 22 | Pasted beside must-not-conclude, level scores its objections in 57% of run-lines; written as a whole, the third wording holds it at 71%, as level pasted beside frame does, and costs must-not-conclude nothing | `candidates/whole-3/impression.md` |
+| impression | level, unwanted (must-not-conclude renamed), with frame a clause of unwanted | 3, 6, 9, 10, 13, 14, 16, 18, 22 | Pasted beside must-not-conclude, level scores its objections in 57% of run-lines; written as a whole, test 22's third wording holds it at 71%, as level pasted beside frame does, and costs must-not-conclude nothing | `candidates/whole-3/impression.md` |
 | selection | learning-path, work | 12, 13, 16, 19, 23 | Written as a whole, work's flags are scored as work alone scores them | `candidates/whole-selection/selection.md` |
 
 Asked a turn each of one sealed reader, three runs on each of CVs 101, 102 and 104, the five modules score the CVs' 10 objections in 9.67 summed shares of runs and their 9 kept lines in 4.33, against 9.33 and 4.75 for the shipped eight turns, at $0.26 a run against $0.29 ("A module as a question, asked in turns").
 
 What it costs, as measured:
 
-- **Level.** The third wording scores level's 7 objections on CVs 101 and 102 in 40 of 56 run-lines, 71%, where level alone scores 47 of 55, 85%. Level alone gives 82% and 89% in its two sets of runs, so 71% is a loss and not noise. CV 104, held out, carries no objection for level, so the figure stands on the CVs the wording was tuned on. A turn each, level meets 101:16,17 and 101:18,19 in 2 of 3 runs, against 3 of 3 shipped.
+- **Level.** The third wording scores level's 7 objections on CVs 101 and 102 in 40 of 56 run-lines, 71%, where level alone scores 47 of 55, 85%. Level alone gives 82% and 89% in its two sets of runs, so 71% is a loss and not noise. It stands on the CVs the wording was tuned on; CV 104, held out, carries no objection for level. A turn each, level meets 101:16,17 and 101:18,19 in 2 of 3 runs, against 3 of 3 shipped.
 - **Level sits lower.** Its mean score at those objections is 4.54 against 4.82 alone; pasted beside frame, must-not-conclude or work it is 4.25, 3.93 and 3.25. Read at a cut-off of 3, the third wording scores 54 of the 56 run-lines and the three CVs' kept lines in 9 of 68, where level alone at 4 scores 8 of 68, and it raises 29.8 flags a run against 16.4.
 - **Unwanted.** Must-not-conclude's 4 objections are scored in 24 of 32 run-lines, as alone (12 of 16). Unwanted flags 2 to 4 sentences a CV that must-not-conclude alone does not; of the 20 sentences that must-not-conclude or frame alone flag in most runs, unwanted leaves 5. Frame has no recorded objection.
 - **Selection.** Work's five recorded flags are scored as alone: 101:40 and 101:51,52 in 8 of 8 runs, 101:25 in 1 of 8. Of learning-path's seven, all of strength `reading`, alone it scores 104:21–23 in 8 of 8 runs and 102:24,25 in 5 of 8; the whole question scores them in 8 of 8 and 3 of 8.
@@ -47,7 +47,7 @@ What it costs, as measured:
 
 ### The files to build from
 
-The three new wordings are `candidates/whole-3/impression.md`, `candidates/whole-selection/selection.md` and `candidates/faults-swap/faults.md`. Each, filled by `fill()` in `scripts/candidates.py`, gives byte for byte the prompt stored with every sealed run of it, and `cv-whole` in `scripts/turns.py` names the same three files. None has changed since the commit that added it before its calls: d5bc7aad, d21432a2 and 64edff51. `whole-3` keeps the column name `must-not-conclude` for the score its criterion calls Unwanted, so that the record's objections can be counted. Flow and footing are the shipped `flow.md` and `height.md`, which still give every control prompt on record.
+The three new wordings are `candidates/whole-3/impression.md`, `candidates/whole-selection/selection.md` and `candidates/faults-swap/faults.md`. Each, filled by `fill()` in `scripts/candidates.py`, gives byte for byte the prompt stored with every sealed run of it, and `cv-whole` in `scripts/turns.py` names the same three files. None has changed since the commit that added it before its calls: d5bc7aad, d21432a2 and 64edff51. `whole-3` keeps the column name `must-not-conclude` for the score its criterion calls Unwanted, so the record's objections count. Flow and footing are the shipped `flow.md` and `height.md`, which still give every control prompt on record.
 
 Every other folder under `candidates/` is superseded and is not to be built from. Three carry a module's name and hold something else: `impression/` is test 6's pasted pair, `selection/` is test 19's work with must-not-conclude, and `footing/` is test 15's three scores. The rest are `whole-1` and `whole-2` (test 22), `selection-lp` (12), `faults-three` (5), `flow-three`, `flow-five`, `flow-seven` and `flow-merged` (5, 7, 21), `must-not-conclude-frame` (3), `conclusions-level` and `conclusions-all` (9, 10), `author` (13), `standing` (14), `chosen` (16), `stance` (18) and `stance-plain` (20).
 
@@ -60,17 +60,17 @@ python3 -I scripts/candidates.py judge --root cv=<CV root> --root essay=<essay r
 python3 -I scripts/turns.py judge --root cv=<CV root> --root essay=<essay root> cv-shipped,cv-whole own101,own102,own104
 ```
 
-`--test 22` prints impression's figures above, `--test 23` selection's and CV 101 a turn each, `--test 8` faults', `--test 20` footing's, and `--test 21` flow against itself with the deferral. `turns.py judge` prints the five-turn figures. Each test from 3 to 21 prints its verdict on the runs it was given on, though several of its materials took more runs later.
+`--test 22` prints impression's figures above, `--test 23` selection's and CV 101 a turn each, `--test 8` faults', `--test 20` footing's, and `--test 21` flow against itself with the deferral. `turns.py judge` prints the five-turn figures. Each test from 3 to 21 prints its verdict on the runs it was given on.
 
 ### Withdrawn, and not proven
 
 Withdrawn:
 
-- Part 4's twelve scores and the ten that tests 1 to 6 left. The reshape keeps every score of flow and faults that part 4 drops but lowered-standing, and keeps forgotten-beat and work, which test 4 drops.
+- Part 4's twelve scores and the ten under "What the tests now support". The reshape keeps every score of flow and faults that part 4 drops but lowered-standing, and keeps forgotten-beat and work, which test 4 drops.
 - Asking scores and not showing them, test 5's fallback.
 - The recut of seven modules and 19 scores (tests 7 to 12), reached by subtraction.
 - Five scores in one module because five existed (test 13).
-- The claim that the eleven failed pastings show each score above the sentence needs a question of its own, since each pasted wordings tuned alone.
+- The claim that the eleven pasted designs of tests 6 to 20 show that each score above the sentence needs a question of its own: every one joined wordings tuned alone.
 - The two principles for which scores can share a question ("Results of tests 13 to 21"). Together they predicted two of seven results.
 
 Not proven:
@@ -420,7 +420,7 @@ Every test on this page is run and judged. "Undecided" is the second rule's verd
 | 10: level's, frame's and learning-path's questions there | exploratory | Fails | 8b1d7070 |
 | 11: height's question as must-not-conclude's fact | decided | Stands | 8b1d7070 |
 | 12: learning-path and work pasted | decided | Fails | 8b1d7070 |
-| The recut, a turn each | measured | Hears the CVs' objections as the shipped eight turns do | 8b1d7070 |
+| The recut, a turn each | measured | Hears the objections as the shipped eight turns do | 8b1d7070 |
 | 13: five scores as one question | decided | Fails | c04ca4f3 |
 | 14: level and frame | decided | No score fails | 99cb15c0 |
 | 14, eight runs a side | measured | Level loses about a sixth of its run-lines | d3ae5fac, 7dddab4f |
@@ -926,7 +926,7 @@ Written on 29 November 2026 before its calls. Flow's nine scores were each added
 
 **Test 14 over eight runs a side.** Level alone is the steadiest thing measured here: its objections are scored in 47 of 55 run-lines, 23 of 28 in its first four runs and 24 of 27 in its later ones. Asked with frame it scores them in 40 of 56, and raises 11.9 flags a run over the three CVs where alone it raises 16.4. Frame's flags a run are 18.6 alone and 20.4 with level. So the one sharing that passed costs level about a sixth of what it hears.
 
-**So every sharing of scores above the sentence lost something.** Eleven designs were tried in tests 6, 9, 10 and 12 to 20: pairs, triples, all five, and one score's question as a sentence of another's fact. Each lowered a score against the same score asked alone, by a sixth (level with frame) to all of it (level as a sentence). The scores that lose are level, height and work; must-not-conclude, learning-path and lowered-standing hold or rise in company. These are the questions as they are worded, each tuned alone. Flow's nine scores and faults' five were written together and are heard together, so a question written and tuned as a whole for several of these scores is not ruled out. None was tried, and the record holds level's objections on one CV only, which is too little to tune on and hold out from.
+**So every sharing of scores above the sentence lost something.** Eleven designs were tried in tests 6, 9, 10 and 12 to 20: pairs, triples, all five, and one score's question as a sentence of another's fact. Each lowered a score against the same score asked alone, by a sixth (level with frame) to all of it (level as a sentence). The scores that lose are level, height and work; must-not-conclude, learning-path and lowered-standing hold or rise in company. These are the questions as they are worded, each tuned alone. Flow's nine scores and faults' five were written together and are heard together, so a question written and tuned as a whole for several of these scores is not ruled out. None was tried, and level's objections lie on two versions of one CV, so none holding them can be held out.
 
 **Flow against itself.** The second rule's yardstick is the spread inside four control runs, and for an objection met in a few runs it is too small. Flow as shipped has eight sealed runs on 001 and seven on CV 101. Its first four against its later ones show the same movements as either seven-score flow against it:
 
@@ -1009,7 +1009,7 @@ So on level a question written as a whole closes about half the distance between
 
 On CV 101 level meets 16,17 and 18,19 in 2 of 3 runs against 3 of 3 shipped, 101:9 in 2 of 3 against 1 of 3, and the rest in 3 of 3 both ways. Unwanted meets 3, 12 and 24 in 3 of 3, as shipped, and work 25, 40 and 51,52, where shipped 51,52 is 2 of 3.
 
-**What tests 6 to 23 come to.** Pasting questions each tuned alone costs level a sixth (beside frame) to three quarters (one of five) of its objections' run-lines, and height a quarter. Writing the question as a whole costs level about a sixth, learning-path one flag's share (5 of 8 runs to 3), and must-not-conclude and work nothing. Three scores and five in one question cost more than two; none was written as a whole. So a module above the sentence can be one question holding two scores. Each score added to a question moves the others' level, by half a point to a point and a half when wordings are pasted and a third of a point in the third whole wording, so a module's recorded objections are to be run again whenever its question changes.
+**What tests 6 to 23 come to.** Pasting questions each tuned alone costs level a sixth (beside frame) to three quarters (one of five) of its objections' run-lines, and height a quarter. Writing the question as a whole costs level about a sixth, learning-path one flag's share (5 of 8 runs to 3), and must-not-conclude and work nothing. Three scores and five in one question cost more than two; none of those was written as a whole. So a module above the sentence can be one question holding two scores. Each score added to a question moves the others' level, by half a point to a point and a half when wordings are pasted and a third of a point in the third whole wording, so a module's recorded objections are to be run again whenever its question changes.
 
 ### Faults met in the runner and the records
 

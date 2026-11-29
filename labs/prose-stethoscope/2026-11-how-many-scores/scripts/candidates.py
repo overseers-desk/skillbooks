@@ -24,7 +24,7 @@ sys.path.insert(0, common.SKILL)
 import arrange, stethoscope  # noqa: E402
 run = E.run
 CAND = os.path.join(LAB, "candidates")
-METHOD = "/usr/local/src/aesop/sales-hire/modules"  # restate and grain, the job-application method's modules
+METHOD = "/usr/local/src/aesop/career-hire/modules"  # restate and grain, the job-application method's modules
 OUT = os.path.join(LAB, "private", "calls")
 CONTROL = os.path.join(SINGLE, "private", "runs-clean")
 CONTROL_MAT = os.path.join(SINGLE, "private", "materials")
@@ -315,8 +315,10 @@ def verdict(c, n, s):
     return out
 
 
-def second(label, kept, sets_c, sets_n, cfile):
-    """A candidate against its control by the second rule, each kept score on the three measures."""
+def second(label, kept, sets_c, sets_n, cfile, one_run_decides=False):
+    """A candidate against its control by the second rule, each kept score on the three measures. From test 7 a rise on
+    kept lines fails a score only where the candidate scores some kept line in two or more runs; tests 3, 5 and 6, judged
+    before that reading was fixed, pass one_run_decides."""
     print(f"\n### {label}\n\nFile: {cfile}. Texts: {', '.join(k for k, _ in sets_n)}. Runs a text: control {sorted({len(a) for _, a in sets_c})}, candidate {sorted({len(a) for _, a in sets_n})}.\n")
     print("| Score | " + " | ".join(f"{m}: control / candidate / spread" for m in MEASURES) + " | Verdict |")
     print("|---|---|---|---|---|")
@@ -324,6 +326,8 @@ def second(label, kept, sets_c, sets_n, cfile):
     for sc in kept:
         c, n, s = measure(sets_c, sc), measure(sets_n, sc), spread(sets_c, sc)
         v = verdict(c, n, s)
+        if v[2] == "FAIL" and not one_run_decides and not any(hits(a, sc, x) >= 2 for k, a in sets_n for x in lines(k)["kept"]):
+            v[2] = "one run, reported"
         word = "fails" if "FAIL" in v else "stands" if all(x == "within" for x in v) else "undecided"
         scores.append(word)
         print(f"| {sc} | " + " | ".join(f"{a:.2f} / {b:.2f} / {d:.2f} ({w})" for a, b, d, w in zip(c, n, s, v)) + f" | {word} |")
@@ -453,21 +457,21 @@ def judge(args):
             if any(len(a) < 4 for _, a in sets_c + sets_n):
                 print(f"\n### {tag}: not judged by the second rule; runs a text, control {[len(a) for _, a in sets_c]}, candidate {[len(a) for _, a in sets_n]}")
                 continue
-            second(f"{tag}: {module} cut to {', '.join(kept)}", kept, sets_c, sets_n, f"candidates/{folder}/{module}.md")
+            second(f"{tag}: {module} cut to {', '.join(kept)}", kept, sets_c, sets_n, f"candidates/{folder}/{module}.md", True)
             gone(sets_c, cut)
     if want in (None, 6):
         print("## Test 6")
         sets_c = [(text_key(b), [{**l, **m} for l, m in zip(control(b, "level", 4), control(b, "must-not-conclude", 4))]) for b in CVS]
         sets_n = [(text_key(b), candidate(f"t6-impression-{b}")) for b in CVS]
         second("impression: level and must-not-conclude in one module, against each alone", ["level", "must-not-conclude"],
-               sets_c, sets_n, "candidates/impression/impression.md")
+               sets_c, sets_n, "candidates/impression/impression.md", True)
     if want in (None, 3):
         print("## Test 3")
         sets_c = [(text_key(t), merged(candidate(f"t3-frame-{t}"), None)) for t in FRAME_TEXTS]
         sets_c.append((text_key("own101"), merged(candidate("t3-frame-own101", 4), control("own101", "must-not-conclude", 4))))
         sets_n = [(text_key(t), candidate(f"t3-mncf-{t}")) for t in FRAME_TEXTS + ["own101"]]
         second("must-not-conclude with frame's sentence, against frame and must-not-conclude apart", ["must-not-conclude"],
-               sets_c, sets_n, "candidates/must-not-conclude-frame/must-not-conclude.md")
+               sets_c, sets_n, "candidates/must-not-conclude-frame/must-not-conclude.md", True)
         c = measure(sets_c[:3], "must-not-conclude", ("made-flag", "made-quiet"))
         n = measure(sets_n[:3], "must-not-conclude", ("made-flag", "made-quiet"))
         s = spread(sets_c[:3], "must-not-conclude", ("made-flag", "made-quiet"))

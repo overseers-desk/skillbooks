@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Each of the 23 scores by itself: how often it flags, how often it repeats itself, and how often it stands alone.
+"""Each score by itself: how often it flags, how often it repeats itself, and how often it stands alone.
 usage: scores.py [--root <label>=<dir> ...] [--sealed <single-pass private dir>] [--keep <score>,<score>,...]
-Over the corpus's complete CV checks, for each of the 22 scores a check runs:
+Over the corpus's complete CV checks, for each score a check runs:
 - flags a check: sentences at 4 or more in one run, the mean of the two runs;
 - repeats: the Jaccard overlap of the sentences its two runs flag, and the share of one run's flags the other run also
   flags;

@@ -19,7 +19,7 @@ OUT = os.path.join(C.OUT, "turns")
 CAND = C.CAND
 FRAME = {"frame": "taken-for"}
 ARRANGEMENTS = {
-    # a CV as the skill's page names its modules today, in the order it asks for
+    # a CV as the skill's page names its modules, in the order it asks for
     "cv-shipped": [("flow", "flow", {}), ("faults", "faults", {}), ("height", "height", {}), ("level", "level", {}), ("frame", "frame", FRAME),
                    ("learning-path", "learning-path", {}), ("work", "work", {}), ("must-not-conclude", "must-not-conclude", {})],
     "essay-shipped": [("flow", "flow", {}), ("faults", "faults", {}), ("height", "height", {})],

@@ -1,4 +1,4 @@
-"""What the scripts of this lab share: the 23 scores, how a reply is read, and the corpus's CV checks as scores alone.
+"""What the scripts of this lab share: the scores, how a reply is read, and the corpus's CV checks as scores alone.
 
 A check is a unit of the corpus archive that is not a lab call and holds each of the ten CV modules twice. From each
 call only the scores are kept: no sentence of the text and no reason a reader wrote leaves this module, so what the
@@ -22,8 +22,8 @@ COLUMNS = {
 for _m in ("height", "level", "frame", "learning-path", "work", "must-not-conclude", "restate", "grain", "infantilization"):
     COLUMNS[_m] = [_m]
 CV_MODULES = ["flow", "faults", "height", "level", "frame", "learning-path", "work", "must-not-conclude", "restate", "grain"]
-SCORES = [(m, c) for m in CV_MODULES + ["infantilization"] for c in COLUMNS[m]]  # the 23, module and column
-CV_SCORES = [s for s in SCORES if s[0] != "infantilization"]  # the 22 a CV check runs
+SCORES = [(m, c) for m in CV_MODULES + ["infantilization"] for c in COLUMNS[m]]  # every score, as (module, column)
+CV_SCORES = [s for s in SCORES if s[0] != "infantilization"]  # the scores a CV check runs
 NAME = {s: s[1] for s in SCORES}
 MODULE_OF = {c: m for m, c in SCORES}
 SPLIT = re.compile(r'(?<=[.?!:])\s+(?=[A-Z"*“‘])')

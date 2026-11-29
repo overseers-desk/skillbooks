@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How many separate things the readers of a CV check tell apart, from the corpus's complete checks.
 usage: dimensions.py [--archive <path>] [--boot N] [--perm N] [--centred] [--flags] [--kinds]
-Every sentence of every check is a row; each of the 22 scores a CV check runs gives two columns, its two runs. Two
+Every sentence of every check is a row; each score a CV check runs gives two columns, its two runs. Two
 scores are compared only across replies: the correlation of score a in one run with score b in the other run of b's
 module, averaged both ways, which for two modules' scores is any two calls and for one module's two scores is its two
 calls. A score's correlation with its own second run is its reliability, and dividing a pair's figure by the root of
@@ -13,7 +13,7 @@ two scores share only by both firing on a CV's prose and not its list lines; --f
 as a report does.
 Prints the reliabilities; the corrected matrix with a bootstrap over checks; its eigenvalues against a parallel analysis
 whose null keeps each score's two runs together and shuffles sentences between scores; a principal-axis factoring with
-the reliabilities as communalities; the average-linkage tree; each score's share of what it hears that the other 21
+the reliabilities as communalities; the average-linkage tree; each score's share of what it hears that the others
 do not; the agreement one reply adds when it scores two columns at once; and the flag index the caller computed."""
 import collections, os, sys
 import numpy as np
