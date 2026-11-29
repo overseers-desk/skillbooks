@@ -346,11 +346,13 @@ Written on 29 November 2026 before any of their calls, and committed before the 
 | Test | State | Decision | Commit holding the result |
 |---|---|---|---|
 | 5: flow and faults cut to their kept columns | decided under both rules | First rule: all three cuts fail. Second rule: flow-five and faults-three fail, each on one run in four scoring a kept line; flow-three not run to four runs | first rule: ed37873a; second rule: ab1165a9 |
-| 6: level and must-not-conclude as one module | run and judged | Undecided: level falls on all four of its owner objections on 101, by 1.75 where 1.92 fails | this commit |
+| 6: level and must-not-conclude as one module | run and judged | Undecided: level falls on all four of its owner objections on 101, by 1.75 where 1.92 fails | d5218289 |
 | 3: frame folded into must-not-conclude | run and judged | Undecided: both falls pass the spread and are under a third | 4a887296 |
-| 1: restate | rule written | | |
-| 2: grain | rule written | | |
-| 4: the two scores at half | rule written, two new runs a cell in place of three | | |
+| 1: restate | decided | Stays out: meets neither 016:2,3 nor 001:14,15 | this commit |
+| 2: grain | decided | Stays out: meets 013's opening in 0 of 3 runs | this commit |
+| 4: the two scores at half | decided | Both go: forgotten-beat 3 of 7, work 3 of 8 | this commit |
+
+All six are run: 219 calls and $10.51 by the runner's ledger, under the caps of 220 and $22; no call was reported not clean.
 
 The first rule of tests 3, 5 and 6 was replaced on 29 November 2026, as set out under "Second rule for tests 3, 5 and 6". Test 5's calls had all been made, and its result under the first rule was in hand, when the rule changed, so its second rule is a different test. Tests 3 and 6 had no call under the first rule.
 
@@ -648,6 +650,53 @@ The places, as runs of four meeting each objection, apart then merged:
 - *104:27,* the line the author shaped, is scored by level in every run both ways. That is the line under which the first rule would have failed the merged module whatever it did elsewhere.
 
 My reading: asked beside must-not-conclude, level hears the author's objections on 101 less often, and must-not-conclude hears more lines. The rule cannot call the first a failure on four runs.
+
+**Test 1: restate stays out** (measured). Restate alone, the job-application method's `modules/restate.md` as it stands, on 016, 001 and 015, three runs each: 9 calls.
+
+- *016:2,3,* the objection of strength `owner` written for unanchored-reference: met in 0 of 3 runs, at a chance of 2%. The shipped flow's unanchored-reference does not meet it either.
+- *001:14,15:* met in 0 of 3 runs. Unanchored-reference meets it under the shipped flow.
+- *The other strong flags on the three texts:* met in 0 of 3 runs each.
+- *Quiets:* it breaks none on 015 or 016, nor on 001, where unanchored-reference breaks 001:14 and 001:17.
+
+It flags 1.7 to 2.3 sentences a run. Restate meets neither flag the test names, so it stays out, and unanchored-reference keeps its place.
+
+**Test 2: grain stays out** (measured). Grain alone, the method's `modules/grain.md` as it stands, on 013 and 014, three runs each: 6 calls.
+
+- *013's opening, 1–13* (`owner`, written for work, and `author`, written for explained-to): met in 0 of 3 runs, at a chance of 12%. None of 013's six totals is met either.
+- *014:* grain breaks no quiet there, the opening's two quiets included.
+
+It flags 1.3 sentences a run on each text.
+
+**Test 4: forgotten-beat and work go** (measured). The rule is more than half of all runs on record and new, the primed cells among them.
+
+| Place and score | Primed cells | Sealed on record | Skill's own reader | New sealed | All | Met |
+|---|---|---|---|---|---|---|
+| 001:19,20, forgotten-beat | 1 of 3 | 2 of 3 | — | 0 of 1 | 3 of 7 | no |
+| 004:14, forgotten-beat, quiet | 0 of 3 | 0 of 3 | — | 0 of 1 | 0 of 7 | kept |
+| 101:25, work | 2 of 2 | 0 of 2 | 1 of 2 | 0 of 2 | 3 of 8 | no |
+
+Over sealed runs alone, the hiccup is met in 2 of 4 and 101:25 in 0 of 4. What hears work's flag is the reader: the primed cells hear it every time and the sealed reader never.
+
+### What the tests now support
+
+- *Measured.*
+  - Test 4 drops forgotten-beat and work.
+  - Tests 1 and 2 keep restate and grain out.
+  - The analysis's other ten stand as it left them: total, glib, defensive, height, level, must-not-conclude, learning-path, missing-link, unanchored-reference and infantilization.
+- *Undecided.*
+  - Test 3 does not show that frame folds into must-not-conclude. By the analysis's test 3, "otherwise frame stays, and the count is one more", which would make eleven. By its derivation frame hears no objection of the author's, so on the evidence it would go, and the count would be ten. Which of the two applies is the owner's to weigh.
+  - Test 6 does not show that level and must-not-conclude can share a module.
+- *Measured, under both rules.* Test 5 does not show that the shipped calls can drop their other questions. By the analysis's rule for that case, the dropped questions stay in the calls, unreported: flow keeps asking nine and faults five. That changes how the modules are cut, not how many scores the skill reports.
+
+### Faults met in the runner and the records
+
+- **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.
+  - The single-pass lab's `private/runs-clean/own102__separate__level__clean__r2.json` is such a reply: a Markdown table. The runner's log shows it as `rows=0`.
+  - Every table built from that folder counts it as a level run on 102 with no flag. Here it was set aside, and a rerun took its place.
+  - A check that a reply holding row-like lines yields rows would catch it.
+- **`arrange.parse` drops a row whose count of scores is wrong,** and the run stays complete: one fourth flow control on 004 gave ten scores for nine. The only trace is `misfit=` in the runner's line. Here the call was rerun; its slipped reply is kept beside it as `*.json.slip`.
+- **The runner notes' list of slips** (a comma for a TAB, END left out) misses the two above.
+- **The second rule's yardstick is zero wherever the control never raises a measure,** so a single run of the candidate there fails it. Test 5's two failures under the second rule rest only on that.
 
 ## What was wrong in the records
 
