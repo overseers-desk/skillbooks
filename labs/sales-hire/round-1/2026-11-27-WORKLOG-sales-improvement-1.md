@@ -206,7 +206,7 @@ A fault that stands in the method: its check that a CV speaks in one person lets
 ## Left over that is not a test
 
 - Which CV a post sends is delivery, not a test. Each of the thirty-four sends its best-ranked CV, by the owner's rule: the selling CV for nine, its file name ending `-ss`; the method's for seventeen; an earlier CV for eight.
-- The method carries no version tag. The name is the owner's.
+- The method as the round left it carries the tag `hire-improve-round-1`, the owner's name for it.
 
 ## Cost
 
