@@ -19,6 +19,8 @@ for ms in units.values():
     calls = [json.load(tf.extractfile(m)) for m in ms]
     if collections.Counter(c["module"] for c in calls) != collections.Counter({m: 2 for m in MODULES}):
         continue
+    if not all(c["complete"] and c["model"] == "claude-opus-5-5" for c in calls):  # a failed call, or another model's
+        continue
     listens += 1
     flagged = collections.defaultdict(set)
     for c in calls:

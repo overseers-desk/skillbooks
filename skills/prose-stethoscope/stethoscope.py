@@ -4,7 +4,7 @@
 reply beside its prompt. --replies DIR prints one table from the replies, a row for each sentence a
 reader scored and a column for each module, holding its scores in the order its header names.
 With --rounds one reader answers a run's modules in turn, the first that can start a session opening:
---prompts then prints one path a run, and each later question waits in a .turn file the reader is sent to.
+--prompts then prints a line a run: the opening prompt's path, then each later question's, to send that reader one at a time.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
        [--module M ...] [--fact name="..." | name=@file ...] [--runs N] [--rounds]
 A module is a file: front matter naming its columns, then the prompt, with {text} where the draft goes
@@ -19,7 +19,6 @@ import argparse, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPLIT = re.compile(r'(?<=[.?!:])\s+(?=[A-Z"*“‘])')
 BRIDGE = "A further question on the same text, scored by itself."
-NEXT = "When this reply is written, read {path} and answer it the same way, writing to that path with `.reply` in place of `.turn`. Open it only then: a reader who has seen the next question answers this one differently."
 
 
 def template(module, starts=False):
@@ -32,14 +31,10 @@ def template(module, starts=False):
 
 
 def chain(prompts, text, folder, run):
-    """One run's files for a single reader, in the order it takes them, as (path, content): the first module's whole
-    prompt, then each later module's question alone, each file but the last naming the one to read next."""
-    paths = [os.path.join(os.path.abspath(folder), f"{name}.{run}" + (".turn" if i else ".prompt")) for i, (name, _) in enumerate(prompts)]
-    out = []
-    for i, (name, prompt) in enumerate(prompts):
-        body = prompt if not i else BRIDGE + "\n\n" + prompt.split(text, 1)[1].strip()
-        out.append((paths[i], body + ("\n\n" + NEXT.format(path=paths[i + 1]) if i + 1 < len(paths) else "")))
-    return out
+    """One run's files for a single reader, in the order it is sent them, as (path, content): the first module's whole
+    prompt, then each later module's question alone."""
+    return [(os.path.join(os.path.abspath(folder), f"{name}.{run}.prompt"), p if not i else BRIDGE + "\n\n" + p.split(text, 1)[1].strip())
+            for i, (name, p) in enumerate(prompts)]
 
 
 def units(lines):
@@ -111,21 +106,22 @@ def main():
     if a.rounds and not first:
         print("a reader for each module: " + ("one module is named" if len(mods) < 2 else "none named can start a session"), file=sys.stderr)
     mods.sort(key=lambda m: m is not first)  # the opening module to the front, the rest as named
-    jobs, files = [], []
+    jobs, files, lines = [], [], []
     for r in range(1, a.runs + 1):
         prompts = [(m[0], m[2]) for m in mods]
-        files += chain(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
+        mine = chain(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
+        files += mine
+        lines += ["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]
         jobs += [(m[0], m[1], None, r) for m in mods]
     if a.prompts:
         os.makedirs(a.prompts, exist_ok=True)
         for path, body in files:
             open(path, "w").write(body + "\n")
-            if os.path.exists(path.rsplit(".", 1)[0] + ".reply"):
-                os.remove(path.rsplit(".", 1)[0] + ".reply")
-            if path.endswith(".prompt"):
-                print(path)
+            if os.path.exists(path[:-6] + "reply"):
+                os.remove(path[:-6] + "reply")
+        print("\n".join(lines))
         return
-    replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p.rsplit(".", 1)[0] + ".reply" for p, _ in files)]
+    replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p, _ in files)]
 
     heads, rows = {name: cols for name, cols, _, _ in jobs}, {}
     print("sentence\trun\t" + "\t".join(f"{n}:{','.join(c)}" for n, c in heads.items()) + "\twhy\ttext")
