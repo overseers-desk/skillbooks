@@ -7,11 +7,11 @@ One reader answers a run's modules in turn, the first that can start a session o
 a run: the opening prompt's path, then each later question's, to send that reader one at a time. With --parallel,
 or when one module runs or none can start a session, each module gets a reader of its own and a line is one path.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
-       [--module M ...] [--without M ...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
+       [--modules M,-M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its columns, then the prompt, with {text} where the draft goes
-and a {slot} for each thing the caller supplies. --module takes the name of one beside this script or
-the path of one anywhere, and runs it after the modules whose files say runs: always or by-default;
---without turns off one of the latter. --fact fills a module's slot with
+and a {slot} for each thing the caller supplies. --modules is a comma-separated list: the name of a module
+beside this script, or the path of one anywhere, runs it after those that run by default, and a minus before
+a name leaves one of those out. flow always runs. --fact fills a module's slot with
 a sentence, or with a file's text when the value starts with @; a slot left unfilled stops the run.
 A first line starting with '#' is taken as the title and not read. Paragraphs are separated by blank lines;
 each list item, table row and later heading is read as a unit of its own, and fenced blocks and ::: fence
@@ -81,15 +81,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("draft")
     ap.add_argument("--reader", default="The intended reader comes to this text fresh and has read nothing before it.")
-    ap.add_argument("--module", action="append", default=[])
-    ap.add_argument("--without", action="append", default=[])
+    ap.add_argument("--modules", action="append", default=[])
     ap.add_argument("--fact", action="append", default=[])
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--parallel", action="store_true")
     where = ap.add_mutually_exclusive_group(required=True)
     where.add_argument("--prompts")
     where.add_argument("--replies")
-    a = ap.parse_args()
+    args, argv = sys.argv[1:], []
+    while args:  # a list that starts with a minus is still --modules' value
+        x = args.pop(0)
+        argv.append(x + "=" + args.pop(0) if x == "--modules" and args else x)
+    a = ap.parse_args(argv)
     lines = open(a.draft).read().strip().split("\n")
     if lines and lines[0].startswith("#"):
         lines = lines[1:]
@@ -107,11 +110,13 @@ def main():
                 sys.exit(f"--fact {k}: cannot read {v[1:]}")
         facts[k] = v
     named = base()
-    for m in a.without:
-        if (m, True) in named or (m, False) not in named:
-            sys.exit(f"--without {m}: " + ("it always runs" if (m, True) in named else "it runs only when named"))
-    names = [n for n, _ in named if n not in a.without]
-    names += [m for m in a.module if os.path.splitext(os.path.basename(m))[0] not in names]
+    asked = [m.strip() for v in a.modules for m in v.split(",") if m.strip()]
+    off = [m[1:] for m in asked if m.startswith("-")]
+    for m in off:
+        if (m, False) not in named:
+            sys.exit(f"--modules -{m}: " + ("it always runs" if (m, True) in named else "it does not run by default"))
+    names = [n for n, _ in named if n not in off]
+    names += [m for m in asked if m[0] != "-" and os.path.splitext(os.path.basename(m))[0] not in names]
     mods = []
     for module in names:
         name, cols, body, starts = template(module, starts=True)
