@@ -53,6 +53,6 @@ A job campaign's registry carries these after the core columns, in this order. T
 
 For a listing whose `decision` is `respond` or `network-approach`, Target records how the employer is to be reached (`approach_channel`) and the contacts the applicant has named there (`contact_notes`).
 
-Where the configuration names a method that prepares the candidacy, Target's part for a listing marked `respond` ends with the decision. Target does not choose what the candidacy opens on and argues, or what it emphasises. `../sift-campaign-directory.md` says how the campaign directory sits beside that method's files. When the candidacy is sent, whoever sends it records the sending in the listing's registry row (`date_responded`, `status`).
+Where the configuration names a method that prepares the candidacy, Target's part for a listing marked `respond` ends with the decision. Target does not choose what the candidacy opens on and argues, or what it emphasises. `../sift-campaign-directory.md` says how the campaign directory sits beside that method's files. When the candidacy is sent, whoever sends it records the sending in the listing's registry row (`attempted_at`, `attempt`, `status`).
 
 Where the configuration names none, the methodology's general rule applies: Target notes in `notes_target` what the applicant's CV should emphasise for this listing.

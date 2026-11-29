@@ -276,7 +276,7 @@ For each row where `decision` is empty, and each row marked `watch`:
 3. For listings marked `skip`: record the reason in `notes_target` (so future Sweep runs do not re-add them).
 4. For listings marked `watch`: no response preparation. Record in `notes_target` what the listing is waiting for. A `watch` row comes back each time Target runs: check that the listing is still alive, and put it to the applicant again when what it waited for has happened or its closing date is near.
 5. Update the row in the registry.
-6. When a response is submitted, enter `date_responded` and update `status`, whichever method prepared it.
+6. Each attempt to submit a response is recorded in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. The responses still to submit are the rows marked `respond` whose `attempt` is empty or begins with `retry`.
 
 ### Dispositions
 

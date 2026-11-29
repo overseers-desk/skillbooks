@@ -52,15 +52,16 @@ Columns are ordered left-to-right by pipeline phase: discovery, scoring, then di
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
 | 16 | decision | enum: respond/skip/watch/network-approach | Target | Human review | Final disposition |
-| 17 | date_responded | ISO date | Target (post-submission) | Human review | Date response was submitted. Empty until responded. |
-| 18 | status | enum: not-started/responded/screening/advanced/final/accepted/closed/withdrawn | Target (updated over time) | Human review | Current progress through the selection process |
-| 19 | notes_target | text | Target | Human review | Free-text notes on response preparation and progress |
+| 17 | attempted_at | ISO date-time with its offset | Whoever submits | Target, human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
+| 18 | attempt | text | Whoever submits | Target, human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the employer or platform gave), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
+| 19 | status | enum: not-started/responded/screening/advanced/final/accepted/closed/withdrawn | Target (updated over time) | Human review | Current progress through the selection process |
+| 20 | notes_target | text | Target | Human review | Free-text notes on response preparation and progress |
 
-Columns 11–19 are empty during Sweep and populated progressively as the listing moves through Fit and Target. Empty columns are expected; not every listing reaches every phase.
+Columns 11–20 are empty during Sweep and populated progressively as the listing moves through Fit and Target. Empty columns are expected; not every listing reaches every phase.
 
 ## Domain and campaign columns
 
-After column 19 come the columns of the campaign's kind of listing, as its domain document lists them, and then the campaign's own, as its configuration defines them. A kind with no domain document defines all of its appended columns in the campaign configuration. Examples for such kinds:
+After column 20 come the columns of the campaign's kind of listing, as its domain document lists them, and then the campaign's own, as its configuration defines them. A kind with no domain document defines all of its appended columns in the campaign configuration. Examples for such kinds:
 
 **Grant campaigns** might add: `funder`, `programme`, `funding_amount`, `deadline`, `eligibility_region`, plus star-dimension columns, plus proposal columns.
 
@@ -88,6 +89,7 @@ These assertions apply to the core columns. `tools/registry-check.py` runs them 
 5. Every row with a `stars` value also has a `pct` value (both are Fit outputs; one should not exist without the other).
 6. Every row with `decision` = `respond` has a non-empty `stars` and `pct` (cannot disposition without scoring).
 7. Every row with `alive` = `no` has `decision` = `skip`, empty Target columns, or `status` = `closed` or `withdrawn` (dead listings should not be pursued; one that closed after it was decided records the end in `status`).
+8. Every row with an `attempt` has an `attempted_at`, and its `attempt` begins with `submitted`, `retry` or `failed`.
 
 ## Relationship to other documents
 
@@ -96,4 +98,4 @@ This document defines the registry schema. The methodology for populating it is 
 - **SOP 1: Sweep** — populates columns 1–10
 - **SOP 2: Investigate** — updates column 9 (`alive`); creates dossier files (not registry columns)
 - **SOP 3: Fit** — populates columns 11–15
-- **SOP 4: Target** — populates columns 16–19
+- **SOP 4: Target** — populates columns 16–20

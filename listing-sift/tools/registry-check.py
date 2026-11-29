@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 CORE = ("id date_found date_posted source_name title location url source alive notes_sweep "
-        "stars pct pct_base hard_gates notes_fit decision date_responded status notes_target").split()
+        "stars pct pct_base hard_gates notes_fit decision attempted_at attempt status notes_target").split()
 CORE_VALUES = {
     "alive": {"yes", "no", "unverified"},
     "decision": {"respond", "skip", "watch", "network-approach"},
@@ -109,6 +109,9 @@ def check_registry(cfg, header, rows):
         stars, pct = row.get("stars", ""), row.get("pct", "")
         if bool(stars) != bool(pct):
             find("scores", rid, "one of stars and pct is filled and the other is empty")
+        attempt = row.get("attempt", "")
+        if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):
+            find("attempt", rid, f"attempt {attempt[:40]!r} needs an attempted_at and to begin with submitted, retry or failed")
         if row.get("decision") == "respond" and not (stars and pct):
             find("decision", rid, "marked respond without both scores")
         if (row.get("alive") == "no" and row.get("decision") != "skip" and row.get("status") not in ("closed", "withdrawn")
