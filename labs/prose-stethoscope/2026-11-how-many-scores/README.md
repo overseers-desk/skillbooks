@@ -823,6 +823,49 @@ Written on 30 November 2026 before its calls. Flow's nine scores were each added
 
 `candidates/flow-merged/flow.md` asks seven scores, with those two written into unanchored-reference and missing-link as a second clause each, and nothing else changed. Essays 001, 004, 015 and 016 and CVs 101, 102 and 104 against flow as shipped: 28 calls. Decided now: the fold is supported if no kept score fails by the second rule, counting the reading fixed for tests 7 to 12; the hiccup's share of runs is reported beside the 4 of 14 on record.
 
+### Results of tests 13 to 21
+
+251 further sealed calls on 30 November 2026, every reply complete and none reported not clean; with tests 7 to 12 that is 438 calls at $20.20 by the runner's ledger. Each sharing is judged by the second rule against the scores asked alone, four runs a side.
+
+| Test | Scores in one question | Verdict | What moved |
+|---|---|---|---|
+| 13 | must-not-conclude, frame, learning-path, work, level | fails | level's objections met 5.75 to 1.50; frame's flags a run 18.0 to 7.5; work's 4.0 to 2.5; must-not-conclude's rise, 10.0 to 13.0 |
+| 14 | level, frame | no score fails | level's objections met 5.75 to 5.50 |
+| 15 | height, lowered-standing, learning-path | height fails | height's flags a run 4.00 to 1.50 on the essays, objections 2.25 to 1.50; the other two unchanged |
+| 16 | level, work | both fail | level's objections 5.75 to 3.75; work's flags a run 4.00 to 2.50 |
+| 17 | test 15's question on CV 103 and the chapter | undecided | height's flags a run 9.25 to 6.25, a fall of 32%, its objections unchanged; learning-path's 38.25 to 29.75 |
+| 18 | height, level, frame | height and level fail | level's flags a run 16.25 to 9.00, objections 5.75 to 4.25 |
+| 19 | work, must-not-conclude | work fails | work's flags a run 4.00 to 0.50; must-not-conclude's objections 3.50 to 2.75 |
+| 20 | height, lowered-standing | height fails | height's flags a run 4.00 to 2.00 on the essays and 9.25 to 3.50 on CV 103 and the chapter; lowered-standing unchanged |
+| 21 | flow with out-of-order and purpose-unclear folded into their kin | fails by the rule | the same three objections' shares as in test 7 |
+
+**The two principles tried did not predict the results.** "One standard held against each sentence" expected tests 14 and 15 to hold and test 15 failed. The owner's three axes expected tests 16 and 17 to fail and tests 18, 19 and 20 to hold: 16 failed, 17 did not, and all three of the others failed. No principle for which scores can share a question is claimed.
+
+**Test 14 over eight runs a side.** Level alone is the steadiest thing measured here: its objections are scored in 47 of 55 run-lines, and its first four runs and its later ones differ by one run-line. Asked with frame it scores them in 40 of 56, and raises 11.9 flags a run over the three CVs where alone it raises 16.4. Frame's flags a run are 18.6 alone and 20.4 with level. So the one sharing that passed costs level about a sixth of what it hears.
+
+**So every sharing of scores above the sentence lost something.** Eleven designs were tried in tests 6, 9, 10 and 12 to 20: pairs, triples, all five, and one score's question as a sentence of another's fact. Each lowered a score against the same score asked alone, by a sixth (level with frame) to all of it (level as a sentence). The scores that lose are level, height and work; must-not-conclude, learning-path and lowered-standing hold or rise in company. These are the questions as they are worded, each tuned alone. Flow's nine scores and faults' five were written together and are heard together, so a question written and tuned as a whole for several of these scores is not ruled out. None was tried, and the record holds level's objections on one CV only, which is too little to tune on and hold out from.
+
+**Flow against itself.** The second rule's yardstick is the spread inside four control runs, and for an objection met in a few runs it is too small. Flow as shipped has eight sealed runs on 001 and seven on CV 101. Its first four against its later ones show the same movements as either seven-score flow against it:
+
+- the hiccup, 001:19,20, by forgotten-beat: 2 of 4, then 0 of 4;
+- 001:11 by register-shift: 3 of 4, then 1 of 4;
+- 101:23 by long-dependency: 4 of 4, then 2 of 3.
+
+Counting an objection as heard when any of the seven kept scores flags it, the sums over the two texts are 6.25 and 5.00 for the control's two halves, 6.50 for flow asking seven and 4.50 for the fold. So tests 7 and 21 do not show a seven-score flow hearing fewer objections than the nine-score one. One difference does stand out. The deliberate deferral, 004:14, a line the author kept, is scored by forgotten-beat in 4 of 11 runs of the two seven-score flows (1 of 4, 1 of 4, and 2 of 3 asked in turns) and in 0 of 10 sealed runs of flow as shipped. The first lab found the same of every change to flow it tried. Folding or dropping the two scores therefore needs forgotten-beat worded and tuned again against that line, and is not proposed.
+
+The hiccup itself is scored by forgotten-beat in 2 of 14 sealed runs of flow as shipped, separate and in turns, and in 0 of 15 of the seven-score flows.
+
+**In turns.** Three more arrangements were asked a turn each on the three CVs, three runs a text, with the essays and the two briefs for the fold; with those above, 506 turns at $20.14. Three replies of 497 slipped in form.
+
+| Arrangement on the CVs | Turns | Objections scored, summed shares of runs | Kept lines scored |
+|---|---|---|---|
+| shipped | 8 | 9.33 of 10 | 4.75 of 9 |
+| faults with shouted, frame's question in must-not-conclude's fact | 7 | 9.67 | 4.67 |
+| the same with the folded flow | 7 | 10.00 | 4.33 |
+| faults with shouted, level and frame as one turn | 7 | 9.00 | 3.33 |
+
+In every arrangement level meets its four objections on CV 101 in 3 of 3 runs. On the essays the folded flow scores 5.00 of 13 kept lines where the shipped one scores 4.00, the deferral among them.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.

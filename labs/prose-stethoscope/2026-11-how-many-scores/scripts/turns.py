@@ -31,6 +31,16 @@ ARRANGEMENTS = {
     # a module for each of the owner's axes above the sentence: stance, narration, selection
     "cv-axes": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("stance", f"{CAND}/stance/stance.md", {}),
                 ("learning-path", "learning-path", {}), ("selection", f"{CAND}/selection/selection.md", {})],
+    # the modules by loading and diagnosis, each asked as the tests allow: level with frame, every other score above the sentence alone
+    "cv-shaped": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}), ("standing", f"{CAND}/standing/standing.md", {}),
+                  ("learning-path", "learning-path", {}), ("work", "work", {}), ("must-not-conclude", "must-not-conclude", {})],
+    "cv-shaped-merged": [("flow", f"{CAND}/flow-merged/flow.md", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}),
+                         ("standing", f"{CAND}/standing/standing.md", {}), ("learning-path", "learning-path", {}), ("work", "work", {}),
+                         ("must-not-conclude", "must-not-conclude", {})],
+    "cv-recut-merged": [("flow", f"{CAND}/flow-merged/flow.md", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}), ("level", "level", {}),
+                        ("learning-path", "learning-path", {}), ("work", "work", {}), ("must-not-conclude", C.MNCF, FRAME)],
+    "brief-merged": [("flow", f"{CAND}/flow-merged/flow.md", {}), ("faults", f"{CAND}/faults-swap/faults.md", {})],
+    "essay-merged": [("flow", f"{CAND}/flow-merged/flow.md", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
     "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
     "brief-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {})],
 }
