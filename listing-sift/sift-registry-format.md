@@ -53,7 +53,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, scoring, then di
 |---|-------|------|------------|---------|---------|
 | 16 | decision | enum: respond/skip/watch/network-approach | Target | Human review | Final disposition |
 | 17 | attempted_at | ISO date-time with its offset | Whoever submits | Target, human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
-| 18 | attempt | text | Whoever submits | Target, human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the employer or platform gave), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
+| 18 | attempt | text | Whoever submits | Target, human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the employer or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
 | 19 | status | enum: not-started/responded/screening/advanced/final/accepted/closed/withdrawn | Target (updated over time) | Human review | Current progress through the selection process |
 | 20 | notes_target | text | Target | Human review | Free-text notes on response preparation and progress |
 
