@@ -1,0 +1,372 @@
+# how-many-scores
+
+How many scores the prose-stethoscope skill should have, derived from what its readers tell apart and from what its author's recorded objections need, with today's list of scores used only as the test.
+
+## Problem
+
+A reader of the skill scores each sentence of a draft 0 to 9 on named scores, and 4 or more is a flag. There are 23 scores today: `flow.md` asks nine (forgotten-beat, unanchored-reference, missing-link, out-of-order, repetition, contradiction, purpose-unclear, register-shift, long-dependency), `faults.md` five (total, defensive, glib, explained-to, lowered-standing), and nine modules one each: height, level, frame, learning-path, work, must-not-conclude and infantilization in the skill, and restate and grain in the private job-application method that calls it, whose files this repository does not hold.
+
+The scores were added one at a time, each when the author, who owns the skill and wrote most of the texts it was tested on, objected to something. A set built that way is as long as the list of objections it came from. Merging pairs of scores that look alike shortens the list, but the number still comes from the list. Two things lie under it, and both are on record:
+
+- what the readers' scores tell apart. Two scores that rise and fall together over thousands of sentences are one hearing written down twice;
+- what the author's recorded objections need. A score earns its place by hearing something he objected to that no other score hears, without scoring what he kept on purpose.
+
+This page derives the number from those two and checks the 23 against it.
+
+The request for this lab also carried a design under test, which puts the scores into eight modules (listed in the last section of results), and three rules of the author's for what a module is, which that section applies:
+
+- a score that only some kinds of text load (CVs, essays, briefs) does not share a module with scores that other kinds load;
+- one score should not swamp its module's count, since a report cites a module by name where one module is broken most;
+- two scores that grade the same are one score.
+
+Neither the design nor the rules is recorded elsewhere in this repository.
+
+## Records
+
+Terms used throughout:
+
+- **Run, reply.** A run is one reader call of one module on one text. Its reply is the table it writes, a row for each sentence where some score reaches 2.
+- **CV check.** One CV read by the ten modules a CV gets in the calling job-application method, two runs each. Those ten are the skill's flow, faults, height, level, frame, learning-path, work and must-not-conclude, and the method's own restate and grain. They ask 22 of the 23 scores; infantilization runs on no CV.
+- **Reader line.** The sentence a call is given saying who reads the text, such as a recruiter filling a named post.
+- **Fact.** The sentence a module such as level or must-not-conclude needs from whoever runs it, about the author or the reader (SKILL.md, "Modules for what lives above the sentence").
+- **Flag and quiet.** A flag is a score of 4 or more. In a text's expectations, a flag is a place a score should flag and a quiet is a line the author kept on purpose, where none should. A quiet is broken when a score flags it. A place is written text:sentence, as 101:25 for sentence 25 of CV 101, sentences numbered through the whole text.
+- **Strength.** Each expected flag carries the strength of its source. The private roots give it in brackets at the head of the label: `owner`, he objected in words; `accepted`, someone working with him objected and he accepted it; `audit`, an AI cut the line and he did not restore it; `reading`, a supervising session's reading alone (the session that wrote the reader-stumble-scores lab's held-out expectations, not the one that wrote this page). The public lab's labels carry no bracket, so its lines are sorted here into three more: `author`, the line gives his own words, ruling or hand edit, or stands on a text whose role says he rejected what it marks, so it weighs as `owner` does and differs only in where it is recorded; `constructed`, the line stands on a text made for the lab knowing the expectation, such as 030, whose labels cite his rules for procedures; `unmarked`, texts 007 and 010, neither of which has a run in the shipped wording. `owner`, `author` and `accepted` count as strong.
+- **Cell.** That lab's record of every run of one wording of a module on one text, in batches, one batch per sitting.
+- **Three readers.** The cells' calls received the start-up text that a plugin on the workstation adds to every session; this page calls them primed. The single-pass lab also made separate calls in sealed rooms, a fresh home and configuration that receive none of it, and with the skill's own reader, the subagent the skill launches today.
+
+The records:
+
+- **The corpus**, `../corpus/2026-11-29-pages.tar.zst`, 16,517 reader calls. `../2026-11-single-pass-versus-multipass/scripts/overlap.py` counts 657 CV checks in it; 14 of them hold a call that failed (8) or were read by Sonnet (6), and are left out here. That leaves 643 checks and 34,175 sentences. They hold 10,905 distinct sentence texts, since most checks are versions of one author's CVs. One reader line accounts for 224 of the checks. Every call of the skill's eight CV modules in the 643 uses the module's shipped wording, checked against the module files by `common.py`. Restate and grain were checked by hand against the method's files: every call of each uses one wording.
+- **Texts with expectations**: 36 texts carrying 97 expected flags and 79 quiets. They are the reader-stumble-scores lab's texts 001 to 010 and 013 to 031 (011 and 012 carry none), and four CV versions (101 to 104) and three versions of a whole chapter in two private roots read through `--root`. The chapter is one of the author's essay chapters, written `essay:021` to `essay:023` here; the public texts 021 to 023 are other texts that share the numbers. The essay root also holds 013 to 016, whose bodies match the public ones, so each is read as one text carrying both roots' lists.
+- **Runs on those texts**: the primed cells in each module's shipped wording, counting a batch only when its prompt is the one the files now assemble (the rule of the lab's `tally.py`), and the single-pass lab's sealed and skill-reader runs from its `private/`. Calls that shared one reader between modules are left out. `expectations.py --near` also counts earlier formats that ask the same criterion. `--primed-only` keeps the cells alone; `--only clean` or `--only agent` keeps the sealed or the skill-reader runs alone.
+
+The CVs, the chapters and the author's words are private. Results on them are counts, score names and sentence numbers. Anything holding their text, the readers' reasons among it, sits in `private/`, which git ignores.
+
+## Method
+
+### What the readers tell apart
+
+Each sentence of a check is a row. Each of the 22 scores a CV check runs gives two columns, one per run. A sentence a reply leaves out scores 0, and a score below 2 counts as 0 for every score, since a one-score module's reply cannot tell 0 from 1.
+
+Two scores are compared only across replies. Score a in one run is set beside score b in the other run of b's module, and the two directions are averaged. For scores of two modules that means any two calls; for two scores of one module, that module's two calls. A score set beside its own second run gives its reliability. Dividing a pair's correlation by the root of the two reliabilities gives r*, the correlation of what the readers hear in the two scores once run-to-run noise is taken out (Spearman's correction).
+
+The correction needs one assumption: the noise of a fresh reader is independent between calls. Then the covariance across replies is the covariance of the expected scores, and a score's covariance with its own second run is their variance. Two checks support it:
+
+- On the same pairs it reproduces, to two decimals, a flag index computed on this corpus before this lab: the Jaccard overlap of two scores' flags across runs over the root of each score's overlap with its own second run. That index is not on disk elsewhere; `dimensions.py` prints it.
+- The agreement one reply adds by scoring two columns at once is small: a mean r of 0.104 inside one flow reply against 0.088 across replies, and 0.125 against 0.113 in faults. The largest gain is unanchored-reference with out-of-order, 0.27 against 0.19.
+
+Counting dimensions:
+
+Two matrices result: the cross-reply matrix, the 22 scores' correlations across replies with each reliability on its diagonal, and R*, the same matrix corrected, with 1 on its diagonal.
+
+1. The eigenvalues of R* against a parallel analysis. Its null shuffles sentences score by score, keeping each score's two runs together, so every reliability stays and every link between scores breaks; 200 shuffles.
+2. A principal-axis factoring of the cross-reply matrix, with the reliabilities as communalities, rotated by varimax. Loadings are divided by the root of the reliability, so they are on the scale of what the readers hear.
+3. An average-linkage tree on r*.
+4. Each score's unshared share, 1 minus its squared multiple correlation with the other 21 in R*.
+
+Intervals come from 400 bootstrap draws of checks.
+
+Parallel analysis by itself does not answer the question. It counts directions that several scores share, and a score that shares nothing is a direction of its own that it never counts. Two scores that grade the same would show as an r* near 1 and an eigenvalue of R* near 0. So the count is reported three ways: the shared directions, the participation ratio of R* ((sum of eigenvalues)² / sum of their squares, which is k for k equal and unrelated hearings), and the largest r*.
+
+Variants: each check centred; each sort of sentence within a check centred, where the sort is the sentences in its paragraph (1, 2, or 3 and more) by its length (under 12 words, under 25, longer), which separates a CV's list lines from its prose; flags only; and parts of the corpus. On essays and briefs the same correction runs over the lab's texts with every pair of runs from different replies, and the intervals come from resampling sentences.
+
+### What the record needs
+
+For each expected flag and quiet, every score that ran on that text is judged by the rule of `tally.py`. A flag is met by a score when more than half of that score's runs score 4 or more at one of the flag's sentences; a flag a score meets in exactly half its runs is called at half below, and is not met. A quiet is broken by the same rule, counted together with neighbouring sentences of the same quiet. A quiet over a whole text is judged only for the scores it names.
+
+Strengths are those defined under Records. The hiccup, 001:19,20, counts as `author`: a paragraph that ends on a model's answer the next paragraph never takes up, which he caught by hand and on which the reader-stumble-scores lab was built.
+
+Chance is the share of the text's other stretches, as many sentences long as the flag and not touching it, that the same runs meet by the same rule. It tells a long flag that a frequent score meets by accident from one the score hears. A cover is a set of scores that between them meet every flag some score meets; the smallest are found by trying every set in order of size.
+
+Then a reading, not a measurement. At every strong flag met by a score other than the one it names, the reasons the readers gave say whether that score hears the objection or another fault at the same line. The reasons on private texts were read in `private/` and are given here as counts.
+
+## Results
+
+### 1. What the readers of a CV tell apart: six shared directions, about thirteen in all, and no score heard twice
+
+Measured, over the 643 checks:
+
+- **No pair is one score.** The largest r* is 0.65 (unanchored-reference with restate, interval 0.64 to 0.67). No pair's interval reaches 0.9. The smallest eigenvalue of R* is 0.23 (0.21 to 0.24), so no score is a combination of the others. On flags alone the largest r* is 0.57 (frame with must-not-conclude).
+- **Six shared directions.** Six eigenvalues of R* exceed the null: 4.30, 2.05, 1.82, 1.43, 1.23 and 1.15, against null 95th percentiles of 1.03 to 1.06. The seventh is 0.99. The cross-reply matrix also gives six; centred within sentence sort, and on flags alone, R* gives seven.
+- **About thirteen in all.** The participation ratio of R* is 12.7; it is 13.7 within sentence sort and 16.6 on flags.
+- **Stable.** Over the 231 pairs, r* from each sentence's first appearance only correlates 0.979 with the whole corpus's; from the most common reader line alone 0.996, from the others 0.999, and from each half of the checks 0.979 and 0.975. The largest change in any pair is 0.19. Centring each check moves no pair by more than 0.01.
+
+The groups. The factor loadings are on the corrected scale, and only loadings of 0.30 or more are shown:
+
+| Direction | Scores that load on it |
+|---|---|
+| joins | unanchored-reference 0.71, restate 0.66, missing-link 0.64, forgotten-beat 0.51, purpose-unclear 0.51, out-of-order 0.44 |
+| tone | glib 0.81, defensive 0.71, register-shift 0.62, total 0.48, forgotten-beat 0.40, learning-path 0.35, missing-link 0.35 |
+| impression | frame 0.80, must-not-conclude 0.78, level 0.67 |
+| footing | height 0.79, learning-path 0.59, lowered-standing 0.54 |
+| length | long-dependency 0.80, grain 0.62, restate 0.50, work 0.44, unanchored-reference 0.40, total 0.30 |
+| repetition | repetition 0.84, work −0.52 |
+| none | contradiction, explained-to |
+
+The strongest pairs, as r* across replies: unanchored-reference / restate 0.65, long-dependency / restate 0.51, register-shift / glib 0.50, missing-link / purpose-unclear 0.49, defensive / glib 0.48, forgotten-beat / glib 0.47, missing-link / restate 0.47, glib / learning-path 0.45, frame / must-not-conclude 0.44, height / learning-path 0.40, level / frame 0.39, level / must-not-conclude 0.33, height / lowered-standing 0.30.
+
+Each score's unshared share runs from 0.35 for restate to 0.94 for explained-to. Restate is the score the others predict best: the other 21 account for 65% of what it hears, chiefly unanchored-reference, long-dependency and missing-link. Five scores keep 85% or more to themselves: explained-to 0.94, contradiction 0.93, repetition 0.92, total 0.89 and out-of-order 0.85.
+
+Two of the families are partly the shape of a CV, and one is not:
+
+- **Length.** Centred within sentence sort, long-dependency / restate falls from 0.51 to 0.37 and long-dependency / grain from 0.41 to 0.25. Much of that family is long sentences.
+- **Tone.** Its pairs hold within sentence sort (register-shift / glib 0.48, defensive / glib 0.46, forgotten-beat / glib 0.46), so they are not prose against list lines. My reading: on a CV, the same line draws all of them.
+
+**On the lab's essays and chapters the CV families come apart.** These are 19 texts and 1,389 sentences, flow on 273 of them. Measured:
+
+| Pair | r* on essays (95% interval) | on CVs |
+|---|---|---|
+| defensive / glib | 0.01 (−0.05 to 0.09) | 0.48 |
+| register-shift / glib | 0.08 (−0.08 to 0.30) | 0.50 |
+| forgotten-beat / glib | 0.03 (−0.07 to 0.50) | 0.47 |
+| height / learning-path | −0.09 (−0.12 to −0.05) | 0.40 |
+| forgotten-beat / missing-link | −0.01 (−0.07 to 0.19) | 0.41 |
+| missing-link / purpose-unclear | 0.29 (0.14 to 0.41) | 0.49 |
+| unanchored-reference / missing-link | 0.45 (0.29 to 0.60) | 0.41 |
+| height / lowered-standing | 0.41 (0.04 to 0.62) | 0.30 |
+| total / glib | 0.35 (0.26 to 0.45) | 0.23 |
+| missing-link / register-shift | 0.63 (0.37 to 0.79) | 0.33 |
+
+So a grouping fitted to CV correlations does not carry to essays. My reading: the tone family is how one kind of CV line draws several scores at once, not one hearing, since in an essay the same scores fall on different lines. On briefs, two lab texts of 32 sentences, infantilization goes with defensive (0.67, interval 0.31 to 1.00) and with explained-to (0.57, 0.13 to 0.83).
+
+### 2. What the author's record needs
+
+Measured, with every separate run in the shipped wording:
+
+| Strength | Flags | Met by some score | Two or more modules ran there |
+|---|---|---|---|
+| owner | 20 | 17 | 20 |
+| accepted | 2 | 2 | 2 |
+| audit | 7 | 4 | 7 |
+| reading | 18 | 9 | 18 |
+| author | 23 | 15 | 19 |
+| constructed | 19 | 19 | 8 |
+| unmarked | 8 | 0 | 0 |
+
+Coverage limits everything below:
+
+- Restate and grain never ran on a text with expectations.
+- Frame ran only on the three texts made for it (027 to 029), and alone there.
+- Infantilization ran only on 030 and 031.
+- Flow ran on 001, 004, 015, 016, 101, 102 and 104.
+- Faults ran on 001, 004, 013 to 017, 019, 021 to 026, 030 and 031, and on the CVs 101, 102 and 104.
+- Height ran on 001, 004, 013 to 016, 018 to 020, the CVs 101 to 104, and the whole chapter.
+
+A score that meets nothing where it never ran has not been tested.
+
+Each score against the record:
+
+| Score | Flags where it ran | Met | Strong among them | Expected by chance | Met where no other score that ran there meets it | Quiets broken that name it |
+|---|---|---|---|---|---|---|
+| forgotten-beat | 49 | 0 | 0 | 0.2 | 0 | 0 |
+| unanchored-reference | 49 | 4 | 3 | 4.6 | 0 | 0 |
+| missing-link | 49 | 6 | 3 | 2.8 | 1 | 0 |
+| out-of-order | 49 | 0 | 0 | 0.0 | 0 | 0 |
+| repetition | 49 | 3 | 1 | 4.0 | 3 | 0 |
+| contradiction | 49 | 1 | 0 | 1.0 | 0 | 0 |
+| purpose-unclear | 49 | 0 | 0 | 0.2 | 0 | 0 |
+| register-shift | 49 | 0 | 0 | 0.0 | 0 | 0 |
+| long-dependency | 49 | 1 | 1 | 1.2 | 0 | 0 |
+| total | 73 | 9 | 6 | 3.8 | 2 | 0 |
+| defensive | 73 | 5 | 2 | 1.6 | 1 | 0 |
+| glib | 73 | 14 | 9 | 4.4 | 4 | 1 |
+| explained-to | 73 | 3 | 0 | 0.8 | 0 | 0 |
+| lowered-standing | 73 | 2 | 2 | 0.5 | 0 | 0 |
+| height | 71 | 12 | 6 | 3.0 | 2 | 1 |
+| level | 32 | 10 | 6 | 3.2 | 4 | 1 |
+| frame | 3 | 3 | 0 | 0.0 | 0, ran alone | 0 |
+| learning-path | 42 | 9 | 6 | 0.5 | 4 | 0 |
+| work | 49 | 2 | 0 | 1.2 | 1 | 1 |
+| must-not-conclude | 32 | 5 | 3 | 2.4 | 2 | 1 |
+| restate | 0 | | | | | |
+| grain | 0 | | | | | |
+| infantilization | 8 | 8 | 0 | 2.9 | 1 | 0 |
+
+The smallest covers, measured:
+
+- **Every strength.** 66 flags are met by some score. The smallest cover holds 12 scores, and there is one: missing-link, repetition, total, defensive, glib, height, level, frame, learning-path, work, must-not-conclude and infantilization. Each of the 12 is the only score to meet some flag, so every cover holds them, and between them they meet the rest.
+- **Strong only.** 34 strong flags are met. The one smallest cover holds 9: missing-link, repetition, total, defensive, glib, height, level, learning-path and must-not-conclude.
+- **Primed cells only.** Without the sealed and skill-reader runs, repetition leaves the strong cover, which becomes 8.
+- **With the earlier flow format (`--near`).** Forgotten-beat meets the hiccup and joins the cover.
+- **Scores that meet no flag:** forgotten-beat, out-of-order, purpose-unclear, register-shift, and restate and grain, which never ran. Among strong flags, add contradiction, explained-to, frame, work and infantilization.
+- **Scores that meet only flags another score also meets:** unanchored-reference, contradiction, long-dependency, explained-to and lowered-standing; among strong flags, unanchored-reference, long-dependency and lowered-standing.
+
+Read for their reasons, the cover overstates what the scores hear. A score hears a flag for its own reason when the reasons its readers give there name the fault the author objected to. 19 times a strong flag is met by a score other than the one it names (this count is the reading):
+
+- in 7, the score hears the same objection in its own terms, and all 7 lie among height, lowered-standing and learning-path;
+- in 2, glib hears the saying shape of a line objected to as a total or as defensive;
+- in 1, one reply puts total and glib at 4 with total's reason;
+- in 9, the score hears another fault at the same line: a name not introduced, a long construction, a figure given twice, or a stretch of thirteen sentences that a frequent score meets by chance.
+
+Repetition's place in the strong cover rests on one of those 9. It meets an `owner` flag written for work (CV 101, sentence 25, a line about the venue the author ran), for another reason. On text 001 it runs the other way: missing-link hears the jump the author mended by splitting a paragraph, and unanchored-reference the names he anchored, each for its own reason.
+
+Of the 45 strong flags (this count is the reading), 30 are heard by some score for their own reason, 3 are at half, and 12 are heard by none. The three at half are the hiccup (forgotten-beat, 3 of 6 runs; 4, 4 and 4 in the earlier format), the total at 013:7 (3 of 6), and CV 101's sentence 25 (work, 3 of 6: the primed cells give 4 and 4, the sealed and skill-reader runs 4, 3, 3 and 2). Of the 34 strong flags met, then, 30 are heard for their own reason; 013:7 and 101:25 are met only by another score for another reason while their own score is at half, and 013's opening is met twice only by chance. The 12 heard by none:
+
+- three hand edits in text 001;
+- four totals in 013 and 017;
+- 013's opening (sentences 1 to 13), objected to as explaining what the reader knows, which total and glib meet only by chance;
+- the analogy placed before the account in 015;
+- the machine-written opening of 016;
+- CV 101's sentence 9, a line taking pride in still doing a junior's work;
+- 013's opening again, as a second flag: objected to as a picture before the problem.
+
+Each score with the strong objections it hears for its own reason (reading):
+
+| Score | Strong flags heard | Of them, objections no other score hears for its reason |
+|---|---|---|
+| total | 4 | 4 |
+| glib | 4 | 4 |
+| defensive | 2 | 2 |
+| level | 6 | 5 |
+| must-not-conclude | 3 | 2 |
+| height | 6: two sentences of chapter V (015:10 and 015:11), each carrying two flags, and two on CV 103 | 1 |
+| learning-path | 6 | 1 (sentence 25 of the whole chapter's two earlier versions, which height scored 0) |
+| missing-link | 1 | 1 |
+| unanchored-reference | 1 | 1 |
+| lowered-standing | 2, both on the one sentence height hears for the same reason | 0 |
+| forgotten-beat | none met; the hiccup at half | 1 at half |
+| work | none met; CV 101's sentence 25 at half | 1 at half; also two `audit` flags no other score meets |
+| infantilization | none in a text with expectations; on the brief outside the lab, the IMPORTANT label the author struck, 4 in 3 of 3 runs, with no faults row in any (measured from the corpus) | 1 |
+| every other score | 0 | 0 |
+
+Quiets broken that name the score: glib breaks one line of 016 that the author kept. Height breaks two kept sentences of the whole chapter, and level the line on CV 104 the author shaped himself. Must-not-conclude breaks the prediction of no row on CV 104, which the supervising session then judged right. Work breaks the credential the author fought to keep, in a chapter it is not shipped for. Firing at a kept line written for another score: learning-path 4 (all in a chapter, where it is not shipped), total 3, glib 3, repetition 2, unanchored-reference 2, missing-link 2.
+
+### 3. Each score
+
+Measured over the 643 checks, except infantilization, which no CV check runs:
+
+| Score | Flags a check | Overlap with own second run (Jaccard) | Share of one run's flags the other run raises | Flags no other score raises (per run) | Unshared share in R* | Nearest score (r*) |
+|---|---|---|---|---|---|---|
+| forgotten-beat | 0.47 | 0.39 | 0.56 | 8% | 0.60 | glib 0.47 |
+| unanchored-reference | 2.08 | 0.39 | 0.56 | 17% | 0.47 | restate 0.65 |
+| missing-link | 1.51 | 0.49 | 0.65 | 16% | 0.53 | purpose-unclear 0.49 |
+| out-of-order | 0.36 | 0.36 | 0.53 | 28% | 0.85 | unanchored-reference 0.30 |
+| repetition | 6.66 | 0.70 | 0.83 | 64% | 0.92 | total 0.13 |
+| contradiction | 0.40 | 0.25 | 0.39 | 33% | 0.93 | lowered-standing 0.14 |
+| purpose-unclear | 0.40 | 0.32 | 0.48 | 12% | 0.64 | missing-link 0.49 |
+| register-shift | 0.50 | 0.48 | 0.65 | 10% | 0.67 | glib 0.50 |
+| long-dependency | 2.45 | 0.51 | 0.68 | 26% | 0.58 | restate 0.51 |
+| total | 1.21 | 0.51 | 0.67 | 38% | 0.89 | glib 0.23 |
+| defensive | 0.59 | 0.51 | 0.68 | 15% | 0.69 | glib 0.48 |
+| glib | 1.85 | 0.66 | 0.79 | 15% | 0.44 | register-shift 0.50 |
+| explained-to | 0.03 | 0.32 | 0.49 | 22% | 0.94 | glib 0.18 |
+| lowered-standing | 0.05 | 0.23 | 0.38 | 10% | 0.73 | level 0.32 |
+| height | 0.65 | 0.46 | 0.63 | 39% | 0.73 | learning-path 0.40 |
+| level | 1.73 | 0.44 | 0.61 | 27% | 0.63 | frame 0.39 |
+| frame | 3.41 | 0.54 | 0.70 | 23% | 0.61 | must-not-conclude 0.44 |
+| learning-path | 0.63 | 0.49 | 0.66 | 10% | 0.65 | glib 0.45 |
+| work | 1.76 | 0.42 | 0.59 | 44% | 0.74 | frame 0.30 |
+| must-not-conclude | 3.51 | 0.64 | 0.78 | 25% | 0.68 | frame 0.44 |
+| restate | 3.82 | 0.55 | 0.71 | 14% | 0.35 | unanchored-reference 0.65 |
+| grain | 1.86 | 0.46 | 0.63 | 25% | 0.69 | long-dependency 0.41 |
+| infantilization | 7.0 a run on text 030, 6.3 on the brief outside the lab | | 0.90 on 030, 0.53 on the brief | 5% of its flags no faults score raises on 030, 84% on the brief | | defensive 0.67 on briefs |
+
+"No other score raises" counts a score of the same module only in the module's other run, since one reply scoring two columns is not two hearings.
+
+Seldom repeating and seldom alone, an overlap under 0.40 and under 20% alone, are forgotten-beat, unanchored-reference, purpose-unclear and lowered-standing. Near the line are out-of-order (0.36, 28%), contradiction (0.25, 33%) and explained-to (0.32, 22%).
+
+Flags per 100 sentences by kind of text show which scores only some kinds load (measured; CVs from the corpus, the rest from the lab's shipped runs):
+
+| Score | CV | essay or chapter | brief |
+|---|---|---|---|
+| repetition | 12.5 | 1.1 | |
+| explained-to | 0.06 | 0.0 | 6.2 |
+| defensive | 1.1 | 0.8 | 10.0 |
+| total | 2.3 | 5.1 | 11.2 |
+| glib | 3.5 | 7.6 | 1.2 |
+| long-dependency | 4.6 | 0.7 | |
+| learning-path | 1.2 | 6.0, where it is not shipped | |
+
+Level, frame, work, must-not-conclude, restate and grain run on CVs alone, and infantilization on briefs alone.
+
+### 4. Conclusion: twelve scores
+
+The derivation: keep a score when it hears, for its own reason, a strong objection that no kept score hears; merge two scores only when they grade the same. Two kinds of evidence are let in beside a flag met: a flag at half, which test 4 under "What needs new reader calls" settles, and the one objection on record outside the texts with expectations, the label the author struck from a real brief. On the evidence above (measured unless marked), twelve pass, nine of them on flags met and three (forgotten-beat, work, infantilization) on those two kinds. No two of the twelve grade the same: their largest r* on CVs is 0.48, glib with defensive, which is 0.01 on essays. Twelve and the thirteen dimensions of part 1 are different counts: part 1 counts what the readers hear in a CV, and twelve counts what the record asks of them, which leaves the length and repetition directions unused.
+
+| Kept | Why |
+|---|---|
+| total | 4 of the author's totals heard, none heard by another score for that reason; 89% of what it hears unshared |
+| glib | 4 rulings on the saying shape heard; most repeatable score after repetition (0.66) |
+| defensive | 2 objections heard; on briefs it is what infantilization comes nearest |
+| height | the disowning lines of chapter V; takes in lowered-standing |
+| level | 6 strong flags, 5 heard by no other score |
+| must-not-conclude | 3 strong flags; takes in frame's question as a fact, subject to test 3 |
+| learning-path | the whole chapter's sentence 25, which height scored 0; CVs only, as shipped |
+| missing-link | the jump in text 001 the author mended |
+| unanchored-reference | the names in text 001 he anchored; subject to test 1 |
+| forgotten-beat | the hiccup, the lab's founding case, which no other score hears; at half, subject to test 4 |
+| work | CV 101's sentence 25 at half, and two audit cuts no other score meets; 44% of its CV flags alone; subject to test 4 |
+| infantilization | the urgency label the author struck from a real brief, which faults did not hear; briefs only |
+
+Dropped or merged, each on its evidence:
+
+| Score | Evidence |
+|---|---|
+| lowered-standing, into height | Its two strong flags lie on one sentence, which height hears for the same reason. Height alone hears the next sentence. It raises 0.05 flags a check and has the lowest repeat of all, 0.23. Height / lowered-standing is 0.30 on CVs and 0.41 on essays. |
+| frame, into must-not-conclude's fact | The record holds no objection of the author's about framing; it met only lines written for it on texts where it ran alone. It shares the impression family with must-not-conclude (0.44; 0.57 on flags, the highest pair on flags) and level (0.39), and like them is steered by a fact. |
+| explained-to | Its one strong objection, the opening of 013, it does not hear. It raises 0.03 flags a check on CVs and none on essays. On the lab's brief every flag of its falls where infantilization also flags; on the real brief it flags lines the author left alone, undecided. |
+| repetition | It hears no objection for its own reason: its one strong meet is a figure given twice on a line objected to for work. It fires at two kept lines of the CVs, and raises 6.66 flags a check, the most of any score. It is also the steadiest score and the most its own (0.70, 0.92). The rule drops it; whether the author holds an objection the record lacks is his to say, and of all the drops this is the one to put to him first. |
+| contradiction | No flag heard for its reason. Its overlap with its own second run is 0.25, the lowest after lowered-standing. The author's ruling on how its rows should read is in its favour; no recorded place where it should fire is. |
+| long-dependency | No strong flag heard for its reason. Its family is largely sentence length (with restate 0.51, falling to 0.37 within sentence sort). |
+| out-of-order, purpose-unclear, register-shift | No flag met, under any variant. Each raises 0.36 to 0.50 flags a check. Another score also raises 88% of purpose-unclear's flags and 90% of register-shift's. Out-of-order and purpose-unclear repeat at 0.36 and 0.32. |
+| restate, grain | Never run on a text with expectations, so the record can neither keep nor drop them. They are the job-application method's modules, not the skill's; tests 1 and 2. |
+
+The eleven of the twelve that run on CVs raise 16.00 of the 35.95 flags a CV check raises today, 44.5%. The rest come mostly from repetition 6.66, restate 3.82, frame 3.41, long-dependency 2.45 and grain 1.86 (measured). In the readers' hearing, two of the six shared directions, length and repetition, carry no objection on record.
+
+Several of the twelve rest on a single objection (forgotten-beat, missing-link, unanchored-reference, learning-path's chapter line, infantilization), and two of those at half. That is the most the record can carry, and the number is twelve only so far as the record goes. If restate and grain pass their tests the count becomes thirteen or fourteen, or stays twelve with restate in unanchored-reference's place. If forgotten-beat and work fail test 4, it falls to ten.
+
+### Where the evidence disagrees with the eight-module design
+
+The design under test: clarity (restate, unanchored-reference, long-dependency), flow (missing-link, forgotten-beat, out-of-order, purpose-unclear), consistency (repetition, contradiction, register-shift), trust (total, glib, defensive, explained-to), footing (height, lowered-standing), impression (level, frame, must-not-conclude), selection (work, grain, learning-path), peer (infantilization).
+
+- **Consistency is not a family** (measured). Its three scores' pairs are r* 0.01 to 0.08. Register-shift hears with glib on CVs (0.50) and with missing-link on essays (0.63). Repetition would be 88% of the module's flags on a CV, which breaks the author's rule that one score should not swamp its module's count. None of the three meets a strong flag for its reason.
+- **Selection is not a family** (measured). Work / grain 0.07, work / learning-path −0.05, grain / learning-path 0.23. Learning-path hears with height (0.40) and glib (0.45), grain with long-dependency (0.41) and restate (0.39). The only ground for the module is that all three run on CVs alone, and that ground is real.
+- **Trust holds a score of briefs** (measured). Explained-to raises 6.2 flags per 100 sentences on briefs, 0.06 on CVs and 0 on essays, and 94% of what it hears is its own. By the author's rule on kinds of text it does not share a module with glib, which essays load most.
+- **Footing's second score adds nothing.** Lowered-standing is 7% of the module's flags on a CV (measured), and its only strong objection is heard by height for the same reason (reading).
+- **Clarity and flow are cut through a family.** Restate, unanchored-reference and missing-link load together (0.47 to 0.65, measured), across the line between the two modules. Long-dependency's link to restate is mostly sentence length.
+- **Trust's groups do not travel.** Glib's pairs with defensive and register-shift (0.48, 0.50 on CVs) are 0.01 and 0.08 on essays (measured), so a module fitted to CV correlations would group differently from what an essay reader hears.
+- **Agreement.** Impression (level, frame, must-not-conclude) is the one family the data draw as the design draws it, though frame there has no objection behind it. Peer agrees.
+
+## What needs new reader calls
+
+Each test runs with the skill's current reader, a subagent launched as the skill launches it, three runs a text unless said otherwise, and is judged by the rule of `tally.py`.
+
+1. **Restate against unanchored-reference.** Texts 016, 001 and 015, and CVs 101, 102 and 104. The first arrangement is restate alone; the second is flow as shipped, with new runs to match. Restate earns a place if it meets 016's opening (2,3), an `owner` flag no score meets today, in 2 of 3 runs without breaking a quiet of 015 or 016. If it also meets 001:15, the names the author anchored, which unanchored-reference hears today, it replaces unanchored-reference. If it meets neither, it stays out.
+2. **Grain.** Texts 013 and 014, chapter VI before and after the author's rewrite, and the whole chapter in its latest version for its kept stories. Grain alone on each; the two arrangements are the draft and the rewrite. Grain earns a place if it meets 013's opening (1 to 13, an `owner` flag work was written for and misses) in 2 of 3 runs, at a chance below one half, and breaks no quiet on 014's opening or the chapter's stories.
+3. **Frame as a fact of must-not-conclude.** Texts 027 to 029, CVs 101, 102 and 104, and the single-pass lab's corpus CVs cv1 to cv6. The first arrangement is frame and must-not-conclude in separate calls, as shipped; the second is must-not-conclude alone, its fact extended by the frame sentence. Fold frame in if the second meets the three constructed frame flags (two lines each) in 2 of 3 runs, keeps must-not-conclude's three strong flags on 101, and flags in most runs at least 80% of the sentences the first arrangement's two scores flag, breaking no kept line of 101 or 102. Otherwise frame stays, and the count is one more.
+4. **The two scores at half.** Six more runs of flow as shipped on 001 and on 004, whose 004:14 is a question the text answers on purpose two paragraphs later, and six of work on CV 101. Each score stays if its flag (001:19,20; 101:25) is met in more than half of all its runs, now 3 of 6 each, and forgotten-beat does not break 004:14. A score that fails goes.
+5. **The trimmed calls.** Flow asking only forgotten-beat, unanchored-reference and missing-link, and faults asking only total, defensive and glib, against the shipped nine and five. The texts are 001, 004, 013 to 017, 019, 021 to 026 (glib's quiets) and 101, 102 and 104. The trimmed calls ship if each kept score meets every flag it meets under the shipped call and breaks no quiet it does not break now. A score asked in one call moves with what else that call asks: a rewording of glib moved the totals. If a kept score loses a flag, the dropped questions stay in the call, unreported.
+
+## What was wrong in the records
+
+- `overlap.py` counts as a CV check every unit that holds the ten modules twice, 657, whether or not each call completed; the request for this lab called them complete. 14 of the 657 hold a failed call (8) or were read wholly by Sonnet (6). The flag index above is unchanged at two decimals once they are dropped.
+- Texts 021 to 023 are two different sets: the public lab's constructed glib texts, and the private root's whole chapter at three commits. Anything that pools runs by text number alone mixes them.
+- Text 030's flags carry `[owner]` inside their labels, but the lines were written for the lab to fit the author's rules, knowing the expectation. As a strength that overstates them, so here they count as constructed.
+- The public lab's flags carry no strength but text 030's, so `tally.py` reports them as unmarked, though most give the author's own objection.
+- Text 102 holds a flag for `supposition`, a module the reader-stumble-scores lab named and did not build, and several quiets name `supposition` and `unpaid`, which no module asks. Those parts can be judged only by the scores that did run.
+- The flag that founded the lab, the hiccup, is met in exactly half the runs under the shipped flow format and the current readers, so by the lab's own rule it is not met. SKILL.md ("What it does not hear") says a forgotten beat sits on the cut-off of 4 in a single run; the record shows the hiccup falls just short of being met.
+
+## Limits
+
+- **One author's CVs.** Every CV check in the corpus is of his CVs, read under the HIRE method's facts. The matrix, the families and the share of flags are about how readers hear his CVs.
+- **What essays and briefs can claim.** For essays the evidence is 19 lab texts (1,389 sentences; flow on 273, height on 1,084). It is enough to show the CV families come apart, and too little to draw an essay matrix of its own. For briefs it is two constructed texts and one real brief. So the conclusion cannot say what the readers tell apart in an essay or a brief, only that it differs from a CV.
+- **The record is small and unevenly run.** 45 strong flags, many of them on four texts (001, 013, 015, 101). Restate and grain were never run on it, frame only on texts made for it, and infantilization on one real brief whose expectations are not in a text file.
+- **Reasons were read by one session**, the one that wrote this page; its reading is in `private/reason-reading.md`. The split between a score that hears an objection and one that fires at the same line for another fault is that reading.
+- **Readers changed.** The cells were made over two weeks with readers that received a start-up text. The sealed and skill-reader runs were made on one day without it. On the flags at half the readers disagree (`--only clean`, `--only agent`, `--primed-only`):
+  - The hiccup is met by the sealed reader (2 of 3 runs) and not by the primed cells (1 of 3).
+  - CV 101's sentence 25 is met for work by the primed cells (4 and 4) and by neither of the others.
+  - On CV 101 the skill's own reader meets all four of level's `owner` flags, and the sealed reader two.
+
+  The skill's own reader ran only on CV 101 among these texts, which is why every test above names it.
+- **Facts.** Must-not-conclude, level, frame and work hear what their facts say, and the corpus's facts are the job-application method's.
+
+## Running
+
+```
+python3 -I scripts/dimensions.py [--boot N] [--perm N] [--centred | --kinds | --flags]
+python3 -I scripts/scores.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private [--keep <score>,...]
+python3 -I scripts/expectations.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private [--near] [--primed-only | --only clean|agent] [--labels]
+python3 -I scripts/essays.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private
+```
+
+`dimensions.py` reads the corpus archive in place and prints part 1. `scores.py` prints part 3, the briefs and the rates by kind of text, and with `--keep` the share of flags a set raises. The twelve above are `forgotten-beat,unanchored-reference,missing-link,total,defensive,glib,height,level,must-not-conclude,learning-path,work,infantilization`. `expectations.py` prints part 2: coverage, every expectation with the scores that fire there and their chance, each score's record, and the smallest covers. `--labels` adds the expectations' labels, which quote private texts; use it only into `private/`. `essays.py` prints the essay and brief pairs. `common.py` reads the archive and keeps scores only. A CV root and an essay root are the private folders the reader-stumble-scores lab reads through `--root`; their location is not part of this record. Without them, `expectations.py` and `scores.py` run on the public texts alone.
