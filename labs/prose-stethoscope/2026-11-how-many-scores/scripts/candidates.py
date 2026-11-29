@@ -32,6 +32,11 @@ ESSAYS = ["essay001", "essay004", "essay015", "essay016"]
 CVS = ["own101", "own102", "own104"]
 FAULTS_ONLY = ["faults013", "faults014", "faults017", "faults019"] + [f"faults0{n}" for n in range(21, 27)]
 FRAME_TEXTS = ["027", "028", "029"]
+BRIEFS = ["faults030", "faults031"]
+HEIGHT_FACT = ("The reader should not come away concluding that the author stands below their own subject: that as they write they are "
+               "still finding it out, guessing at it, or taking it from others, where the reader expects them to know it for themselves.")
+FLOW7 = ["forgotten-beat", "unanchored-reference", "missing-link", "repetition", "contradiction", "register-shift", "long-dependency"]
+FAULTSX = ["total", "defensive", "glib", "explained-to"]
 MNCF = f"{CAND}/must-not-conclude-frame/must-not-conclude.md"
 
 # test: [(material id, base control material or lab text id, module file, facts to set)]
@@ -49,6 +54,14 @@ SPEC = {
     1: [(f"t1-restate-{b}", b, f"{METHOD}/restate.md", {}) for b in ("essay016", "essay001", "essay015")],
     2: [(f"t2-grain-{b}", b, f"{METHOD}/grain.md", {}) for b in ("faults013", "faults014")],
     4: [("ctl-own101-work", "own101", "work", {})],  # test 4's flow runs on 001 and 004 are ctl-essay001-flow and ctl-essay004-flow
+    7: [(f"t7-flow7-{b}", b, f"{CAND}/flow-seven/flow.md", {}) for b in ESSAYS + CVS],
+    8: [(f"t8-faultsx-{b}", b, f"{CAND}/faults-swap/faults.md", {}) for b in ESSAYS + FAULTS_ONLY + BRIEFS + CVS]
+       + [(f"ctl-{b}-faults", b, "faults", {}) for b in BRIEFS],
+    9: [(f"t9-conlevel-{b}", b, f"{CAND}/conclusions-level/must-not-conclude.md", {}) for b in CVS],
+    10: [(f"t10-conall-{b}", b, f"{CAND}/conclusions-all/must-not-conclude.md", {}) for b in CVS]
+        + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
+    11: [(f"t11-conheight-{b}", b, "must-not-conclude", {"must-not-conclude": HEIGHT_FACT}) for b in ESSAYS]
+        + [(f"ctl-{b}-height", b, "height", {}) for b in ESSAYS],
 }
 FIRST_RULE_RUNS = {"own": 2, "": 3}  # runs a cell of test 5 before the rule changed: two on the CVs, three elsewhere
 
@@ -302,6 +315,19 @@ def merged(fr, mn):
     return out
 
 
+def union(*module_runs, name="must-not-conclude"):
+    """Several modules' runs taken together as one score, run n with run n: a sentence scores the largest any gives it."""
+    out = []
+    for i in range(min(len(r) for r in module_runs)):
+        d = {}
+        for runs in module_runs:
+            for col in runs[i].values():
+                for k, v in col.items():
+                    d[k] = max(d.get(k, 0), v)
+        out.append({name: d})
+    return out
+
+
 # ---- the first rule, under which test 5 was first run: every flag a kept score meets, kept
 
 def first_rule(pairs, kept, label):
@@ -415,6 +441,48 @@ def judge(args):
     if want in (None, 4):
         print("## Test 4")
         more()
+    if want in (None, 7):
+        print("## Test 7")
+        bases = ESSAYS + CVS
+        sets_c = [(text_key(b), control(b, "flow", 4)) for b in bases]
+        sets_n = [(text_key(b), candidate(f"t7-flow7-{b}")) for b in bases]
+        second("flow-seven: flow without out-of-order and purpose-unclear", FLOW7, sets_c, sets_n, "candidates/flow-seven/flow.md")
+        gone(sets_c, ["out-of-order", "purpose-unclear"])
+    if want in (None, 8):
+        print("## Test 8")
+        bases = ESSAYS + FAULTS_ONLY + BRIEFS + CVS
+        sets_c = [(text_key(b), control(b, "faults", 4)) for b in bases]
+        sets_n = [(text_key(b), candidate(f"t8-faultsx-{b}")) for b in bases]
+        second("faults-swap: lowered-standing gives its place to shouted", FAULTSX, sets_c, sets_n, "candidates/faults-swap/faults.md")
+        gone(sets_c, ["lowered-standing"])
+        print("\nThe new score, shouted, flags a run by text: " + "; ".join(f"{k} {per_run(a, 'shouted'):.2f}" for k, a in sets_n))
+        for b in BRIEFS:
+            arr = candidate(f"t8-faultsx-{b}")
+            every = sorted({k for r in arr for k, v in r["shouted"].items() if v >= common.FLAG})
+            print(f"- {text_key(b)}: " + ("; ".join(f"sentence {k} in {sum(r['shouted'].get(k, 0) >= common.FLAG for r in arr)} of {len(arr)} runs" for k in every) or "no sentence flagged"))
+    if want in (None, 9):
+        print("## Test 9")
+        sets_c = [(text_key(b), union(control(b, "level", 4), control(b, "must-not-conclude", 4))) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t9-conlevel-{b}")) for b in CVS]
+        second("conclusions-level: level's question as a sentence of must-not-conclude's fact, against level and must-not-conclude apart",
+               ["must-not-conclude"], sets_c, sets_n, "candidates/conclusions-level/must-not-conclude.md")
+    if want in (None, 10):
+        print("## Test 10")
+        sets_c = []
+        for b in CVS:
+            mods = [control(b, "level", 4), control(b, "must-not-conclude", 4), control(b, "learning-path", 4)]
+            if b == "own101":
+                mods.append(candidate("t3-frame-own101"))
+            sets_c.append((text_key(b), union(*mods)))
+        sets_n = [(text_key(b), candidate(f"t10-conall-{b}")) for b in CVS]
+        second("conclusions-all: level's, frame's and learning-path's questions as sentences of the fact, against the modules apart",
+               ["must-not-conclude"], sets_c, sets_n, "candidates/conclusions-all/must-not-conclude.md")
+    if want in (None, 11):
+        print("## Test 11")
+        sets_c = [(text_key(b), union(control(b, "height", 4))) for b in ESSAYS]
+        sets_n = [(text_key(b), candidate(f"t11-conheight-{b}")) for b in ESSAYS]
+        second("height's question as the one fact of must-not-conclude, against height", ["must-not-conclude"], sets_c, sets_n,
+               "skills/prose-stethoscope/must-not-conclude.md, with height's question as its fact")
 
 
 def alone(key, cand, score, ctrl, other):

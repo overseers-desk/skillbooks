@@ -688,6 +688,29 @@ Over sealed runs alone, the hiccup is met in 2 of 4 and 101:25 in 0 of 4. What h
   - Test 6 does not show that level and must-not-conclude can share a module.
 - *Measured, under both rules.* Test 5 does not show that the shipped calls can drop their other questions. By the analysis's rule for that case, the dropped questions stay in the calls, unreported: flow keeps asking nine and faults five. That changes how the modules are cut, not how many scores the skill reports.
 
+## Tests 7 to 11: candidates for a recut
+
+Written on 30 November 2026 by the session that took this work over, before any of their calls. The owner asked for fewer modules and fewer scores, each score placed by a stated principle, and that infantilization should not be a module of its own. Each test below tries one move toward that. They are run and judged as tests 3, 5 and 6 were: sealed calls, one module a call, four runs a cell on both sides, the three measures against the control's own spread.
+
+| Test | The move | Candidate | Control | Texts |
+|---|---|---|---|---|
+| 7 | Flow asks seven scores. Out-of-order and purpose-unclear go: neither has met a recorded objection with any reader, and each is a second heading for a remark another score makes (a thing given only later is a reference with no anchor yet; a sentence that delivers no point is a link or a beat missing). Repetition stays, so flow's reply keeps its length | `candidates/flow-seven/flow.md` | flow as shipped | 001, 004, 015, 016, CVs 101, 102, 104 |
+| 8 | Faults keeps five scores: lowered-standing, which height hears for the same reason, gives its place to one new score, shouted (a line louder than what it asks of the reader), which is what the infantilization module was found to hear on real instructions | `candidates/faults-swap/faults.md` | faults as shipped | the 17 texts of test 5's faults cut, and briefs 030 and 031 |
+| 9 | Level's question becomes a sentence of must-not-conclude's fact, as frame's did in test 3. Test 6 put the two side by side as two scores and level fell; this asks one score | `candidates/conclusions-level/must-not-conclude.md` | level and must-not-conclude apart, a sentence scoring the larger | CVs 101, 102, 104 |
+| 10 | The same with level's, frame's and learning-path's questions together | `candidates/conclusions-all/must-not-conclude.md` | level, must-not-conclude and learning-path apart, and frame on 101 | CVs 101, 102, 104 |
+| 11 | Height's question as the one fact of must-not-conclude, the shipped file unchanged | `skills/prose-stethoscope/must-not-conclude.md` | height | 001, 004, 015, 016 |
+
+Decided before running:
+
+- **The rule** is the second rule above. One reading is fixed now, because test 5 showed the need: a failure on kept lines counts only where the candidate scores the kept line in two or more of its four runs. A single run at a line the control never scored is reported and does not decide.
+- **Test 7** supports the move if no kept score fails. A rise in flags a run is expected, since a call that asks less scores higher, and is reported.
+- **Test 8** supports the move if none of total, defensive, glib and explained-to fails, and shouted flags the four loud lines of brief 030 (sentences 3, 6, 11, 13) in most runs and no sentence of 031 or of the essays in most runs.
+- **Tests 9 and 11** fold a score into the fact only if the candidate stands, within the control's spread on objections met. Level is the score with the most objections no other score hears, so "undecided" keeps it a module.
+- **Test 10** is exploratory and decides nothing unless test 9 stands.
+- **Calls.** 28, 78, 12, 18 and 20, with the control runs that bring learning-path on the CVs, height on the essays and faults on the briefs to four: 156 calls, under a cap of $20 beyond what the ledger holds.
+
+Infantilization as shipped is not a candidate here. A separate study of 683 calls (not in this repository) found it scored fifteen urgency labels the owner had struck from a procedure in 7 of 45 runs, where shouted asked alone did in 58 of 90 and as a sixth score of faults in 38 of 90.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.
