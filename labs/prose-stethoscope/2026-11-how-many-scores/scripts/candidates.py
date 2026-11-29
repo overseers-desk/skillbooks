@@ -109,13 +109,13 @@ def build(args):
             print(test, mid, name, cols, len(prompt))
 
 
-def replies(folder, mid, module, mat, upto=None):
+def replies(folder, mid, module, mat, upto=None, skip=None):
     """[{score: {sentence number: score}}] for each complete run of one module on one material, in run order."""
     out = []
     files = glob.glob(f"{folder}/{mid}__separate__{module}__clean__r*.json")
     for f in sorted(files, key=lambda f: int(re.search(r"__r(\d+)\.json$", f).group(1))):
         d = json.load(open(f))
-        if not d["complete"] or (upto and d["run"] > upto):
+        if not d["complete"] or (upto and d["run"] > upto) or d["run"] == skip:
             continue
         rows = arrange.parse(d["result"], mat, [module])[0]
         cols = mat["modules"][module]["columns"]
@@ -149,9 +149,12 @@ def candidate(mid, upto=None):
     return replies(f"{OUT}/runs", mid, next(iter(mat["modules"])), mat, upto)
 
 
+SLIPPED = {("own102", "level"): 2}  # a run on record that slipped in form, a table where the TSV belongs, rerun here
+
+
 def control(b, module, n=None):
-    """The shipped module's sealed runs on a base: those on record, then the ones added here; the first n."""
-    runs = replies(CONTROL, b, module, CMATS[b]) if b in CMATS else []
+    """The shipped module's sealed runs on a base: those on record but one that slipped, then the ones added here; the first n."""
+    runs = replies(CONTROL, b, module, CMATS[b], skip=SLIPPED.get((b, module))) if b in CMATS else []
     if f"ctl-{b}-{module}" in MATS:
         runs += candidate(f"ctl-{b}-{module}")
     return runs[:n] if n else runs

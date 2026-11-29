@@ -346,8 +346,8 @@ Written on 29 November 2026 before any of their calls, and committed before the 
 | Test | State | Decision | Commit holding the result |
 |---|---|---|---|
 | 5: flow and faults cut to their kept columns | decided under both rules | First rule: all three cuts fail. Second rule: flow-five and faults-three fail, each on one run in four scoring a kept line; flow-three not run to four runs | first rule: ed37873a; second rule: ab1165a9 |
-| 6: level and must-not-conclude as one module | runs made; one control rerun for a slip in form, then judged | | |
-| 3: frame folded into must-not-conclude | run and judged | Undecided: both falls pass the spread and are under a third | this commit |
+| 6: level and must-not-conclude as one module | run and judged | Undecided: level falls on all four of its owner objections on 101, by 1.75 where 1.92 fails | this commit |
+| 3: frame folded into must-not-conclude | run and judged | Undecided: both falls pass the spread and are under a third | 4a887296 |
 | 1: restate | rule written | | |
 | 2: grain | rule written | | |
 | 4: the two scores at half | rule written, two new runs a cell in place of three | | |
@@ -613,6 +613,34 @@ Both falls pass the spread and stay under a third, so the rule calls the candida
   - the candidate scores a constructed quiet (029:1,2,3,6) in 2 of 4 runs, where frame scores it in none.
 
 What it could catch. A fall in objections fails the candidate only past 1.5, so the candidate could lose one of must-not-conclude's three strong objections outright, a fall of 1.0, and still not fail; it would have to lose the equivalent of one and a half. A fall of less than 5.3 flags a run cannot fail it.
+
+**Test 6: undecided** (measured). The file is `candidates/impression/impression.md`. CVs 101, 102 and 104, four runs a cell on both sides: 12 calls of the merged module and 12 further control runs.
+
+One control on record had slipped in form. The second level run on 102 in the single-pass lab's `runs-clean` answered with a Markdown table where the TSV belongs. It is marked complete there, though `arrange.parse` reads no row from it. It was rerun here once and the rerun takes its place, as the rule on reruns says.
+
+| Score | Flags a run: apart / merged / spread | Objections met | Kept lines scored | Score |
+|---|---|---|---|---|
+| level | 16.25 / 12.00 / 4.17 | 5.75 / 4.00 / 1.17 | 1.00 / 1.25 / 0.00 | undecided |
+| must-not-conclude | 10.00 / 14.50 / 0.67 | 3.50 / 3.75 / 0.33 | 0.00 / 0.00 / 0.00 | undecided |
+
+The smallest fall that fails:
+
+- *level:* 5.42 flags a run and 1.92 objections. Its objections fall 1.75, past the spread and just short of a third.
+- *must-not-conclude:* 3.33 flags a run and 1.17 objections.
+
+The places, as runs of four meeting each objection, apart then merged:
+
+- *Level falls at each of its four objections of strength `owner` on 101:*
+  - 16,17: 4 then 2;
+  - 18,19: 4 then 2;
+  - 20–22: 3 then 1;
+  - 23: 3 then 2.
+
+  It also scores the kept line 102:3 in 1 run of 4 merged, where it scored it in none apart.
+- *Must-not-conclude keeps 101:12 and 101:24 in 4 of 4 runs.* It goes from 4 to 3 at 101:3 and from 2 to 0 at 101:9. It now meets the work line 101:25 in 4 of 4 runs, where apart it met it in none.
+- *104:27,* the line the author shaped, is scored by level in every run both ways. That is the line under which the first rule would have failed the merged module whatever it did elsewhere.
+
+My reading: asked beside must-not-conclude, level hears the author's objections on 101 less often, and must-not-conclude hears more lines. The rule cannot call the first a failure on four runs.
 
 ## What was wrong in the records
 
