@@ -1017,6 +1017,17 @@ Written on 30 November 2026 before its calls. The acceptance run of the released
 
 `cv-fix` asks impression's two scores as two questions: level in the wording it had before the release, and unwanted as must-not-conclude carrying frame's question, the form test 3 judged. Everything else is the released files. Same day, four runs a CV of `cv-fix` and of `cv-released`, and runs of `cv-shipped` brought to six, on CVs 101, 102 and 104. Decided now: if `cv-fix` meets level's objections on CV 101 in more runs than `cv-released`, by more than one run in four, and scores no more kept lines, the skill asks impression as two questions, under the module name and facts it has now.
 
+**Result.** Same day, a turn each of one sealed reader. Level's six objections on CV 101, run-lines scored 4 or more:
+
+| Arrangement | Runs on 101 | Level's objections | All scores, three CVs: objections of 10 | Kept lines of 9 |
+|---|---|---|---|---|
+| `cv-shipped`, the eight modules before the release | 6 | 32 of 36, 89% | 9.33 | 5.33 |
+| `cv-released`, five modules as released | 3 of 4 asked | 10 of 18, 56% | 8.33 | 4.08 |
+| `cv-fix`, impression asked as two questions | 4 | 19 of 24, 79% | 9.00 | 4.25 |
+| `cv-fix-shipped`, the same from the files as they now ship | 3 | 16 of 18, 89% | 9.67 | 4.67 |
+
+`cv-fix` meets level's objections in more runs than `cv-released` by more than one run in four. It scores kept lines at 4.25 against 4.08, which misses the rule's second condition as written by 0.17; `cv-released` itself ranges from 4.00 to 4.33 over its runs. The skill therefore asks impression as two questions, under the same module name, facts and cell: `skills/prose-stethoscope/impression.md` names `questions/level.md` and `questions/unwanted.md`. `cv-fix-shipped` asks those files; its unwanted question carries the label the module's score has, where `cv-fix` carried test 3's.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.

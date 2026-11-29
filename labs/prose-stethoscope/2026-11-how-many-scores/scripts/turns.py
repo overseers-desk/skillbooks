@@ -50,6 +50,10 @@ ARRANGEMENTS = {
     # unwanted as must-not-conclude carrying frame's question (test 3)
     "cv-fix": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
                ("level", "level", {}), ("must-not-conclude", C.MNCF, FRAME), ("selection", f"{RELEASED}/selection.md", {})],
+    # the files as they now ship: impression asks its two questions from the skill's questions/ folder
+    "cv-fix-shipped": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
+                       ("level", f"{RELEASED}/questions/level.md", {}), ("unwanted", f"{RELEASED}/questions/unwanted.md", {"unwanted": "must-not-conclude"}),
+                       ("selection", f"{RELEASED}/selection.md", {})],
     "cv-released": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
                     ("impression", f"{RELEASED}/impression.md", {"unwanted": "must-not-conclude"}), ("selection", f"{RELEASED}/selection.md", {})],
     "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],

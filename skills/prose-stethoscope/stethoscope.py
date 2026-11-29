@@ -127,15 +127,21 @@ def main():
             sys.exit(f"--modules -{m}: " + ("it always runs" if (m, True) in named else "it does not run by default"))
     names = [n for n, _ in named if n not in off]
     names += [m for m in asked if m[0] != "-" and os.path.splitext(os.path.basename(m))[0] not in names]
-    mods = []
+    mods = []  # one entry a question: its file's name, columns, prompt, whether it can open, its module, its place in the module
     for module in names:
-        name, cols, body, starts = template(module, starts=True)
-        for k, v in facts.items():
-            body = body.replace("{" + k + "}", v)
-        unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
-        if unfilled:
-            sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
-        mods.append((name, cols, body.replace("{text}", text), starts))
+        path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
+        mname = os.path.splitext(os.path.basename(path))[0]
+        meta = front(path)[0]
+        # a module whose scores are heard better apart names its questions; the report still gives it one cell
+        qs = [os.path.join(os.path.dirname(path), q.strip()) for q in meta["questions"].split(",")] if "questions" in meta else [path]
+        for qi, q in enumerate(qs):
+            name, cols, body, starts = template(q, starts=True)
+            for k, v in facts.items():
+                body = body.replace("{" + k + "}", v)
+            unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
+            if unfilled:
+                sys.exit(f"the {mname} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
+            mods.append((mname if len(qs) == 1 else f"{mname}-{name}", cols, body.replace("{text}", text), starts, mname, qi))
     folder = a.prompts or a.replies
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
@@ -147,7 +153,7 @@ def main():
         mine = turns(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
         files += mine
         lines += ["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]
-        jobs += [(m[0], m[1], None, r) for m in mods]
+        jobs += [(m[0], m[1], m[4], m[5], r) for m in mods]
     if a.prompts:
         os.makedirs(a.prompts, exist_ok=True)
         for path, body in files:
@@ -158,19 +164,26 @@ def main():
         return
     replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p, _ in files)]
 
-    heads, rows = {name: cols for name, cols, _, _ in jobs}, {}
-    print("sentence\trun\t" + "\t".join(f"{n}:{','.join(c)}" for n, c in heads.items()) + "\twhy\ttext")
-    for (name, cols, _, r), reply in zip(jobs, replies):
+    heads, rows = {}, {}  # each module's columns, question by question
+    for _, cols, module, qi, _ in jobs:
+        heads.setdefault(module, {})[qi] = cols
+    heads = {m: [qs[i] for i in sorted(qs)] for m, qs in heads.items()}
+    print("sentence\trun\t" + "\t".join(f"{m}:{','.join(c for q in qs for c in q)}" for m, qs in heads.items()) + "\twhy\ttext")
+    for (_, cols, module, qi, r), reply in zip(jobs, replies):
         if "END" not in reply or "API Error" in reply:
-            print(f"-\t{r}\t" + "\t".join("no complete reply" if n == name else "" for n in heads) + "\t" + " ".join(reply.split())[:200] + "\t")
+            print(f"-\t{r}\t" + "\t".join("no complete reply" if m == module else "" for m in heads) + "\t" + " ".join(reply.split())[:200] + "\t")
             continue
         # a reader sometimes puts a comma where the TAB before the reason belongs, so either ends the scores; a module
         # that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after the scores
         for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(cols) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
             cell = ",".join(x + "*" * (x >= "4") for x in re.findall(r"\d", sc))
-            rows.setdefault((int(p), int(s), r), {})[name] = (cell, f"{name}: {' '.join(why.split()).replace('|', '/')}")
+            rows.setdefault((int(p), int(s), r), {}).setdefault(module, {})[qi] = (cell, " ".join((why or "").split()).replace("|", "/"))
     for (p, s, r), row in sorted(rows.items()):
-        print(f"{p}.{s}\t{r}\t" + "\t".join(row.get(n, ("",))[0] for n in heads) + "\t" + " | ".join(w for _, w in row.values()) + f"\t{sents.get((p, s), '(no sentence at this position)')}")
+        # a question of a module that did not report this sentence scored it below 2, shown as 0
+        cells = ["" if m not in row else ",".join(row[m][i][0] if i in row[m] else ",".join("0" for _ in q) for i, q in enumerate(qs))
+                 for m, qs in heads.items()]
+        why = " | ".join(f"{m}: {w}" for m, got in row.items() for _, (_, w) in sorted(got.items()) if w)
+        print(f"{p}.{s}\t{r}\t" + "\t".join(cells) + f"\t{why}\t{sents.get((p, s), '(no sentence at this position)')}")
 
 
 if __name__ == "__main__":
