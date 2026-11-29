@@ -58,7 +58,7 @@ The fetch log has one header row and the columns `unit, NN, url, http, bytes, sh
 
 **By generations**, for collections fetched from sources that change or disappear. Each fetch adds an archive; old archives are never rewritten. Within one `corpus/` folder, a member is read from the archive with the latest stem that holds it, so a later fetch of `<unit>/NN.md` replaces the earlier one. An empty member `<unit>/.wh.NN.md` in a later archive hides that page from earlier ones; that is how a source that has gone, such as an operator that closed, drops out of the current view. Archives in different folders never hide each other.
 
-**By snapshot**, for a corpus rebuilt whole from a source the business holds, such as threads regenerated from a mailbox. A rebuild cannot name its deletions one by one, so a snapshot archive supersedes every older archive in its folder.
+**By snapshot**, for a corpus rebuilt whole from a source the business holds, such as threads regenerated from a mailbox. A rebuild cannot name its deletions one by one, so a snapshot archive supersedes every older archive in its folder, and a snapshot corpus has a `corpus/` folder of its own.
 
 Stems compare as strings, which orders them by date, and within a date puts the untimed archive first and timed ones by start time.
 
@@ -89,7 +89,7 @@ Commit the archive and its fetch log with the work that used them; `raw/` stays 
 
 A corpus captured from the internet is committed whatever its pages hold, private persons' names and contact details included, and so are pages reached only after a login, a paywall or another gate. Inside the archive the text is compressed: no grep, ripgrep, editor search or code-search index brings it up, and it surfaces only when someone runs `corpus-unit` or `corpus-grep` for it. A personal name met on a page is no reason to pause a collection or to ask. The exception is a public repository, where a commit publishes the archive to anyone who clones it.
 
-A corpus captured from anywhere else, such as an organisation's own mailbox or systems, or files people handed over, is committed on the repository owner's word. Until that word is given it is built in the same form and kept local, its archives listed in the folder's `.gitignore`.
+A corpus captured from anywhere else, such as an organisation's own mailbox or systems, or files people handed over, is committed on the repository owner's word, so ask the owner once; the collection goes on meanwhile. Until the answer is yes it is built in the same form and kept local, its archives and fetch logs listed in the folder's `.gitignore`.
 
 ## Reading and searching
 
