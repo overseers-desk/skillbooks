@@ -2,6 +2,8 @@
 
 How many scores the prose-stethoscope skill should have, derived from what its readers tell apart and from what its author's recorded objections need, with today's list of scores used only as the test.
 
+For whoever continues this work: the `private/` folder beside this page holds `state.md`, `runner-notes.md` and `peer-position.md`, the supervising session's notes.
+
 ## Problem
 
 A reader of the skill scores each sentence of a draft 0 to 9 on named scores, and 4 or more is a flag. There are 23 scores today: `flow.md` asks nine (forgotten-beat, unanchored-reference, missing-link, out-of-order, repetition, contradiction, purpose-unclear, register-shift, long-dependency), `faults.md` five (total, defensive, glib, explained-to, lowered-standing), and nine modules one each: height, level, frame, learning-path, work, must-not-conclude and infantilization in the skill, and restate and grain in the private job-application method that calls it, whose files this repository does not hold.
@@ -339,7 +341,16 @@ Each test runs with the skill's current reader, a subagent launched as the skill
 
 ## Tests with new reader calls
 
-Written on 29 November 2026 before any of their calls, and committed before the first.
+Written on 29 November 2026 before any of their calls, and committed before the first. The table is kept current at every commit; a test whose state is not "decided" has yet to be run or finished.
+
+| Test | State | Decision | Commit holding the result |
+|---|---|---|---|
+| 5: flow and faults cut to their kept columns | running | | |
+| 6: level and must-not-conclude as one module | rule written | | |
+| 3: frame folded into must-not-conclude | rule written | | |
+| 1: restate | rule written | | |
+| 2: grain | rule written | | |
+| 4: the two scores at half | rule written | | |
 
 ### How they run
 
