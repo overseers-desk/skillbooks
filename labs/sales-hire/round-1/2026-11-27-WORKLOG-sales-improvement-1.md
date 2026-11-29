@@ -201,7 +201,7 @@ Not shown to work, and not in the method: `v12-body`, `v13-first-post`, `v14-out
 
 Written and not judged: `v9-leads` and `v10-leads-stays-out`, two versions of what the first lines answer. `../round-2/PLAN.md` lists them with the other ideas no CV has been judged under.
 
-A fault that stands in the method: its check that a CV speaks in one person lets a CV wholly in the third person pass.
+A fault that stands in the method: its check that a CV speaks in one person lets a CV wholly in the third person pass. A counted check for it is on round 2's list.
 
 ## Left over that is not a test
 
