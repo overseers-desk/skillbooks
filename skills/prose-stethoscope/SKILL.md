@@ -1,6 +1,6 @@
 ---
 name: prose-stethoscope
-description: Before prose goes to its reader, hear where readers stumble or stop trusting it, sentence by sentence: a paragraph that leaves them waiting, a missing link, a total, a defensive or glib line. Named modules hear an author who sounds unsure, junior or other than meant, or a line of no use to the reader. Scored, no fixes. Triggers: prose-stethoscope, stethoscope, listen to this draft, infantilization.
+description: Before prose goes to its reader, hear where readers stumble or stop trusting it, sentence by sentence: a paragraph that leaves them waiting, a missing link, a total, a defensive, glib or shouted line. Named modules hear an author who sounds unsure, junior or other than meant, or a line of no use to the reader. Scored, no fixes. Triggers: prose-stethoscope, stethoscope, listen to this draft, infantilization.
 argument-hint: <draft-path> [--reader "<who reads it and what they have read>"] [--modules <name or path>,-<name>,...] [--fact <name>="<one sentence>" | <name>=@<path>]... [--runs N] [--parallel]
 ---
 
