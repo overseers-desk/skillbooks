@@ -18,6 +18,7 @@ import candidates as C
 OUT = os.path.join(C.OUT, "turns")
 CAND = C.CAND
 FRAME = {"frame": "taken-for"}
+RELEASED = os.path.join(C.common.REPO, "skills", "prose-stethoscope")  # the module files as the skill now ships them
 ARRANGEMENTS = {
     # a CV as the skill's page names its modules, in the order it asks for
     "cv-shipped": [("flow", "flow", {}), ("faults", "faults", {}), ("height", "height", {}), ("level", "level", {}), ("frame", "frame", FRAME),
@@ -44,6 +45,9 @@ ARRANGEMENTS = {
     # a module is a question: impression and selection each written as a whole, five turns on a CV
     "cv-whole": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}),
                  ("impression", f"{CAND}/whole-3/impression.md", {}), ("selection", f"{CAND}/whole-selection/selection.md", {})],
+    # cv-whole as released, the acceptance run of that release: the released files, whose prompts are cv-whole's
+    "cv-released": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
+                    ("impression", f"{RELEASED}/impression.md", {"unwanted": "must-not-conclude"}), ("selection", f"{RELEASED}/selection.md", {})],
     "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
     "brief-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {})],
 }

@@ -4,13 +4,21 @@ A check is a unit of the corpus archive that is not a lab call and holds each of
 call only the scores are kept: no sentence of the text and no reason a reader wrote leaves this module, so what the
 scripts print is counts and score names. A score below 2 counts as 0, since a reply lists only the sentences where
 some score of its module reaches 2, and a one-score module's 0 and 1 cannot be told apart."""
-import collections, hashlib, json, os, re, tarfile
+import collections, hashlib, json, os, re, subprocess, tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAB = os.path.dirname(HERE)
 LABS = os.path.dirname(LAB)
+REPO = os.path.dirname(os.path.dirname(LABS))
 ARCHIVE = os.path.join(LABS, "corpus", "2026-11-29-pages.tar.zst")
-SKILL = os.path.join(os.path.dirname(os.path.dirname(LABS)), "skills", "prose-stethoscope")
+# The skill as every test here ran it. The release these tests led to removed or rewrote most of its module files, so
+# the scripts read the folder as it stood at the commit before that release, taken from git into private/ on first use.
+SKILL_AT = "8ff02596"
+SKILL = os.path.join(LAB, "private", f"skill-at-{SKILL_AT}")
+if not os.path.isdir(SKILL):
+    os.makedirs(SKILL)
+    subprocess.run(f"git -C '{REPO}' archive {SKILL_AT} skills/prose-stethoscope | tar -x --strip-components=2 --exclude=__pycache__ -C '{SKILL}'",
+                   shell=True, check=True)
 MODEL = "claude-opus-5-5"
 FLAG = 4
 
