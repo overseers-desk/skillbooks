@@ -493,6 +493,13 @@ Changed on 29 November 2026 by the supervising session, after test 5's 84 calls 
 
 That plan is 135 calls: test 5 60, test 6 24, test 3 32, test 1 9, test 2 6 and test 4 4. Tests 1, 2 and 4 keep their rules.
 
+Two replies slipped in form and were rerun once, which the plan had no call to spare for:
+
+- a fourth shipped flow on 004 gave one row ten scores;
+- a level control on record answered in a table.
+
+The second rerun's call came from test 4, before any call of test 1, 2 or 4. Forgotten-beat's first new run on 001, made as test 5's fourth control, did not meet 001:19,20. That leaves the hiccup at 3 of 7 runs, and one more run can bring it to at most 4 of 8, which is not more than half; the same holds for 004:14, at 0 of 7. So forgotten-beat's second new runs on 001 and 004 are not made. Work keeps its two new runs on 101.
+
 ### Results
 
 **Test 5 under the first rule: all three cuts fail** (measured). Three runs a cell on the essays and lab texts, two on the CVs, as their controls; 84 calls, every reply complete, no call reported not clean.
