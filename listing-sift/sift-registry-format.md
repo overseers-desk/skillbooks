@@ -87,7 +87,7 @@ These assertions apply to the core columns. `tools/registry-check.py` runs them 
 4. No two rows share the same `url`.
 5. Every row with a `stars` value also has a `pct` value (both are Fit outputs; one should not exist without the other).
 6. Every row with `decision` = `respond` has a non-empty `stars` and `pct` (cannot disposition without scoring).
-7. Every row with `alive` = `no` has either `decision` = `skip` or empty Target columns (dead listings should not be pursued).
+7. Every row with `alive` = `no` has `decision` = `skip`, empty Target columns, or `status` = `closed` or `withdrawn` (dead listings should not be pursued; one that closed after it was decided records the end in `status`).
 
 ## Relationship to other documents
 

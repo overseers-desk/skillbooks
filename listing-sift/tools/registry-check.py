@@ -111,8 +111,9 @@ def check_registry(cfg, header, rows):
             find("scores", rid, "one of stars and pct is filled and the other is empty")
         if row.get("decision") == "respond" and not (stars and pct):
             find("decision", rid, "marked respond without both scores")
-        if row.get("alive") == "no" and row.get("decision") != "skip" and any(row.get(c) for c in CORE[15:]):
-            find("decision", rid, "dead listing with Target columns filled and no skip decision")
+        if (row.get("alive") == "no" and row.get("decision") != "skip" and row.get("status") not in ("closed", "withdrawn")
+                and any(row.get(c) for c in CORE[15:])):
+            find("decision", rid, "dead listing with Target columns filled, no skip decision and no closed status")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")
