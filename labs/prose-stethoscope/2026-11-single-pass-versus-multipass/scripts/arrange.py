@@ -113,6 +113,9 @@ def parse(reply, material, names):
         while k < len(f) and f[k].strip() and not re.search(r"[^\d ,]", f[k]):
             k += 1
         digits = [int(x) for c in f[:k] for x in re.findall(r"\d", c)]
+        slip = re.match(r"((?:\d[ ,]*){%d}\d) *,(.*)" % (sum(counts) - 1), rest) if not k else None
+        if slip:  # a comma where the TAB before the reason belongs
+            digits, f, k = [int(x) for x in re.findall(r"\d", slip.group(1))], [slip.group(1), slip.group(2)], 1
         if len(digits) != sum(counts):
             bad += 1
             continue

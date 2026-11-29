@@ -65,6 +65,16 @@ Rounds were fixed before any call of their own, after the other three arrangemen
 - A sealed room is clean for its first session only, so rounds are not run with sealed readers.
 - Each module sits at one place in the order, so what its place does to it is not separated from the module. A second order, the same modules last to first, is run on the six corpus CVs, twice each, to separate them. It was fixed after the first order's results and before any call of its own. A module that moves in the first order and not in the second owes the move to its place.
 
+### Rounds with the skill's own reader
+
+The skill's readers are now subagents, which receive none of the plugin's start-up text, and its script offers rounds as `--rounds`: one reader is launched for a run and works through a chain of files, each naming the next once its reply is written. A question that reaches a reader as a file it opens, inside one working turn, is not the resumed session of the rounds above, so it is tested again.
+
+- **Pilot, already seen when this was written.** On cv1, two chain readers and ten separate readers. Neither chain reader opened a file before writing the reply before it, and a chain cost about half of ten separate readers.
+- **Texts.** cv1, cv2 and cv3 with their ten modules, and own101 with its seven. Two runs of separate readers and two of rounds on each, the modules in the first order above. cv1's two chains and one of its separate runs are the pilot's.
+- **Control.** Fresh separate readers of the same agent type. The separate runs on record carried the start-up text and do not serve.
+- **Measures.** Flags a run by module; what becomes of a flag both separate runs agree on; on own101, flags met and quiets broken by the rule of the lab's `tally.py`; tokens and time of a run.
+- **Against rounds.** A module moving down by the rule above, counted over the three CVs; an `owner` or `accepted` flag that separate readers meet and rounds lose; a reader that opens a file before its reply is written; a chain that costs no less than its separate readers.
+
 ## Results with readers launched as the skill launches them
 
 The shared calls and the rounds were made on 29 November 2026: 44 shared calls at $11.55 and 186 rounds in 26 sessions at $12.89, as the CLI reports cost. Every reply was complete. The separate arrangement is the runs already on record: for the six corpus CVs their listens of 28 November, and for the lab texts the cells on record, compared on the modules those cells hold. `scripts/compare.py` and `scripts/shift.py` print every figure below.
