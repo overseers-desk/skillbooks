@@ -1011,6 +1011,12 @@ On CV 101 level meets 16,17 and 18,19 in 2 of 3 runs against 3 of 3 shipped, 101
 
 **What tests 6 to 23 come to.** Pasting questions each tuned alone costs level a sixth (beside frame) to three quarters (one of five) of its objections' run-lines, and height a quarter. Writing the question as a whole costs level about a sixth, learning-path one flag's share (5 of 8 runs to 3), and must-not-conclude and work nothing. Three scores and five in one question cost more than two; none of those was written as a whole. So a module above the sentence can be one question holding two scores. Each score added to a question moves the others' level, by half a point to a point and a half when wordings are pasted and a third of a point in the third whole wording, so a module's recorded objections are to be run again whenever its question changes.
 
+### After the release: level inside impression
+
+Written on 30 November 2026 before its calls. The acceptance run of the released files (`cv-released`, two runs a CV) met 8.00 of 10 objections a run against 9.67 for the same prompts recorded earlier, the whole loss on level's objections on CV 101. Level inside impression had already scored its objections in 71% of run-lines against 85% asked alone, below level's own spread (82% and 89%).
+
+`cv-fix` asks impression's two scores as two questions: level in the wording it had before the release, and unwanted as must-not-conclude carrying frame's question, the form test 3 judged. Everything else is the released files. Same day, four runs a CV of `cv-fix` and of `cv-released`, and runs of `cv-shipped` brought to six, on CVs 101, 102 and 104. Decided now: if `cv-fix` meets level's objections on CV 101 in more runs than `cv-released`, by more than one run in four, and scores no more kept lines, the skill asks impression as two questions, under the module name and facts it has now.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.

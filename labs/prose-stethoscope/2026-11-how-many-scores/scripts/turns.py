@@ -46,6 +46,10 @@ ARRANGEMENTS = {
     "cv-whole": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}),
                  ("impression", f"{CAND}/whole-3/impression.md", {}), ("selection", f"{CAND}/whole-selection/selection.md", {})],
     # cv-whole as released, the acceptance run of that release: the released files, whose prompts are cv-whole's
+    # the released modules with impression's two scores asked as two questions: level as it shipped before the release,
+    # unwanted as must-not-conclude carrying frame's question (test 3)
+    "cv-fix": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
+               ("level", "level", {}), ("must-not-conclude", C.MNCF, FRAME), ("selection", f"{RELEASED}/selection.md", {})],
     "cv-released": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
                     ("impression", f"{RELEASED}/impression.md", {"unwanted": "must-not-conclude"}), ("selection", f"{RELEASED}/selection.md", {})],
     "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
