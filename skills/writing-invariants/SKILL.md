@@ -12,13 +12,14 @@ Read when creating or amending a repository's INVARIANTS.md. Meeting an invarian
 
 Left to local judgment, each session makes choices that are reasonable alone and ruinous in sum: a second implementation of a thing that exists, a file placed where convenience put it, another component's internals reached into without the dependency being declared. The sum is a monolith, a codebase that cannot grow apart, install apart, or be maintained. An invariant is where the owner draws that line. Past it, a change is not a fix but a redesign, and redesigns are decided by the owner, not by whoever is holding a bug. Humans and AI break design rules the same way, so an invariant binds whoever touches the codebase.
 
-## The test: five questions of every candidate line
+## The test: questions to put to every candidate line
 
 1. Future-binding: does it bind files and components not yet written, rather than describe what exists today? A tree of the current directories is an enumeration, and the file system already answers what exists.
 2. Growth-proof: no counts, and no current file, directory, or component name unless the name is itself the rule. A name or count embedded in an invariant freezes renames and growth the principle never demanded.
 3. Design-grade: would breaking it change the design, rather than untidy the code? A line that fails this is a convention; keep it in the project's prose.
 4. Recoverable why: could a stranger reconstruct the problem it prevents? An unstated why the reader can supply is fine; the question fails only the rule whose why is unrecoverable, a fence with no visible builder, inviting removal or a good-faith route-around by a reader who invents the reason and its boundaries. A why that is lived history cannot be reconstructed, only cited, since inference recovers mechanism but not weight; the history is the owner's, so the rule carries the incident the owner gives. One the author adds from the session in hand, to lend weight to a reason already stated, is padding: the owner never gave it, and the rule reads whole without it.
-5. Anyone-readable: does it read to any contributor, human or AI? A rule phrased in turns, agents, or context windows tells a human contributor it is not addressed to them.
+5. Maintainer-facing: does it bind someone who works on the repository, rather than someone who only uses what it ships? The list reaches the first and never the second: a consumer, a person or an AI running the tool, reads what the tool puts in front of it and not this file, so a line telling the consumer what to do or avoid binds nobody. Recast it as what the product does or says, which a maintainer can keep: `the caller names a model` becomes `the tool's help tells its caller to name a model`, and the instruction itself lives in the text the consumer does read.
+6. Anyone-readable: does it read to any contributor, human or AI? A rule phrased in turns, agents, or context windows tells a human contributor it is not addressed to them.
 
 A model line: `vendor/` holds copies whose home is upstream, `modules/` holds modules authored here. It names two folders because the folders are the rule, carries no module count, and reads to anyone.
 

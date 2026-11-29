@@ -44,7 +44,7 @@ becomes
 | **undercover** | Get the other party's genuine view by running an agent that believes it works for them, in a room that carries nothing of ours: the room is probed before the run and the agent debriefed after it, and a run whose room leaked or whose agent doubted its employer is void. Lists the ways a run looks genuine and is not. | Agent workflow |
 | **floor-and-fork** | Sort a pile of review findings into the floor (fixes an agent applies) and the forks (decisions you own), treatment by treatment, so a safe fix is never held hostage to the larger option beside it; then find the few master decisions the rest hang on. The pile's sort; halfway-house takes each surviving fork singly. | Agent workflow |
 | **halfway-house** | Tell a decision your agent can safely settle from one that blocks the path: settle it, land the change, file the road not taken, and bring only the true forks to you. | Agent workflow |
-| **writing-invariants** | Write or amend a repository's `INVARIANTS.md`: the five questions a candidate rule has to pass, the single-line form, and why changing one is the owner's call rather than the author's. | Agent workflow |
+| **writing-invariants** | Write or amend a repository's `INVARIANTS.md`: the questions a candidate rule has to pass, the single-line form, and why changing one is the owner's call rather than the author's. | Agent workflow |
 | **worklog** | Write a durable WORKLOG in the repository so a session's knowledge survives when its JSONL is gone or you continue the work on another machine or in a fresh session. | Handoff |
 | **typst-pdf** | Render a markdown file to PDF with Typst, optionally applying a per-repo template. | Rendering |
 
