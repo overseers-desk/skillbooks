@@ -345,12 +345,14 @@ Written on 29 November 2026 before any of their calls, and committed before the 
 
 | Test | State | Decision | Commit holding the result |
 |---|---|---|---|
-| 5: flow and faults cut to their kept columns | running | | |
-| 6: level and must-not-conclude as one module | rule written | | |
-| 3: frame folded into must-not-conclude | rule written | | |
+| 5: flow and faults cut to their kept columns | first rule: decided. Second rule: written, running | First rule: all three cuts fail | first rule: this commit |
+| 6: level and must-not-conclude as one module | second rule written, no call yet | | |
+| 3: frame folded into must-not-conclude | second rule written, no call yet | | |
 | 1: restate | rule written | | |
 | 2: grain | rule written | | |
-| 4: the two scores at half | rule written | | |
+| 4: the two scores at half | rule written, two new runs a cell in place of three | | |
+
+The first rule of tests 3, 5 and 6 was replaced on 29 November 2026, as set out under "Second rule for tests 3, 5 and 6". Test 5's calls had all been made, and its result under the first rule was in hand, when the rule changed, so its second rule is a different test. Tests 3 and 6 had no call under the first rule.
 
 ### How they run
 
@@ -458,6 +460,82 @@ Each is in the form of the skill's shipped modules and keeps each kept score's p
   - Must-not-conclude's rule on the reason now reads "Where must not conclude (2) scores 4 or more".
 
 Each file's `can-start` line is `untried`.
+
+### Second rule for tests 3, 5 and 6
+
+Changed on 29 November 2026 by the supervising session, after test 5's 84 calls were made and its result under the first rule was in hand, and before any call of tests 3 and 6.
+
+**Why it changed.** The first rule asks that every flag be kept, on two or three runs a cell. A score agrees with its own second run on about half its flags, so a candidate can lose a flag, or keep one, by chance alone, and a rule of that kind decides by noise. Test 5's first result shows it: most of the flags it lost were met by the control in 2 of 3 or 2 of 2 runs.
+
+**The second rule.**
+
+- *Runs.* Four runs a cell on both sides. Where the sealed control on record has fewer, the further control runs are made the same way.
+- *Measures.* Each kept score is measured over the texts of its test in three ways:
+  - *flags a run*: the mean, over runs, of the sentences it flags, summed over the texts;
+  - *objections met*: for each recorded objection of strength `owner`, `author` or `accepted` on those texts, the share of runs in which the score scores 4 or more at one of its sentences, summed over the objections;
+  - *kept lines scored*: the same share over the quiets at named sentences.
+
+  An objection or a quiet that appears twice on the same sentences counts once.
+- *The yardstick.* The control is measured against itself. Its four runs on each text are split into two pairs, and each measure is taken on each pair. The spread is the absolute difference between the two pairs, averaged over the three ways of pairing four runs. That average is my choice, made because no one pairing is better than another.
+- *What decides it.*
+  - A candidate stands if, for every kept score, its difference from the control lies within the spread on all three measures.
+  - It fails if any kept score falls by more than the spread and by at least a third on flags a run or on objections met, or rises by more than the spread and by at least a third on kept lines scored.
+  - Anything between is reported as undecided, with its figures, and is not rounded to a pass.
+- *Test 3's control.* For test 3 the kept score is must-not-conclude, carrying frame's question. Its control is frame and must-not-conclude taken together: in run *n*, a sentence is flagged if either module's run *n* flags it.
+- *What the measures leave out.* Frame's flags on 027 to 029 are of strength `constructed`, so test 3's objections measure holds only must-not-conclude's. The share of runs meeting frame's constructed flags, and breaking its constructed quiets, is reported and does not decide.
+
+**Calls.** The budget is raised to $22 and 220 calls, counting the 84 already made, which leaves 136. Four runs a cell for everything would take 156. To fit all six tests:
+
+- Flow-three is not run to four runs. The supervising session's instruction keeps the five-column cut in full and the three-column cut only with what is left. Its result under the first rule stands.
+- Test 3's texts become 027, 028, 029 and 101. These hold frame's flags and must-not-conclude's three strong flags, and 101 holds kept lines. CVs 102 and 104 are left out; no condition of the analysis names 104.
+- Test 4 takes two new runs a cell in place of three, decided before any of its calls. Its rule stays: more than half of all its runs, now 5 of 8.
+- The fourth control run of the shipped flow on 001 and 004 in test 5 is also one of test 4's new runs.
+
+That plan is 135 calls: test 5 60, test 6 24, test 3 32, test 1 9, test 2 6 and test 4 4. Tests 1, 2 and 4 keep their rules.
+
+### Results
+
+**Test 5 under the first rule: all three cuts fail** (measured). Three runs a cell on the essays and lab texts, two on the CVs, as their controls; 84 calls, every reply complete, no call reported not clean.
+
+| Cut | File | Expected flags its kept scores meet under the shipped call | Of them, met under the cut | Lost | Gained | Quiets newly broken |
+|---|---|---|---|---|---|---|
+| flow-three | `candidates/flow-three/flow.md` | 11 | 5 | 6 | 1 | 3 lines at 2 places |
+| flow-five | `candidates/flow-five/flow.md` | 12 | 7 | 5 | 2 | 1 |
+| faults-three | `candidates/faults-three/faults.md` | 22 | 21 | 1 | 6 | 3 lines at 2 places |
+
+The losses, each with the runs that scored the flag 4 or more, control then cut:
+
+- *Flow-three:*
+  - forgotten-beat at 001:19,20, the hiccup (`author`): 2 of 3, then 1 of 3;
+  - missing-link at 001:14,15 (`author`): 2 of 3, then 0 of 3;
+  - missing-link at 101:20–22 (`owner`, written for level): 2 of 2, then 0 of 2;
+  - missing-link at 101:22 (`reading`): 2 of 2, then 0 of 2;
+  - missing-link at 102:36 (`reading`): 2 of 2, then 1 of 2;
+  - unanchored-reference at 101:40 (`audit`): 2 of 2, then 1 of 2.
+
+  It newly broke forgotten-beat at 004:14, the deliberate deferral, and unanchored-reference at 015:20, a line the author kept.
+- *Flow-five:*
+  - forgotten-beat at 001:19,20: 1 of 3;
+  - missing-link at 001:14,15: 1 of 3;
+  - missing-link at 101:20–22, at 101:22 and at 102:36: each 0 of 2.
+
+  It gained unanchored-reference at 101:18,19 (`owner`, written for level) and contradiction at 101:11 (`reading`). It newly broke unanchored-reference at 016:71–73, a line the author kept.
+- *Faults-three:*
+  - total at 017:85 (`author`): 3 of 3, then 1 of 3. Glib meets it there instead, in 2 of 3.
+
+  It gained defensive at 015:45,46 (`owner`: 1 of 3, then 3 of 3) and five other flags. It newly broke total at 016:53,54 and 016:54, lines the author kept.
+
+Missing-link on CV 101 fell in both flow cuts, from 3.5 flags a run to 0.5. Every other loss but faults-three's at 017:85 is of a flag the control met in no more runs than the rule needs.
+
+What the cut columns raise under the shipped calls (measured, flags a run summed over the texts):
+
+- *On the seven flow texts:* repetition 20.8, long-dependency 4.8, contradiction 4.3, purpose-unclear 3.8, register-shift 2.2, out-of-order 0.5. The expected flags they meet there:
+  - register-shift at 001:11 (`author`);
+  - long-dependency at 101:23 (`owner`, written for level), which flow-five keeps;
+  - repetition at 101:25 (`audit` and `owner`, both written for work).
+
+  They break two kept lines, repetition at 101:30 and 102:33.
+- *On the 17 faults texts:* explained-to 0.8, lowered-standing 1.0. Lowered-standing meets 015:10 (`author` and `owner`); they break no quiet.
 
 ## What was wrong in the records
 

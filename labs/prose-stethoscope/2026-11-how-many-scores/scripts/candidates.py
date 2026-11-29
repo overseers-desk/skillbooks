@@ -176,6 +176,11 @@ def per_run(arr, score):
     return statistics.mean(sum(v >= common.FLAG for v in r[score].values()) for r in arr) if arr else 0.0
 
 
+def hits(arr, score, sents):
+    """Runs that score 4 or more at one of a flag's sentences."""
+    return sum(any(r[score].get(int(k), 0) >= common.FLAG for k in sents.split(",")) for r in arr)
+
+
 def place(key, sents):
     return f"{key}:{sents}" if len(sents) < 20 else f"{key}:{sents.split(',')[0]}-{sents.split(',')[-1]}"
 
@@ -195,6 +200,8 @@ def compare(pairs, kept, label):
                 if x is None or y is None:
                     continue
                 tag = f"{c} at {place(key, sents)} ({s}{', written for ' + offences if c not in offences.split(',') else ''})"
+                if kind == "flag" and x != y:  # a flag met in one arrangement only: how many runs of each scored it 4 or more
+                    tag += f": control {hits(ctrl, c, sents)} of {len(ctrl)}, candidate {hits(cand, c, sents)} of {len(cand)}"
                 if kind == "flag":
                     met_c[c] += x
                     met_n[c] += y
@@ -347,8 +354,7 @@ def alone(key, cand, score, ctrl, other):
         o = ores.get(e, {}).get(other) if ores else None
         if kind == "flag":
             ch = chance(key, sents, cand, score)
-            hits = sum(any(x.get(int(k), 0) >= common.FLAG for k in sents.split(",")) for x in runs_of(cand, score))
-            print(f"- flag {place(key, sents)} ({s}, written for {offences}): {score} {'met' if hit else 'not met'} in {hits} of {len(cand)} runs"
+            print(f"- flag {place(key, sents)} ({s}, written for {offences}): {score} {'met' if hit else 'not met'} in {hits(cand, score, sents)} of {len(cand)} runs"
                   + (f", chance {ch:.0%}" if ch is not None else "") + (f"; {other} {'met' if o else 'not met'}" if ores else ""))
         elif hit is not None:
             print(f"- quiet {place(key, sents)} ({s}, written for {offences}): {score} {'BREAKS it' if hit else 'quiet'}" + (f"; {other} {'breaks it' if o else 'quiet'}" if ores else ""))
