@@ -789,6 +789,34 @@ Written on 30 November 2026 before their calls, after test 13 was judged. Test 1
 
 **Decided before running.** The second rule. The principle is refuted for a pair if a score of it fails: if level fails beside frame, level stands alone on the evidence of five attempts, and the principle does not explain why. It is supported for a pair if no score fails.
 
+### Tests 16 to 20 read by the owner's three axes
+
+Written on 30 November 2026 while the calls of tests 16 and 17 were being made and before either was judged, and before any call of tests 18 to 20.
+
+Tests 14 and 15 are judged. Level and frame as one question: level stands (objections met 5.75 alone, 5.50 together) and no score fails. Height, lowered-standing and learning-path as one question: height fails (flags a run 4.00 to 1.50 on the essays, 015:11 from 4 runs of four to 2), while lowered-standing and learning-path are unchanged. So "one standard held" predicted one grouping and not the other.
+
+The owner's own account of 21 November gives three axes above the sentence: where the teller stands, narration, and what is selected. The session that built the modules sorted them under those axes (height and level under the first, learning-path under the second, work and must-not-conclude under the third) and then built one module for each need; #277 records that no module per axis was drawn or run. Frame, built later, is a matter of who the teller is, the first axis. The owner also warned then that a check which mixes where the teller stands with storytelling "deletes all of the learning".
+
+Read by those axes, every sharing tried so far that stayed inside one axis held, and every one that crossed axes lost something:
+
+| Test | Scores in one question | Axes | Result |
+|---|---|---|---|
+| 14 | level, frame | stance | no score fails |
+| 6 | level, must-not-conclude | stance and selection | level falls |
+| 12 | learning-path, work | narration and selection | both raise fewer flags |
+| 15 | height, lowered-standing, learning-path | stance and narration | height fails |
+| 13 | must-not-conclude, frame, learning-path, work, level | all three | level, frame and work fail |
+
+That is five tests read after the fact. What the axes predict for the rest, fixed now:
+
+- *Test 16,* level with work, crosses stance and selection: a score fails.
+- *Test 17,* the footing question of test 15 on further texts, crosses stance and narration: height fails again.
+- *Test 18,* height, level and frame as one question, `candidates/stance/stance.md`, on CVs 101, 102 and 104: inside stance, so no score fails. 12 calls.
+- *Test 19,* work and must-not-conclude as one question, `candidates/selection/selection.md`, on the same CVs: inside selection, so no score fails. 12 calls.
+- *Test 20,* height and lowered-standing as one question with no fact from the caller, `candidates/stance-plain/stance-plain.md`, which is what the stance question would be on an essay: inside stance, so no score fails. Essays 001, 004, 015 and 016, CV 103 and the chapter at three commits: 32 calls.
+
+If these five come out as predicted, a module above the sentence is an axis: stance, narration, selection, each one question holding its scores. If a same-axis grouping fails, or a cross-axis one holds, the axes do not decide what can share a question, and that is reported as it falls.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.
