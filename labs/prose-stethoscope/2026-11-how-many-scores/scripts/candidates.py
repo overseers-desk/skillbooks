@@ -2,14 +2,17 @@
 """The six tests of the README's "Tests with new reader calls": build the material files the single-pass lab's
 arrange.py runs, and judge the sealed runs against the sealed controls.
 usage: candidates.py build --root cv=<CV root> --root essay=<essay root>
-       candidates.py judge --root cv=<CV root> --root essay=<essay root> [--test N]
+       candidates.py judge --root cv=<CV root> --root essay=<essay root> [--test N] [--first-rule]
 build writes private/calls/materials/<id>.json, one module each, its prompt filled by the skill's own template()
 from a module file, the text block of the control's material and the text's front matter, so that a candidate's
 prompt differs from its control's only by the module file; it first checks that the shipped file filled the same
-way gives the control's prompt byte for byte. judge reads private/calls/runs and the single-pass lab's
-private/runs-clean, each reply parsed again by arrange.parse, and judges each score at each expectation by the rule
-of tally.py, through expectations.py. It prints counts, score names and sentence numbers, never a label or a reason."""
-import collections, glob, json, os, statistics, sys
+way gives the control's prompt byte for byte. A material named ctl-<base>-<module> holds a shipped module's prompt
+and adds runs to the control on record. judge reads private/calls/runs and the single-pass lab's private/runs-clean,
+each reply parsed again by arrange.parse. Tests 3, 5 and 6 are judged by the second rule, three measures against the
+control's own spread between pairs of runs; --first-rule prints test 5 by the rule it was first run under, every
+flag kept, on the runs made before the change. Tests 1, 2 and 4 are judged at each expectation by the rule of
+tally.py, through expectations.py. It prints counts, score names and sentence numbers, never a label or a reason."""
+import collections, glob, json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common, expectations as E
 
@@ -28,21 +31,26 @@ CONTROL_MAT = os.path.join(SINGLE, "private", "materials")
 ESSAYS = ["essay001", "essay004", "essay015", "essay016"]
 CVS = ["own101", "own102", "own104"]
 FAULTS_ONLY = ["faults013", "faults014", "faults017", "faults019"] + [f"faults0{n}" for n in range(21, 27)]
+FRAME_TEXTS = ["027", "028", "029"]
+MNCF = f"{CAND}/must-not-conclude-frame/must-not-conclude.md"
 
 # test: [(material id, base control material or lab text id, module file, facts to set)]
 SPEC = {
     5: [(f"t5-flow3-{b}", b, f"{CAND}/flow-three/flow.md", {}) for b in ESSAYS + CVS]
        + [(f"t5-flow5-{b}", b, f"{CAND}/flow-five/flow.md", {}) for b in ESSAYS + CVS]
-       + [(f"t5-faults3-{b}", b, f"{CAND}/faults-three/faults.md", {}) for b in ESSAYS + FAULTS_ONLY + CVS],
-    6: [(f"t6-impression-{b}", b, f"{CAND}/impression/impression.md", {}) for b in CVS],
-    3: [(f"t3-frame-{t}", t, "frame", {}) for t in ("027", "028", "029")]
-       + [(f"t3-mncf-{t}", t, f"{CAND}/must-not-conclude-frame/must-not-conclude.md", {"must-not-conclude": ""}) for t in ("027", "028", "029")]
-       + [(f"t3-frame-{b}", b, "frame", {"frame": "taken-for"}) for b in CVS]
-       + [(f"t3-mncf-{b}", b, f"{CAND}/must-not-conclude-frame/must-not-conclude.md", {"frame": "taken-for"}) for b in CVS],
+       + [(f"t5-faults3-{b}", b, f"{CAND}/faults-three/faults.md", {}) for b in ESSAYS + FAULTS_ONLY + CVS]
+       + [(f"ctl-{b}-flow", b, "flow", {}) for b in ESSAYS + CVS]
+       + [(f"ctl-{b}-faults", b, "faults", {}) for b in ESSAYS + FAULTS_ONLY + CVS],
+    6: [(f"t6-impression-{b}", b, f"{CAND}/impression/impression.md", {}) for b in CVS]
+       + [(f"ctl-{b}-{m}", b, m, {}) for b in CVS for m in ("level", "must-not-conclude")],
+    3: [(f"t3-frame-{t}", t, "frame", {}) for t in FRAME_TEXTS]
+       + [(f"t3-mncf-{t}", t, MNCF, {"must-not-conclude": ""}) for t in FRAME_TEXTS]
+       + [("t3-frame-own101", "own101", "frame", {"frame": "taken-for"}), ("t3-mncf-own101", "own101", MNCF, {"frame": "taken-for"})],
     1: [(f"t1-restate-{b}", b, f"{METHOD}/restate.md", {}) for b in ("essay016", "essay001", "essay015")],
     2: [(f"t2-grain-{b}", b, f"{METHOD}/grain.md", {}) for b in ("faults013", "faults014")],
-    4: [("t4-flow-essay001", "essay001", "flow", {}), ("t4-flow-essay004", "essay004", "flow", {}), ("t4-work-own101", "own101", "work", {})],
+    4: [("ctl-own101-work", "own101", "work", {})],  # test 4's flow runs on 001 and 004 are ctl-essay001-flow and ctl-essay004-flow
 }
+FIRST_RULE_RUNS = {"own": 2, "": 3}  # runs a cell of test 5 before the rule changed: two on the CVs, three elsewhere
 
 
 def roots(args):
@@ -54,14 +62,14 @@ def fill(module, facts, text):
     name, cols, body = stethoscope.template(module)
     for k, v in facts.items():
         body = body.replace("{" + k + "}", v)
-    left = sorted(set(__import__("re").findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
+    left = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
     if left:
         sys.exit(f"{module}: no value for {', '.join(left)}")
     return name, cols, body.replace("{text}", text)
 
 
 def base(b, rootd):
-    """The text block, sentence numbering, text id, root label and front matter of a base: a control material or a lab text."""
+    """The control material, text block, sentence numbering, text id and root label of a base: a control material or a lab text."""
     path = f"{CONTROL_MAT}/{b}.json"
     if os.path.exists(path):
         m = json.load(open(path))
@@ -93,18 +101,21 @@ def build(args):
             for k, v in extra.items():
                 facts[k] = facts[v] if v in facts else v
             name, cols, prompt = fill(module, facts, text)
+            if mid.startswith("ctl-"):
+                assert prompt == m["modules"][name]["prompt"], f"{mid}: not the control's prompt"
             json.dump({"source": f"lab text {tid}", "root": label, "test": test, "base": b, "module_file": os.path.relpath(module, LAB) if module.startswith(LAB) else module,
                        "modules": {name: {"columns": cols, "prompt": prompt}}, "where": where},
                       open(f"{OUT}/materials/{mid}.json", "w"), indent=1, ensure_ascii=False)
             print(test, mid, name, cols, len(prompt))
 
 
-def replies(folder, mid, module, mat):
-    """[{score: {sentence number: score}}] for each complete run of one module on one material."""
+def replies(folder, mid, module, mat, upto=None):
+    """[{score: {sentence number: score}}] for each complete run of one module on one material, in run order."""
     out = []
-    for f in sorted(glob.glob(f"{folder}/{mid}__separate__{module}__clean__r*.json")):
+    files = glob.glob(f"{folder}/{mid}__separate__{module}__clean__r*.json")
+    for f in sorted(files, key=lambda f: int(re.search(r"__r(\d+)\.json$", f).group(1))):
         d = json.load(open(f))
-        if not d["complete"]:
+        if not d["complete"] or (upto and d["run"] > upto):
             continue
         rows = arrange.parse(d["result"], mat, [module])[0]
         cols = mat["modules"][module]["columns"]
@@ -133,13 +144,40 @@ def text_key(b):
     return KEYS[("cv" if b.startswith("own") else "lab", m["source"].split()[-1])] if m else KEYS[("lab", b)]
 
 
-def candidate(mid):
+def candidate(mid, upto=None):
     mat = MATS[mid]
-    return replies(f"{OUT}/runs", mid, next(iter(mat["modules"])), mat)
+    return replies(f"{OUT}/runs", mid, next(iter(mat["modules"])), mat, upto)
 
 
-def control(b, module):
-    return replies(CONTROL, b, module, CMATS[b])
+def control(b, module, n=None):
+    """The shipped module's sealed runs on a base: those on record, then the ones added here; the first n."""
+    runs = replies(CONTROL, b, module, CMATS[b]) if b in CMATS else []
+    if f"ctl-{b}-{module}" in MATS:
+        runs += candidate(f"ctl-{b}-{module}")
+    return runs[:n] if n else runs
+
+
+def lines(k):
+    """A text's objections of strength owner, author or accepted, its kept lines (quiets at named sentences on a text the
+    author wrote) and its constructed flags and quiets, each a set of sentence lists, so a line written twice counts once."""
+    t = TEXTS[k]
+    role = t["meta"].get("role", [""])[0]
+    made = "constructed for this lab" in role
+    out = {"strong": set(), "kept": set(), "made-flag": set(), "made-quiet": set()}
+    for kind in ("flag", "quiet"):
+        for line in t["meta"].get(kind, []):
+            offences, sents, label = line.split(" ", 2)
+            if sents == "all" or any(int(x) > len(t["sents"]) for x in sents.split(",")):
+                continue
+            if kind == "flag":
+                s = E.strength(k, sents, label, role)
+                if s in E.STRONG:
+                    out["strong"].add(sents)
+                elif s == "constructed":
+                    out["made-flag"].add(sents)
+            else:
+                out["made-quiet" if made else "kept"].add(sents)
+    return out
 
 
 def expect(k, arr, scores, kinds=("flag", "quiet")):
@@ -162,22 +200,12 @@ def expect(k, arr, scores, kinds=("flag", "quiet")):
     return out
 
 
-def chance(k, sents, arr, score):
-    return E.chance(sents, runs_of(arr, score), len(TEXTS[k]["sents"]))
-
-
-def flagged(arr, score):
-    """Sentences a score flags in more than half its runs."""
-    c = collections.Counter(k for r in arr for k, v in r[score].items() if v >= common.FLAG)
-    return {k for k, n in c.items() if n * 2 > len(arr)}
-
-
 def per_run(arr, score):
     return statistics.mean(sum(v >= common.FLAG for v in r[score].values()) for r in arr) if arr else 0.0
 
 
 def hits(arr, score, sents):
-    """Runs that score 4 or more at one of a flag's sentences."""
+    """Runs that score 4 or more at one of a set of sentences."""
     return sum(any(r[score].get(int(k), 0) >= common.FLAG for k in sents.split(",")) for r in arr)
 
 
@@ -185,14 +213,95 @@ def place(key, sents):
     return f"{key}:{sents}" if len(sents) < 20 else f"{key}:{sents.split(',')[0]}-{sents.split(',')[-1]}"
 
 
-def compare(pairs, kept, label):
+# ---- the second rule: three measures, and the control's spread between pairs of its runs
+
+PAIRINGS = (((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2)))
+MEASURES = ("flags a run", "objections met", "kept lines scored")
+
+
+def measure(sets, score, which=("strong", "kept")):
+    """Flags a run, then for each kind of line the share of runs scoring it, summed over its lines and over the texts."""
+    out = [0.0] * (1 + len(which))
+    for k, arr in sets:
+        ls = lines(k)
+        out[0] += per_run(arr, score)
+        for j, w in enumerate(which, 1):
+            out[j] += sum(hits(arr, score, s) for s in ls[w]) / len(arr)
+    return out
+
+
+def spread(sets, score, which=("strong", "kept")):
+    """The absolute difference between two pairs of the control's four runs on each measure, averaged over the three pairings."""
+    assert all(len(arr) == 4 for _, arr in sets), "the second rule needs four control runs on every text"
+    out = [0.0] * (1 + len(which))
+    for p, q in PAIRINGS:
+        x = measure([(k, [arr[i] for i in p]) for k, arr in sets], score, which)
+        y = measure([(k, [arr[i] for i in q]) for k, arr in sets], score, which)
+        out = [o + abs(a - b) / len(PAIRINGS) for o, a, b in zip(out, x, y)]
+    return out
+
+
+def verdict(c, n, s):
+    """One score on the three measures: within the spread, a failure, or between. A fall fails on flags and objections,
+    a rise on kept lines, when it passes the spread and is at least a third of the control's figure."""
+    out = []
+    for j, (x, y, sp) in enumerate(zip(c, n, s)):
+        d = y - x
+        bad = d if j == 2 else -d
+        out.append("within" if abs(d) <= sp + 1e-9 else "FAIL" if bad > sp and bad >= x / 3 else "between")
+    return out
+
+
+def second(label, kept, sets_c, sets_n, cfile):
+    """A candidate against its control by the second rule, each kept score on the three measures."""
+    print(f"\n### {label}\n\nFile: {cfile}. Texts: {', '.join(k for k, _ in sets_n)}. Runs a text: control {sorted({len(a) for _, a in sets_c})}, candidate {sorted({len(a) for _, a in sets_n})}.\n")
+    print("| Score | " + " | ".join(f"{m}: control / candidate / spread" for m in MEASURES) + " | Verdict |")
+    print("|---|---|---|---|---|")
+    scores = []
+    for sc in kept:
+        c, n, s = measure(sets_c, sc), measure(sets_n, sc), spread(sets_c, sc)
+        v = verdict(c, n, s)
+        word = "fails" if "FAIL" in v else "stands" if all(x == "within" for x in v) else "undecided"
+        scores.append(word)
+        print(f"| {sc} | " + " | ".join(f"{a:.2f} / {b:.2f} / {d:.2f} ({w})" for a, b, d, w in zip(c, n, s, v)) + f" | {word} |")
+    word = "fails" if "fails" in scores else "stands" if all(x == "stands" for x in scores) else "undecided"
+    print(f"\nCandidate: **{word}**.")
+    print("\nObjections and kept lines whose share of runs differs, control then candidate:")
+    for sc in kept:
+        diff = []
+        for (k, a), (_, b) in zip(sets_c, sets_n):
+            ls = lines(k)
+            for w in ("strong", "kept"):
+                for sn in sorted(ls[w], key=lambda x: int(x.split(",")[0])):
+                    x, y = hits(a, sc, sn), hits(b, sc, sn)
+                    if x / len(a) != y / len(b):
+                        diff.append(f"{place(k, sn)} {'objection' if w == 'strong' else 'kept line'} {x}/{len(a)} -> {y}/{len(b)}")
+        print(f"- {sc}: " + ("; ".join(diff) or "none"))
+    return word
+
+
+def gone(sets_c, cut):
+    """What the columns a cut drops raise under the control: flags a run, objections met and kept lines scored."""
+    print("\nThe cut columns under the control: " + "; ".join(f"{c} " + ", ".join(f"{m} {v:.2f}" for m, v in zip(MEASURES, measure(sets_c, c))) for c in cut))
+
+
+def merged(fr, mn):
+    """Frame's and must-not-conclude's runs taken together, run n with run n, as must-not-conclude's: a sentence scores the larger."""
+    out = []
+    for i, f in enumerate(fr):
+        m = mn[i]["must-not-conclude"] if mn else {}
+        out.append({"must-not-conclude": {k: max(f["frame"].get(k, 0), m.get(k, 0)) for k in set(f["frame"]) | set(m)}})
+    return out
+
+
+# ---- the first rule, under which test 5 was first run: every flag a kept score meets, kept
+
+def first_rule(pairs, kept, label):
     """Candidate against control on each text, score by score: flags met in each, lost and gained; quiets broken."""
     lost, gained, qnew, qgone, rows = [], [], [], [], []
-    met_c = collections.Counter()
-    met_n = collections.Counter()
+    met_c, met_n = collections.Counter(), collections.Counter()
     for key, ctrl, cand in pairs:
-        a = expect(key, ctrl, kept)
-        b = expect(key, cand, kept)
+        a, b = expect(key, ctrl, kept), expect(key, cand, kept)
         for e, res in a.items():
             kind, sents, s, offences = e
             for c in kept:
@@ -205,15 +314,9 @@ def compare(pairs, kept, label):
                 if kind == "flag":
                     met_c[c] += x
                     met_n[c] += y
-                    if x and not y:
-                        lost.append(tag)
-                    if y and not x:
-                        gained.append(tag)
+                    (lost if x and not y else gained if y and not x else []).append(tag)
                 else:
-                    if y and not x:
-                        qnew.append(tag)
-                    if x and not y:
-                        qgone.append(tag)
+                    (qnew if y and not x else qgone if x and not y else []).append(tag)
         rows.append((key, len(ctrl), len(cand), {c: (per_run(ctrl, c), per_run(cand, c)) for c in kept}))
     print(f"\n### {label}\n")
     print("| Text | Runs: control / candidate | " + " | ".join(f"{c} flags a run: control / candidate" for c in kept) + " |")
@@ -225,72 +328,76 @@ def compare(pairs, kept, label):
     print(f"- gained ({len(gained)}): " + ("; ".join(gained) or "none"))
     print(f"- quiets newly broken ({len(qnew)}): " + ("; ".join(qnew) or "none"))
     print(f"- quiets the control breaks and the candidate does not ({len(qgone)}): " + ("; ".join(qgone) or "none"))
-    return lost, qnew
 
 
-def dropped(pairs, gone, label):
+def dropped(pairs, cut, label):
     """What the dropped columns raise under the control: flags a run, expected flags met, quiets broken."""
     fl = collections.Counter()
     met, broke = [], []
     for key, ctrl, _ in pairs:
-        for c in gone:
+        for c in cut:
             fl[c] += per_run(ctrl, c)
-        for e, res in expect(key, ctrl, gone).items():
-            kind, sents, s, offences = e
+        for e, res in expect(key, ctrl, cut).items():
             for c, v in res.items():
                 if v:
-                    (met if kind == "flag" else broke).append(f"{c} at {place(key, sents)} ({s})")
-    print(f"\n{label}: flags a run summed over the texts, under the control: " + ", ".join(f"{c} {fl[c]:.1f}" for c in gone))
+                    (met if e[0] == "flag" else broke).append(f"{c} at {place(key, e[1])} ({e[2]})")
+    print(f"\n{label}: flags a run summed over the texts, under the control: " + ", ".join(f"{c} {fl[c]:.1f}" for c in cut))
     print(f"- expected flags they meet ({len(met)}): " + ("; ".join(met) or "none"))
     print(f"- quiets they break ({len(broke)}): " + ("; ".join(broke) or "none"))
+
+
+CUTS = (("flow3", "flow", "flow-three", ["forgotten-beat", "unanchored-reference", "missing-link"],
+         ["out-of-order", "repetition", "contradiction", "purpose-unclear", "register-shift", "long-dependency"], ESSAYS + CVS),
+        ("flow5", "flow", "flow-five", ["forgotten-beat", "unanchored-reference", "missing-link", "contradiction", "long-dependency"],
+         ["out-of-order", "repetition", "purpose-unclear", "register-shift"], ESSAYS + CVS),
+        ("faults3", "faults", "faults-three", ["total", "defensive", "glib"], ["explained-to", "lowered-standing"], ESSAYS + FAULTS_ONLY + CVS))
 
 
 def judge(args):
     load(args)
     want = int(args[args.index("--test") + 1]) if "--test" in args else None
+    if "--first-rule" in args:
+        print("## Test 5 under the first rule")
+        for tag, module, folder, kept, cut, bases in CUTS:
+            upto = lambda b: FIRST_RULE_RUNS["own" if b.startswith("own") else ""]
+            pairs = [(text_key(b), replies(CONTROL, b, module, CMATS[b]), candidate(f"t5-{tag}-{b}", upto(b))) for b in bases]
+            first_rule(pairs, kept, f"{tag}: {module} cut to {', '.join(kept)}")
+            dropped(pairs, cut, f"{tag}: the columns cut")
+        return
     if want in (None, 5):
         print("## Test 5")
-        for tag, module, kept, gone, bases in (
-                ("flow3", "flow", ["forgotten-beat", "unanchored-reference", "missing-link"],
-                 ["out-of-order", "repetition", "contradiction", "purpose-unclear", "register-shift", "long-dependency"], ESSAYS + CVS),
-                ("flow5", "flow", ["forgotten-beat", "unanchored-reference", "missing-link", "contradiction", "long-dependency"],
-                 ["out-of-order", "repetition", "purpose-unclear", "register-shift"], ESSAYS + CVS),
-                ("faults3", "faults", ["total", "defensive", "glib"], ["explained-to", "lowered-standing"], ESSAYS + FAULTS_ONLY + CVS)):
-            pairs = [(text_key(b), control(b, module), candidate(f"t5-{tag}-{b}")) for b in bases]
-            pairs = [p for p in pairs if p[2]]
-            if pairs:
-                compare(pairs, kept, f"{tag}: {module} cut to {', '.join(kept)}")
-                dropped(pairs, gone, f"{tag}: the columns cut")
+        for tag, module, folder, kept, cut, bases in CUTS:
+            sets_c = [(text_key(b), control(b, module, 4)) for b in bases]
+            sets_n = [(text_key(b), candidate(f"t5-{tag}-{b}")) for b in bases]
+            if any(len(a) < 4 for _, a in sets_c + sets_n):
+                print(f"\n### {tag}: not judged by the second rule; runs a text, control {[len(a) for _, a in sets_c]}, candidate {[len(a) for _, a in sets_n]}")
+                continue
+            second(f"{tag}: {module} cut to {', '.join(kept)}", kept, sets_c, sets_n, f"candidates/{folder}/{module}.md")
+            gone(sets_c, cut)
     if want in (None, 6):
         print("## Test 6")
-        pairs = []
-        for b in CVS:
-            lv, mn, cand = control(b, "level"), control(b, "must-not-conclude"), candidate(f"t6-impression-{b}")
-            n = min(len(lv), len(mn))
-            if cand:
-                pairs.append((text_key(b), [{**lv[i], **mn[i]} for i in range(n)], cand))
-        if pairs:
-            compare(pairs, ["level", "must-not-conclude"], "impression: level and must-not-conclude in one module, against each alone")
-            either(pairs, ["level", "must-not-conclude"])
+        sets_c = [(text_key(b), [{**l, **m} for l, m in zip(control(b, "level", 4), control(b, "must-not-conclude", 4))]) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t6-impression-{b}")) for b in CVS]
+        second("impression: level and must-not-conclude in one module, against each alone", ["level", "must-not-conclude"],
+               sets_c, sets_n, "candidates/impression/impression.md")
     if want in (None, 3):
         print("## Test 3")
-        sets = []
-        for b in ("027", "028", "029"):
-            fr, cand = candidate(f"t3-frame-{b}"), candidate(f"t3-mncf-{b}")
-            if fr and cand:
-                sets.append((text_key(b), fr, [], cand))
-        for b in CVS:
-            fr, mn, cand = candidate(f"t3-frame-{b}"), control(b, "must-not-conclude"), candidate(f"t3-mncf-{b}")
-            if fr and cand:
-                sets.append((text_key(b), fr, mn, cand))
-        if sets:
-            fold(sets)
+        sets_c = [(text_key(t), merged(candidate(f"t3-frame-{t}"), None)) for t in FRAME_TEXTS]
+        sets_c.append((text_key("own101"), merged(candidate("t3-frame-own101"), control("own101", "must-not-conclude", 4))))
+        sets_n = [(text_key(t), candidate(f"t3-mncf-{t}")) for t in FRAME_TEXTS + ["own101"]]
+        second("must-not-conclude with frame's sentence, against frame and must-not-conclude apart", ["must-not-conclude"],
+               sets_c, sets_n, "candidates/must-not-conclude-frame/must-not-conclude.md")
+        c = measure(sets_c[:3], "must-not-conclude", ("made-flag", "made-quiet"))
+        n = measure(sets_n[:3], "must-not-conclude", ("made-flag", "made-quiet"))
+        s = spread(sets_c[:3], "must-not-conclude", ("made-flag", "made-quiet"))
+        print("\nOn 027 to 029 alone, not deciding (control / candidate / spread): " + "; ".join(
+            f"{m} {a:.2f} / {b:.2f} / {d:.2f}" for m, a, b, d in zip(("flags a run", "constructed flags met", "constructed quiets scored"), c, n, s)))
     if want in (None, 1):
         print("## Test 1")
         for b in ("essay016", "essay001", "essay015"):
-            cand, ctrl = candidate(f"t1-restate-{b}"), control(b, "flow")
+            cand = candidate(f"t1-restate-{b}")
             if cand:
-                alone(text_key(b), cand, "restate", ctrl, "unanchored-reference")
+                alone(text_key(b), cand, "restate", control(b, "flow", 3), "unanchored-reference")
     if want in (None, 2):
         print("## Test 2")
         for b in ("faults013", "faults014"):
@@ -300,47 +407,6 @@ def judge(args):
     if want in (None, 4):
         print("## Test 4")
         more()
-
-
-def either(pairs, scores):
-    """Strong flags met apart by either score, and whether the candidate meets them with either column."""
-    out = []
-    for key, ctrl, cand in pairs:
-        a, b = expect(key, ctrl, scores, ("flag",)), expect(key, cand, scores, ("flag",))
-        for e, res in a.items():
-            if e[2] in ("owner", "accepted") and any(res.values()):
-                out.append(f"{place(key, e[1])} ({e[2]}): apart {'+'.join(c for c in scores if res[c])}, together {'+'.join(c for c in scores if b[e][c]) or 'neither'}")
-    print(f"\nFlags of strength owner or accepted met apart ({len(out)}): " + "; ".join(out))
-
-
-def fold(sets):
-    """Frame and must-not-conclude apart, against must-not-conclude with frame's sentence."""
-    lost, kept_n, kept_all, sent_a, sent_b, qbroke, rows = [], 0, 0, 0, 0, [], []
-    for key, fr, mn, cand in sets:
-        for e, res in expect(key, fr, ["frame"]).items():
-            r2 = expect(key, mn, ["must-not-conclude"]).get(e, {}) if mn else {}
-            c2 = expect(key, cand, ["must-not-conclude"])[e]
-            kind, sents, s, offences = e
-            apart = res.get("frame") or r2.get("must-not-conclude")
-            if kind == "flag" and apart:
-                kept_all += 1
-                kept_n += bool(c2.get("must-not-conclude"))
-                if not c2.get("must-not-conclude"):
-                    lost.append(f"{place(key, sents)} ({s}, met apart by {'frame' if res.get('frame') else 'must-not-conclude'})")
-            if kind == "quiet" and c2.get("must-not-conclude"):
-                was = res.get("frame") or r2.get("must-not-conclude")
-                qbroke.append(f"{place(key, sents)} ({s}){' (broken apart too)' if was else ''}")
-        a = flagged(fr, "frame") | (flagged(mn, "must-not-conclude") if mn else set())
-        b = flagged(cand, "must-not-conclude")
-        sent_a += len(a)
-        sent_b += len(a & b)
-        rows.append(f"| {key} | {len(fr)} / {len(mn)} / {len(cand)} | {per_run(fr, 'frame'):.1f} | {per_run(mn, 'must-not-conclude'):.1f} | {per_run(cand, 'must-not-conclude'):.1f} | {len(a)} | {len(a & b)} | {len(b - a)} |")
-    print("\n| Text | Runs: frame / must-not-conclude / candidate | frame flags a run | must-not-conclude | candidate | Sentences either flags apart in most runs | of them, the candidate flags in most runs | sentences only the candidate flags |")
-    print("|---|---|---|---|---|---|---|---|")
-    print("\n".join(rows))
-    print(f"\nExpected flags met apart: {kept_all}; met by the candidate: {kept_n}. Lost: " + ("; ".join(lost) or "none"))
-    print(f"Sentences flagged apart that the candidate flags: {sent_b} of {sent_a}" + (f" ({sent_b / sent_a:.0%})" if sent_a else ""))
-    print("Quiets the candidate breaks: " + ("; ".join(qbroke) or "none"))
 
 
 def alone(key, cand, score, ctrl, other):
@@ -353,7 +419,7 @@ def alone(key, cand, score, ctrl, other):
         hit = r.get(score)
         o = ores.get(e, {}).get(other) if ores else None
         if kind == "flag":
-            ch = chance(key, sents, cand, score)
+            ch = E.chance(sents, runs_of(cand, score), len(TEXTS[key]["sents"]))
             print(f"- flag {place(key, sents)} ({s}, written for {offences}): {score} {'met' if hit else 'not met'} in {hits(cand, score, sents)} of {len(cand)} runs"
                   + (f", chance {ch:.0%}" if ch is not None else "") + (f"; {other} {'met' if o else 'not met'}" if ores else ""))
         elif hit is not None:
@@ -362,12 +428,11 @@ def alone(key, cand, score, ctrl, other):
 
 def more():
     """The two scores at half: every run on record of the module as shipped, with the new sealed runs."""
-    rs, _ = roots(sys.argv[2:])
     sealed = E.sealed_runs(os.path.join(SINGLE, "private"), KEYS)
     clean = E.sealed_runs(os.path.join(SINGLE, "private"), KEYS, "clean")
-    for mid, b, score, flag in (("t4-flow-essay001", "essay001", "forgotten-beat", ("flag", "19,20")),
-                                ("t4-flow-essay004", "essay004", "forgotten-beat", ("quiet", "14")),
-                                ("t4-work-own101", "own101", "work", ("flag", "25"))):
+    for mid, b, score, flag in (("ctl-essay001-flow", "essay001", "forgotten-beat", ("flag", "19,20")),
+                                ("ctl-essay004-flow", "essay004", "forgotten-beat", ("quiet", "14")),
+                                ("ctl-own101-work", "own101", "work", ("flag", "25"))):
         key = text_key(b)
         new = runs_of(candidate(mid), score)
         cells = E.cell_runs(TEXTS[key], False).get(score, [])
@@ -376,8 +441,8 @@ def more():
         hot = lambda runs: sum(any(r.get(int(k), 0) >= common.FLAG for k in flag[1].split(",")) for r in runs)
         for name, runs in (("primed cells", cells), ("sealed and skill-reader runs on record", old), ("sealed on record", oclean),
                            ("new sealed", new), ("all", cells + old + new), ("sealed, on record and new", oclean + new)):
-            verdict = E.judge(flag[0], flag[1], runs) if runs else None
-            word = ("met" if verdict else "not met") if flag[0] == "flag" else ("BROKEN" if verdict else "kept")
+            verdict_ = E.judge(flag[0], flag[1], runs) if runs else None
+            word = ("met" if verdict_ else "not met") if flag[0] == "flag" else ("BROKEN" if verdict_ else "kept")
             print(f"- {key}:{flag[1]} {flag[0]}, {score}, {name}: {hot(runs)} of {len(runs)} runs at 4 or more, {word if runs else '-'}")
 
 

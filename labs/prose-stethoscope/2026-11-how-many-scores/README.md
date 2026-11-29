@@ -345,7 +345,7 @@ Written on 29 November 2026 before any of their calls, and committed before the 
 
 | Test | State | Decision | Commit holding the result |
 |---|---|---|---|
-| 5: flow and faults cut to their kept columns | first rule: decided. Second rule: written, running | First rule: all three cuts fail | first rule: this commit |
+| 5: flow and faults cut to their kept columns | first rule: decided. Second rule: written, running | First rule: all three cuts fail | first rule: ed37873a |
 | 6: level and must-not-conclude as one module | second rule written, no call yet | | |
 | 3: frame folded into must-not-conclude | second rule written, no call yet | | |
 | 1: restate | rule written | | |
@@ -473,9 +473,9 @@ Changed on 29 November 2026 by the supervising session, after test 5's 84 calls 
 - *Measures.* Each kept score is measured over the texts of its test in three ways:
   - *flags a run*: the mean, over runs, of the sentences it flags, summed over the texts;
   - *objections met*: for each recorded objection of strength `owner`, `author` or `accepted` on those texts, the share of runs in which the score scores 4 or more at one of its sentences, summed over the objections;
-  - *kept lines scored*: the same share over the quiets at named sentences.
+  - *kept lines scored*: the same share over the quiets at named sentences on texts the author wrote. A quiet on a text constructed for the lab (019, 021 to 029) is not a line he kept, so it is reported apart and does not decide.
 
-  An objection or a quiet that appears twice on the same sentences counts once.
+  An objection or a quiet that appears twice on the same sentences counts once. Whole-text quiets are predictions and are left out.
 - *The yardstick.* The control is measured against itself. Its four runs on each text are split into two pairs, and each measure is taken on each pair. The spread is the absolute difference between the two pairs, averaged over the three ways of pairing four runs. That average is my choice, made because no one pairing is better than another.
 - *What decides it.*
   - A candidate stands if, for every kept score, its difference from the control lies within the spread on all three measures.
