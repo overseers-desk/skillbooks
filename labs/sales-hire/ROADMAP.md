@@ -94,7 +94,7 @@ The letters group the lessons by where they come from: A, selling to large accou
 
 The owner's steer: "the direction that already showed signs of improvement should be explored first."
 
-The method as round 1 changed it ranks 0.42 better than the pages written before the round over 24 posts, with a standard error of 0.14: 17 better, one level, six worse. The changes are three to the text (repeated statements said once, what the employer needs done as an item of the brief, the candidate file as the writers' record) and the folder's name, `sales-hire`; they were not told apart. The gain is mostly where the old page stood low: of fifteen that ranked 3.0 or worse, thirteen gained.
+The method as round 1 changed it ranks 0.41 better than the pages written before the round over 32 posts, with a standard error of 0.11: 23 better, two level, seven worse. The changes are three to the text (repeated statements said once, what the employer needs done as an item of the brief, the candidate file as the writers' record) and the folder's name, `sales-hire`; they were not told apart. The gain is mostly where the old page stood low: of eighteen that ranked 3.0 or worse, sixteen gained.
 
 The selling frame the series was begun for was ranked in round 1 and abandoned: over 22 posts its CVs rank 0.06 better than the method's, standard error 0.12, which the owner took as no obvious gain. Its text is the method at `80350f5b`, and the method does not carry it. Round 1's log has the account under "The selling frame".
 
