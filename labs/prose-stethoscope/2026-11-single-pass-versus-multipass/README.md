@@ -208,6 +208,62 @@ A round returns the module's rows as a separate call does, and nothing in a tabl
 - For an essay under three modules, one call met every recorded objection separate calls met.
 - Every reader in this section received the plugin's start-up text. Rounds with sealed readers, a second wording of the shared prompt, and a second author's CVs are untried.
 
+## Results with the skill's own reader
+
+Run on 29 November 2026: 82 readers for the chain and its separate control, the pilot's twelve among them, and two more readers that were sent each module as a message of its own. A subagent reports no bill, so cost here is tokens at $8.00 a million read new, $0.64 read from cache and $20.00 written. `scripts/files.py` writes the prompt files, `scripts/collect.py` gathers the replies and each reader's tokens, and `scripts/compare.py --mode agent` prints the figures.
+
+### The chain does what it is told and costs about half
+
+- In all eight chains the reader wrote each reply before it opened the next file.
+- A reader's first step reads about 3,500 tokens before its prompt.
+- One run of ten modules on a corpus CV: separate readers read 73,500 tokens new and 127,000 from cache and write 20,900, about $1.09. A chain reads 26,100 new and 211,300 from cache and writes 13,300, about $0.61.
+- In a chain flow thinks as much as a separate flow reader, about 3,000 to 3,700 tokens. Each module after it thinks 0 to 650, where its separate reader thinks 250 to 1,650.
+
+### It hears less of what comes after flow
+
+Flags a run over cv1, cv2 and cv3:
+
+| Module | separate | chain |
+|---|---|---|
+| flow | 14.2 | 13.8 |
+| faults | 2.0 | 4.0 |
+| height | 0.8 | 0.0 |
+| level | 1.7 | 0.5 |
+| frame | 3.2 | 2.7 |
+| learning-path | 0.2 | 0.0 |
+| work | 1.7 | 1.2 |
+| must-not-conclude | 4.2 | 3.7 |
+| restate | 4.2 | 3.8 |
+| grain | 2.7 | 1.0 |
+
+By the rule for a module moving, none fell in all three CVs; height and restate fell in two. Faults rose in all three.
+
+### On the author's record it loses his objections to level
+
+own101, two runs of each. The third column is the same reader with each module sent to it as a message of its own, the first holding the whole prompt and each later one the question alone.
+
+| | separate | chain | a message a module |
+|---|---|---|---|
+| `owner` flags met | 6 of 8 | 3 of 8 | 6 of 8 |
+| `audit` flags met | 2 of 7 | 0 of 7 | 1 of 7 |
+| `reading` flags met | 2 of 6 | 2 of 6 | 1 of 6 |
+| `accepted` flags met | 1 of 1 | 1 of 1 | 1 of 1 |
+| quiets broken | 0 of 4 | 0 of 4 | 0 of 4 |
+| level, flags in each run | 7 and 13 | 4 and 3 | 6 and 7 |
+| cost of a run | $0.78 | $0.40 | $0.66 |
+
+The three `owner` flags the chain loses are all level's.
+
+### What this shows
+
+- The chain fails by what was fixed beforehand: separate readers meet three `owner` flags that it loses.
+- The loss belongs to the chain's single working turn and not to rounds. Sent each module as a message of its own, the same reader meets every `owner` flag separate readers meet.
+- A message a module is not a saving. Its reader costs 85% of separate readers, and the session that sends the messages takes a turn for each, re-reading its own context every time.
+- So with this reader no form of rounds tried here replaces a reader for each module. What rounds saved in the runs above was the plugin's start-up text, which this reader does not receive.
+- Two slips of form in about 160 replies: one row set with a comma where the TAB before the reason belongs, and one reply without END.
+- On this workstation a reader is not wholly out of the plugin's reach. When a reply it writes holds a name the plugin guards, a hook's warning lands in the reader's context; three chain readers reported one.
+- One author's CVs and two runs of each arrangement.
+
 ## With and without the plugin's start-up text
 
 Whether the start-up text makes the reader more useful, where useful means meeting the author's recorded objections without scoring the lines he kept. A higher score says nothing on that by itself.
@@ -248,6 +304,8 @@ scripts/arrange.py [--cap USD] [--mode clean|primed] [--runs N] [--jobs N] <mate
 scripts/compare.py <runs-dir> <materials-dir> [--separate <archive>] [--cells <root> ...] [--mode clean|primed]
 scripts/shift.py <runs-dir> <materials-dir> <archive> [--cells <root> ...]
 scripts/overlap.py <archive>
+scripts/files.py <material.json> <folder> <separate|rounds> [runs]
+scripts/collect.py <agents-dir> <materials-dir> <out-dir> [<transcripts-dir>]
 scripts/readers.py <clean-runs-dir> <materials-dir> --cells <root> ... [--lines]
 ```
 
