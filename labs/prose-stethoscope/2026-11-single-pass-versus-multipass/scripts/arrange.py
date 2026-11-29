@@ -9,6 +9,7 @@ writes one). An arrangement says which modules share a call:
   rounds    one reader, one session: the first module's prompt as the skill sends it, then each later
             module's question alone, a round each, the reader keeping the text and its earlier replies
   rounds-reversed  the same, the modules asked last to first
+  rounds-<order>   the same, in an order ORDERS names
 A shared call keeps each module's criteria word for word as a group, and asks for one field of scores per
 group. A round returns its own module's rows and no other; setting the columns side by side is the caller's work.
 --mode primed launches a reader as the skill does; clean launches it in a sealed room made as the
@@ -25,6 +26,12 @@ SCALE = ("Score each sentence on the offences below. They come in groups, and ea
          "A score is roughly how many intended readers in ten would meet the problem at that sentence (0 = none, 9 = nearly all).")
 PLAIN_WHY = "in at most 15 words, what the reader meets at this sentence"
 BRIDGE = "A further question on the same text, scored by itself."
+ORDERS = {  # further orders of the rounds; a module a text does not carry is left out
+    "rounds-flow-reversed": "flow grain restate must-not-conclude work learning-path frame level height faults",
+    "rounds-restate-flow": "restate flow faults height level frame learning-path work must-not-conclude grain",
+    "rounds-grain-flow": "grain flow faults height level frame learning-path work must-not-conclude restate",
+    "rounds-flow-fifth": "height level frame faults flow learning-path work must-not-conclude restate grain",
+}
 lock = threading.Lock()
 
 
@@ -82,8 +89,11 @@ def calls(material, arrangement):
         return [("three", group, shared(material, group))]
     if arrangement == "one":
         return [("one", names, shared(material, names))]
-    if arrangement in ("rounds", "rounds-reversed"):
-        names = names if arrangement == "rounds" else names[::-1]
+    if arrangement in ("rounds", "rounds-reversed") or arrangement in ORDERS:
+        if arrangement in ORDERS:
+            names = [n for n in ORDERS[arrangement].split() if n in names]
+        elif arrangement == "rounds-reversed":
+            names = names[::-1]
         turns = [(names[0], material["modules"][names[0]]["prompt"])]
         for n in names[1:]:
             p = parts(material["modules"][n]["prompt"])

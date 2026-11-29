@@ -115,6 +115,15 @@ The second order, the same modules last to first, ran on the six corpus CVs on 2
 - Read sentence by sentence, the flags the first order adds to faults and learning-path are remarks the separate reader also makes, at 3 where the round gives 4. The flow flags the second order loses are mostly the body of a CV repeating its summary, and with them a few plain ambiguities, such as "the company" where two companies have been named.
 - A run in the second order cost $0.45, less than the first order's $0.61, since the longest reply comes last and is never read back.
 
+### Four further orders
+
+Fixed before any call of their own, to tell apart three readings of the two orders above: that flow has to come first, that any long opening reply serves, or that a module falls with its distance from the front. Each runs on the six corpus CVs, twice.
+
+- **flow, then the other nine last to first.** If the nine hold their level, flow at the front is enough.
+- **restate, flow, then the rest.** Restate's reply is long too. If the rest hold, a long opening reply serves, whichever module writes it.
+- **grain, flow, then the rest.** Grain's reply is short. If flow holds here, flow suffers only when it comes late.
+- **height, level, frame, faults, flow, then the rest.** Flow fifth, to see how far it falls by the middle.
+
 ### What becomes of a flag both separate runs agree on
 
 Counted over the six CVs and both runs of each arrangement, as 4 or more / 3 / 2 / nothing:
