@@ -60,6 +60,9 @@ SPEC = {
     9: [(f"t9-conlevel-{b}", b, f"{CAND}/conclusions-level/must-not-conclude.md", {}) for b in CVS],
     10: [(f"t10-conall-{b}", b, f"{CAND}/conclusions-all/must-not-conclude.md", {}) for b in CVS]
         + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
+    14: [(f"t14-standing-{b}", b, f"{CAND}/standing/standing.md", {}) for b in CVS],
+    15: [(f"t15-footing-{b}", b, f"{CAND}/footing/footing.md", {}) for b in ESSAYS + CVS]
+        + [(f"ctl-{b}-height", b, "height", {}) for b in CVS],
     13: [(f"t13-author-{b}", b, f"{CAND}/author/author.md", {}) for b in CVS]
         + [(f"t13-frame-{b}", b, "frame", {"frame": "taken-for"}) for b in ("own102", "own104")],
     12: [(f"t12-selection-{b}", b, f"{CAND}/selection/selection.md", {}) for b in CVS]
@@ -481,6 +484,25 @@ def judge(args):
         sets_n = [(text_key(b), candidate(f"t10-conall-{b}")) for b in CVS]
         second("conclusions-all: level's, frame's and learning-path's questions as sentences of the fact, against the modules apart",
                ["must-not-conclude"], sets_c, sets_n, "candidates/conclusions-all/must-not-conclude.md")
+    if want in (None, 14):
+        print("## Test 14")
+        frame = lambda b: candidate("t3-frame-own101" if b == "own101" else f"t13-frame-{b}")
+        sets_c = [(text_key(b), [{**l, **f} for l, f in zip(control(b, "level", 4), frame(b))]) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t14-standing-{b}")) for b in CVS]
+        second("standing: level and frame as two findings of one question on one fact, against each alone", ["level", "frame"], sets_c, sets_n,
+               "candidates/standing/standing.md")
+    if want in (None, 15):
+        print("## Test 15")
+        low = lambda b: [{"lowered-standing": r["lowered-standing"]} for r in control(b, "faults", 4)]
+        sets_c = [(text_key(b), [{**h, **l} for h, l in zip(control(b, "height", 4), low(b))]) for b in ESSAYS]
+        sets_n = [(text_key(b), candidate(f"t15-footing-{b}")) for b in ESSAYS]
+        second("footing on the essays: height and lowered-standing as findings of one question, against height alone and faults' lowered-standing",
+               ["height", "lowered-standing"], sets_c, sets_n, "candidates/footing/footing.md")
+        print("\nLearning-path in the same replies, which no essay loads today: flags a run by text " + "; ".join(f"{k} {per_run(a, 'learning-path'):.2f}" for k, a in sets_n))
+        sets_c = [(text_key(b), [{**h, **l, **p} for h, l, p in zip(control(b, "height", 4), low(b), control(b, "learning-path", 4))]) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t15-footing-{b}")) for b in CVS]
+        second("footing on the CVs: height, lowered-standing and learning-path as findings of one question, against each as shipped",
+               ["height", "lowered-standing", "learning-path"], sets_c, sets_n, "candidates/footing/footing.md")
     if want in (None, 13):
         print("## Test 13")
         AUTHOR = ["must-not-conclude", "frame", "learning-path", "work", "level"]

@@ -773,6 +773,19 @@ Written on 30 November 2026 before its calls. The owner's answer to the recut ab
 - **Texts and runs.** CVs 101, 102 and 104, four runs, against the five modules alone: 12 calls, and 8 for frame alone on 102 and 104, which had no sealed runs.
 - **The rule** is the second rule, with the reading fixed for tests 7 to 12. The module is supported if no score fails. A score that fails is reworded inside the module, at most twice, on 101 and 102, with 104 held out for the last wording.
 
+### Tests 14 and 15: a principle for the cut, and two predictions it makes
+
+Written on 30 November 2026 before their calls, after test 13 was judged. Test 13 fails: asked as five scores of one question, level meets none of its four objections on CV 101 in any run, frame's flags a run fall from 18.0 to 7.5, and must-not-conclude's rise. It was also made the wrong way, five scores in one module because five existed. The owner then changed the task: find the cut that counters that habit, and prove of any decision shaped like it that it is not one, or reshape it.
+
+**The principle tried.** A module is one act of attention: one standard the reader holds against each sentence. Its scores are the kinds of finding that one act yields. Flow is one act, reading for sense, and its nine scores are kinds of stumble; faults is one act, listening to the speaker, and its scores are kinds of lost trust. Two scores that need different standards held are two acts, and the tests so far agree: level holds whom the author is to be taken for, must-not-conclude holds a list of conclusions, work holds what the reader came for, and each pairing of them lost something (tests 6, 9, 10, 12, 13).
+
+**What it predicts, which no test has tried.**
+
+- *Test 14.* Level and frame hold the same standard, whom the author is to be taken for, and find two things against it: lower than that, or other than that. So they can share a module, `candidates/standing/standing.md`, without level falling. CVs 101, 102 and 104 against each alone: 12 calls.
+- *Test 15.* Height, lowered-standing and learning-path are one act, hearing where the teller stands toward what they know. The record already shows them hearing the same objections in their own terms. So they can share a module, `candidates/footing/footing.md`. Essays 001, 004, 015 and 016 and the three CVs, against height alone, faults' lowered-standing and learning-path alone: 28 calls and 6 control runs of height on the CVs. On an essay learning-path is no fault by the owner's ruling, so there its column would be asked and not shown; what it raises on the essays is reported.
+
+**Decided before running.** The second rule. The principle is refuted for a pair if a score of it fails: if level fails beside frame, level stands alone on the evidence of five attempts, and the principle does not explain why. It is supported for a pair if no score fails.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.
