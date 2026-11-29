@@ -709,6 +709,11 @@ Decided before running:
 - **Test 10** is exploratory and decides nothing unless test 9 stands.
 - **Calls.** 28, 78, 12, 18 and 20, with the control runs that bring learning-path on the CVs, height on the essays and faults on the briefs to four: 156 calls, under a cap of $20 beyond what the ledger holds.
 
+Added on 30 November 2026 after tests 7 to 11 were judged and before the calls below:
+
+- **Test 12: learning-path and work as one module of two scores**, `candidates/selection/selection.md`, on CVs 101, 102 and 104 against each alone. Both load for a CV and for no other kind of text, and neither is the score test 6 saw fall. Learning-path is asked first and work second, since in test 6 the first of two scores fell and the second rose, and work is the weaker of this pair. The move is supported only if both scores stand. 12 calls and 4 control runs of work.
+- **Test 7, more runs.** Test 7 failed on three objections whose share of runs fell: 001:19,20, 001:11 and 101:23. Four more runs of the candidate and of the control on 001 and on CV 101 will show each share over eight runs. This is an extension made after seeing a result, so it is reported beside test 7 and does not replace its verdict. 16 calls.
+
 Infantilization as shipped is not a candidate here. A separate study of 683 calls (not in this repository) found it scored fifteen urgency labels the owner had struck from a procedure in 7 of 45 runs, where shouted asked alone did in 58 of 90 and as a sixth score of faults in 38 of 90.
 
 ### Faults met in the runner and the records

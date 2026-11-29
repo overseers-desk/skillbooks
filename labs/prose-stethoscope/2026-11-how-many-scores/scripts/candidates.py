@@ -60,6 +60,8 @@ SPEC = {
     9: [(f"t9-conlevel-{b}", b, f"{CAND}/conclusions-level/must-not-conclude.md", {}) for b in CVS],
     10: [(f"t10-conall-{b}", b, f"{CAND}/conclusions-all/must-not-conclude.md", {}) for b in CVS]
         + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
+    12: [(f"t12-selection-{b}", b, f"{CAND}/selection/selection.md", {}) for b in CVS]
+        + [(f"ctl-{b}-work", b, "work", {}) for b in ("own102", "own104")],
     11: [(f"t11-conheight-{b}", b, "must-not-conclude", {"must-not-conclude": HEIGHT_FACT}) for b in ESSAYS]
         + [(f"ctl-{b}-height", b, "height", {}) for b in ESSAYS],
 }
@@ -477,6 +479,12 @@ def judge(args):
         sets_n = [(text_key(b), candidate(f"t10-conall-{b}")) for b in CVS]
         second("conclusions-all: level's, frame's and learning-path's questions as sentences of the fact, against the modules apart",
                ["must-not-conclude"], sets_c, sets_n, "candidates/conclusions-all/must-not-conclude.md")
+    if want in (None, 12):
+        print("## Test 12")
+        sets_c = [(text_key(b), [{**w, **l} for w, l in zip(control(b, "work", 4), control(b, "learning-path", 4))]) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t12-selection-{b}")) for b in CVS]
+        second("selection: learning-path and work in one module, against each alone", ["learning-path", "work"], sets_c, sets_n,
+               "candidates/selection/selection.md")
     if want in (None, 11):
         print("## Test 11")
         sets_c = [(text_key(b), union(control(b, "height", 4))) for b in ESSAYS]
