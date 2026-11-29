@@ -33,7 +33,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, scoring, then di
 | 5 | title | text | Sweep | Fit, Target | Listing title as published |
 | 6 | location | text | Sweep | Fit | City, country, or "Remote" |
 | 7 | url | URL (mandatory) | Sweep | Investigate (fetches it) | Primary URL. Publisher's own site preferred over aggregator mirrors. |
-| 8 | source | text | Sweep | Human review | How the listing was found (e.g. web search, job board, mailing list, referral) |
+| 8 | source | text | Sweep | Human review | How the listing was found (e.g. web search, job board, mailing list, referral), named as the configuration's `sources` names the place. Where several sources found it, each, comma-separated, the one whose URL is kept first; a later sweep that finds it again adds its source |
 | 9 | alive | enum: yes/no/unverified | Sweep; Investigate updates | Fit (skips dead), human review | Whether the listing is confirmed live |
 | 10 | notes_sweep | text | Sweep | Investigate, Fit | Free-text observations from discovery |
 

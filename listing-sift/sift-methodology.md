@@ -164,12 +164,12 @@ Discover all potentially relevant listings. Cast wide. Do not score or filter â€
 ### Inputs
 
 - Applicant profile (to understand what "relevant" means)
-- Campaign-defined search sources and queries
+- The campaign's sources, and what to search for at each
 
 ### Process
 
 1. Read the applicant profile to establish the scope of relevance
-2. Search across campaign-defined sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders
+2. Search across the campaign's sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders. Taken together, the sources, and what is searched for at each, are meant to reach every kind of listing the applicant would answer, in every location the applicant would take one, as the applicant profile and the configuration describe them. A kind or a location no source reaches is a gap, and Sweep fills it with a source of its own choosing, written into the configuration as unconfirmed. Each source is searched back to the previous sweep (the latest `date_found` in the registry), or as far back as it keeps listings; a source that keeps listings for less time than that needs sweeping more often than the others.
 3. For each listing found:
    - Verify it is alive (check the URL loads; where a plain request is refused, check it in a browser)
    - Extract core fields: source name, title, location, URL
@@ -177,8 +177,8 @@ Discover all potentially relevant listings. Cast wide. Do not score or filter â€
    - Assign an `id` following the campaign's ID format
    - Write one row to the registry with all Sweep columns filled. Leave Fit and Target columns empty
 4. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came.
-5. Deduplicate by URL. If the same listing appears on multiple sources, keep the primary source (publisher's own site preferred over aggregator mirrors)
-6. Output: updated registry with new rows appended
+5. Deduplicate by URL. If the same listing appears on multiple sources, keep the primary source (publisher's own site preferred over aggregator mirrors), and record in `source` every source that found it. A listing the registry already holds gets no new row; its row gains the source that found it again
+6. Output: updated registry with new rows appended. Sweep tells the applicant how many listings each source found and how many of those the registry already held. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A Ã— B Ã· C exist (captureâ€“recapture)
 
 ### What Sweep does NOT do
 

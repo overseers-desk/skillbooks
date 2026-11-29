@@ -26,6 +26,8 @@ A job campaign's configuration holds these, under the keys `../campaign-schema.y
 Sweep looks in these kinds of place:
 
 - The employer's own careers page or applicant-tracking board. Sweep prefers it over a copy elsewhere.
+- The applicant-tracking boards of every employer of the kinds the applicant would consider, not only those a board search turned up: the employers already in the registry, and those in directories of such employers, such as an accelerator's portfolio or a list of a sector's companies. Most employers publish through one of a few tracking systems, whose public boards list each employer's open posts.
+- Hiring threads in the communities of the applicant's occupation, such as a forum's monthly "who is hiring" post, where small employers post before, or instead of, using a board.
 - Job boards for one occupation or sector.
 - General job boards.
 - Job boards for one country or region.
