@@ -195,7 +195,7 @@ In `sales-hire/hire-methodology.md` at `33dd2626`: the three changes to the text
 
 Ranked with no gain shown, and not in the method: the selling frame, whose text is the method at `80350f5b`.
 
-Shown to work and not in the method: `v11-several`, writing an application several times and letting judges choose. It costs one writer for every CV written. Whether it goes into the method is the owner's decision.
+Shown to work and not in the method: `v11-several`, writing an application several times and letting judges choose. It costs one writer for every CV written, and is first on round 2's list.
 
 Not shown to work, and not in the method: `v12-body`, `v13-first-post`, `v14-outside-trace`.
 

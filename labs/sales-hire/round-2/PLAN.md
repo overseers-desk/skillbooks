@@ -4,6 +4,7 @@ Round 2 has not started; it starts on the owner's word, and it is held to "What 
 
 | Idea | The change | Proposed by | On what ground |
 |---|---|---|---|
+| Several CVs an application, the better one sent | Each application is written more than once and judges choose. `v11-several` in `../round-1/variants/` is the text for it | sales-improvement-1.4 | shown: the best of four ranked 0.62 better than its set's mean on one post, and the better of two 0.16 better than the method's CV over 22 real applications; it costs one writer for every CV written |
 | What the first lines answer | The method asks that the opening answer the reader's first question. `v9-leads` goes further: the brief names that question, the first lines answer it with the largest thing the record holds, and a reader checks that they do. `v10-leads-stays-out` adds that what the reader has no use for stands lower. Both texts are in `../round-1/variants/` | sales-improvement-1 | first drafts were written under both and never judged |
 | What the checks may do to a page | The examined page goes out only where it ranks no worse than its own first draft | sales-improvement-1.4 | the checks better a page by half a rank on average and worsen some |
 | The method's own judges | The approach and the last version are chosen by where a page stands among other candidates' pages, not between two versions of one person's page. It needs other people's CVs in a consumer's folder, which is the owner's word | sales-improvement-1.4 | between texts the winner of a pair ranks no better among other candidates |
