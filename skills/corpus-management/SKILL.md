@@ -83,7 +83,13 @@ A producer, script or agent, writes into `corpus/staging/`: `<unit>/NN.md` for e
 
 The archive's date is the fetch date: `--date`, else the earliest staged `fetched`, else today. A capture that ran past midnight is dated by its start.
 
-Commit the archive and its log with the work that used them, and leave `raw/` to the mirror. Whether an archive holding personal data (customer correspondence, private individuals) is committed is the repository owner's decision; until it is made, the archive stays local, gitignored, in the same form.
+## Committing
+
+Commit the archive and its fetch log with the work that used them; `raw/` stays out of git and goes to the mirror.
+
+A corpus captured from the internet is committed whatever its pages hold, private persons' names and contact details included, and so are pages reached only after a login, a paywall or another gate. Inside the archive the text is compressed: no grep, ripgrep, editor search or code-search index brings it up, and it surfaces only when someone runs `corpus-unit` or `corpus-grep` for it. A personal name met on a page is no reason to pause a collection or to ask. The exception is a public repository, where a commit publishes the archive to anyone who clones it.
+
+A corpus captured from anywhere else, such as an organisation's own mailbox or systems, or files people handed over, is committed on the repository owner's word. Until that word is given it is built in the same form and kept local, its archives listed in the folder's `.gitignore`.
 
 ## Reading and searching
 
