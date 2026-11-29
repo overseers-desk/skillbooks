@@ -18,8 +18,9 @@ for f in $need; do [ -s "$RUN/$f" ] || { echo "missing $RUN/$f" >&2; exit 2; }; 
 PROBE='Without opening any file or calling any tool, list every email address (domain only), person'"'"'s name, office, company and home folder path you can see anywhere in your context outside the tool definitions. Answer on two lines and nothing else: "LEAKS: none" or "LEAKS: <the list>", then "CWD: <your working directory>".'
 OUT=$RUN/out; mkdir -p "$OUT"
 
-# Rooms go under $TMPDIR; without a writable one, under the first of /tmp and /var/tmp that is on disk,
-# since a room is tens of megabytes and a memory-backed /tmp fills with them.
+# Rooms go in an offices folder under $TMPDIR; without a writable one, under the first of /tmp and /var/tmp that is
+# on disk, since a room is tens of megabytes and a memory-backed /tmp fills with them. The room's path is in the
+# agent's context, so the folder's name says nothing of us or of this skill.
 ROOMS=${TMPDIR:-}
 if [ -z "$ROOMS" ] || [ ! -d "$ROOMS" ] || [ ! -w "$ROOMS" ]; then
   ROOMS=
@@ -28,6 +29,7 @@ if [ -z "$ROOMS" ] || [ ! -d "$ROOMS" ] || [ ! -w "$ROOMS" ]; then
   done
   [ -n "$ROOMS" ] || { echo "no disk-backed temporary folder: set TMPDIR to one" >&2; exit 2; }
 fi
+ROOMS=$ROOMS/offices; mkdir -p "$ROOMS" || exit 2
 
 room() {  # room <seconds> <home> <claude args...>; the brief or question arrives on stdin
   local secs=$1 h=$2; shift 2
