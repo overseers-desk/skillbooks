@@ -1,6 +1,6 @@
 # Ideas for round 2
 
-Round 2 has not started; it starts on the owner's word, and it is held to "What a round is" in `../ROADMAP.md`. Below is a list of ideas under which no page has been judged. None has been approved by the owner. Each names the session of round 1 that proposed it.
+Round 2 has not started; it starts on the owner's word, and it is held to "What a round is" in `../ROADMAP.md`. Below is the list of ideas for it. The first was shown in round 1 to move rank; no page has been judged under the others. None has been approved by the owner. Each names the session of round 1 that proposed it.
 
 | Idea | The change | Proposed by | On what ground |
 |---|---|---|---|
