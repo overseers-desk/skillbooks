@@ -878,6 +878,10 @@ Work's fall in tests 12, 16 and 19 is a fall in flags a run only. Work alone mee
 
 **Tuning and judging.** Tuned on CVs 101 and 102, four runs a wording a text. A wording passes tuning if level's seven objections there are scored in at least 80% of run-lines (alone: 85% over eight runs, 82% and 89% in its two halves), must-not-conclude's four in at least 75% (alone: 3.00 of 4), and no kept line of either is scored more than alone. The wording that passes, or the best of three, is then frozen and run on CV 104, which was not tuned on and holds lines the author kept or shaped, and four more times on 101 and 102, since a wording picked on four runs is flattered by them.
 
+**Tuning, first two wordings** (16 calls). Neither passes. Level's seven objections on 101 and 102 are scored in 15 of 28 run-lines by the first wording and 11 of 28 by the second, against 47 of 55 alone and 16 of 28 for the stapled pair of test 6. Its raw scores show where: at the objections it scores 4 and 5 alone it scores 3 in company, and the two it scores 5 to 7 alone are untouched. Must-not-conclude's objections are scored in 10 and 12 of 16 run-lines, against 12 of 16 alone, and the second wording scores a kept line of 102 in 3 runs of 4.
+
+**The third wording,** written before its calls: `candidates/whole-3/impression.md`, the first wording with two changes aimed at that middle range. Level's criterion tells the reader to count every reader who would notice the fault, however sound the line is otherwise; and the reason is given for each offence that scores 4 or more, since one reason a row may be what makes a reader settle on one offence. It is the last wording allowed.
+
 Beside it, two controls asked of the earlier tests: four more runs each of height alone on its eight texts and of work alone on the three CVs, so that each loss can be set beside the same question's own split.
 
 ### Faults met in the runner and the records
