@@ -62,6 +62,8 @@ SPEC = {
     9: [(f"t9-conlevel-{b}", b, f"{CAND}/conclusions-level/must-not-conclude.md", {}) for b in CVS],
     10: [(f"t10-conall-{b}", b, f"{CAND}/conclusions-all/must-not-conclude.md", {}) for b in CVS]
         + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
+    22: [(f"t22-w{n}-{b}", b, f"{CAND}/whole-{n}/impression.md", {}) for n in (1, 2, 3) if os.path.exists(f"{CAND}/whole-{n}/impression.md") for b in CVS]
+        + [(f"ctl-{b}-{m}", b, m, {}) for b in ESSAYS + FOOT for m in ("height",)] + [(f"ctl-{b}-work", b, "work", {}) for b in CVS],
     21: [(f"t21-flowm-{b}", b, f"{CAND}/flow-merged/flow.md", {}) for b in ESSAYS + CVS],
     18: [(f"t18-stance-{b}", b, f"{CAND}/stance/stance.md", {}) for b in CVS],
     19: [(f"t19-selection-{b}", b, f"{CAND}/selection/selection.md", {}) for b in CVS],
@@ -74,7 +76,7 @@ SPEC = {
         + [(f"ctl-{b}-height", b, "height", {}) for b in CVS],
     13: [(f"t13-author-{b}", b, f"{CAND}/author/author.md", {}) for b in CVS]
         + [(f"t13-frame-{b}", b, "frame", {"frame": "taken-for"}) for b in ("own102", "own104")],
-    12: [(f"t12-selection-{b}", b, f"{CAND}/selection/selection.md", {}) for b in CVS]
+    12: [(f"t12-selection-{b}", b, f"{CAND}/selection-lp/selection.md", {}) for b in CVS]
         + [(f"ctl-{b}-work", b, "work", {}) for b in ("own102", "own104")],
     11: [(f"t11-conheight-{b}", b, "must-not-conclude", {"must-not-conclude": HEIGHT_FACT}) for b in ESSAYS]
         + [(f"ctl-{b}-height", b, "height", {}) for b in ESSAYS],
@@ -573,7 +575,7 @@ def judge(args):
         sets_c = [(text_key(b), [{**w, **l} for w, l in zip(control(b, "work", 4), control(b, "learning-path", 4))]) for b in CVS]
         sets_n = [(text_key(b), candidate(f"t12-selection-{b}")) for b in CVS]
         second("selection: learning-path and work in one module, against each alone", ["learning-path", "work"], sets_c, sets_n,
-               "candidates/selection/selection.md")
+               "candidates/selection-lp/selection.md")
     if want in (None, 11):
         print("## Test 11")
         sets_c = [(text_key(b), union(control(b, "height", 4))) for b in ESSAYS]

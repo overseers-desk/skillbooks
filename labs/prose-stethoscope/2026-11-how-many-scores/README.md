@@ -711,7 +711,7 @@ Decided before running:
 
 Added on 30 November 2026 after tests 7 to 11 were judged and before the calls below:
 
-- **Test 12: learning-path and work as one module of two scores**, `candidates/selection/selection.md`, on CVs 101, 102 and 104 against each alone. Both load for a CV and for no other kind of text, and neither is the score test 6 saw fall. Learning-path is asked first and work second, since in test 6 the first of two scores fell and the second rose, and work is the weaker of this pair. The move is supported only if both scores stand. 12 calls and 4 control runs of work.
+- **Test 12: learning-path and work as one module of two scores**, `candidates/selection-lp/selection.md`, on CVs 101, 102 and 104 against each alone. Both load for a CV and for no other kind of text, and neither is the score test 6 saw fall. Learning-path is asked first and work second, since in test 6 the first of two scores fell and the second rose, and work is the weaker of this pair. The move is supported only if both scores stand. 12 calls and 4 control runs of work.
 - **Test 7, more runs.** Test 7 failed on three objections whose share of runs fell: 001:19,20, 001:11 and 101:23. Four more runs of the candidate and of the control on 001 and on CV 101 will show each share over eight runs. This is an extension made after seeing a result, so it is reported beside test 7 and does not replace its verdict. 16 calls.
 
 Infantilization as shipped is not a candidate here. A separate study of 683 calls (not in this repository) found it scored fifteen urgency labels the owner had struck from a procedure in 7 of 45 runs, where shouted asked alone did in 58 of 90 and as a sixth score of faults in 38 of 90.
@@ -865,6 +865,20 @@ The hiccup itself is scored by forgotten-beat in 2 of 14 sealed runs of flow as 
 | faults with shouted, level and frame as one turn | 7 | 9.00 | 3.33 |
 
 In every arrangement level meets its four objections on CV 101 in 3 of 3 runs. On the essays the folded flow scores 5.00 of 13 kept lines where the shipped one scores 4.00, the deferral among them.
+
+### Test 22: one question written as a whole
+
+Written on 30 November 2026 before its calls. Tests 6 and 9 to 20 joined questions that had each been written and tuned alone, and every one lost something. That is what one-need-one-module would predict of its own products, so those tests cannot prove that each score needs a question of its own. The test that can is a question written as a whole for a space and tuned as one, which is how flow and faults were made.
+
+What the stored runs say about the losses, asked first. At a cut-off of 3 the shared questions meet as many of the objections written for a score as the score alone meets at 4, or more, but raise more flags: level beside must-not-conclude meets 6.75 of 7 at 3 where alone it meets 5.75 at 4, with 32.8 flags a run against 16.2 and 2.25 kept lines scored against 1.00; level beside work at 3 meets 5.50 with 15.0 flags and 1.50 kept lines, close to level alone. At 4 a shared question's objections and flags fall together, so the share of its flags that are objections does not fall. So sharing moves the level of a score by between half a point and a point and a half, more with more company, and does not make the reader a worse judge. A whole number cut-off cannot take back half a point; wording can.
+
+Work's fall in tests 12, 16 and 19 is a fall in flags a run only. Work alone meets its one objection of strength, 101:25, in none of its four runs here, and beside level in 2 of 4.
+
+**The question.** Impression, for a text read to size up its author: level and unwanted as two scores of one question, the brief stated once, frame's question a clause of unwanted. Two wordings to start, `candidates/whole-1/impression.md` and `candidates/whole-2/impression.md`. Both tell the reader to give each score what it would have if it were the only thing asked; the second also asks for the text to be gone through once for each. A third wording may follow, and no more, the first lab's limit.
+
+**Tuning and judging.** Tuned on CVs 101 and 102, four runs a wording a text. A wording passes tuning if level's seven objections there are scored in at least 80% of run-lines (alone: 85% over eight runs, 82% and 89% in its two halves), must-not-conclude's four in at least 75% (alone: 3.00 of 4), and no kept line of either is scored more than alone. The wording that passes, or the best of three, is then frozen and run on CV 104, which was not tuned on and holds lines the author kept or shaped, and four more times on 101 and 102, since a wording picked on four runs is flattered by them.
+
+Beside it, two controls asked of the earlier tests: four more runs each of height alone on its eight texts and of work alone on the three CVs, so that each loss can be set beside the same question's own split.
 
 ### Faults met in the runner and the records
 
