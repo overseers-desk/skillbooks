@@ -348,9 +348,9 @@ Written on 29 November 2026 before any of their calls, and committed before the 
 | 5: flow and faults cut to their kept columns | decided under both rules | First rule: all three cuts fail. Second rule: flow-five and faults-three fail, each on one run in four scoring a kept line; flow-three not run to four runs | first rule: ed37873a; second rule: ab1165a9 |
 | 6: level and must-not-conclude as one module | run and judged | Undecided: level falls on all four of its owner objections on 101, by 1.75 where 1.92 fails | d5218289 |
 | 3: frame folded into must-not-conclude | run and judged | Undecided: both falls pass the spread and are under a third | 4a887296 |
-| 1: restate | decided | Stays out: meets neither 016:2,3 nor 001:14,15 | this commit |
-| 2: grain | decided | Stays out: meets 013's opening in 0 of 3 runs | this commit |
-| 4: the two scores at half | decided | Both go: forgotten-beat 3 of 7, work 3 of 8 | this commit |
+| 1: restate | decided | Stays out: meets neither 016:2,3 nor 001:14,15 | 17edfb1b |
+| 2: grain | decided | Stays out: meets 013's opening in 0 of 3 runs | 17edfb1b |
+| 4: the two scores at half | decided | Both go: forgotten-beat 3 of 7, work 3 of 8 | 17edfb1b |
 
 All six are run: 219 calls and $10.51 by the runner's ledger, under the caps of 220 and $22; no call was reported not clean.
 
