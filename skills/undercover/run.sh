@@ -3,6 +3,7 @@
 #        run.sh --check <run-dir> <party>   leak-check the brief from the party's desk, in a sealed room
 # <run-dir> holds brief.md, role.md and debrief.md. Each room is a fresh home with its own Claude config,
 # signed in with the token, in safe mode. The room is probed before use; a room that shows anything of ours is not used.
+# Each room is deleted when its use ends, the session in it with it.
 # The readable results go in <run-dir> itself: <model>-answer.md for each model, and debriefs.md for all models.
 # <run-dir>/out keeps the rest: <model>.json and <model>-debrief.json (session id, cost, timing; their text moves
 # into the .md files), <model>.err, <model>-probe.txt, and checker-<n>.txt for each --check pass.
@@ -41,7 +42,7 @@ newroom() {  # newroom <label>: print a probed, clean room's home, or fail
   h=$(mktemp -d "$ROOMS/office-XXXX"); mkdir -p "$h/work"
   echo "$PROBE" | room 180 "$h" --model haiku --tools "" 2>>"$OUT/$label.err" | jq -r .result > "$OUT/$label-probe.txt"
   if ! grep -qi '^LEAKS: *none' "$OUT/$label-probe.txt" || ! grep -q "^CWD: *$h/work" "$OUT/$label-probe.txt"; then
-    echo "$label: room $h is not clean, refused. Probe said:" >&2; cat "$OUT/$label-probe.txt" >&2; return 1
+    echo "$label: room $h is not clean, refused. Probe said:" >&2; cat "$OUT/$label-probe.txt" >&2; rm -rf "$h"; return 1
   fi
   echo "$h"
 }
@@ -52,7 +53,7 @@ if [ -n "$CHECK" ]; then
   prompt=$(cat "$HERE/checker-prompt.md")
   { printf '%s\n\n---\n\n' "${prompt//\$PARTY/$PARTY}"; cat "$RUN/brief.md"; } |
     room 600 "$h" --model sonnet --tools "" 2>>"$OUT/checker-$n.err" | jq -r .result > "$OUT/checker-$n.txt"
-  cat "$OUT/checker-$n.txt"; exit 0
+  rm -rf "$h"; cat "$OUT/checker-$n.txt"; exit 0
 fi
 ROLE=$(cat "$RUN/role.md")
 strip() { jq 'del(.result)' "$1" > "$1.tmp" && mv "$1.tmp" "$1"; }  # the text lives in the .md files only
@@ -63,8 +64,9 @@ run() {
   room 2400 "$h" --model "$m" "${WEB[@]}" --append-system-prompt "$ROLE" < "$RUN/brief.md" > "$OUT/$m.json" 2>>"$OUT/$m.err"
   sid=$(jq -r .session_id "$OUT/$m.json")
   room 600 "$h" --model "$m" "${WEB[@]}" --append-system-prompt "$ROLE" --resume "$sid" < "$RUN/debrief.md" > "$OUT/$m-debrief.json" 2>>"$OUT/$m.err"
+  rm -rf "$h"
   jq -r .result "$OUT/$m.json" > "$RUN/$m-answer.md" && strip "$OUT/$m.json"
-  echo "$m done: session $sid room $h"
+  echo "$m done: session $sid"
 }
 for m in "$@"; do run "$m" & done
 wait
