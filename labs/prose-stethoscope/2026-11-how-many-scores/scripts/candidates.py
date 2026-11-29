@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The six tests of the README's "Tests with new reader calls": build the material files the single-pass lab's
-arrange.py runs, and judge the sealed runs against the sealed controls.
+"""Tests 1 to 23 of the README: build the material files the single-pass lab's arrange.py runs, and judge the
+sealed runs against the sealed controls.
 usage: candidates.py build --root cv=<CV root> --root essay=<essay root>
        candidates.py judge --root cv=<CV root> --root essay=<essay root> [--test N] [--first-rule]
 build writes private/calls/materials/<id>.json, one module each, its prompt filled by the skill's own template()
@@ -8,10 +8,11 @@ from a module file, the text block of the control's material and the text's fron
 prompt differs from its control's only by the module file; it first checks that the shipped file filled the same
 way gives the control's prompt byte for byte. A material named ctl-<base>-<module> holds a shipped module's prompt
 and adds runs to the control on record. judge reads private/calls/runs and the single-pass lab's private/runs-clean,
-each reply parsed again by arrange.parse. Tests 3, 5 and 6 are judged by the second rule, three measures against the
-control's own spread between pairs of runs; --first-rule prints test 5 by the rule it was first run under, every
-flag kept, on the runs made before the change. Tests 1, 2 and 4 are judged at each expectation by the rule of
-tally.py, through expectations.py. It prints counts, score names and sentence numbers, never a label or a reason."""
+each reply parsed again by arrange.parse. Tests 3 and 5 to 21 are judged by the second rule, three measures against
+the control's own spread between pairs of runs, on the runs each verdict was given on; --first-rule prints test 5 by
+the rule it was first run under, every flag kept, on the runs made before the change. Tests 1, 2 and 4 are judged at
+each expectation by the rule of tally.py, through expectations.py. Tests 22 and 23 print run-lines: the runs scoring
+4 or more at each recorded line, summed. It prints counts, score names and sentence numbers, never a label or a reason."""
 import collections, glob, json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common, expectations as E
@@ -236,13 +237,39 @@ def expect(k, arr, scores, kinds=("flag", "quiet")):
     return out
 
 
-def per_run(arr, score):
-    return statistics.mean(sum(v >= common.FLAG for v in r[score].values()) for r in arr) if arr else 0.0
+def per_run(arr, score, cut=common.FLAG):
+    return statistics.mean(sum(v >= cut for v in r[score].values()) for r in arr) if arr else 0.0
 
 
-def hits(arr, score, sents):
-    """Runs that score 4 or more at one of a set of sentences."""
-    return sum(any(r[score].get(int(k), 0) >= common.FLAG for k in sents.split(",")) for r in arr)
+def hits(arr, score, sents, cut=common.FLAG):
+    """Runs that score cut or more at one of a set of sentences."""
+    return sum(any(r[score].get(int(k), 0) >= cut for k in sents.split(",")) for r in arr)
+
+
+def written_for(k, score):
+    """[(sentences, strengths)] of a text's flags written for a score; a line written twice is one, with both strengths."""
+    t = TEXTS[k]
+    role = t["meta"].get("role", [""])[0]
+    out = {}
+    for line in t["meta"].get("flag", []):
+        offences, sents, label = line.split(" ", 2)
+        if score in offences.split(",") and all(int(x) <= len(t["sents"]) for x in sents.split(",")):
+            out.setdefault(sents, set()).add(E.strength(k, sents, label, role))
+    return sorted(out.items(), key=lambda x: int(x[0].split(",")[0]))
+
+
+def strong_for(k, score):
+    return [s for s, st in written_for(k, score) if st & set(E.STRONG)]
+
+
+def runlines(sets, score, which, cut=common.FLAG):
+    """(runs scoring cut or more at a line, run-lines counted), summed over texts and the lines which(text) names."""
+    return sum(hits(arr, score, s, cut) for k, arr in sets for s in which(k)), sum(len(arr) * len(which(k)) for k, arr in sets)
+
+
+def share(h_n):
+    h, n = h_n
+    return f"{h} of {n}" + (f", {h / n:.0%}" if n else "")
 
 
 def place(key, sents):
@@ -437,7 +464,7 @@ def judge(args):
     if want in (None, 3):
         print("## Test 3")
         sets_c = [(text_key(t), merged(candidate(f"t3-frame-{t}"), None)) for t in FRAME_TEXTS]
-        sets_c.append((text_key("own101"), merged(candidate("t3-frame-own101"), control("own101", "must-not-conclude", 4))))
+        sets_c.append((text_key("own101"), merged(candidate("t3-frame-own101", 4), control("own101", "must-not-conclude", 4))))
         sets_n = [(text_key(t), candidate(f"t3-mncf-{t}")) for t in FRAME_TEXTS + ["own101"]]
         second("must-not-conclude with frame's sentence, against frame and must-not-conclude apart", ["must-not-conclude"],
                sets_c, sets_n, "candidates/must-not-conclude-frame/must-not-conclude.md")
@@ -465,7 +492,7 @@ def judge(args):
         print("## Test 7")
         bases = ESSAYS + CVS
         sets_c = [(text_key(b), control(b, "flow", 4)) for b in bases]
-        sets_n = [(text_key(b), candidate(f"t7-flow7-{b}")) for b in bases]
+        sets_n = [(text_key(b), candidate(f"t7-flow7-{b}", 4)) for b in bases]  # runs 5 to 8 on 001 and 101 came after the verdict
         second("flow-seven: flow without out-of-order and purpose-unclear", FLOW7, sets_c, sets_n, "candidates/flow-seven/flow.md")
         gone(sets_c, ["out-of-order", "purpose-unclear"])
     if want in (None, 8):
@@ -505,6 +532,7 @@ def judge(args):
         second("flow-merged: out-of-order folded into unanchored-reference, purpose-unclear into missing-link", FLOW7, sets_c, sets_n,
                "candidates/flow-merged/flow.md")
         gone(sets_c, ["out-of-order", "purpose-unclear"])
+        against_itself()
     if want in (None, 18):
         print("## Test 18")
         frame = lambda b: candidate("t3-frame-own101" if b == "own101" else f"t13-frame-{b}")
@@ -547,7 +575,7 @@ def judge(args):
         print("## Test 14")
         frame = lambda b: candidate("t3-frame-own101" if b == "own101" else f"t13-frame-{b}")
         sets_c = [(text_key(b), [{**l, **f} for l, f in zip(control(b, "level", 4), frame(b))]) for b in CVS]
-        sets_n = [(text_key(b), candidate(f"t14-standing-{b}")) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t14-standing-{b}", 4)) for b in CVS]  # runs 5 to 8 came after the verdict
         second("standing: level and frame as two findings of one question on one fact, against each alone", ["level", "frame"], sets_c, sets_n,
                "candidates/standing/standing.md")
     if want in (None, 15):
@@ -574,7 +602,7 @@ def judge(args):
     if want in (None, 12):
         print("## Test 12")
         sets_c = [(text_key(b), [{**w, **l} for w, l in zip(control(b, "work", 4), control(b, "learning-path", 4))]) for b in CVS]
-        sets_n = [(text_key(b), candidate(f"t12-selection-{b}")) for b in CVS]
+        sets_n = [(text_key(b), candidate(f"t12-selection-{b}", 4)) for b in CVS]  # runs 5 to 8 were made for test 23
         second("selection: learning-path and work in one module, against each alone", ["learning-path", "work"], sets_c, sets_n,
                "candidates/selection-lp/selection.md")
     if want in (None, 11):
@@ -583,6 +611,100 @@ def judge(args):
         sets_n = [(text_key(b), candidate(f"t11-conheight-{b}")) for b in ESSAYS]
         second("height's question as the one fact of must-not-conclude, against height", ["must-not-conclude"], sets_c, sets_n,
                "skills/prose-stethoscope/must-not-conclude.md, with height's question as its fact")
+    if want in (None, 22):
+        print("## Test 22")
+        impression()
+    if want in (None, 23):
+        print("## Test 23")
+        selection()
+
+
+def any_share(sets, cols, kind="strong"):
+    """A text's objections (or kept lines) scored 4 or more by any of some columns, as a share of runs, summed."""
+    return sum(sum(any(r[c].get(int(x), 0) >= common.FLAG for c in cols for x in s.split(",")) for r in arr) / len(arr)
+               for k, arr in sets for s in lines(k)[kind])
+
+
+def against_itself():
+    """Flow as shipped, its first four runs against its later ones on 001 and CV 101, beside the two seven-score flows;
+    and forgotten-beat at the deferral 004:14 and the hiccup 001:19,20, in separate calls and a turn each."""
+    import turns as T
+    two = ["essay001", "own101"]
+    ship = {b: control(b, "flow") for b in two}
+    nine = FLOW7 + ["out-of-order", "purpose-unclear"]
+    print("\n### Flow against itself, on 001 and cv:101: objections scored 4 or more by some score of flow, summed shares of runs\n")
+    for label, sets, cols in (("shipped, first four runs", [(text_key(b), ship[b][:4]) for b in two], nine),
+                              ("shipped, later runs", [(text_key(b), ship[b][4:]) for b in two], nine),
+                              ("flow asking seven, all runs", [(text_key(b), candidate(f"t7-flow7-{b}")) for b in two], FLOW7),
+                              ("the fold", [(text_key(b), candidate(f"t21-flowm-{b}")) for b in two], FLOW7)):
+        print(f"- {label} ({', '.join(str(len(a)) for _, a in sets)} runs): {any_share(sets, cols):.2f}")
+    for b, sents in (("essay004", "14"), ("essay001", "19,20")):
+        fb = lambda runs: f"{hits(runs, 'forgotten-beat', sents)} of {len(runs)}"
+        print(f"\nForgotten-beat at {text_key(b)}:{sents}, runs scoring 4 or more: shipped, separate {fb(control(b, 'flow'))}, a turn each "
+              f"{fb(T.runs('essay-shipped', b))} and {fb(T.runs('essay-recut', b))}; seven scores, separate {fb(candidate(f't7-flow7-{b}'))} "
+              f"and {fb(candidate(f't21-flowm-{b}'))}, a turn each {fb(T.runs('essay-merged', b))}")
+
+
+def impression():
+    """Test 22: level and must-not-conclude (named unwanted in the wordings) at their recorded objections, as run-lines."""
+    two = CVS[:2]
+    lv, mn = (lambda k: strong_for(k, "level")), (lambda k: strong_for(k, "must-not-conclude"))
+    kept = lambda k: sorted(lines(k)["kept"])
+    both = lambda mid, n=None, frm=0: {s: [(text_key(b), candidate(f"{mid}-{b}", n)[frm:]) for b in two] for s in ("level", "must-not-conclude")}
+    alone = lambda bases, frm=0, to=None: [(text_key(b), control(b, "level")[frm:to]) for b in bases]
+    print("\nLevel's objections (strength owner, author or accepted, written for level): " + "; ".join(f"{text_key(b)}:{', '.join(lv(text_key(b)))}" for b in two))
+    print("Must-not-conclude's: " + "; ".join(f"{text_key(b)}:{', '.join(mn(text_key(b)))}" for b in two))
+    print("\n| Question | Level's objections, run-lines scored | Must-not-conclude's | Kept lines of either scored |\n|---|---|---|---|")
+    for label, q in (("each alone", {"level": alone(two), "must-not-conclude": [(text_key(b), control(b, "must-not-conclude", 4)) for b in two]}),
+                     ("the pasted pair of test 6", both("t6-impression")), ("first wording", both("t22-w1")), ("second wording", both("t22-w2")),
+                     ("third wording, four tuning runs", both("t22-w3", 4)), ("third wording, its later four runs", both("t22-w3", None, 4)),
+                     ("third wording, all eight runs", both("t22-w3"))):
+        k = [runlines(q[s], s, kept) for s in q]
+        print(f"| {label} | {share(runlines(q['level'], 'level', lv))} | {share(runlines(q['must-not-conclude'], 'must-not-conclude', mn))} | "
+              f"{share((sum(h for h, _ in k), sum(n for _, n in k)))} |")
+    print(f"\nLevel alone, first four runs {share(runlines(alone(two, 0, 4), 'level', lv))}, later runs {share(runlines(alone(two, 4), 'level', lv))}")
+    print("Level in company: " + "; ".join(f"{label} {share(runlines([(text_key(b), candidate(f'{mid}-{b}')) for b in two], 'level', lv))}" for label, mid in (
+        ("with frame (test 14)", "t14-standing"), ("with must-not-conclude (test 6)", "t6-impression"), ("with work (test 16)", "t16-chosen"),
+        ("with height and frame (test 18)", "t18-stance"), ("one of five (test 13)", "t13-author"))))
+    print("\nLevel on the three CVs at a cut-off of 4 and of 3: its objections, the kept lines, flags a run summed, and its mean score at its objections")
+    for label, sets in [("alone", alone(CVS))] + [(label, [(text_key(b), candidate(f"{mid}-{b}")) for b in CVS]) for label, mid in (
+            ("pasted with frame (test 14)", "t14-standing"), ("pasted with must-not-conclude (test 6)", "t6-impression"),
+            ("pasted with work (test 16)", "t16-chosen"), ("third wording", "t22-w3"))]:
+        mean = statistics.mean(max(r["level"].get(int(x), 0) for x in s.split(",")) for k, arr in sets for r in arr for s in lv(k))
+        print(f"- {label}: " + "; ".join(f"at {c}, {share(runlines(sets, 'level', lv, c))}, kept {share(runlines(sets, 'level', kept, c))}, "
+                                         f"{sum(per_run(a, 'level', c) for _, a in sets):.1f} flags a run" for c in (4, 3)) + f"; mean {mean:.2f}")
+    most = lambda arr, s: {x for x in {x for r in arr for x in r[s]} if sum(r[s].get(x, 0) >= common.FLAG for r in arr) > len(arr) / 2}
+    print("\nSentences flagged in most runs, alone and in the third wording (CV 104 was held out of tuning):")
+    for b in CVS:
+        w3 = candidate(f"t22-w3-{b}")
+        mn, fr = most(control(b, "must-not-conclude", 4), "must-not-conclude"), most(candidate("t3-frame-own101" if b == "own101" else f"t13-frame-{b}"), "frame")
+        un = most(w3, "must-not-conclude")
+        print(f"- {text_key(b)}: level {sorted(most(control(b, 'level'), 'level'))} alone, {sorted(most(w3, 'level'))} in the wording; unwanted flags "
+              f"{len(un - mn)} that must-not-conclude alone does not, and leaves {len((mn | fr) - un)} of the {len(mn | fr)} that must-not-conclude or frame alone flag")
+    print(f"The kept line 104:27, level: {hits(control('own104', 'level'), 'level', '27')} of {len(control('own104', 'level'))} runs alone, "
+          f"{hits(candidate('t22-w3-own104'), 'level', '27')} of {len(candidate('t22-w3-own104'))} in the wording")
+
+
+def selection():
+    """Test 23: work's and learning-path's recorded flags, alone, as the whole question and as test 12's pasted pair;
+    and on CV 101 a turn each, the shipped eight turns against the five modules."""
+    import turns as T
+    whole, pair = ({b: candidate(f"{mid}-{b}") for b in CVS} for mid in ("t23-wsel", "t12-selection"))
+    for s in ("work", "learning-path"):
+        al = {b: control(b, s) for b in CVS}
+        print(f"\n{s}, runs scoring 4 or more at each flag written for it: alone / whole question / test 12's pair. Flags a run summed over the CVs: "
+              + " / ".join(f"{sum(per_run(d[b], s) for b in CVS):.2f}" for d in (al, whole, pair)))
+        for b in CVS:
+            for sents, st in written_for(text_key(b), s):
+                print(f"- {place(text_key(b), sents)} ({', '.join(sorted(st))}): " + " / ".join(f"{hits(d[b], s, sents)} of {len(d[b])}" for d in (al, whole, pair)))
+        kl = [(text_key(b), d[b]) for d in (al, whole) for b in CVS[:2]]
+        print(f"- kept lines of 101 and 102 scored: alone {share(runlines(kl[:2], s, lambda k: sorted(lines(k)['kept'])))}, whole {share(runlines(kl[2:], s, lambda k: sorted(lines(k)['kept'])))}")
+    k = text_key("own101")
+    d = {a: T.runs(a, "own101") for a in ("cv-shipped", "cv-whole")}
+    print("\nCV 101 a turn each, runs scoring 4 or more, shipped eight turns / five modules:")
+    for s in ("level", "must-not-conclude", "work"):
+        print(f"- {s}: " + "; ".join(f"{sents} {hits(d['cv-shipped'], s, sents)} of {len(d['cv-shipped'])} / {hits(d['cv-whole'], s, sents)} of {len(d['cv-whole'])}"
+                                     for sents, st in written_for(k, s)))
 
 
 def alone(key, cand, score, ctrl, other):
@@ -606,11 +728,12 @@ def more():
     """The two scores at half: every run on record of the module as shipped, with the new sealed runs."""
     sealed = E.sealed_runs(os.path.join(SINGLE, "private"), KEYS)
     clean = E.sealed_runs(os.path.join(SINGLE, "private"), KEYS, "clean")
-    for mid, b, score, flag in (("ctl-essay001-flow", "essay001", "forgotten-beat", ("flag", "19,20")),
-                                ("ctl-essay004-flow", "essay004", "forgotten-beat", ("quiet", "14")),
-                                ("ctl-own101-work", "own101", "work", ("flag", "25"))):
+    # the new runs test 4 was decided on; the same materials took more runs later, as controls of tests 7 and 22
+    for mid, upto, b, score, flag in (("ctl-essay001-flow", 1, "essay001", "forgotten-beat", ("flag", "19,20")),
+                                      ("ctl-essay004-flow", 1, "essay004", "forgotten-beat", ("quiet", "14")),
+                                      ("ctl-own101-work", 2, "own101", "work", ("flag", "25"))):
         key = text_key(b)
-        new = runs_of(candidate(mid), score)
+        new = runs_of(candidate(mid, upto), score)
         cells = E.cell_runs(TEXTS[key], False).get(score, [])
         old = sealed.get(key, {}).get(score, [])
         oclean = clean.get(key, {}).get(score, [])
