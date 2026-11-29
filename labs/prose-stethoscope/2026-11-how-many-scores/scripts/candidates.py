@@ -64,6 +64,7 @@ SPEC = {
         + [(f"ctl-{b}-learning-path", b, "learning-path", {}) for b in CVS],
     22: [(f"t22-w{n}-{b}", b, f"{CAND}/whole-{n}/impression.md", {}) for n in (1, 2, 3) if os.path.exists(f"{CAND}/whole-{n}/impression.md") for b in CVS]
         + [(f"ctl-{b}-{m}", b, m, {}) for b in ESSAYS + FOOT for m in ("height",)] + [(f"ctl-{b}-work", b, "work", {}) for b in CVS],
+    23: [(f"t23-wsel-{b}", b, f"{CAND}/whole-selection/selection.md", {}) for b in CVS],
     21: [(f"t21-flowm-{b}", b, f"{CAND}/flow-merged/flow.md", {}) for b in ESSAYS + CVS],
     18: [(f"t18-stance-{b}", b, f"{CAND}/stance/stance.md", {}) for b in CVS],
     19: [(f"t19-selection-{b}", b, f"{CAND}/selection/selection.md", {}) for b in CVS],

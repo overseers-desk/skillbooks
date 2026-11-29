@@ -41,6 +41,9 @@ ARRANGEMENTS = {
                         ("learning-path", "learning-path", {}), ("work", "work", {}), ("must-not-conclude", C.MNCF, FRAME)],
     "brief-merged": [("flow", f"{CAND}/flow-merged/flow.md", {}), ("faults", f"{CAND}/faults-swap/faults.md", {})],
     "essay-merged": [("flow", f"{CAND}/flow-merged/flow.md", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
+    # a module is a question: impression and selection each written as a whole, five turns on a CV
+    "cv-whole": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}),
+                 ("impression", f"{CAND}/whole-3/impression.md", {}), ("selection", f"{CAND}/whole-selection/selection.md", {})],
     "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
     "brief-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {})],
 }

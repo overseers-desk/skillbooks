@@ -882,6 +882,8 @@ Work's fall in tests 12, 16 and 19 is a fall in flags a run only. Work alone mee
 
 **The third wording,** written before its calls: `candidates/whole-3/impression.md`, the first wording with two changes aimed at that middle range. Level's criterion tells the reader to count every reader who would notice the fault, however sound the line is otherwise; and the reason is given for each offence that scores 4 or more, since one reason a row may be what makes a reader settle on one offence. It is the last wording allowed.
 
+**Test 23, written before its calls: selection as a whole question.** `candidates/whole-selection/selection.md` asks learning-path and work in the manner of the third wording above, one wording only, eight runs on each of the three CVs, against each alone over eight runs. Then the arrangement in which every module is one question, `cv-whole` in `scripts/turns.py`: flow, faults with shouted, height, impression in the third wording, selection, five turns, three runs a CV, against the shipped eight turns.
+
 Beside it, two controls asked of the earlier tests: four more runs each of height alone on its eight texts and of work alone on the three CVs, so that each loss can be set beside the same question's own split.
 
 ### Faults met in the runner and the records
