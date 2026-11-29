@@ -716,6 +716,54 @@ Added on 30 November 2026 after tests 7 to 11 were judged and before the calls b
 
 Infantilization as shipped is not a candidate here. A separate study of 683 calls (not in this repository) found it scored fifteen urgency labels the owner had struck from a procedure in 7 of 45 runs, where shouted asked alone did in 58 of 90 and as a sixth score of faults in 38 of 90.
 
+### Results of tests 7 to 12
+
+187 sealed calls on 30 November 2026 at $8.58 by the runner's ledger, every reply complete and none reported not clean. `scripts/candidates.py judge --test N` prints each.
+
+| Test | Verdict by the second rule | What it rests on |
+|---|---|---|
+| 7: flow asking seven | fails | forgotten-beat, register-shift and long-dependency each lose an objection's share of runs |
+| 8: faults with shouted in lowered-standing's place | undecided, no score fails | total, glib and explained-to stand; defensive's flags a run fall from 8.00 to 5.75, past the spread and under a third |
+| 9: level's question as a sentence of must-not-conclude's fact | fails | flags a run 24.25 to 14.25; level's objections on 101 at 16,17, 18,19 and 20–22 go from 4, 4 and 3 runs of four to none |
+| 10: level's, frame's and learning-path's questions as sentences | fails | the same objections, and 101:23, go to none |
+| 11: height's question as the one fact of must-not-conclude | stands | flags a run 4.00 against 3.75, objections met 2.25 against 2.00, no kept line scored by either |
+| 12: learning-path and work as one module | fails | learning-path's flags a run fall from 2.75 to 1.75 and work's from 4.00 to 2.25; the CVs carry no objection of strength for either to lose |
+
+**Test 7, read past its verdict.** Counting a line as heard when any score of flow flags it, the seven-score flow and the nine-score flow hear the objections about alike: summed shares of runs 6.25 against 6.50, and it scores the kept lines less, 3.50 against 4.50. The two dropped scores met no objection and scored no kept line under the control. What changes is which score carries a catch, and where. Over eight runs a side on 001 and CV 101, made after the verdict:
+
+- the hiccup, 001:19,20: 2 of 8 runs with nine scores, 0 of 8 with seven;
+- 001:11: heard by some score in 8 of 8 both ways, register-shift 4 then 2 and missing-link 7 then 8;
+- 101:18,19 and 101:20–22: 3 and 2 of 7 runs with nine scores, 8 and 6 of 8 with seven, each by unanchored-reference;
+- 101:23: 6 of 7 and 6 of 8;
+- kept lines 101:28 and 101:33,34: 2 and 2 of 7 with nine scores, 6 and 4 of 8 with seven; 001:17: 6 of 8, then 3 of 8.
+
+So flow asking seven is a different reader and not a plainly better or worse one. The move is not supported.
+
+**Test 8, the places.** Faults as shipped and the candidate hear the same objections in sum once lowered-standing's one is set aside: 13.25 with all five shipped scores, 12.25 with its four kept ones, 12.25 for the candidate. That one is 015:10, which lowered-standing meets in 4 of 4 runs and no other faults score in any. Height asked alone meets 015:10 and 015:11 in 4 of 4. Shouted flags sentences 3, 6, 11 and 13 of brief 030 in 4 of 4 runs each, no sentence of 031, and none in any of the seventeen essays, constructed texts and CVs. On the three excerpts of a real procedure outside this repository, where the owner struck fifteen urgency labels, the candidate scored a label 4 or more in 28 of 60 runs and in 3 of 60 once struck (24 further calls, $1.13).
+
+**Tests 9, 10 and 12 agree with test 6.** Each way tried of putting two of the one-score modules into one question lost what one of them hears: level beside must-not-conclude as two scores (test 6), level as a sentence of the other's fact (9, 10), learning-path with work (12). Frame's question survived as a sentence (test 3) and height's as the only fact (11).
+
+### The recut asked a turn each
+
+`scripts/turns.py` asks a whole arrangement of one sealed reader, a turn a module in one session, which is how the skill asks by default. Each arrangement three runs a text; 73 sessions and 269 turns at $10.55. Four replies slipped in form: one flow reply that was a placeholder line, two faults replies with a score too many in every row, and one row of a height reply. A run holding a reply that mostly does not parse is left out whole, and three were run again.
+
+The recut is the arrangement tests 3 and 8 support: faults with shouted in lowered-standing's place, frame's question carried by must-not-conclude's fact, and no infantilization module.
+
+| Kind of text | Arrangement | Turns | Objections scored by some score, summed shares of runs | Kept lines scored | Flags a run | Cost of a run |
+|---|---|---|---|---|---|---|
+| CVs 101, 102, 104 | shipped | 8 | 9.33 of 10 | 4.75 of 9 | 129.0 | $0.29 |
+| | recut | 7 | 9.67 of 10 | 4.67 of 9 | 108.3 | $0.27 |
+| Essays 001, 004, 015, 016 | shipped | 3 | 8.33 of 14 | 4.00 of 13 | 59.0 | $0.13 |
+| | recut | 3 | 9.00 of 14 | 3.67 of 13 | 56.7 | $0.14 |
+| Briefs 030, 031 | shipped, with infantilization | 3 | none set | none set | 40.0 | $0.10 |
+| | recut | 2 | none set | none set | 33.3 | $0.08 |
+
+- *On CV 101* level meets its four objections in 3 of 3 runs in both arrangements. The line written for work, 101:25, is met by frame and by work in 3 of 3 runs shipped, and by work and by must-not-conclude in 2 of 3 each recut.
+- *On brief 030* each of its seven planted lines is flagged by a score other than flow's in 3 of 3 runs in both arrangements. Shipped, infantilization flags all seven and faults five. Recut, shouted flags 3, 6, 11 and 13, total flags 7, and explained-to flags 4 and 15. Of the nine plain lines the shipped arrangement flags one in every run (14, under lowered-standing) and two others in some; the recut flags one, in one run.
+- *On the essays* 015:10 and 015:11 are met by height in 3 of 3 runs both ways.
+
+Three runs a cell, one author's texts, and two briefs written for the lab.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.

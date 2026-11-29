@@ -6,7 +6,7 @@ An arrangement is a name in ARRANGEMENTS: an ordered list of (module name, modul
 whole prompt opens the session and each later module's question follows alone, as stethoscope.turns() lays them out.
 One claude process is fed the turns on stdin as stream-json, in a sealed room made for it and removed after, so the
 room's first session is its only one; a turn whose input exceeds what its session has said so far by more than 3,000
-tokens is reported as not clean. Each turn is kept in private/calls/turns as <base>__<arrangement>__<module>__r<n>.json.
+tokens, and is not that amount counted twice, is reported as not clean. Each turn is kept in private/calls/turns as <base>__<arrangement>__<module>__r<n>.json.
 judge prints, for two arrangements on the same bases, each module's flags a run, and the objections of strength owner,
 author or accepted and the kept lines that any score of the arrangement scores 4 or more, by share of runs. Counts,
 score names and sentence numbers only."""
@@ -24,6 +24,12 @@ ARRANGEMENTS = {
                    ("learning-path", "learning-path", {}), ("work", "work", {}), ("must-not-conclude", "must-not-conclude", {})],
     "essay-shipped": [("flow", "flow", {}), ("faults", "faults", {}), ("height", "height", {})],
     "brief-shipped": [("flow", "flow", {}), ("faults", "faults", {}), ("infantilization", "infantilization", {})],
+    # the recut tests 3 and 8 support: shouted in lowered-standing's place in faults, frame's question carried by
+    # must-not-conclude's fact, and no infantilization module
+    "cv-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {}), ("level", "level", {}),
+                 ("learning-path", "learning-path", {}), ("work", "work", {}), ("must-not-conclude", C.MNCF, FRAME)],
+    "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],
+    "brief-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {})],
 }
 lock = threading.Lock()
 
@@ -105,7 +111,9 @@ def one(job, cap):
     for (name, cols, prompt), x in zip(turns, res):
         u = x.get("usage") or {}
         tin = sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-        clean = tin <= said + len(prompt) / 3 + 3000
+        # the start-up text adds about fourteen thousand tokens; a turn the CLI answers in two requests reports its input twice
+        base = said + len(prompt) / 3
+        clean = tin <= base + 3000 or abs(tin - 2 * base) <= 3000
         said = tin + (u.get("output_tokens") or 0)
         ok = "END" in x["result"] and "API Error" not in x["result"]
         rows = parse(x["result"], cols, where) if ok else {}
@@ -121,24 +129,23 @@ def one(job, cap):
 
 
 def runs(arrangement, b):
-    """[{score: {sentence number: score}}], one for each run in which every module of the arrangement has a complete reply."""
+    """[{score: {sentence number: score}}], one for each run in which every module of the arrangement has a complete reply
+    in the form asked; a run with a reply that slipped in form is left out whole."""
     out = []
-    for r in range(1, 50):
+    for r in range(1, 21):
         d, whole = {}, True
         for name, _, _ in ARRANGEMENTS[arrangement]:
             f = os.path.join(OUT, f"{b}__{arrangement}__{name}__r{r}.json")
             if not os.path.exists(f):
                 whole = False; break
             x = json.load(open(f))
-            if not x["complete"]:
+            like = len(re.findall(r"^\s*P?\d+\.\d+\b", x["result"], re.M))
+            if not x["complete"] or len(x["rows"]) < like / 2:  # a reply whose rows mostly do not parse has slipped in form
                 whole = False; break
             for i, c in enumerate(x["columns"]):
                 d.setdefault(c, {}).update({int(k): v[i] for k, v in x["rows"].items()})
-        if not whole:
-            if r > 1 and not d:
-                break
-            continue
-        out.append(d)
+        if whole:
+            out.append(d)
     return out
 
 
@@ -164,8 +171,10 @@ def judge(args):
     cost = {a: [] for a in pair}
     for a in pair:
         for b in bases:
-            for r in range(1, len(data[a][b]) + 1):
-                cost[a].append(sum(json.load(open(os.path.join(OUT, f"{b}__{a}__{n}__r{r}.json"))).get("cost") or 0 for n, _, _ in ARRANGEMENTS[a]))
+            for r in range(1, 21):
+                fs = [os.path.join(OUT, f"{b}__{a}__{n}__r{r}.json") for n, _, _ in ARRANGEMENTS[a]]
+                if all(os.path.exists(f) for f in fs):
+                    cost[a].append(sum(json.load(open(f)).get("cost") or 0 for f in fs))
     print("\nCost of one run, mean: " + "; ".join(f"{a} ${statistics.mean(v):.2f} over {len(ARRANGEMENTS[a])} turns" for a, v in cost.items() if v))
     any_hit = lambda arr, sents: sum(any(col.get(int(k), 0) >= C.common.FLAG for col in r.values() for k in sents.split(",")) for r in arr)
     for w, word in (("strong", "Objections of strength owner, author or accepted scored 4 or more by some score, as a share of runs"),
