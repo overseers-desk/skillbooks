@@ -434,6 +434,8 @@ Every test on this page is run and judged. "Undecided" is the second rule's verd
 | Flow against itself; three more arrangements a turn each | measured | Flow's failures in 7 and 21 lie within its own split, but for the deferral 004:14 | d3ae5fac |
 | 22: impression written as a whole | decided | No wording passes tuning; the third, the best of three, is frozen | 8e28b487, 87423a6b |
 | 23: selection written as a whole; five modules a turn each | measured | Work scored as alone; five turns score the objections as the shipped eight do | 8e28b487 |
+| 24: out-of-order widened to a sentence met before the reader is ready for it | measured | Shipped: an ask ahead of its story is flagged in 12 of 12 runs against 3 of 9, and the guards hold | ae42bca6 |
+| 25: restate as a clause of long-dependency, and as flow's second question | measured | Shipped as a second question: 2 as a clause, 4 or 5 asked after the nine | ae42bca6 |
 
 Tests 1 to 6 were written before their calls and committed before the first. All six are run: 219 calls and $10.51 by the runner's ledger, under the caps of 220 and $22; no call was reported not clean.
 
