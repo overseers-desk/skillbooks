@@ -99,7 +99,7 @@ Because the shortlist is computed when someone looks, it follows every change: a
 
 ## Listings and their identity
 
-A listing is one published need, wherever it is seen. It is known by its publisher and the publisher's own identifier for it (a reference number, the address of its page at the publisher's) where any copy shows one, and otherwise by its publisher, title and place, compared as a reader would compare them and not letter by letter. The same listing at another address is not another listing, and one call published for several places under one identifier is one listing with several places. A listing the registry already holds gets no new row; its row gains the source that found it again, and any value that source newly shows.
+A listing is one published need, wherever it is seen. It is known by its publisher and the publisher's own identifier for it (a reference number, the address of its page at the publisher's) where any copy shows one, and otherwise by its publisher, title and place, compared as a reader would compare them and not letter by letter. The same listing at another address is not another listing, and one call published for several places under one identifier is one listing with several places. A listing the registry already holds gets no new row; its row gains the source that found it again, and any value that source newly shows. Where two rows are later found to hold one listing, the row entered first is kept, with the other's sources and any value it lacked, and the other row is taken out of the registry; no ruling is settled on a row that is to go.
 
 ## Campaign directory
 

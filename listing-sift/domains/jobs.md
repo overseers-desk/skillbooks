@@ -43,7 +43,7 @@ A recruiter or an agency engaged to fill a post acts for the employer, so its ow
 
 ## One post, and several
 
-An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. An employer that limits how many of its posts one applicant may apply for within a period is noted in `contact_notes` of its rows, and whoever submits keeps within the limit, taking the employer's shortlisted posts in the shortlist's order.
+An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. Posts the employer gives separate identifiers are separate listings, though their text be the same; whether they are alternatives for one candidacy is the configuration's `group_by` to say. An employer that limits how many of its posts one applicant may apply for within a period is noted in `contact_notes` of its rows, and whoever submits keeps within the limit, taking the employer's shortlisted posts in the shortlist's order.
 
 ## Columns
 
