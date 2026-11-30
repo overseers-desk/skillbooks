@@ -5,23 +5,19 @@ Usage: registry-check.py <campaign-directory>
 Reads campaign.yaml and registry.tsv in the directory. Prints one line per finding, as
 "check<TAB>row id<TAB>what is wrong", then the number of rows and a count per check. Exits 1 when
 there is a finding.
-The checks are the registry format's quality checklist and what follows from the configuration.
-A scored row may lack a score for a dimension that `unconfirmed` names, by its own name or by the
-`dimensions` key, since Fit goes back over scored rows only for dimensions the applicant has agreed to.
+The checks are the registry format's quality checklist and what follows from the campaign's configuration.
 """
-import math, re, sys
+import re, sys
 from collections import Counter
 from pathlib import Path
 
 import yaml
 
-CORE = ("id date_found date_posted source_name title location url source alive notes_sweep "
-        "stars pct pct_base hard_gates notes_fit ruled_out_by attempted_at attempt status notes_target").split()
-CORE_VALUES = {
-    "alive": {"yes", "no", "unverified"},
-    "status": {"responded", "screening", "advanced", "final", "accepted", "closed", "withdrawn"},
-}
-PCT_CAP = 95
+CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
+        "value chance_base chance_tags hard_gates notes_fit ruled_out_by submission_route submission_notes "
+        "attempted_at attempt status notes_target").split()
+CORE_VALUES = {"alive": {"yes", "no", "unverified"}}
+COMPUTED = {"stars", "chance"}
 
 findings = []
 
@@ -43,57 +39,65 @@ def plain(value):
     return {True: "yes", False: "no"}.get(value, str(value)) if isinstance(value, bool) else str(value)
 
 
-def check_configuration(cfg, directory, scored):
-    needed = ["kind", "applicant_profile", "id_format", "sources", "dimensions"]
-    needed += ["amplifiers"] if scored else []
-    needed += ["shortlist"]
-    for key in needed:
+def check_configuration(cfg, directory):
+    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "shortlist", "chance"]:
         if not cfg.get(key):
             find("configuration", "-", f"`{key}` is missing or empty")
-    if cfg.get("shortlist") and not (cfg["shortlist"] or {}).get("size"):
-        find("configuration", "-", "`shortlist` has no `size`")
     for path in cfg.get("applicant_profile") or []:
         if not (directory / path).exists():
             find("configuration", "-", f"applicant_profile names {path}, which is not there")
+    for source in cfg.get("sources") or []:
+        for key in ("place", "name"):
+            if not (source or {}).get(key):
+                find("configuration", "-", f"a source has no `{key}`")
+    for name, ruling in (cfg.get("rulings") or {}).items():
+        if not (ruling or {}).get("removes"):
+            find("configuration", "-", f"ruling {name} has no `removes`")
+    value = cfg.get("value") or {}
+    if cfg.get("value") and not value.get("weighs"):
+        find("configuration", "-", "`value` has no `weighs`")
     names = []
-    for dim in cfg.get("dimensions") or []:
-        name = dim.get("name", "")
+    for entry in value.get("weighs") or []:
+        name = entry.get("name", "")
         names.append(name)
         if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
-            find("configuration", "-", f"dimension name {name!r} is not lowercase words joined by underscores")
-        scale = dim.get("scale") or {}
-        if not scale or any(not isinstance(k, (int, float)) or not v for k, v in scale.items()):
-            find("configuration", "-", f"dimension {name}: `scale` needs each score as a number with its anchor")
+            find("configuration", "-", f"value.weighs name {name!r} is not lowercase words joined by underscores")
+        scale = entry.get("scale") or {}
+        if not scale or any(not isinstance(k, (int, float)) or isinstance(k, bool) or v is None or v == "" for k, v in scale.items()):
+            find("configuration", "-", f"value.weighs {name}: `scale` needs each figure as a number with its anchor")
     for name, n in Counter(names).items():
         if n > 1:
-            find("configuration", "-", f"dimension {name} is defined {n} times")
+            find("configuration", "-", f"value.weighs {name} is listed {n} times")
+    if cfg.get("shortlist") and not (cfg["shortlist"] or {}).get("size"):
+        find("configuration", "-", "`shortlist` has no `size`")
+    chance = cfg.get("chance") or {}
+    if cfg.get("chance"):
+        if not isinstance(chance.get("factor"), (int, float)):
+            find("configuration", "-", "`chance` has no numeric `factor`")
+        if not chance.get("tags"):
+            find("configuration", "-", "`chance` has no `tags`")
     known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(cfg.get("rulings") or {})
     for key in cfg.get("unconfirmed") or []:
         if key not in known:
-            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, dimension or name under `other`")
+            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs or rulings, or name under `other`")
 
 
 def check_registry(cfg, header, rows):
     if header[:len(CORE)] != CORE:
         find("header", "-", "the first columns are not the core columns in the registry format's order")
     width = len(header)
-    ids, urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows)
+    ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("alive") != "no")
     prefix, digits = re.fullmatch(r"(\D*)(\d+)", str(cfg.get("id_format") or "0")).groups()
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
-    dims = {d.get("name"): {float(k) for k in (d.get("scale") or {}) if isinstance(k, (int, float))}
-            for d in cfg.get("dimensions") or []}
-    amplifiers = cfg.get("amplifiers") or {}
-    tags, factor = set(amplifiers.get("tags") or {}), amplifiers.get("factor")
-    unconfirmed = set(cfg.get("unconfirmed") or [])
-    waiting = set(dims) if "dimensions" in unconfirmed else unconfirmed & set(dims)
+    weighs = (cfg.get("value") or {}).get("weighs") or []
+    scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float))} for w in weighs]
+    tags = set((cfg.get("chance") or {}).get("tags") or {})
     rulings = cfg.get("rulings") or {}
-    scores = {"stars", "pct", "pct_base"} | set(dims)
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
-    for column in list(dims) + [c for c in listed if c not in CORE_VALUES]:
+    for column in [c for c in listed if c not in CORE_VALUES]:
         if column not in header:
             find("header", "-", f"no column `{column}`, which the configuration calls for")
-
     for column in (cfg.get("shortlist") or {}).get("group_by") or []:
         if column not in header:
             find("header", "-", f"`shortlist.group_by` names {column}, which is no column of the registry")
@@ -110,58 +114,37 @@ def check_registry(cfg, header, rows):
             find("id", rid, f"id is not in the configuration's format ({cfg.get('id_format')})")
         if not row.get("url"):
             find("url", rid, "empty url")
-        elif urls[row["url"]] > 1:
-            find("url", rid, "url is shared with another row")
+        elif row.get("alive") != "no" and live_urls[row["url"]] > 1:
+            find("url", rid, "url is shared with another row that is not dead")
 
-        stars, pct = row.get("stars", ""), row.get("pct", "")
-        if bool(stars) != bool(pct):
-            find("scores", rid, "one of stars and pct is filled and the other is empty")
+        value, base = row.get("value", ""), row.get("chance_base", "")
+        if bool(value) != bool(base):
+            find("fit", rid, "one of value and chance_base is filled and the other is empty")
+        if value:
+            places = value.split(",")
+            if len(places) > len(weighs):
+                find("value", rid, f"{len(places)} places where the configuration lists {len(weighs)}")
+            for i, cell in enumerate(places[:len(weighs)]):
+                if cell.strip() and (number(cell) is None or number(cell) not in scales[i]):
+                    find("value", rid, f"place {i + 1} ({weighs[i].get('name')}) holds {cell!r}, which is not on its scale")
+        for tag in [t.strip() for t in row.get("chance_tags", "").split(",") if t.strip()]:
+            if tag not in tags:
+                find("chance_tags", rid, f"tag {tag!r} is not among `chance.tags`")
+
         attempt = row.get("attempt", "")
         if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):
             find("attempt", rid, f"attempt {attempt[:40]!r} needs an attempted_at and to begin with submitted, retry or failed")
-        if attempt and not (stars and pct):
-            find("attempt", rid, "has an attempt without both scores")
         ruling = row.get("ruled_out_by", "")
         if ruling:
             if ruling not in rulings:
                 find("ruled_out_by", rid, f"{ruling!r} is not a ruling under `rulings`")
-            elif (rulings[ruling] or {}).get("field") in scores:
-                find("ruled_out_by", rid, f"{ruling!r} is a ruling on a score, which the score records and `ruled_out_by` does not")
+            elif (rulings[ruling] or {}).get("field") in COMPUTED:
+                find("ruled_out_by", rid, f"{ruling!r} is a ruling on a computed figure, which is applied by the selection and not written to a row")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")
             if cell and cell not in allowed:
                 find("values", rid, f"{column} holds {cell!r}, which is not among its listed values")
-
-        if not stars:
-            continue
-        scores, complete = [], True
-        for name, scale in dims.items():
-            if not row.get(name, "") and name in waiting:
-                continue
-            score = number(row.get(name, ""))
-            if score is None or score not in scale:
-                find("dimension", rid, f"{name} holds {row.get(name, '')!r}, which is not on its scale")
-                complete = False
-            else:
-                scores.append(score)
-        if number(stars) is None:
-            find("stars", rid, f"stars holds {stars!r}, which is not a number")
-        elif complete and scores:
-            expected = min(5.0, max(1.0, sum(scores)))
-            if abs(number(stars) - expected) > 0.01:
-                find("stars", rid, f"stars is {stars} and the dimensions sum to {sum(scores):g}, which clamps to {expected:g}")
-        applied = [t.strip() for t in row.get("pct_amplifier", "").split(",") if t.strip()]
-        for tag in applied:
-            if tag not in tags:
-                find("amplifier", rid, f"tag {tag!r} is not among the campaign's")
-        base, got = number(row.get("pct_base", "")), number(pct)
-        if base is None or got is None or not isinstance(factor, (int, float)):
-            find("pct", rid, f"pct {pct!r}, pct_base {row.get('pct_base', '')!r} and the factor do not make a sum")
-        else:
-            expected = min(PCT_CAP, base * factor ** len(applied))
-            if abs(got - expected) > 0.5 + 1e-9:
-                find("pct", rid, f"pct is {pct}; {row['pct_base']} at {len(applied)} tag(s) and factor {factor} gives {min(PCT_CAP, math.floor(expected + 0.5))}")
 
 
 def main():
@@ -178,7 +161,7 @@ def main():
         if line:
             cells = line.split("\t")
             rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
-    check_configuration(cfg, directory, any(r.get("stars") for r in rows))
+    check_configuration(cfg, directory)
     check_registry(cfg, header, rows)
     for check, rid, what in findings:
         print(f"{check}\t{rid}\t{what}")

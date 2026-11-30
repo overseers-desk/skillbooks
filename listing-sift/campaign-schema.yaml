@@ -46,40 +46,52 @@ sources:
 # (sift-methodology.md, "Rulings and the rule of work"). A ruling's name is what
 # the registry's `ruled_out_by` column holds for a listing it removed. A ruling
 # with a `field` is settled by that column's value, by a program; one without is
-# settled by whoever reads the listing. A ruling whose field is a score (`pct`,
-# `stars`, a dimension) is applied by the selection and never written to a row.
+# settled by whoever reads the listing. A ruling whose field is a computed figure
+# (`stars` or `chance`) is applied by the selection and never written to a row.
 # ---------------------------------------------------------------------------
 
 # rulings:
 #   {name}:
 #     removes: ...           # which listings it removes, in a sentence
 #     # field: ...           # the registry column whose value settles it
-#     # floor: ...           # with `field`: removed where the value is under this figure; a range
-#                            # is judged by its top, and an estimate by its figure
+#     # floor: ...           # with `field`: removed where the value is under this figure, in the
+#                            # campaign's currency and for the whole where it is an amount; a range is
+#                            # judged by its top, and an estimate by its figure
+#     # ceiling: ...         # with `field`: removed where the value is over this figure, judged
+#                            # as a floor is
 #     # among: [...]         # with `field`: removed where the value is one of these, whatever
 #                            # its capitals
 
 # ---------------------------------------------------------------------------
-# DIMENSIONS — what the applicant cares about
+# VALUE — what a listing is worth to the applicant
 #
-# The star rating is the sum of the dimensions' scores, clamped to 1.0–5.0
-# (sift-methodology.md, "Value-to-us"). Each dimension is one thing the
-# applicant weighs in a listing, with every score it can take and what that
-# score means. The scales set how much each dimension counts: the wider a
-# dimension's scale, the more of the rating it decides.
+# (sift-methodology.md, "Value"). `weighs` lists what the applicant weighs in a
+# listing, each thing with every figure it can take and what that figure means.
+# The registry's `value` field holds a listing's figures in the order of this
+# list and has no other key, so the list is added to at its end and is never
+# reordered. Something no longer weighed stays in the list with `retired: true`.
 #
-# A dimension's name is the name of its registry column, and the columns run in
-# the order the dimensions are given here. The applicant says what matters and
-# how much; where the applicant has said it only in passing, the dimensions are
-# drawn from those words and named under `unconfirmed`.
+# `formula` computes a listing's stars from the figures, by their names. It is
+# arithmetic (+ - * / and brackets) and is the applicant's own; without it the
+# stars are the figures added up.
+#
+# The applicant says what matters and how much; where the applicant has said it
+# only in passing, the list is drawn from those words and named under
+# `unconfirmed`.
 # ---------------------------------------------------------------------------
 
-dimensions:
-  - name: ...                # lowercase, words joined by underscores
-    # guidance: |            # how to read a listing for this dimension, where the anchors
-    #   (Prose.)             # alone would not settle it
-    scale:                   # each score the dimension can take, with its anchor
-      ...: ...
+value:
+  weighs:
+    - name: ...              # lowercase, words joined by underscores
+      # guidance: |          # how to read a listing for it, where the anchors alone would not
+      #   (Prose.)           # settle it
+      scale:                 # each figure it can take, with its anchor
+        ...: ...
+      # unscored: ...        # what an empty place counts as in the formula; without it a row
+                             # with the place empty has no stars, unless the formula does not
+                             # use the name
+      # retired: true        # no longer weighed; its place is kept
+  # formula: ...             # for example  a + b * c
 
 # ---------------------------------------------------------------------------
 # SHORTLIST — how the listings to answer are selected
@@ -93,18 +105,18 @@ shortlist:
                              # response; the shortlist takes the highest-ranked of each group
 
 # ---------------------------------------------------------------------------
-# AMPLIFIERS — circumstances that raise the applicant's odds
+# CHANCE — circumstances that raise the applicant's odds
 #
-# (sift-methodology.md, "Likelihood-of-success")
+# (sift-methodology.md, "Chance")
 # ---------------------------------------------------------------------------
 
-amplifiers:
-  factor: ...                # what one tag multiplies pct_base by
+chance:
+  factor: ...                # what one tag multiplies chance_base by
   tags:
     ...: ...                 # the tag, and the circumstance it stands for
 
 # ---------------------------------------------------------------------------
-# REGISTRY — what the campaign settles in, or adds to, its registry
+# REGISTRY — what the campaign settles in its registry
 # ---------------------------------------------------------------------------
 
 # values:                    # the values a column may take, where the registry format or the
@@ -112,9 +124,9 @@ amplifiers:
 #     ...: ...               # the value, and what it means; a plain list where the values
 #                            # explain themselves
 
-# columns:                   # the campaign's own columns, appended after the kind's; for a kind
-#   - name: ...              # with no domain document, every column after the core ones except
-#     type: ...              # the dimensions' columns
+# columns:                   # for a kind with no domain document: the kind's columns, appended
+#   - name: ...              # after the core ones
+#     type: ...
 #     written_by: ...        # the phase that fills it
 #     purpose: ...
 
@@ -122,11 +134,18 @@ amplifiers:
 # MONEY — for a campaign whose listings state amounts
 # ---------------------------------------------------------------------------
 
-# currency: ...              # the currency amounts are recorded in
+# currency: ...              # the currency a ruling's figures are in; an amount is recorded as
+                             # the listing states it and converted when a ruling is settled
 
 # rates:                     # what one unit of another currency is worth in it
 #   as_of: ...               # the date the rates were taken
 #   ...: ...
+
+# units:                     # where listings state an amount per some unit and a ruling's figure
+#   ...: ...                 # is for the whole: how many of that unit make the whole
+#   # ...:                   # or, where that depends on something else the row records:
+#   #   by: ...              # the column it depends on
+#   #   ...: ...             # the figure for each of that column's values
 
 # ---------------------------------------------------------------------------
 # OTHER CHOICES — whatever else the campaign had to decide
@@ -145,13 +164,13 @@ amplifiers:
 # UNCONFIRMED — what the applicant has not yet agreed to
 #
 # The keys of this file the applicant has not yet agreed to: a top-level key, a
-# dimension by its name, or a name under `rulings` or `other`. A key is here because a phase
+# name under `value.weighs`, `rulings` or `other`. A key is here because a phase
 # set its value while the applicant could not be asked, or because the applicant
 # is still settling it. The applicant takes a key off this list on agreeing with
 # its value or correcting it.
 #
-# Fit scores a listing on an unconfirmed dimension like any other, and does not
-# go back over listings already scored until the dimension is agreed
+# Fit judges a listing on an unconfirmed thing like any other, and does not go
+# back over listings already judged until it is agreed
 # (sift-methodology.md, SOP 3).
 # ---------------------------------------------------------------------------
 

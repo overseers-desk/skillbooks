@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Print a SIFT campaign's shortlist, computed from its registry and configuration.
+
+Usage: shortlist.py <campaign-directory> [--all]
+Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
+"id<TAB>title<TAB>stars<TAB>chance" followed by the `shortlist.group_by` columns, best first. Without
+--all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
+"""
+import re, sys
+from pathlib import Path
+
+import yaml
+
+CAP = 95
+TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
+
+
+def parse_formula(text):
+    """The formula as a tree of tuples; numbers, names, + - * / and brackets only."""
+    tokens, pos, text = [], 0, str(text)
+    while pos < len(text) and text[pos:].strip():
+        m = TOKEN.match(text, pos)
+        num, name, other = m.groups()
+        if num is not None:
+            tokens.append(("num", float(num)))
+        elif name is not None:
+            tokens.append(("name", name))
+        elif other in "+-*/()":
+            tokens.append(("op", other))
+        else:
+            sys.exit(f"formula {text!r}: {other!r} is not arithmetic")
+        pos = m.end()
+    tokens.append(("end", None))
+    at = [0]
+
+    def peek():
+        return tokens[at[0]]
+
+    def take():
+        at[0] += 1
+        return tokens[at[0] - 1]
+
+    def expr():
+        left = term()
+        while peek() in (("op", "+"), ("op", "-")):
+            left = (take()[1], left, term())
+        return left
+
+    def term():
+        left = unary()
+        while peek() in (("op", "*"), ("op", "/")):
+            left = (take()[1], left, unary())
+        return left
+
+    def unary():
+        if peek() == ("op", "-"):
+            take()
+            return ("neg", unary())
+        if peek() == ("op", "+"):
+            take()
+            return unary()
+        return atom()
+
+    def atom():
+        kind, val = take()
+        if kind in ("num", "name"):
+            return (kind, val)
+        if (kind, val) == ("op", "("):
+            inner = expr()
+            if take() != ("op", ")"):
+                sys.exit(f"formula {text!r}: a bracket is not closed")
+            return inner
+        sys.exit(f"formula {text!r}: expected a figure, a name or a bracket")
+
+    tree = expr()
+    if peek() != ("end", None):
+        sys.exit(f"formula {text!r}: stray {peek()[1]!r}")
+    return tree
+
+
+def evaluate(tree, figures):
+    kind = tree[0]
+    if kind == "num":
+        return tree[1]
+    if kind == "name":
+        if tree[1] not in figures:
+            raise KeyError(tree[1])
+        if figures[tree[1]] is None:
+            raise ValueError(f"no figure for {tree[1]}")
+        return figures[tree[1]]
+    if kind == "neg":
+        return -evaluate(tree[1], figures)
+    a, b = evaluate(tree[1], figures), evaluate(tree[2], figures)
+    if kind == "+":
+        return a + b
+    if kind == "-":
+        return a - b
+    if kind == "*":
+        return a * b
+    if b == 0:
+        raise ValueError("division by zero")
+    return a / b
+
+
+def number(cell):
+    try:
+        return float(cell.strip().replace("−", "-"))
+    except ValueError:
+        return None
+
+
+def figures_of(row, weighs):
+    """Name -> figure for each entry of `weighs`: the place, else `unscored`, else None."""
+    places = row.get("value", "").split(",") if row.get("value", "").strip() else []
+    if len(places) > len(weighs):
+        raise ValueError(f"value holds {len(places)} places and the configuration lists {len(weighs)}")
+    out = {}
+    for i, entry in enumerate(weighs):
+        cell = places[i].strip() if i < len(places) else ""
+        if cell:
+            n = number(cell)
+            if n is None:
+                raise ValueError(f"value place {i + 1} ({entry['name']}) holds {cell!r}")
+            out[entry["name"]] = n
+        else:
+            u = entry.get("unscored")
+            out[entry["name"]] = None if u is None else float(u)
+    return out
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--all"]
+    if len(args) != 1:
+        sys.exit(__doc__)
+    show_all = "--all" in sys.argv[1:]
+    directory = Path(args[0])
+    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+    weighs = (cfg.get("value") or {}).get("weighs") or []
+    names = [w["name"] for w in weighs]
+    formula = (cfg.get("value") or {}).get("formula")
+    tree = parse_formula(formula) if formula is not None else None
+    used, stack = set(), [tree] if tree else []
+    while stack:
+        t = stack.pop()
+        if t[0] == "name":
+            used.add(t[1])
+        elif t[0] == "neg":
+            stack.append(t[1])
+        elif t[0] != "num":
+            stack += [t[1], t[2]]
+    for n in sorted(used - set(names)):
+        sys.exit(f"formula {str(formula)!r}: {n} is not a name under value.weighs")
+    summed = [w["name"] for w in weighs if not w.get("retired")]
+    factor = (cfg.get("chance") or {}).get("factor")
+    if not isinstance(factor, (int, float)):
+        sys.exit("`chance.factor` is missing or not a number")
+    shortlist = cfg.get("shortlist") or {}
+    size, group_by = shortlist.get("size"), shortlist.get("group_by") or []
+    rulings = [(n, r) for n, r in (cfg.get("rulings") or {}).items()
+               if (r or {}).get("field") in ("stars", "chance")]
+
+    with open(directory / "registry.tsv", newline="\n") as f:
+        lines = f.read().split("\n")
+    header = lines[0].split("\t")
+    for need in ["id", "title", "alive", "value", "chance_base", "chance_tags", "ruled_out_by", "attempt"] + group_by:
+        if need not in header:
+            sys.exit(f"registry.tsv has no column `{need}`")
+
+    candidates, answered = [], set()
+    for line in lines[1:]:
+        if not line:
+            continue
+        cells = line.split("\t")
+        row = dict(zip(header, cells + [""] * (len(header) - len(cells))))
+        values = tuple(row[c] for c in group_by)
+        key = values if group_by and all(values) else ("row", row["id"])
+        if row["attempt"].startswith("submitted"):
+            answered.add(key)
+        if row["alive"] == "no" or row["ruled_out_by"] or not row["chance_base"].strip():
+            continue
+        try:
+            fig = figures_of(row, weighs)
+            if tree is not None:
+                stars = evaluate(tree, fig)
+            else:
+                if any(fig[n] is None for n in summed):
+                    raise ValueError("an empty place has no `unscored`")
+                stars = sum(fig[n] for n in summed)
+        except ValueError as e:
+            print(f"{row['id']}: no stars ({e})", file=sys.stderr)
+            continue
+        base = number(row["chance_base"])
+        if base is None:
+            print(f"{row['id']}: no chance (chance_base {row['chance_base']!r})", file=sys.stderr)
+            continue
+        tags = [t for t in row["chance_tags"].split(",") if t.strip()]
+        chance = min(CAP, int(base * factor ** len(tags) + 0.5))
+        if any(((r.get("floor") is not None and (stars if r["field"] == "stars" else chance) < r["floor"])
+                or (r.get("ceiling") is not None and (stars if r["field"] == "stars" else chance) > r["ceiling"]))
+               for _, r in rulings):
+            continue
+        candidates.append((stars, chance, row, key))
+
+    best = {}
+    for item in candidates:
+        stars, chance, row, key = item
+        if key in answered and not row["attempt"].startswith("submitted"):
+            continue
+        if key not in best or (stars, chance) > best[key][:2]:
+            best[key] = item
+    chosen = sorted(best.values(), key=lambda t: (-t[0], -t[1], t[2]["id"]))
+    if not show_all and size:
+        chosen = chosen[:int(size)]
+    print("\t".join(["id", "title", "stars", "chance"] + group_by))
+    for stars, chance, row, _ in chosen:
+        print("\t".join([row["id"], row["title"], f"{stars:.2f}", str(chance)] + [row[c] for c in group_by]))
+
+
+if __name__ == "__main__":
+    main()

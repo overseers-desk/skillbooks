@@ -12,23 +12,13 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Programmatic access:** Use a tool that writes TSV without CSV quoting, such as `sqlite3`. A tool that applies CSV quoting to its output corrupts fields that contain double quotes.
 
-**Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a score, a ruling or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
+**Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a ruling or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (`sift-methodology.md`, "Selection"), and `sqlite3` reads the registry as it stands. For a campaign whose configuration gives a floor of 10 on `pct`, groups by a column `funder`, and takes twenty:
-
-```
-sqlite3 :memory: -cmd '.mode tabs' -cmd '.import registry.tsv r' "
-  SELECT id, title, stars, pct FROM (
-    SELECT *, ROW_NUMBER() OVER (PARTITION BY funder ORDER BY stars+0 DESC, pct+0 DESC) AS n
-    FROM r WHERE alive != 'no' AND ruled_out_by = '' AND stars != '' AND pct+0 >= 10)
-  WHERE n = 1 ORDER BY stars+0 DESC, pct+0 DESC LIMIT 20"
-```
-
-The conditions on scores, the `PARTITION BY` columns and the limit are read from the configuration each time. Without `sqlite3`, any tool that filters, groups and sorts the rows the same way serves.
+**The shortlist** is such a sort (`sift-methodology.md`, "Selection"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a ruling removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
 
 ## Core columns
 
-Columns are ordered left-to-right by pipeline phase: discovery, scoring, then what removed the listing or followed its response. A human scanning a row reads the listing's identity first, then progressively later-stage information.
+Columns are ordered left-to-right by pipeline phase: discovery, judgement, then what removed the listing or followed its response. A human scanning a row reads the listing's identity first, then progressively later-stage information.
 
 ### Discovery (Sweep)
 
@@ -36,73 +26,75 @@ Columns are ordered left-to-right by pipeline phase: discovery, scoring, then wh
 |---|-------|------|------------|---------|---------|
 | 1 | id | string (mandatory) | Sweep | All phases | Row identifier. Format defined per campaign (e.g. `J001` for jobs, `G001` for grants). |
 | 2 | date_found | ISO date | Sweep | Human review | Date the listing was discovered |
-| 3 | date_posted | ISO date | Sweep | Fit, human review | Date the listing was originally published. Extracted from structured data where available. Where the source gives only an interval ("two weeks ago"), the date it implies. Empty if not determinable. |
-| 4 | source_name | text | Sweep; Investigate corrects | Investigate, Fit | Who published the listing (employer, funder, conference, procuring authority) |
-| 5 | title | text | Sweep | Fit, Target | Listing title as published |
-| 6 | location | text | Sweep | Fit | City, country, or "Remote" |
-| 7 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Investigate (fetches it) | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
-| 8 | source | text | Sweep | Human review | How the listing was found (e.g. web search, job board, mailing list, referral), by a short name kept the same from sweep to sweep. Where several sources found it, each, comma-separated, the one whose URL is kept first; a later sweep that finds it again adds its source |
-| 9 | alive | enum: yes/no/unverified | Sweep; Investigate updates | Fit (skips dead), human review | Whether the listing is confirmed live |
-| 10 | notes_sweep | text | Sweep | Investigate, Fit | Free-text observations from discovery |
+| 3 | date_posted | ISO date | Sweep | Human review | Date the listing was originally published. Extracted from structured data where available. Where the source gives only an interval ("two weeks ago"), the date it implies. Empty if not determinable. |
+| 4 | source_name | text | Sweep; Investigate corrects | Investigate, Fit | Who published the listing |
+| 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the selection | Whose need the listing states, where that is not its publisher: the party an agent, an intermediary or a platform account published it for. Empty where the publisher states its own need |
+| 6 | title | text | Sweep | Fit | Listing title as published |
+| 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
+| 8 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Investigate (fetches it) | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
+| 9 | source | text | Sweep | Human review | How the listing was found, by a short name kept the same from sweep to sweep. Where several sources found it, each, comma-separated, the one whose URL is kept first; a later sweep that finds it again adds its source |
+| 10 | alive | enum: yes/no/unverified | Sweep; Investigate updates | Every phase | Whether the listing is confirmed live |
+| 11 | notes_sweep | text | Sweep | Investigate | Free-text observations from discovery |
 
-### Scoring (Fit)
+### Judgement (Fit)
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 11 | stars | decimal 1.0–5.0 | Fit | Target, human review | Composite value-to-us score from the campaign's dimensions |
-| 12 | pct | integer 0–100 | Fit | Target, human review | Likelihood-of-success after amplification, capped at 95 |
-| 13 | pct_base | integer 0–100 | Fit | Human review (audit) | Raw fit before amplification |
-| 14 | hard_gates | text | Fit | Human review | Credential or requirement gates that block candidacy, separated by semicolons. Empty if none. |
-| 15 | notes_fit | text | Fit | Target, human review | Free-text rationale for star and pct scores |
+| 12 | value | numbers, comma-separated | Fit | The selection | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off |
+| 13 | chance_base | integer 0–100 | Fit | The selection, human review | How far the applicant meets the stated requirements. A row is through Fit where this is filled |
+| 14 | chance_tags | text | Fit | The selection | The campaign's tags that apply, comma-separated |
+| 15 | hard_gates | text | Fit | Human review | Requirements that block the applicant, separated by semicolons. Empty if none. |
+| 16 | notes_fit | text | Fit | Human review | Free-text rationale for the judgements |
 
 ### Removal and response
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 16 | ruled_out_by | text | The rulings program; Investigate | Every phase, the selection | The name, as the configuration gives it, of the ruling that removed the listing before it was scored. Empty while the listing stands. A ruling on a score is not written here: the score records it |
-| 17 | attempted_at | ISO date-time with its offset | Whoever submits | Target, human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
-| 18 | attempt | text | Whoever submits | Target, human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the employer or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
-| 19 | status | enum: responded/screening/advanced/final/accepted/closed/withdrawn | Whoever submits (updated over time) | Human review | Progress through the publisher's selection, from the first response on. Empty before it |
-| 20 | notes_target | text | Target, whoever submits | Human review | Free-text notes on response preparation and progress |
+| 17 | ruled_out_by | text | The rulings program; Investigate | Every phase, the selection | The name, as the configuration gives it, of the ruling that removed the listing. Empty while the listing stands. A ruling on a computed figure is not written here |
+| 18 | submission_route | text | Investigate | Whoever submits | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
+| 19 | submission_notes | text | Investigate | Whoever submits | The address or form, what it asks for, and any other route the listing offers |
+| 20 | attempted_at | ISO date-time with its offset | Whoever submits | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
+| 21 | attempt | text | Whoever submits | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
+| 22 | status | text | Whoever submits (updated over time) | Human review | Progress through the publisher's selection, from the first response on, by the kind's list of stages. Empty before it |
+| 23 | notes_target | text | Target, whoever submits | Human review | Free-text notes on response preparation and progress |
 
-Columns 11–20 are empty during Sweep and filled as the listing moves on. Empty columns are expected: work on a listing stops at the ruling that removes it, and the columns nothing needed by then stay empty.
+Columns 12–23 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the ruling that removes it, and the columns nothing needed by then stay empty.
 
-## Domain and campaign columns
+## The kind's columns
 
-After column 20 come the columns of the campaign's kind of listing, as its domain document lists them, and then the campaign's own, as its configuration defines them. A kind with no domain document defines all of its appended columns in the campaign configuration. Examples for such kinds:
+After column 23 come the columns of the campaign's kind of listing, as its domain document lists them, so that every campaign of one kind has a registry of the same shape. A kind with no domain document defines its columns in the campaign configuration. Examples for such kinds:
 
-**Grant campaigns** might add: `funder`, `programme`, `funding_amount`, `deadline`, `eligibility_region`, plus star-dimension columns, plus proposal columns.
+**Grant campaigns** might add: `programme`, `amount`, `deadline`, `eligibility_region`.
 
-**CFP campaigns** might add: `conference`, `track`, `deadline`, `acceptance_rate`, `audience_size`, plus star-dimension columns.
+**CFP campaigns** might add: `track`, `deadline`, `acceptance_rate`, `audience_size`.
 
-Appended columns must not duplicate core columns under different names. If a campaign needs a field that serves the same purpose as a core column, use the core column.
+What a campaign weighs adds no column: it is a place in `value`. A column must not repeat a core column under another name.
 
 ## Phase notes vs full artefacts
 
 | Phase | Full artefact | Registry column |
 |---|---|---|
-| Sweep | Registry row (Sweep's primary output) | notes_sweep: why this listing was included |
+| Sweep | Registry row (Sweep's primary output) | notes_sweep: observations from discovery |
 | Investigate | Dossier file (`dossiers/{id}.md`) | The columns it fills or corrects, and `ruled_out_by` |
-| Fit | Dossier Fit section (scores with rationale) | notes_fit: summary rationale for star and pct scores |
+| Fit | Dossier Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
 | Target | The response, in the files of the method that prepares it | notes_target: response preparation and progress |
 
 ## Quality checklist
 
-These assertions apply to the core columns. `tools/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, a column for each dimension holding a score on its scale, `stars` and `pct` agreeing with their formulas, amplifier tags among the campaign's, a column whose values the configuration lists holding one of them, and every `ruled_out_by` naming one of the configuration's rulings.
+These assertions apply to the core columns. `tools/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the domain document lists holding one of them, and every `ruled_out_by` naming one of the configuration's rulings.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.
 3. Every row has the expected number of tab-separated fields.
-4. No two rows share the same `url`.
-5. Every row with a `stars` value also has a `pct` value (both are Fit outputs; one should not exist without the other).
-6. Every row with an `attempt` has `stars` and `pct` (a response follows the selection, which reads scores).
-7. Every row with an `attempt` has an `attempted_at`, and its `attempt` begins with `submitted`, `retry` or `failed`.
+4. No two rows that are not dead share the same `url`.
+5. Every row with a `value` also has a `chance_base` (both are Fit's; one should not exist without the other).
+6. Every row with an `attempt` has an `attempted_at`, and its `attempt` begins with `submitted`, `retry` or `failed`.
 
 ## Relationship to other documents
 
 This document defines the registry schema. The methodology for populating it is defined in `sift-methodology.md`:
 
-- **SOP 1: Sweep** — writes columns 1–10 and the kind's columns, as far as the source shows them
-- **SOP 2: Investigate** — fills and corrects them from the publisher's listing; column 16; creates dossier files
-- **SOP 3: Fit** — populates columns 11–15
-- **SOP 4: Target** — reads the registry for the shortlist; columns 17–20 are written as responses are submitted
+- **SOP 1: Sweep** — writes columns 1–11 and the kind's columns, as far as the source shows them
+- **SOP 2: Investigate** — fills and corrects them from the publisher's listing; columns 17–19; creates dossier files
+- **SOP 3: Fit** — columns 12–16
+- **SOP 4: Target** — computes the shortlist; columns 20–23 are written as responses are submitted
