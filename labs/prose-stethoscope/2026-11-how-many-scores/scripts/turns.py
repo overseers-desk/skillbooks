@@ -18,7 +18,14 @@ import candidates as C
 OUT = os.path.join(C.OUT, "turns")
 CAND = C.CAND
 FRAME = {"frame": "taken-for"}
-RELEASED = os.path.join(C.common.REPO, "skills", "prose-stethoscope")  # the module files as the skill now ships them
+# The module files as the five-module release shipped them, which the released arrangements below were run on. Flow
+# has since become two questions, so they are read at that release's last commit, taken from git into private/ on first use.
+RELEASED_AT = "da6173e0"
+RELEASED = os.path.join(C.common.LAB, "private", f"skill-at-{RELEASED_AT}")
+if not os.path.isdir(RELEASED):
+    os.makedirs(RELEASED)
+    subprocess.run(f"git -C '{C.common.REPO}' archive {RELEASED_AT} skills/prose-stethoscope | tar -x --strip-components=2 --exclude=__pycache__ -C '{RELEASED}'",
+                   shell=True, check=True)
 ARRANGEMENTS = {
     # a CV as the skill's page names its modules, in the order it asks for
     "cv-shipped": [("flow", "flow", {}), ("faults", "faults", {}), ("height", "height", {}), ("level", "level", {}), ("frame", "frame", FRAME),

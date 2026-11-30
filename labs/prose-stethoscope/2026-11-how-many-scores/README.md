@@ -29,7 +29,7 @@ Issue 278 proposes that the skill ask five modules, each one question, in place 
 
 | Module | Scores | Tests | What decided it | Built from |
 |---|---|---|---|---|
-| flow | the nine, unchanged | 5, 7, 21 | Seven scores, two dropped or folded in, hear the objections within flow's own split; but forgotten-beat then scores the deferral 004:14, a kept line, in 4 of 11 runs, where flow as shipped scores it in 0 of 10 | `skills/prose-stethoscope/flow.md` |
+| flow | its nine, with out-of-order widened, and restate asked as a second question | 5, 7, 21, 24, 25 | Seven scores, two dropped or folded in, hear the objections within flow's own split; but forgotten-beat then scores the deferral 004:14, a kept line, in 4 of 11 runs, where flow as shipped scores it in 0 of 10. Out-of-order as widened flags an ask placed before its story in 12 of 12 runs, against 3 of 9. Restate scores a sentence its author could not make out 2 as a clause of long-dependency and 4 or 5 asked after the nine | `skills/prose-stethoscope/questions/stumbles.md` and `questions/restate.md` |
 | faults | total, defensive, glib, explained-to, shouted | 5, 8 | No score fails (test 8). Height alone meets lowered-standing's one objection, 015:10, in 4 of 4 runs. Shouted flags the four loud lines of brief 030 in 4 of 4 runs and nothing on the other 18 texts | `candidates/faults-swap/faults.md` |
 | footing | height | 11, 15, 17, 20 | Every pasting lowered height: beside lowered-standing its flags a run on the essays fall from 4.00 to 2.00 (test 20). Test 11 carried its question as must-not-conclude's fact without loss, but no essay loads impression. No whole wording was tried | `skills/prose-stethoscope/height.md` |
 | impression | level, unwanted (must-not-conclude renamed), with frame a clause of unwanted | 3, 6, 9, 10, 13, 14, 16, 18, 22 | Pasted beside must-not-conclude, level scores its objections in 57% of run-lines; written as a whole, test 22's third wording holds it at 71%, as level pasted beside frame does, and costs must-not-conclude nothing | `candidates/whole-3/impression.md` |
@@ -1027,6 +1027,37 @@ Written on 30 November 2026 before its calls. The acceptance run of the released
 | `cv-fix-shipped`, the same from the files as they now ship | 3 | 16 of 18, 89% | 9.67 | 4.67 |
 
 `cv-fix` meets level's objections in more runs than `cv-released` by more than one run in four. It scores kept lines at 4.25 against 4.08, which misses the rule's second condition as written by 0.17; `cv-released` itself ranges from 4.00 to 4.33 over its runs. The skill therefore asks impression as two questions, under the same module name, facts and cell: `skills/prose-stethoscope/impression.md` names `questions/level.md` and `questions/unwanted.md`. `cv-fix-shipped` asks those files; its unwanted question carries the label the module's score has, where `cv-fix` carried test 3's.
+
+### Tests 24 and 25: an ask before its story, and a sentence that cannot be restated
+
+Two faults the author objected to drew no flag from flow, and both are faults a reader meets at a sentence. The first is in an email to a professional the author had not written to for three years: its second paragraph gave the news and asked for a view on it, and the story that gives both their sense came after. The second is a sentence in a CV draft, patched until its author could not say what it meant, which the job-application method's restate module was written for and which the skill's page listed as unheard. The email and the CV draft are private, so results on them are counts.
+
+Every run here used the skill's own reader, the `stethoscope-reader` agent on Opus, three runs an arm, launched by a helper session from the prompt files the skill's script writes. The runs are in `private/flow-loop-2026-11-30/`.
+
+**Test 24: out of order, widened.** The criterion asked how likely the reader is "to be confused at this sentence because it relies on something the text only gives later". A reader who can follow every word is not confused, so the email's ask scored 4 or more in 3 of 9 runs (4, 4, 3; no row, 2, 0; 4, 3, 3). The criterion now asks how likely the reader is "to meet this sentence before they are ready for it, because it relies on something the text only gives later: a term, a fact, or the background that gives a piece of news, a conclusion or a request its sense".
+
+| Text | Released wording | Widened wording |
+|---|---|---|
+| The email, at the ask | 4 or more in 3 of 9 runs | 4 or more in 12 of 12 runs, each reason naming an ask that comes before its grounds |
+| The email as its author repaired it, at the ask, now last | no row in 3 runs | no row in 9 runs |
+| 004, the deliberate deferral, forgotten-beat | 3, 3, 4 | 3, 3, 3 |
+| 003, the repaired join, forgotten-beat | 0, no row, 2 | 2, 0, no row |
+| Out-of-order flags elsewhere: the CV draft, 004, 001 | 3, 0 and 0 in three runs | 3, 1 and 1 |
+
+Six of the twelve widened runs are of the wording shipped; the other six carried a second change, to long-dependency, that test 25 dropped. Flags a run on 003, 004, 006 and 010 lie within a flag of the released wording's; on 013 they are 9.3 against 6.3, none of the difference in out-of-order.
+
+**Test 25: restate.** The patched sentence drew no row from the nine scores in three runs. As a clause of long-dependency, in two wordings, it scored 2, 2 and no row, then no row, 2 and 2: the readers named the fault and judged that most readers would get past it. The method's restate question, asked alone, had scored it 4, 4 and 4. Asked as a second question after the nine, in the session the nine opened, it scored 4, 4 and 5, and again 4, 4 and 5 in whole sessions with faults and footing asked after it. So flow asks restate as a further question, as impression asks level and unwanted, and its wording is the method's.
+
+- Restate raises 1.0 to 2.3 flags a run on 001 and 4.7 to 7.0 on the CV draft. On 001 they fall on its two tangled sentences. The author has not judged the rest.
+- A further question ahead of them leaves faults and footing as they were: faults raises 0.0, 1.7 and 5.0 flags a run on the email, 001 and the CV draft in sessions of the released skill, and 0.0, 1.7 and 5.3 with restate asked second; footing 0.0 and 0.0 on 001 and the CV draft, against 0.3 and 0.0.
+
+**Not caught, and limits.**
+
+- The forgotten beat of 001 is where it was: forgotten-beat scores the excuse 2, 3 and no row as released and 0, no row and 3 now, and missing-link scores the pillar sentence 2 or 3 in most runs. No wording of forgotten-beat was tried, since each one tried in the first lab traded this catch against the deferral of 004.
+- Three faults of order in the author's essay chapters draw no flag, before or after: a chapter that opens on a scene (013), a sentence that leads with the outcome (006), and an example begun without being marked as one (010).
+- One email and one CV draft, three runs an arm. One prompt run in two batches of three gave 14.0 and 8.7 flags a run on the CV draft, so a difference of that size between arms is not a finding.
+- Restate was tried as the second turn and not later. Flow's other recorded expectations, on CVs 101 to 104 and the lab's texts 005 to 031, were not run again.
+- A judge asked whether a person wrote the email (`this-guy-aint human`, three runs) believed it each time and named no fault of order.
 
 ### Faults met in the runner and the records
 
