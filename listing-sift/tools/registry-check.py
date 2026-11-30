@@ -5,8 +5,7 @@ Usage: registry-check.py <campaign-directory>
 Reads campaign.yaml and registry.tsv in the directory. Prints one line per finding, as
 "check<TAB>row id<TAB>what is wrong", then the number of rows and a count per check. Exits 1 when
 there is a finding.
-The checks are the registry format's quality checklist and what follows from the configuration:
-every `ruled_out_by` names a ruling under `rulings`, and the `shortlist`'s `group_by` columns are in the header.
+The checks are the registry format's quality checklist and what follows from the configuration.
 A scored row may lack a score for a dimension that `unconfirmed` names, by its own name or by the
 `dimensions` key, since Fit goes back over scored rows only for dimensions the applicant has agreed to.
 """
