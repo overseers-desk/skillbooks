@@ -28,7 +28,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 2 | date_found | ISO date | Sweep | Human review | Date the listing was discovered |
 | 3 | date_posted | ISO date | Sweep | Human review | Date the listing was originally published. Extracted from structured data where available. Where the source gives only an interval ("two weeks ago"), the date it implies. Empty if not determinable. |
 | 4 | source_name | text | Sweep; Investigate corrects | Investigate, Fit | Who published the listing |
-| 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the selection | Whose need the listing states, where that is not its publisher: the party an agent, an intermediary or a platform account published it for. Empty where the publisher states its own need |
+| 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the selection | Whose need the listing states: the party an agent, an intermediary or a platform account published it for, and the publisher itself where it states its own need. Always filled, so listings can be grouped by it |
 | 6 | title | text | Sweep | Fit | Listing title as published |
 | 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
 | 8 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Investigate (fetches it) | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |

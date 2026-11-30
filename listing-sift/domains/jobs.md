@@ -47,7 +47,7 @@ An employer's requisition number, or the address of the post on its tracking boa
 
 ## Core columns in a job campaign
 
-`on_behalf_of` is the employer where a recruiter or an agency publishes the post, and where the board's account name is not the employer's. `submission_route` is `platform` (the job board's own form), `employer-site` (the employer's or recruiter's site or tracking system) or `contact` (an email or message to a named person). `status` runs `responded`, `screening`, `advanced`, `final`, `accepted`, `closed`, `withdrawn`.
+`on_behalf_of` is the employer: the same name as `source_name` where the employer publishes its own post, and the employer's where a recruiter or an agency does. `submission_route` is `platform` (the job board's own form), `employer-site` (the employer's or recruiter's site or tracking system) or `contact` (an email or message to a named person). `status` runs `responded`, `screening`, `advanced`, `final`, `accepted`, `closed`, `withdrawn`.
 
 ## Columns
 
