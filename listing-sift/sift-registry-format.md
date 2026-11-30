@@ -36,7 +36,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, scoring, then wh
 |---|-------|------|------------|---------|---------|
 | 1 | id | string (mandatory) | Sweep | All phases | Row identifier. Format defined per campaign (e.g. `J001` for jobs, `G001` for grants). |
 | 2 | date_found | ISO date | Sweep | Human review | Date the listing was discovered |
-| 3 | date_posted | ISO date | Sweep | Fit, human review | Date the listing was originally published. Extracted from structured data where available. Empty if not determinable. |
+| 3 | date_posted | ISO date | Sweep | Fit, human review | Date the listing was originally published. Extracted from structured data where available. Where the source gives only an interval ("two weeks ago"), the date it implies. Empty if not determinable. |
 | 4 | source_name | text | Sweep; Investigate corrects | Investigate, Fit | Who published the listing (employer, funder, conference, procuring authority) |
 | 5 | title | text | Sweep | Fit, Target | Listing title as published |
 | 6 | location | text | Sweep | Fit | City, country, or "Remote" |

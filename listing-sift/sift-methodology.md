@@ -143,7 +143,10 @@ scored_by: {model that scored, if applicable}
 
 (Full posting converted from HTML to markdown.
  If fetch failed entirely, state "Fetch failed: [reason]"
- and reproduce whatever is known from sweep notes.)
+ and reproduce whatever is known from sweep notes.
+ Where a ruling removed the listing, or a value was
+ estimated to settle one, a last line names the ruling
+ and gives the words or the basis it rests on.)
 
 ## Source background
 
