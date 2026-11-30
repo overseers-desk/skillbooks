@@ -11,7 +11,7 @@
   campaign.yaml               # the applicant's choices, and where the applicant profile is
   registry.tsv                # SIFT registry (schema: sift-registry-format.md)
   dossiers/
-    {id}.md                   # one per listing, named by its registry id (schema: sift-methodology.md dossier format)
+    {id}.md                   # one per listing Investigate opened, named by its registry id (schema: sift-methodology.md dossier format)
   applicant-profile.md         # only if the profile lives here (see Applicant profile)
 ```
 
@@ -30,11 +30,11 @@ Campaign directories are named `{name}.sift`, where `{name}` is the applicant's 
 
 ## Campaign configuration
 
-`campaign.yaml` holds this campaign's choices: the applicant's, and any a phase had to make. Its keys are defined in `campaign-schema.yaml`, kept with the methodology. It says what kind of listing the campaign evaluates and for whom, where Sweep looks, what the applicant weighs in a listing and on what scales, the figures Fit and Target work with, and what the campaign adds to the registry. What is true of every campaign of its kind is in the kind's domain document under `domains/` and is not repeated in `campaign.yaml`. Nor is what the applicant profile holds. A choice whose condition or reason is a fact of the applicant, or a decision of the applicant's about its own circumstances (where it would move, what it will disclose), names the profile's entry for it, by the file as `applicant_profile` lists it and the entry's identifier there, and states nothing the entry holds, in whole or in part. A choice about listings that turns on no particular entry (where to search, what a score is worth, a floor) names none, and neither does Fit's reading of the applicant's record as a whole against a listing's requirements. Whoever reads the configuration, a phase or anyone else, reads the entries it names as part of it.
+`campaign.yaml` holds this campaign's choices: the applicant's, and any a phase had to make. Its keys are defined in `campaign-schema.yaml`, kept with the methodology. It says what kind of listing the campaign evaluates and for whom, where Sweep looks, the rulings that remove a listing, what the applicant weighs in a listing and on what scales, how the shortlist is selected, the figures Fit works with, and what the campaign adds to the registry. What is true of every campaign of its kind is in the kind's domain document under `domains/` and is not repeated in `campaign.yaml`. Nor is what the applicant profile holds. A choice whose condition or reason is a fact of the applicant, or a decision of the applicant's about its own circumstances (where it would move, what it will disclose), names the profile's entry for it, by the file as `applicant_profile` lists it and the entry's identifier there, and states nothing the entry holds, in whole or in part. A choice about listings that turns on no particular entry (where to search, what a score is worth, a floor) names none, and neither does Fit's reading of the applicant's record as a whole against a listing's requirements. Whoever reads the configuration, a phase or anyone else, reads the entries it names as part of it.
 
 A choice a phase needed and did not find in the configuration is written into it and named under its `unconfirmed` key, for the applicant to agree with or correct.
 
-`tools/registry-check.py`, kept with the methodology, checks a campaign's registry against its configuration and the registry format. It runs on Python with PyYAML and takes the campaign directory as its argument. Run it after a phase has written to the registry.
+Two programs are kept with the methodology under `tools/`, each run on Python with PyYAML with the campaign directory as its argument. `rulings.py` settles, from the values the registry records, the rulings the configuration gives a field for, other than rulings on scores, and writes or clears `ruled_out_by`; run it whenever a phase has recorded values or a ruling has changed. `registry-check.py` checks the registry against the configuration and the registry format; run it after a phase has written to the registry.
 
 ## Applicant profile
 
@@ -47,6 +47,7 @@ A campaign directory may sit beside the files of a method that prepares response
 - **The applicant profile.** One file may serve as SIFT's applicant profile and as another method's record of the applicant. SIFT reads from it what the applicant has done and what the applicant is looking for, leaves the rest alone, and does not write to it.
 - **The dossier.** `dossiers/{id}.md` may be read from outside. Its listing description and source background are what was published and what research found. Its Fit section is SIFT's own judgement of the listing against the applicant, and is not a source on the publisher. Only SIFT writes the dossier.
 - **The listing's id.** The id is how anything outside the campaign directory refers to a listing.
+- **The shortlist.** Which listings are to be answered is computed from the registry (`sift-registry-format.md` shows the query); anything outside the directory that needs to know asks the registry the same way.
 - **Progress.** The registry row is the one record of a listing's progress. Whoever submits a response records the submission, and later progress, in that row, as Target's step on submission says.
 
 ## Dossier directory

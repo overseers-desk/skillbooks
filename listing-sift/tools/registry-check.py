@@ -5,7 +5,8 @@ Usage: registry-check.py <campaign-directory>
 Reads campaign.yaml and registry.tsv in the directory. Prints one line per finding, as
 "check<TAB>row id<TAB>what is wrong", then the number of rows and a count per check. Exits 1 when
 there is a finding.
-The checks are the registry format's quality checklist and what follows from the configuration.
+The checks are the registry format's quality checklist and what follows from the configuration:
+every `ruled_out_by` names a ruling under `rulings`, and the `shortlist`'s `group_by` columns are in the header.
 A scored row may lack a score for a dimension that `unconfirmed` names, by its own name or by the
 `dimensions` key, since Fit goes back over scored rows only for dimensions the applicant has agreed to.
 """
@@ -16,11 +17,10 @@ from pathlib import Path
 import yaml
 
 CORE = ("id date_found date_posted source_name title location url source alive notes_sweep "
-        "stars pct pct_base hard_gates notes_fit decision attempted_at attempt status notes_target").split()
+        "stars pct pct_base hard_gates notes_fit ruled_out_by attempted_at attempt status notes_target").split()
 CORE_VALUES = {
     "alive": {"yes", "no", "unverified"},
-    "decision": {"respond", "skip", "watch", "network-approach"},
-    "status": {"not-started", "responded", "screening", "advanced", "final", "accepted", "closed", "withdrawn"},
+    "status": {"responded", "screening", "advanced", "final", "accepted", "closed", "withdrawn"},
 }
 PCT_CAP = 95
 
@@ -44,13 +44,15 @@ def plain(value):
     return {True: "yes", False: "no"}.get(value, str(value)) if isinstance(value, bool) else str(value)
 
 
-def check_configuration(cfg, directory, scored, decided):
+def check_configuration(cfg, directory, scored):
     needed = ["kind", "applicant_profile", "id_format", "sources", "dimensions"]
     needed += ["amplifiers"] if scored else []
-    needed += ["thresholds"] if decided else []
+    needed += ["shortlist"]
     for key in needed:
         if not cfg.get(key):
             find("configuration", "-", f"`{key}` is missing or empty")
+    if cfg.get("shortlist") and not (cfg["shortlist"] or {}).get("size"):
+        find("configuration", "-", "`shortlist` has no `size`")
     for path in cfg.get("applicant_profile") or []:
         if not (directory / path).exists():
             find("configuration", "-", f"applicant_profile names {path}, which is not there")
@@ -66,7 +68,7 @@ def check_configuration(cfg, directory, scored, decided):
     for name, n in Counter(names).items():
         if n > 1:
             find("configuration", "-", f"dimension {name} is defined {n} times")
-    known = set(cfg) | set(names) | set(cfg.get("other") or {})
+    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(cfg.get("rulings") or {})
     for key in cfg.get("unconfirmed") or []:
         if key not in known:
             find("configuration", "-", f"`unconfirmed` names {key}, which is no key, dimension or name under `other`")
@@ -85,11 +87,17 @@ def check_registry(cfg, header, rows):
     tags, factor = set(amplifiers.get("tags") or {}), amplifiers.get("factor")
     unconfirmed = set(cfg.get("unconfirmed") or [])
     waiting = set(dims) if "dimensions" in unconfirmed else unconfirmed & set(dims)
+    rulings = cfg.get("rulings") or {}
+    scores = {"stars", "pct", "pct_base"} | set(dims)
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
     for column in list(dims) + [c for c in listed if c not in CORE_VALUES]:
         if column not in header:
             find("header", "-", f"no column `{column}`, which the configuration calls for")
+
+    for column in (cfg.get("shortlist") or {}).get("group_by") or []:
+        if column not in header:
+            find("header", "-", f"`shortlist.group_by` names {column}, which is no column of the registry")
 
     for row in rows:
         rid = row.get("id") or f"line {row['_line']}"
@@ -112,11 +120,14 @@ def check_registry(cfg, header, rows):
         attempt = row.get("attempt", "")
         if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):
             find("attempt", rid, f"attempt {attempt[:40]!r} needs an attempted_at and to begin with submitted, retry or failed")
-        if row.get("decision") == "respond" and not (stars and pct):
-            find("decision", rid, "marked respond without both scores")
-        if (row.get("alive") == "no" and row.get("decision") != "skip" and row.get("status") not in ("closed", "withdrawn")
-                and any(row.get(c) for c in CORE[15:])):
-            find("decision", rid, "dead listing with Target columns filled, no skip decision and no closed status")
+        if attempt and not (stars and pct):
+            find("attempt", rid, "has an attempt without both scores")
+        ruling = row.get("ruled_out_by", "")
+        if ruling:
+            if ruling not in rulings:
+                find("ruled_out_by", rid, f"{ruling!r} is not a ruling under `rulings`")
+            elif (rulings[ruling] or {}).get("field") in scores:
+                find("ruled_out_by", rid, f"{ruling!r} is a ruling on a score, which the score records and `ruled_out_by` does not")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")
@@ -168,7 +179,7 @@ def main():
         if line:
             cells = line.split("\t")
             rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
-    check_configuration(cfg, directory, any(r.get("stars") for r in rows), any(r.get("decision") for r in rows))
+    check_configuration(cfg, directory, any(r.get("stars") for r in rows))
     check_registry(cfg, header, rows)
     for check, rid, what in findings:
         print(f"{check}\t{rid}\t{what}")

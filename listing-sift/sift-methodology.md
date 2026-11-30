@@ -2,41 +2,55 @@
 
 ## What SIFT is
 
-SIFT is a four-phase methodology for evaluating published listings and deciding which to respond to and how. The name is an acronym:
+SIFT is a four-phase methodology for evaluating published listings and choosing which to respond to. The name is an acronym:
 
-- **S** — Sweep. Discover listings from all available sources. Cast wide, do not filter.
-- **I** — Investigate. Fetch, archive, and research each listing into a permanent dossier.
-- **F** — Fit. Score each listing on two axes: value-to-us and likelihood-of-success.
-- **T** — Target. Decide what to do with each listing (respond, skip, watch, or approach through a relationship) and, for each one worth answering, the channel and the method that prepares the answer.
+- **S** — Sweep. Discover listings from all available sources, and record each with what its source shows.
+- **I** — Investigate. Read each listing at its publisher's, for as long as it is still unsettled whether the listing can be answered, and research those that can.
+- **F** — Fit. Score each listing still standing on two axes: value-to-us and likelihood-of-success.
+- **T** — Target. Select the listings to answer from the scores, and carry each to its response.
 
 A "listing" in SIFT is a published statement of need: someone has declared that they want something and invited responses. A job posting is a listing. A grant call is a listing. A conference CFP, a government tender, a programme admission, a partnership call, and an open-source bounty are all listings. The common structure is that the publisher has a need, has described it, and is waiting for candidates to present themselves.
 
 The methodology applies to any domain where the universe of published listings exceeds the applicant's capacity to pursue all of them, and where each listing has both variable desirability and variable probability of success.
 
-This document holds what is true of every listing. What is true of every listing of one kind (the columns a job posting or a grant call needs, where such listings are found, how the response is prepared) is in that kind's domain document under `domains/`. What one applicant chose (what the campaign weighs, the sources, the tags) is in the campaign configuration, in the campaign directory in the applicant's own files. A kind of listing with no domain document defines its columns in the campaign configuration too.
+This document holds what is true of every listing. What is true of every listing of one kind (the columns a job posting or a grant call needs, where such listings are found, how the response is prepared) is in that kind's domain document under `domains/`. What one applicant chose (the rulings, what the campaign weighs, the sources, the tags) is in the campaign configuration, in the campaign directory in the applicant's own files. A kind of listing with no domain document defines its columns in the campaign configuration too.
 
 ## The problem SIFT solves
 
-An applicant facing 200 open listings cannot investigate all of them, and cannot score what has not been investigated. Without structure, two failure modes emerge.
+An applicant facing thousands of open listings cannot read all of them closely, and cannot rank what has not been read. Without structure, three failure modes emerge.
 
-The first is premature filtering. The applicant skims titles, discards anything that does not immediately appeal, and pursues a handful of familiar-looking listings. This is comfortable but leaves high-value opportunities undiscovered — the listing whose title was unremarkable but whose dossier would have revealed a good fit.
+The first is premature filtering. The applicant skims titles, discards anything that does not immediately appeal, and pursues a handful of familiar-looking listings. This is comfortable but leaves high-value opportunities undiscovered, and a listing that was never recorded cannot be reconsidered when the applicant's standards change.
 
 The second is orphaned judgment. The applicant scores a listing based on the posting text alone, then the posting goes dead. The score cannot be audited because the evidence is gone. Three months later, a similar listing appears at the same organisation, and the applicant cannot remember why the first one scored well or poorly.
 
-SIFT addresses both by making investigation precede scoring and by making every score traceable to a dossier. Sweep casts wide without filtering. Investigate creates a permanent evidence base. Fit scores against the evidence, not against memory. Target acts on scores, not on impressions.
+The third is uniform effort. Every listing is fetched, researched and scored alike, although for most of them one stated fact, an amount, a place, a rule on who may apply, already shows that the applicant will not answer. The work spent on those is taken from the listings that could be answered.
 
-The two-axis scoring framework addresses a subtler problem: the conflation of desire with feasibility. A five-star listing where the applicant's likelihood of success is 10% is a different proposition from a three-star listing where the likelihood is 85%. A single-axis ranking conflates these; the two-axis matrix forces the applicant to confront the difference between wanting something and being able to get it.
+SIFT addresses the first by recording every listing found, whatever it shows. It addresses the second by making every score traceable to a dossier. It addresses the third by its rule of work: a listing is worked on only for as long as something about it is unsettled, and what settles it is written down, so that nothing is settled twice.
+
+The two-axis scoring framework addresses a subtler problem: the conflation of desire with feasibility. A five-star listing where the applicant's likelihood of success is 10% is a different proposition from a three-star listing where the likelihood is 85%. A single-axis ranking conflates these; two axes keep apart wanting something and being able to get it.
 
 ## The four phases
 
 | Phase | Purpose |
 |---|---|
-| **Sweep** | Discover listings. Cast wide, do not filter. |
-| **Investigate** | Fetch, archive, and research each listing into a dossier. |
-| **Fit** | Score each listing against the applicant profile on two axes. |
-| **Target** | Decide what to do with each listing, and hand over each one worth a response. |
+| **Sweep** | Discover listings and record what their sources show. Leave none out. |
+| **Investigate** | Settle the rulings on each listing at its publisher's; research the listings still standing into a dossier. |
+| **Fit** | Score each listing still standing against the applicant profile on two axes. |
+| **Target** | Select the shortlist from the scores, and carry each selected listing to its response. |
 
-The Investigate phase produces a permanent evidence base so that Fit ratings are auditable and reproducible even after listings go dead.
+## Rulings and the rule of work
+
+A campaign's configuration makes two kinds of choice about listings. A **dimension** is something the applicant weighs: every listing has a score on it, and the scores rank the listings (the two axes, below). A **ruling** is a condition under which the applicant will not answer a listing at all, such as a figure below what the applicant would accept, or a rule on who may apply that the applicant does not meet. A ruling removes a listing whatever its scores.
+
+The configuration says of each ruling what settles it. Some are settled by a value the registry records in a column of its own, compared with a figure or a list the ruling gives; a program settles those, with no reading. The others are settled by reading the listing, and whoever reads it settles them.
+
+The rule of work follows from this. Every phase records each value it meets, in the registry, whether or not anything turns on it yet. A listing is worked on while a ruling on it is unsettled; once every ruling has passed, it is researched and scored. The first ruling that fails ends the work on the listing: the registry's `ruled_out_by` names that ruling, the values already found stay in their columns, and nothing further is sought, so the columns no ruling needed may stay empty. Rulings are taken in the order of the work each costs: first those a recorded value settles, then those the listing's own text settles, and research on the publisher only for a listing that stands after both.
+
+What settles a ruling is what the listing's publisher states. Many sources republish listings that others published, and the copy's values (an amount in another currency, a date, a place, a mark that the listing has closed) are the copier's and may be wrong. A source is an original where whoever has the need, or someone acting for them, put the listing there; the configuration marks the sources that copy. Nothing a copy shows settles anything while an original can be found: neither the program nor Sweep's reading of `alive` acts on a copy's values, and Investigate takes the row to its original whatever the copy shows.
+
+A ruling on a score, such as a floor on the likelihood, needs no mark in the registry: the score is the record, and the selection (below) applies the ruling to it.
+
+Rulings change. When one does, the program is run again: a row whose recorded value now passes, or whose ruling the configuration no longer holds, loses its `ruled_out_by` and is taken up where its work stopped, and a row whose value now fails gains one, scored or not. A ruling that reading settles, when it is changed or added, is settled again from the listing descriptions the dossiers hold, for every row it could bear on, scored rows included. Nothing is swept again, since every listing found was recorded, and nothing is read again that no changed ruling bears on.
 
 ## Two-axis scoring framework
 
@@ -67,20 +81,25 @@ The percentage estimates how likely the applicant is to be selected if they resp
 
 2. **Amplifiers**. The campaign defines tags for circumstances that raise the applicant's odds beyond what matching the stated requirements shows. A tag applies where the listing shows the circumstance and the applicant profile states that the applicant meets its side of it now, as for a requirement (step 3). Each tag that applies multiplies `pct_base` by the campaign's factor, and the tags compound: at a factor of 1.15, one tag turns 40 into 46 and two turn it into 53. The factor is a judgement of how much one such circumstance is worth, and the configuration states it; 1.15 is where a campaign with no outcomes to judge from starts. The result stops at 95, because the product can pass 100 and no response is certain to be chosen.
 
-3. **Hard gates**. Requirements the listing states as required that the applicant does not meet (credentials, certifications, years of specific experience, and rules on who may apply, such as where an applicant lives or may work). A requirement is met where the facts in the applicant profile, read together, show that it is met now. Facts may be combined: dated roles doing the kind of work asked for add up to years of it, and a role at an employer in a regulated sector is work in a regulated setting. What the facts do not show stays unmet; a willingness, a plan, a route to meeting it, a lower level of it or a related experience does not show it, and Fit says what stands in its place. A requirement the listing only prefers is not a gate, and neither is one the configuration rules out as a gate for this applicant. Gates enter the score through `pct_base` and are listed so the applicant can see them before investing effort. A gate does not by itself decide the disposition: Target skips a listing for a gate only where the configuration or the applicant says so.
+3. **Hard gates**. Requirements the listing states as required that the applicant does not meet (credentials, certifications, years of specific experience, and rules on who may apply, such as where an applicant lives or may work). A requirement is met where the facts in the applicant profile, read together, show that it is met now. Facts may be combined: dated roles doing the kind of work asked for add up to years of it, and a role at an employer in a regulated sector is work in a regulated setting. What the facts do not show stays unmet; a willingness, a plan, a route to meeting it, a lower level of it or a related experience does not show it, and Fit says what stands in its place. A requirement the listing only prefers is not a gate, and neither is one the configuration rules out as a gate for this applicant. Gates enter the score through `pct_base` and are listed so the applicant can see them before investing effort. A gate does not by itself remove a listing: it removes one only where a ruling of the configuration says so, and such a ruling is settled before Fit, like any other.
 
 The amplifier tags are the campaign's own. A grant campaign might define `interdisciplinary`, `industry-partnership`, `emerging-market`. The methodology defines the amplifier mechanics; the campaign defines the tags.
 
 ### The two axes together
 
-Stars answer: "Is this worth pursuing if we could get it?" Percentage answers: "Can we realistically get it?" The two together form a prioritisation matrix:
+Stars answer: "Is this worth pursuing if we could get it?" Percentage answers: "Can we realistically get it?" They are kept apart in the registry so that the applicant can see which of the two a listing owes its place to, and so that a ruling can bear on one alone.
 
-| | High stars | Low stars |
-|---|---|---|
-| **High pct** | Pursue | Deprioritise (easy but low-value) |
-| **Low pct** | Stretch (high-value but long-shot) | Skip |
+## Selection
 
-Target places each scored listing in its cell and shows the cell beside the scores. The cell is a reading of the two scores, and the disposition stays the applicant's: one applicant answers every stretch and another none. The thresholds for "high" and "low" are the campaign's, in the configuration. Where the applicant has said what a cell means for them, that is written under `other` in the configuration, and Target proposes that disposition for a listing in the cell.
+Which listings the applicant answers is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be dead, are scored, and are removed by no ruling, ranked by stars and then by percentage, down to the number the configuration gives.
+
+Several listings may be alternatives for one response: one publisher's call for the same work in several teams, say. The configuration names the columns whose values, where listings share them all, make the listings alternatives (`group_by`), and the shortlist takes the highest-ranked of each such group. A listing with no value in one of those columns stands by itself, and so does every listing in a campaign that names none. A group one of whose listings has been answered is answered.
+
+Because the shortlist is computed when someone looks, it follows every change: a new score, a listing that closed, a ruling the applicant moved. The applicant changes what is selected by changing the configuration, not by marking rows.
+
+## Listings and their identity
+
+A listing is one published need, wherever it is seen. It is known by its publisher and the publisher's own identifier for it (a reference number, the address of its page at the publisher's) where any copy shows one, and otherwise by its publisher, title and place, compared as a reader would compare them and not letter by letter. The same listing at another address is not another listing, and one call published for several places under one identifier is one listing with several places. A listing the registry already holds gets no new row; its row gains the source that found it again, and any value that source newly shows.
 
 ## Campaign directory
 
@@ -90,7 +109,7 @@ Where there is no campaign directory yet, the first act is to set one up, and th
 
 ## Registry concept
 
-The registry is a TSV file that accumulates data left-to-right as listings move through the pipeline. One row per listing. Columns are grouped by phase: Sweep columns are filled first, then Fit columns, then Target columns. A row with empty Fit columns has been discovered but not yet scored. A row with empty Target columns has been scored but not yet dispositioned.
+The registry is a TSV file that accumulates data left-to-right as listings move through the pipeline. One row per listing. Columns are grouped by phase: Sweep's columns are filled first, then Fit's, then the columns that follow a response. How far a row has come is read from what it holds, and no column states it: a row with `ruled_out_by` filled was removed by that ruling and its work has stopped; a row with no dossier has not been read; a row with a dossier that holds source background and with no scores is waiting to be scored; a row with scores has been through Fit.
 
 The registry has core columns (present in every campaign), then the columns of the campaign's kind of listing, then the campaign's own. The core schema is defined in `sift-registry-format.md`, a kind's columns in its domain document, and the campaign's own in the campaign configuration.
 
@@ -102,7 +121,7 @@ The applicant profile is what Fit scores against. SIFT does not prescribe its fo
 
 ## Dossier concept
 
-Each listing gets a dossier file: a markdown document that captures the full listing description, background on the publishing organisation, and (once Fit runs) the scoring rationale. The dossier is the permanent evidence base. When a listing goes dead — the URL returns 404, the posting is taken down — the dossier preserves everything that was known at the time of investigation.
+Each listing that Investigate opens gets a dossier file: a markdown document that captures the full listing description and, for a listing no ruling removed, background on the publishing organisation and (once Fit runs) the scoring rationale. A listing a ruling removed after it was opened keeps the description alone, which is the evidence for the ruling; one removed on a recorded value, unopened, has no dossier. The dossier is the permanent evidence base. When a listing goes dead — the URL returns 404, the posting is taken down — the dossier preserves everything that was known at the time of investigation.
 
 Dossiers are stored in the campaign directory at `dossiers/{id}.md`, where `{id}` matches the registry's `id` column.
 
@@ -159,92 +178,90 @@ scored_by: {model that scored, if applicable}
 
 ### Purpose
 
-Discover all potentially relevant listings. Cast wide. Do not score or filter — that is Fit's job.
+Discover every listing the applicant might answer and record it with what its source shows. Sweep leaves no listing out: a listing whose shown values already fail a ruling is recorded like any other, with those values, because rulings change and a listing never recorded cannot be taken up again.
 
 ### Inputs
 
-- Applicant profile (to understand what "relevant" means)
+- Applicant profile and configuration (to understand what the applicant might answer)
 - The campaign's sources, and what to search for at each
 
 ### Process
 
-1. Read the applicant profile to establish the scope of relevance
-2. Search across the campaign's sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders. Taken together, the sources, and what is searched for at each, are meant to reach every kind of listing the applicant would answer, in every location the applicant would take one, as the applicant profile and the configuration describe them. A kind or a location no source reaches is a gap, and Sweep fills it with a source of its own choosing, written into the configuration as unconfirmed. Each search is read for as long as its results stay relevant. Each source is searched back to the previous sweep (the latest `date_found` in the registry), or as far back as it keeps listings; a source that keeps listings for less time than that needs sweeping more often than the others.
-3. For each listing found:
-   - Verify it is alive (check the URL loads; where a plain request is refused, check it in a browser)
-   - Extract core fields: source name, title, location, URL
-   - Extract the fields of the campaign's kind of listing, and the campaign's own
-   - Assign an `id` following the campaign's ID format
-   - Write one row to the registry with all Sweep columns filled. Leave Fit and Target columns empty
+1. Read the applicant profile and the configuration to establish what the applicant might answer.
+2. Search across the campaign's sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders. Taken together, the sources, and what is searched for at each, are meant to reach every kind of listing the applicant would answer, in every location the applicant would take one, as the applicant profile and the configuration describe them. A kind or a location no source reaches is a gap, and Sweep fills it with a source of its own choosing, written into the configuration as unconfirmed. What is searched for at a source is no narrower than the configuration makes it: a narrowing Sweep adds for itself is a ruling the applicant never gave. Each search is read for as long as its results stay relevant, and one that returns as many results as the source will give is split into narrower searches until each returns fewer. Each source is searched back to the previous sweep (the latest `date_found` in the registry), or as far back as it keeps listings; a source that keeps listings for less time than that needs sweeping more often than the others.
+3. For each listing found that the registry does not hold (Listings and their identity, above), write one row: an `id` in the campaign's format, and every column for which the source's results show a value. The listing is not opened for this. `alive` takes what the source shows, and `unverified` where it shows nothing.
 4. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came.
-5. Deduplicate by listing, not only by URL: the same post at another address (on the employer's own board and on a job board, say) is the same listing, known by its publisher, title and place. If the same listing appears on multiple sources, keep the primary source (publisher's own site preferred over aggregator mirrors), and record in `source` every source that found it. A listing the registry already holds gets no new row; its row gains the source that found it again
-6. Output: updated registry with new rows appended. Sweep tells the applicant how many listings each source found and how many of those the registry already held. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
+5. Where the same listing appears on several sources, keep the publisher's own address as `url` and record in `source` every source that found it.
+6. Run the program that settles rulings from recorded values (`tools/`), so that rows a recorded value already removes are marked before anyone opens them.
+7. Output: updated registry with new rows appended. Sweep tells the applicant how many listings each source found and how many of those the registry already held. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
 
 ### What Sweep does NOT do
 
-- Does not score, rank, or filter. Every plausibly relevant listing gets a row.
-- Does not assess fit. A listing with hard credential gates still gets added — Fit will flag the gates.
-- Does not prepare responses.
+- Does not leave a listing out for a ruling, a score or a guess at either.
+- Does not open listings, score them or prepare responses.
 
 ## SOP 2: Investigate
 
 ### Purpose
 
-Fetch, archive, and research each listing so that Fit has a permanent evidence base. Every listing in the registry gets a dossier file. The dossier captures the full listing description and source background at the time of discovery. Without it, ratings are orphaned judgments that cannot be audited or reproduced.
+Settle, for each listing no ruling has yet removed, whether one does, by reading it at its publisher's; and give each listing that stands the dossier Fit scores from. Without a dossier, ratings are orphaned judgments that cannot be audited or reproduced.
 
 ### Model allocation
 
-Investigate is Sonnet-tier work: structured fetch, conversion, and factual research. Parallel Sonnet agents each process a batch of listings.
+Investigate is Sonnet-tier work: structured fetch, conversion, and factual research. Parallel Sonnet agents each process a batch of listings. An agent that investigates does not score.
 
 ### Process
 
-For each row in the registry that lacks a dossier file, taking first, where there are more than can be investigated soon, the rows most like the listings Fit has kept before:
+For each row whose `ruled_out_by` is empty, whose `alive` is not `no`, and whose dossier has no source background:
 
-1. **Fetch the listing.** Try a plain fetch first. Where it is refused or comes back empty, fetch through a browser, with a skill for it where one is installed. Agents working in parallel take turns with the browser.
-2. **Convert HTML to markdown.** Strip navigation, footers, cookie banners, and other boilerplate if identifiable.
-3. **Research the source.** On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the dossier. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections.
-4. **Write the dossier file** to `dossiers/{id}.md` using the format above. Leave the Fit section empty — Fit fills it in SOP 3.
-5. **Update `alive` in the registry** if the fetch reveals the listing is dead (404, "this position has been filled", "this call is closed", etc.).
+1. **Open the listing at its publisher's.** Where the row's `url` is a republished copy, find the original, make it the row's `url`, and put the original's source first in `source`. Try a plain fetch first. Where it is refused or comes back empty, fetch through a browser, with a skill for it where one is installed. Agents working in parallel take turns with the browser. Where none can be found, the copy is read as the listing and the dossier says so. A row that already has a listing description, its work resumed after a ruling changed, is read from the description, and opened again only for what the description lacks. A listing found closed gets `alive` = `no`, and its work stops.
+2. **Record what it shows.** Every column the listing gives a value for is filled or, where a copy's value differs, corrected: amounts, places, dates, and where and how a response is submitted, in the columns the kind or the campaign gives for them. Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `dossiers/{id}.md` as the listing description.
+3. **Settle the rulings still open, the least work first.** Run the program on the row's recorded values. Then take the rulings that reading settles, on the listing's own text. A value a ruling needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the dossier, and the ruling is settled on the estimate. At the first ruling that fails, write its name in `ruled_out_by` and stop: the row and the listing description are the record.
+4. **Research the source of a listing that stands.** On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the dossier. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections. Where the research changes a value a ruling turns on, who the publisher is among them, that ruling is settled again. Other open listings of the same publisher met on the way are entered as Sweep enters any listing.
 
 ### What Investigate does NOT do
 
-- Does not score or rate. The Fit section in the dossier is written by SOP 3, not by Investigate.
-- Does not modify Sweep columns other than `alive`.
+- Does not score or rate. The Fit section in the dossier is written by SOP 3.
+- Does not research a publisher before every ruling on its listing is settled.
 
 ### Output
 
-A dossier file for every listing. Updated `alive` column in the registry where applicable.
+For every row it took: `alive` = `no`, or a `ruled_out_by` with the listing description, or a full dossier waiting for Fit; and in each case the columns filled with what was found.
 
 ## SOP 3: Fit
 
 ### Purpose
 
-Score every row in the registry that has empty Fit columns and is not known to be dead, using the dossier as primary evidence. Produce the two-axis rating (stars + percentage) so that Target can prioritise. A listing found dead before it was scored keeps its row and its dossier and stays unscored; one that dies after scoring keeps its scores. A dimension added to the configuration after rows were scored has no score in those rows; Fit adds its column to the registry where the column is missing. Fit goes back over those rows once the applicant has agreed to the dimension, which the configuration shows by the dimension's absence from `unconfirmed`. Going back reads every dossier again, so it is done once for every dimension agreed to by then, and a dimension the applicant is still settling stays under `unconfirmed` meanwhile: rows not yet scored are scored on it like any other, and rows already scored wait for it. On a row scored before, going back changes the new dimension's score, the stars, and their lines in the dossier's Fit section, and leaves the percentage as it was.
+Score every row that has a full dossier, no `ruled_out_by` and empty Fit columns, and is not known to be dead, using the dossier as primary evidence. A listing found dead before it was scored keeps its row and its dossier and stays unscored; one that dies after scoring keeps its scores. A dimension added to the configuration after rows were scored has no score in those rows; Fit adds its column to the registry where the column is missing. Fit goes back over those rows once the applicant has agreed to the dimension, which the configuration shows by the dimension's absence from `unconfirmed`. Going back reads every dossier again, so it is done once for every dimension agreed to by then, and a dimension the applicant is still settling stays under `unconfirmed` meanwhile: rows not yet scored are scored on it like any other, and rows already scored wait for it. On a row scored before, going back changes the new dimension's score, the stars, and their lines in the dossier's Fit section, and leaves the percentage as it was.
 
 ### Model allocation
 
 Fit is Sonnet-tier work. When a scoring rubric does the intellectual heavy lifting — defines the dimensions, provides anchor examples, specifies the formula — Sonnet applies it reliably. Rubric-following is Sonnet-tier; rubric-generation and ambiguity resolution are Opus-tier.
 
+Fit runs in a session that did not investigate the listings it scores, and works from the dossier, the applicant profile and the configuration alone. A scorer that also did the reading scores from what it remembers and did not write down; a scorer given only the dossier shows whether the dossier holds enough.
+
 ### Inputs
 
-- Registry (with Sweep columns filled)
+- Registry (with Sweep's and Investigate's columns filled)
 - Dossier files (from Investigate)
 - Applicant profile
 - Scoring rubric: the dimensions in the campaign configuration, each with its guidance, scale and anchors
 
 ### Process
 
-For each row where `alive` is not `no`, and `stars` is empty or the column of a dimension the applicant has agreed to is empty:
+For each such row, and each row where the column of a dimension the applicant has agreed to is empty:
 
-1. Read the dossier. The listing description and source background are the primary evidence for scoring. If the dossier fetch failed, note this in `notes_fit` and score from whatever information is available.
+1. Read the dossier. The listing description and source background are the primary evidence for scoring. Where the dossier lacks what a score needs, say so in `notes_fit` and score from what it holds.
 2. Score each of the campaign's dimensions the row has no score for, using the rubric's anchors. A row scored before is scored only on dimensions the applicant has agreed to. Where a listing leaves a dimension's value unstated (pay, size, hours), estimate it from comparable listings and what is known of the publisher, and mark it as an estimate with its basis. Whether a publisher states a value is its own habit, not a property of what it offers: scoring the unstated as zero, or setting it aside, ranks the few who publish above the many who do not.
 3. Compute `stars = clamp(sum-of-dimensions, 1.0, 5.0)`, over the dimensions the row has a score for.
-4. Assess `pct_base` by comparing each stated requirement against the applicant profile, counting a requirement met only where the profile's facts show it is met now (step 3 of the likelihood above). List any `hard_gates`, after reading what the configuration rules on gates.
+4. Assess `pct_base` by comparing each stated requirement against the applicant profile, counting a requirement met only where the profile's facts show it is met now (step 3 of the likelihood above). List any `hard_gates`.
 5. Identify applicable amplifier tags from the campaign's amplifier list.
 6. Compute `pct = round(pct_base × factor^(number of amplifiers))`, capped at 95.
 7. Write `notes_fit` explaining the key judgments.
 8. Write the Fit section into the dossier file, including the `scored_by` attribution.
 9. Update the row in the registry.
+
+Fit writes no verdict beyond the scores. A ruling on a score is applied by the selection.
 
 ### Output
 
@@ -254,51 +271,31 @@ Updated registry with Fit columns filled. Updated dossier files with the Fit sec
 
 ### Purpose
 
-For each scored listing, decide whether to respond and how the response is to be prepared. This is the end of the funnel: only listings worth pursuing go on to a response.
+Select the shortlist and carry each listing on it to its response.
 
 ### Inputs
 
-- Registry (with Sweep and Fit columns filled)
-- Applicant profile
-- The applicant's judgment on which listings to pursue
+- Registry (with scores)
+- The configuration's rulings, `group_by` and shortlist size
 
 ### Process
 
-For each row where `decision` is empty and `alive` is not `no`, and each row marked `watch`. A listing found dead before it was decided keeps an empty `decision`; `alive` records its end:
-
-1. Place each listing in its cell of the matrix by the configuration's thresholds. Present the scored shortlist to the applicant with each listing's cell, sorted by `stars` descending, then `pct` descending.
-2. For each listing the applicant marks as `respond` or `network-approach`:
-   - Determine the approach channel: direct application, warm introduction, intermediary, or network approach.
-   - Note the contacts and referral paths the applicant names.
-   - The channel and the contacts go in the columns the kind or the campaign defines for them, and otherwise in `notes_target`.
-   - For `respond`, the response is prepared by the method the campaign configuration names, where it names one. The listing's id and its dossier are what SIFT offers that method, and Target's work on the listing stops there until the response is submitted. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
-   - For `network-approach`, what follows is an approach to a person, which is outside SIFT. The listing's id, its dossier and the contacts noted are what SIFT offers whoever makes it.
-3. For listings marked `skip`: record the reason in `notes_target` (so future Sweep runs do not re-add them).
-4. For listings marked `watch`: no response preparation. Record in `notes_target` what the listing is waiting for. A `watch` row comes back each time Target runs: check that the listing is still alive, and put it to the applicant again when what it waited for has happened or its closing date is near.
-5. Update the row in the registry.
-6. Each attempt to submit a response is recorded in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. The responses still to submit are the rows marked `respond` whose `attempt` is empty or begins with `retry`.
-
-### Dispositions
-
-| Disposition | Meaning |
-|---|---|
-| `respond` | Prepare and submit a response |
-| `skip` | Do not pursue; record reason |
-| `watch` | Do not pursue now; looked at again each time Target runs |
-| `network-approach` | Do not apply directly; approach via relationship |
+1. Compute the shortlist (Selection, above) with a query over the registry; `sift-registry-format.md` shows one. The shortlist is what the applicant reads.
+2. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFT offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
+3. Each attempt to submit a response is recorded in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. The responses still to submit are the shortlist's rows whose `attempt` is empty or begins with `retry`.
 
 ### Output
 
-Updated registry with Target columns filled. Listings marked `respond` are ready for response preparation and submission.
+The shortlist, and for each listing answered, the record of its submission and progress.
 
 ## Artefacts
 
 | Artefact | Created by | Consumed by | Location |
 |---|---|---|---|
-| Registry (TSV) | Sweep (rows); Fit (scores); Target (dispositions) | All phases | Campaign directory |
-| Dossier files | Investigate (description + background); Fit (scoring section) | Fit, Target, human review | `dossiers/{id}.md` |
-| Applicant profile | Pre-campaign (by the applicant) | Fit (scoring against requirements) | Where the campaign configuration says |
-| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources), Fit (dimensions, amplifiers), Target (thresholds, response method) | `campaign.yaml` in the campaign directory |
+| Registry (TSV) | Sweep (rows); Investigate (values, `ruled_out_by`); Fit (scores); whoever submits (attempts) | All phases | Campaign directory |
+| Dossier files | Investigate (description; background for listings that stand); Fit (scoring section) | Fit, the response method, human review | `dossiers/{id}.md` |
+| Applicant profile | Pre-campaign (by the applicant) | Investigate (rulings on who may apply), Fit (scoring against requirements) | Where the campaign configuration says |
+| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources), Investigate (rulings), Fit (dimensions, amplifiers), Target (rulings on scores, grouping, shortlist size, response method) | `campaign.yaml` in the campaign directory |
 | Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over) | `domains/` |
 
 ## Model assignment
@@ -306,9 +303,9 @@ Updated registry with Target columns filled. Listings marked `respond` are ready
 | Phase | Model tier | Rationale |
 |---|---|---|
 | Sweep | Sonnet | High-volume search and data extraction. Pattern-following. |
-| Investigate | Sonnet | Structured fetch, HTML-to-markdown conversion, factual research. No judgment beyond "is this listing alive?" |
+| Investigate | Sonnet | Structured fetch, HTML-to-markdown conversion, factual research, and rulings the listing's text settles. |
 | Fit | Sonnet | Rubric application. The rubric does the intellectual heavy lifting; Sonnet applies it. |
-| Target | Human + Sonnet | Disposition is human judgment (which listings to pursue). Recording the channel, the contacts and the hand-over is Sonnet-tier. The response takes the tier of the method that prepares it. |
+| Target | A query | The selection is computed. The response takes the tier of the method that prepares it. |
 
 ## Application areas
 

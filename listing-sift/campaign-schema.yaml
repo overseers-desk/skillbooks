@@ -36,7 +36,28 @@ id_format: ...               # one example id: a prefix and a zero-padded number
 
 sources:
   - place: ...               # a site, a board, a register, a mailbox, a person
+    name: ...                # the short name the registry's `source` column uses for it
     # search: ...            # what to look for there, where the place carries more than is wanted
+    # republishes: true      # the place copies listings published elsewhere
+
+# ---------------------------------------------------------------------------
+# RULINGS — the conditions under which the applicant will not answer a listing
+#
+# (sift-methodology.md, "Rulings and the rule of work"). A ruling's name is what
+# the registry's `ruled_out_by` column holds for a listing it removed. A ruling
+# with a `field` is settled by that column's value, by a program; one without is
+# settled by whoever reads the listing. A ruling whose field is a score (`pct`,
+# `stars`, a dimension) is applied by the selection and never written to a row.
+# ---------------------------------------------------------------------------
+
+# rulings:
+#   {name}:
+#     removes: ...           # which listings it removes, in a sentence
+#     # field: ...           # the registry column whose value settles it
+#     # floor: ...           # with `field`: removed where the value is under this figure; a range
+#                            # is judged by its top, and an estimate by its figure
+#     # among: [...]         # with `field`: removed where the value is one of these, whatever
+#                            # its capitals
 
 # ---------------------------------------------------------------------------
 # DIMENSIONS — what the applicant cares about
@@ -61,15 +82,15 @@ dimensions:
       ...: ...
 
 # ---------------------------------------------------------------------------
-# THRESHOLDS — where "high" begins on each axis
+# SHORTLIST — how the listings to answer are selected
 #
-# Target places a scored listing in a cell of the matrix by these two figures
-# (sift-methodology.md, "The two axes together").
+# (sift-methodology.md, "Selection")
 # ---------------------------------------------------------------------------
 
-thresholds:
-  stars: ...                 # a star rating at or above this is high
-  pct: ...                   # a percentage at or above this is high
+shortlist:
+  size: ...                  # how many listings the shortlist holds
+  # group_by: [...]          # the columns whose shared values make listings alternatives for one
+                             # response; the shortlist takes the highest-ranked of each group
 
 # ---------------------------------------------------------------------------
 # AMPLIFIERS — circumstances that raise the applicant's odds
@@ -111,8 +132,10 @@ amplifiers:
 # OTHER CHOICES — whatever else the campaign had to decide
 #
 # A step of the methodology or of a domain document sometimes turns on a choice
-# of the applicant's that no key above holds. It is written here under a name of
-# its own, so that the next run reads the same answer.
+# of the applicant's that no key above holds: how a value is read or estimated,
+# what a requirement counts for. It is written here under a name of its own, so
+# that the next run reads the same answer. A choice that removes listings is a
+# ruling and belongs under `rulings`.
 # ---------------------------------------------------------------------------
 
 # other:
@@ -122,7 +145,7 @@ amplifiers:
 # UNCONFIRMED — what the applicant has not yet agreed to
 #
 # The keys of this file the applicant has not yet agreed to: a top-level key, a
-# dimension by its name, or a name under `other`. A key is here because a phase
+# dimension by its name, or a name under `rulings` or `other`. A key is here because a phase
 # set its value while the applicant could not be asked, or because the applicant
 # is still settling it. The applicant takes a key off this list on agreeing with
 # its value or correcting it.
