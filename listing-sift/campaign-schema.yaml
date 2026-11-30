@@ -102,7 +102,8 @@ value:
 # ---------------------------------------------------------------------------
 
 shortlist:
-  size: ...                  # how many listings the shortlist holds
+  # size: ...                # how many listings the shortlist holds; without it, every listing
+                             # the rulings keep
   # group_by: [...]          # the columns whose shared values make listings alternatives for one
                              # response; the shortlist takes the highest-ranked of each group
 

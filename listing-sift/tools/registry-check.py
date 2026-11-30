@@ -68,8 +68,6 @@ def check_configuration(cfg, directory):
     for name, n in Counter(names).items():
         if n > 1:
             find("configuration", "-", f"value.weighs {name} is listed {n} times")
-    if cfg.get("shortlist") and not (cfg["shortlist"] or {}).get("size"):
-        find("configuration", "-", "`shortlist` has no `size`")
     chance = cfg.get("chance") or {}
     if cfg.get("chance"):
         if not isinstance(chance.get("factor"), (int, float)):

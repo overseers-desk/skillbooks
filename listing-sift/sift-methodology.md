@@ -89,7 +89,7 @@ Stars answer: "Is this worth pursuing if we could get it?" Chance answers: "Can 
 
 ## Selection
 
-Which listings the applicant answers is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be dead, have been through Fit and have stars, and are removed by no ruling, ranked by stars and then by chance, down to the number the configuration gives.
+Which listings the applicant answers is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be dead, have been through Fit and have stars, and are removed by no ruling, ranked by stars and then by chance, down to the number the configuration gives, or all of them where it gives none.
 
 Several listings may be alternatives for one response: one publisher's call for the same work under several headings, say. The configuration names the columns whose values, where listings share them all, make the listings alternatives (`group_by`), and the shortlist takes the highest-ranked of each such group. A listing with no value in one of those columns stands by itself, and so does every listing in a campaign that names none. A listing is answered once an attempt to submit a response to it has gone through, and a group one of whose listings has been answered is answered, whatever has become of that listing since.
 
