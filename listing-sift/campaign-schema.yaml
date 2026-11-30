@@ -59,6 +59,8 @@ sources:
 #                            # judged by its top, and an estimate by its figure
 #     # ceiling: ...         # with `field`: removed where the value is over this figure, judged
 #                            # as a floor is
+#                            # On `stars` or `chance`, a floor or a ceiling may be a formula over
+#                            # the two, as `value.formula` is (`50 - 10 * stars`)
 #     # among: [...]         # with `field`: removed where the value is one of these, whatever
 #                            # its capitals
 

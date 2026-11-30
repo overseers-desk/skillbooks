@@ -158,6 +158,25 @@ def main():
     size, group_by = shortlist.get("size"), shortlist.get("group_by") or []
     rulings = [(n, r) for n, r in (cfg.get("rulings") or {}).items()
                if (r or {}).get("field") in ("stars", "chance")]
+    limits = []
+    for n, r in rulings:
+        for side in ("floor", "ceiling"):
+            v = r.get(side)
+            if v is None:
+                continue
+            tree_ = ("num", float(v)) if isinstance(v, (int, float)) else parse_formula(str(v))
+            stack_, names_ = [tree_], set()
+            while stack_:
+                t = stack_.pop()
+                if t[0] == "name":
+                    names_.add(t[1])
+                elif t[0] == "neg":
+                    stack_.append(t[1])
+                elif t[0] != "num":
+                    stack_ += [t[1], t[2]]
+            if names_ - {"stars", "chance"}:
+                sys.exit(f"ruling {n}: its {side} may name only stars and chance")
+            limits.append((r["field"], side, tree_))
 
     with open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
@@ -195,9 +214,9 @@ def main():
             continue
         tags = [t for t in row["chance_tags"].split(",") if t.strip()]
         chance = min(CAP, int(base * factor ** len(tags) + 0.5))
-        if any(((r.get("floor") is not None and (stars if r["field"] == "stars" else chance) < r["floor"])
-                or (r.get("ceiling") is not None and (stars if r["field"] == "stars" else chance) > r["ceiling"]))
-               for _, r in rulings):
+        both = {"stars": stars, "chance": chance}
+        if any((both[f] < evaluate(t, both)) if side == "floor" else (both[f] > evaluate(t, both))
+               for f, side, t in limits):
             continue
         candidates.append((stars, chance, row, key))
 

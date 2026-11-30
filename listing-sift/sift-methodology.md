@@ -48,7 +48,7 @@ The rule of work follows from this. Every phase records each value it meets, in 
 
 What settles a ruling is what the listing's publisher states. Many sources republish listings that others published, and the copy's values (an amount in another currency, a date, a place, a mark that the listing has closed) are the copier's and may be wrong. A source is an original where whoever has the need, or someone acting for them, put the listing there; the configuration marks the sources that copy. Nothing a copy shows settles anything while an original can be found: neither the program nor Sweep's reading of `alive` acts on a copy's values, and Investigate takes the row to its original whatever the copy shows.
 
-A ruling on a computed figure, such as a floor on the chance, needs no mark in the registry: the selection (below) computes the figure and applies the ruling to it.
+A ruling on a computed figure, such as a floor on the chance, needs no mark in the registry: the selection (below) computes the figure and applies the ruling to it. Its floor may itself follow from the other figure, so that a listing worth more to the applicant is kept at a lower chance.
 
 Rulings change. When one does, the program is run again: a row whose recorded value now passes, or whose ruling the configuration no longer holds, loses its `ruled_out_by` and is taken up where its work stopped, and a row whose value now fails gains one, scored or not. A ruling that reading settles, when it is changed or added, is settled again from the listing descriptions the dossiers hold, for every row it could bear on, scored rows included. Nothing is swept again, since every listing found was recorded, and nothing is read again that no changed ruling bears on.
 
