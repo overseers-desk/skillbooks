@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Settle a SIFT campaign's rulings that a registry column's value decides, writing or clearing `ruled_out_by`.
+"""Settle a SIFTS campaign's rulings that a registry column's value decides, writing or clearing `ruled_out_by`.
 
 Usage: rulings.py <campaign-directory> [--dry-run]
 Reads campaign.yaml and registry.tsv. Prints "id<TAB>ruling<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose

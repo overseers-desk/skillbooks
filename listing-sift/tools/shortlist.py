@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a SIFT campaign's shortlist, computed from its registry and configuration.
+"""Print a SIFTS campaign's shortlist, computed from its registry and configuration.
 
 Usage: shortlist.py <campaign-directory> [--all]
 Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as

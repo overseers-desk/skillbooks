@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a SIFT campaign's registry against its configuration and the registry format.
+"""Check a SIFTS campaign's registry against its configuration and the registry format.
 
 Usage: registry-check.py <campaign-directory>
 Reads campaign.yaml and registry.tsv in the directory. Prints one line per finding, as

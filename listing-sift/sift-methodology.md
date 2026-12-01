@@ -1,8 +1,8 @@
-# SIFT — Listing Evaluation and Response Methodology
+# SIFTS — Listing Evaluation and Response Methodology
 
-## What SIFT is
+## What SIFTS is
 
-SIFT is a five-phase methodology for evaluating published listings, choosing which to respond to, and sending the responses. The name is an acronym:
+SIFTS is a five-phase methodology for evaluating published listings, choosing which to respond to, and sending the responses. The name is an acronym:
 
 - **S** — Sweep. Discover listings from all available sources, and record each with what its source shows.
 - **I** — Investigate. Read each listing at its publisher's, for as long as it is still unsettled whether the listing can be answered, and research those that can.
@@ -10,13 +10,13 @@ SIFT is a five-phase methodology for evaluating published listings, choosing whi
 - **T** — Target. Select the listings to answer from what Fit recorded, and hand each to the preparing of its response.
 - **S** — Submit. Send each prepared response to its publisher, and record what came of it.
 
-A "listing" in SIFT is a published statement of need: someone has declared that they want something and invited responses. A job posting is a listing. A grant call is a listing. A conference CFP, a government tender, a programme admission, a partnership call, and an open-source bounty are all listings. The common structure is that the publisher has a need, has described it, and is waiting for candidates to present themselves.
+A "listing" in SIFTS is a published statement of need: someone has declared that they want something and invited responses. A job posting is a listing. A grant call is a listing. A conference CFP, a government tender, a programme admission, a partnership call, and an open-source bounty are all listings. The common structure is that the publisher has a need, has described it, and is waiting for candidates to present themselves.
 
 The methodology applies to any domain where the universe of published listings exceeds the applicant's capacity to pursue all of them, and where each listing has both variable desirability and variable probability of success.
 
 This document holds what is true of every listing. What is true of every listing of one kind (the columns a job posting or a grant call needs, where such listings are found, how the response is prepared) is in that kind's domain document under `domains/`. What one applicant chose (the rulings, what the campaign weighs, the sources, the tags) is in the campaign configuration, in the campaign directory in the applicant's own files. A kind of listing with no domain document defines its columns in the campaign configuration too.
 
-## The problem SIFT solves
+## The problem SIFTS solves
 
 An applicant facing thousands of open listings cannot read all of them closely, and cannot rank what has not been read. Without structure, three failure modes emerge.
 
@@ -26,7 +26,7 @@ The second is orphaned judgment. The applicant scores a listing based on the lis
 
 The third is uniform effort. Every listing is fetched, researched and scored alike, although for most of them one stated fact, an amount, a place, a rule on who may apply, already shows that the applicant will not answer. The work spent on those is taken from the listings that could be answered.
 
-SIFT addresses the first by recording every listing found, whatever it shows. It addresses the second by making every judgement traceable to a dossier. It addresses the third by its rule of work: a listing is worked on only for as long as something about it is unsettled, and what settles it is written down, so that nothing is settled twice.
+SIFTS addresses the first by recording every listing found, whatever it shows. It addresses the second by making every judgement traceable to a dossier. It addresses the third by its rule of work: a listing is worked on only for as long as something about it is unsettled, and what settles it is written down, so that nothing is settled twice.
 
 The two-axis scoring framework addresses a subtler problem: the conflation of desire with feasibility. A listing worth a great deal to the applicant with a 10% chance of success is a different proposition from one of middling worth with an 85% chance. A single-axis ranking conflates these; two axes keep apart wanting something and being able to get it.
 
@@ -103,7 +103,7 @@ A listing is one published need, wherever it is seen. It is known by its publish
 
 ## Campaign directory
 
-SIFT works from a campaign directory in the applicant's own files: the configuration, the registry and the dossiers. `sift-campaign-directory.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
+SIFTS works from a campaign directory in the applicant's own files: the configuration, the registry and the dossiers. `sift-campaign-directory.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
 
 Where there is no campaign directory yet, the first act is to set one up, and the applicant is asked for the choices the configuration holds. A choice that could not be put to the applicant, because the applicant is away or because it only came up in a later phase, is made by the phase that needs it and written into the configuration, marked as not yet confirmed by the applicant.
 
@@ -117,7 +117,7 @@ The registry has core columns (present in every campaign), then the columns of t
 
 Each campaign has an applicant profile: a description of the entity responding to listings. For a job-seeking campaign, this is the record of a person's career and what they are looking for. For a grant campaign, it is an organisation capability statement. For a CFP campaign, it is a researcher or speaker profile.
 
-The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFT does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFT reads from it what the applicant has done and what the applicant is looking for, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFT leaves the rest alone.
+The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFTS does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFTS reads from it what the applicant has done and what the applicant is looking for, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFTS leaves the rest alone.
 
 ## Dossier concept
 
@@ -282,7 +282,7 @@ Select the shortlist and hand each listing on it to the preparing of its respons
 ### Process
 
 1. Compute the shortlist (Selection, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
-2. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFT offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
+2. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
 ### Output
 
 The shortlist, and for each listing on it, a response prepared or being prepared.
@@ -341,7 +341,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 
 ## Application areas
 
-SIFT applies to any domain where an external party publishes a need and invites responses. The following are the domains where the structure holds cleanly — where the listing is a genuine published want, the applicant evaluates fit against a profile, and the response requires preparation.
+SIFTS applies to any domain where an external party publishes a need and invites responses. The following are the domains where the structure holds cleanly — where the listing is a genuine published want, the applicant evaluates fit against a profile, and the response requires preparation.
 
 **Job listings.** The publisher is an employer. The listing is a job posting. The applicant profile is the record of a person's career and what they are looking for. The response is a candidacy. The sources, columns and hand-over for this kind are in `domains/jobs.md`.
 

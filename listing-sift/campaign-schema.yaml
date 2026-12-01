@@ -1,5 +1,5 @@
 # =============================================================================
-# SIFT campaign configuration — YAML schema
+# SIFTS campaign configuration — YAML schema
 #
 # Defines the structure of `campaign.yaml`, the one file in a campaign
 # directory that holds what the campaign chose: the applicant's choices, and any
@@ -23,7 +23,7 @@ kind: ...                    # the kind of listing, named as its domain document
                              # domains/jobs.md); the applicant's own word where the kind has none
 
 applicant_profile:            # where the description of the applicant is kept, as paths from the
-  - ...                      # campaign directory; SIFT reads these files and writes to none
+  - ...                      # campaign directory; SIFTS reads these files and writes to none
 
 id_format: ...               # one example id: a prefix and a zero-padded number (J001, G001)
 

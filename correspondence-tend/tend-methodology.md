@@ -148,7 +148,7 @@ Thread-first evaluation costs more per email (the agent reads N messages instead
 | Phase | Model tier | Rationale |
 |---|---|---|
 | T | None (mu query) | Thread assembly is a database operation, not an LLM task. mu's `--include-related` does the work. |
-| E | Sonnet | Classification against a taxonomy with stage detection. The taxonomy does the intellectual heavy lifting; Sonnet applies it. Consistent with the SPAR/SIFT finding that rubric-following is Sonnet-tier. |
+| E | Sonnet | Classification against a taxonomy with stage detection. The taxonomy does the intellectual heavy lifting; Sonnet applies it. Consistent with the SPAR/SIFTS finding that rubric-following is Sonnet-tier. |
 | N | None (rule lookup) | Level determination is a table lookup from E's output to the ruleset. No LLM needed. |
 | D (auto) | Haiku | Mechanical execution: file, label, forward. No judgment required. |
 | D (draft, routine) | Sonnet | Standard reply drafting for internal approvals, acknowledgements, and delegations. |

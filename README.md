@@ -35,9 +35,9 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Courier GitHub star seeding**. Developer contacts from email archives, scored for closeness and asked to star a repository, with sparring rounds set to zero. SPAR scaled down to a one-line ask.
 
-### SIFT — Listing Evaluation and Response
+### SIFTS — Listing Evaluation and Response
 
-**Phases:** Sweep, Investigate, Fit, Target
+**Phases:** Sweep, Investigate, Fit, Target, Submit
 
 **Direction:** Inbound-reactive. An external party has published a listing (job posting, grant call, CFP, tender) and the applicant must decide which to pursue and how to respond.
 
@@ -47,8 +47,9 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 - **Investigate** fetches each listing, archives the full description as a permanent dossier, and researches the source organisation. The dossier ensures that scores remain auditable even after the listing goes offline.
 - **Fit** scores each listing on two axes: value-to-us (stars, computed from the campaign's dimensions) and likelihood-of-success (percentage, computed from requirement matching against the applicant profile, with amplifiers for competitive advantages). The two axes together produce a prioritisation matrix.
 - **Target** decides disposition (respond, skip, watch, network-approach) and hands each listing worth a response to the method that prepares it.
+- **Submit** sends each prepared response by the route the listing gives and records the attempt.
 
-**Model allocation:** Sweep and Investigate are Sonnet-tier. Fit is Sonnet-tier (rubric application). Target is human judgment.
+**Model allocation:** Sweep and Investigate are Sonnet-tier. Fit is Sonnet-tier (rubric application). Target is human judgment. Submit is Sonnet-tier.
 
 **Procedure documents:** `listing-sift/sift-methodology.md`, `listing-sift/sift-registry-format.md`, `listing-sift/sift-campaign-directory.md`, `listing-sift/campaign-schema.yaml`, and one document per kind of listing in `listing-sift/domains/`.
 
@@ -241,7 +242,7 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 SPAR generates outbound messages. Those messages produce replies. The replies arrive in an inbox processed by TEND. TEND's thread assembly recognises the SPAR outreach message in the conversation history and can route the reply accordingly — flagging a positive response rather than filing it as unsolicited inbound.
 
-SIFT evaluates inbound listings. When SIFT's Target phase marks a listing as `network-approach` (pursue through a relationship rather than a direct application), that contact may enter a SPAR roster for outreach. A job search may run SIFT and HIRE side by side in one folder, though neither needs the other: a listing SIFT marks `respond` can be answered by a HIRE run.
+SIFTS evaluates inbound listings. When SIFTS's Target phase marks a listing as `network-approach` (pursue through a relationship rather than a direct application), that contact may enter a SPAR roster for outreach. A job search may run SIFTS and HIRE side by side in one folder, though neither needs the other: a listing SIFTS marks `respond` can be answered by a HIRE run.
 
 SAGE defines what there is to sell. Its Establish phase produces the numbered claims a SPAR campaign's approach messages cite by number, and its displacement offer runs naturally as a SPAR campaign over an owned roster, with replies arriving through TEND. SAGE's decisions table is also the bounding box those messages may not escape: an approach draft promising anything outside it is caught at review, not sent.
 
@@ -251,7 +252,7 @@ LAMP and MIND divide the series between them. LAMP measures whether the market c
 
 The almanac and MOVE divide presence between them. The almanac's sweep discovers and rates events for a year or a season into a mostly add-only ledger in the operator's own repository; MOVE elects, over a date range the operator names, which plan of places and events to run, and writes the election beside the ledger rather than into it. The election's presence schedule is what the travel SOPs take as a journey's start: the almanac and MOVE decide where and when, travel decides how.
 
-The methodologies share a structural principle: read before writing. SPAR profiles a contact before drafting a message. SIFT investigates a listing before scoring it. TEND threads a conversation before classifying the email. SAGE surveys a market before anyone rules on a parameter. PLACE polls the users and records the field before the code is read. MIND reads the prior run and the panel before it names anything. CART registers what is held before anything is argued from it. In each case, the comprehension phase precedes the action phase, and the scoring rubric or taxonomy does the intellectual heavy lifting so that Sonnet-tier models can apply it reliably.
+The methodologies share a structural principle: read before writing. SPAR profiles a contact before drafting a message. SIFTS investigates a listing before scoring it. TEND threads a conversation before classifying the email. SAGE surveys a market before anyone rules on a parameter. PLACE polls the users and records the field before the code is read. MIND reads the prior run and the panel before it names anything. CART registers what is held before anything is argued from it. In each case, the comprehension phase precedes the action phase, and the scoring rubric or taxonomy does the intellectual heavy lifting so that Sonnet-tier models can apply it reliably.
 
 ## Other directories
 

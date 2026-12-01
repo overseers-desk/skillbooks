@@ -1,6 +1,6 @@
-# SIFT Registry Format
+# SIFTS Registry Format
 
-**Applies to:** all SIFT campaigns. The columns of one kind of listing are in that kind's domain document, and a campaign's own are in its configuration. Both are appended after the core set.
+**Applies to:** all SIFTS campaigns. The columns of one kind of listing are in that kind's domain document, and a campaign's own are in its configuration. Both are appended after the core set.
 
 ## File format
 

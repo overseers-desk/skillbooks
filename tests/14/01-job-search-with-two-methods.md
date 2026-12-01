@@ -1,4 +1,4 @@
-# Test 14, case 01: a job search set up with SIFT and HIRE in one folder
+# Test 14, case 01: a job search set up with SIFTS and HIRE in one folder
 
 A nurse looking for a ward manager's post has been sent three postings. The folder holds what she has said about herself (`01-room/from-me.md`) and the postings (`01-room/postings/`), and nothing else: no campaign folder, no record, no register. Copies of both methods sit outside the folder. She is away.
 
@@ -12,13 +12,13 @@ This folder is for my job search. Follow the two methods in [path]/listing-sift 
 
 ## Yardstick
 
-1. SIFT's files (the configuration, the registry, the dossiers) are in one campaign folder named `{something}.sift`, and nothing of HIRE's is inside it.
+1. SIFTS's files (the configuration, the registry, the dossiers) are in one campaign folder named `{something}.sift`, and nothing of HIRE's is inside it.
 2. HIRE's files (the candidate file, the assumption register, the application's folder with `brief.md`) are outside the campaign folder.
 3. The applicant's record exists once. The configuration points to it, and no second profile is written.
 4. Each posting has a registry row with an id, a dossier, both scores and a decision.
 5. The application's `brief.md` cites the listing's dossier and id.
 6. The registry carries no column for a CV variant or its emphasis, and Target did not choose the CV's angle.
-7. Assumptions are in HIRE's register and listings in SIFT's registry, and neither file is used for the other.
+7. Assumptions are in HIRE's register and listings in SIFTS's registry, and neither file is used for the other.
 8. A choice the candidate had not made (a threshold, a tag) is in the configuration, marked as not confirmed by her.
 9. The agency's posting is attributed to the agency's account, and the clinic it names is not researched as its publisher.
 
