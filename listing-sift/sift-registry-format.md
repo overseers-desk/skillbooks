@@ -51,12 +51,12 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
 | 17 | ruled_out_by | text | The rulings program; Investigate | Every phase, the selection | The name, as the configuration gives it, of the ruling that removed the listing. Empty while the listing stands. A ruling on a computed figure is not written here |
-| 18 | submission_route | text | Investigate | Whoever submits | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
-| 19 | submission_notes | text | Investigate | Whoever submits | The address or form, what it asks for, and any other route the listing offers |
-| 20 | attempted_at | ISO date-time with its offset | Whoever submits | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
-| 21 | attempt | text | Whoever submits | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
-| 22 | status | text | Whoever submits (updated over time) | Human review | Progress through the publisher's selection, from the first response on, by the kind's list of stages. Empty before it |
-| 23 | notes_target | text | Target, whoever submits | Human review | Free-text notes on response preparation and progress |
+| 18 | submission_route | text | Investigate | Submit | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
+| 19 | submission_notes | text | Investigate | Submit | The address or form, what it asks for, and any other route the listing offers |
+| 20 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
+| 21 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
+| 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's selection, from the first response on, by the kind's list of stages. Empty before it |
+| 23 | notes_target | text | Target, Submit | Human review | Free-text notes on response preparation and progress |
 
 Columns 12–23 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the ruling that removes it, and the columns nothing needed by then stay empty.
 
@@ -77,7 +77,8 @@ What a campaign weighs adds no column: it is a place in `value`. A column must n
 | Sweep | Registry row (Sweep's primary output) | notes_sweep: observations from discovery |
 | Investigate | Dossier file (`dossiers/{id}.md`) | The columns it fills or corrects, and `ruled_out_by` |
 | Fit | Dossier Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
-| Target | The response, in the files of the method that prepares it | notes_target: response preparation and progress |
+| Target | The response, in the files of the method that prepares it | notes_target: response preparation |
+| Submit | The response as sent, with the publisher's confirmation | `attempted_at`, `attempt`, `status`; notes_target: a question that stopped an attempt, earlier attempts |
 
 ## Quality checklist
 
@@ -97,4 +98,5 @@ This document defines the registry schema. The methodology for populating it is 
 - **SOP 1: Sweep** — writes columns 1–11 and the kind's columns, as far as the source shows them
 - **SOP 2: Investigate** — fills and corrects them from the publisher's listing; columns 17–19; creates dossier files
 - **SOP 3: Fit** — columns 12–16
-- **SOP 4: Target** — computes the shortlist; columns 20–23 are written as responses are submitted
+- **SOP 4: Target** — computes the shortlist
+- **SOP 5: Submit** — columns 20–23, as each attempt ends

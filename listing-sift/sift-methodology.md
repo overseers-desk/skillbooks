@@ -2,12 +2,13 @@
 
 ## What SIFT is
 
-SIFT is a four-phase methodology for evaluating published listings and choosing which to respond to. The name is an acronym:
+SIFT is a five-phase methodology for evaluating published listings, choosing which to respond to, and sending the responses. The name is an acronym:
 
 - **S** — Sweep. Discover listings from all available sources, and record each with what its source shows.
 - **I** — Investigate. Read each listing at its publisher's, for as long as it is still unsettled whether the listing can be answered, and research those that can.
 - **F** — Fit. Judge each listing still standing on two axes: its value to the applicant and the applicant's chance of being chosen.
-- **T** — Target. Select the listings to answer from what Fit recorded, and carry each to its response.
+- **T** — Target. Select the listings to answer from what Fit recorded, and hand each to the preparing of its response.
+- **S** — Submit. Send each prepared response to its publisher, and record what came of it.
 
 A "listing" in SIFT is a published statement of need: someone has declared that they want something and invited responses. A job posting is a listing. A grant call is a listing. A conference CFP, a government tender, a programme admission, a partnership call, and an open-source bounty are all listings. The common structure is that the publisher has a need, has described it, and is waiting for candidates to present themselves.
 
@@ -29,14 +30,15 @@ SIFT addresses the first by recording every listing found, whatever it shows. It
 
 The two-axis scoring framework addresses a subtler problem: the conflation of desire with feasibility. A listing worth a great deal to the applicant with a 10% chance of success is a different proposition from one of middling worth with an 85% chance. A single-axis ranking conflates these; two axes keep apart wanting something and being able to get it.
 
-## The four phases
+## The five phases
 
 | Phase | Purpose |
 |---|---|
 | **Sweep** | Discover listings and record what their sources show. Leave none out. |
 | **Investigate** | Settle the rulings on each listing at its publisher's; research the listings still standing into a dossier. |
 | **Fit** | Score each listing still standing against the applicant profile on two axes. |
-| **Target** | Select the shortlist from what Fit recorded, and carry each selected listing to its response. |
+| **Target** | Select the shortlist from what Fit recorded, and hand each selected listing to the preparing of its response. |
+| **Submit** | Send each prepared response by the route the listing gives, and record the attempt. |
 
 ## Rulings and the rule of work
 
@@ -115,7 +117,7 @@ The registry has core columns (present in every campaign), then the columns of t
 
 Each campaign has an applicant profile: a description of the entity responding to listings. For a job-seeking campaign, this is the record of a person's career and what they are looking for. For a grant campaign, it is an organisation capability statement. For a CFP campaign, it is a researcher or speaker profile.
 
-The applicant profile is what Fit scores against. SIFT does not prescribe its format, only that it exists and that Fit reads it. The campaign configuration gives its path, or the paths of the files that make it up. SIFT reads from it what the applicant has done and what the applicant is looking for, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFT leaves the rest alone.
+The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFT does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFT reads from it what the applicant has done and what the applicant is looking for, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFT leaves the rest alone.
 
 ## Dossier concept
 
@@ -270,7 +272,7 @@ Updated registry with `value`, `chance_base` and `chance_tags` filled. Updated d
 
 ### Purpose
 
-Select the shortlist and carry each listing on it to its response.
+Select the shortlist and hand each listing on it to the preparing of its response.
 
 ### Inputs
 
@@ -281,22 +283,51 @@ Select the shortlist and carry each listing on it to its response.
 
 1. Compute the shortlist (Selection, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
 2. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFT offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
-3. Send each prepared response by the route Investigate recorded (`submission_route`, `submission_notes`). Whatever the form presents that the response itself does not answer (a question, a box to tick, terms to accept) is answered from the applicant profile and from the configuration's `sending` choices. A question neither answers stops the attempt, which is recorded as `retry` with the question in `notes_target`; an answer is not made up for the applicant, since it would go out in the applicant's name.
-4. Each attempt is recorded in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. An attempt is `submitted` only where the publisher confirmed it, and the confirmation is quoted in the note; a form that closed with no confirmation is a `retry`. The responses still to submit are the shortlist's rows whose `attempt` is empty or begins with `retry`.
+### Output
+
+The shortlist, and for each listing on it, a response prepared or being prepared.
+
+## SOP 5: Submit
+
+### Purpose
+
+Send each prepared response to its publisher by the route the listing gives, and record what came of it.
+
+### Inputs
+
+- The shortlist's rows whose response is prepared and whose `attempt` is empty or begins with `retry`
+- `submission_route` and `submission_notes`, as Investigate recorded them
+- The response, as the method that prepared it left it
+- The applicant profile, the registry and the configuration's `sending` choices
+
+### Process
+
+1. Open the listing at the route recorded. A listing found closed gets `alive` = `no`, and the attempt is recorded as `failed`.
+2. Send the response as it was prepared. Where the method that prepared it keeps several versions, the one it names as the one to send is sent.
+3. Answer what the form asks beyond the response from three places: the applicant profile, for what it asks of the applicant; the registry, for what it asks of this listing and of earlier responses to the same publisher; the configuration's `sending` choices, for the rest. What the form asks again of the response's own content is entered as the response states it.
+4. A question none of these answers stops the attempt, which is recorded as `retry` with the question in `notes_target`. No answer is made up for the applicant, since it would go out in the applicant's name. A question that asks for new prose is part of the response: it goes back to the response method the configuration names, or to the applicant where it names none.
+5. Where the route needs something the sender cannot do, the configuration's `sending` choices say who does it, and the attempt is a `retry` until then.
+6. Record the attempt in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. It is `submitted` only where the publisher confirmed it, and the confirmation is quoted in the note; a form that closed with no confirmation is a `retry`.
+7. What the publisher says afterwards updates `status` in the same row.
+
+### What Submit does NOT do
+
+- Does not write or alter a response.
+- Does not choose which listings are answered; the shortlist does.
 
 ### Output
 
-The shortlist, and for each listing answered, the record of its submission and progress.
+For each response taken: a row whose `attempt` says what happened, with the publisher's confirmation quoted where it went through.
 
 ## Artefacts
 
 | Artefact | Created by | Consumed by | Location |
 |---|---|---|---|
-| Registry (TSV) | Sweep (rows); Investigate (values, `ruled_out_by`); Fit (judgements); whoever submits (attempts) | All phases | Campaign directory |
+| Registry (TSV) | Sweep (rows); Investigate (values, `ruled_out_by`); Fit (judgements); Submit (attempts) | All phases | Campaign directory |
 | Dossier files | Investigate (description; background for listings that stand); Fit (scoring section) | Fit, the response method, human review | `dossiers/{id}.md` |
-| Applicant profile | Pre-campaign (by the applicant) | Investigate (rulings on who may apply), Fit (scoring against requirements) | Where the campaign configuration says |
-| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources), Investigate (rulings), Fit (what is weighed, tags), Target (formula, factor, rulings on computed figures, grouping, shortlist size, response method) | `campaign.yaml` in the campaign directory |
-| Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over) | `domains/` |
+| Applicant profile | Pre-campaign (by the applicant) | Investigate (rulings on who may apply), Fit (scoring against requirements), Submit (what a form asks of the applicant) | Where the campaign configuration says |
+| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources), Investigate (rulings), Fit (what is weighed, tags), Target (formula, factor, rulings on computed figures, grouping, shortlist size, response method), Submit (`sending`) | `campaign.yaml` in the campaign directory |
+| Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over), Submit (routes, stages of progress) | `domains/` |
 
 ## Model assignment
 
@@ -306,6 +337,7 @@ The shortlist, and for each listing answered, the record of its submission and p
 | Investigate | Sonnet | Structured fetch, HTML-to-markdown conversion, factual research, and rulings the listing's text settles. |
 | Fit | Sonnet | Rubric application. The rubric does the intellectual heavy lifting; Sonnet applies it. |
 | Target | A program | The selection is computed. The response takes the tier of the method that prepares it. |
+| Submit | Sonnet | Filling a form from recorded answers and recording the outcome. A question nothing answers is not judged; it stops the attempt. |
 
 ## Application areas
 

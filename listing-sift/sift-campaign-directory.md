@@ -48,7 +48,7 @@ A campaign directory may sit beside the files of a method that prepares response
 - **The dossier.** `dossiers/{id}.md` may be read from outside. Its listing description and source background are what was published and what research found. Its Fit section is SIFT's own judgement of the listing against the applicant, and is not a source on the publisher. Only SIFT writes the dossier.
 - **The listing's id.** The id is how anything outside the campaign directory refers to a listing.
 - **The shortlist.** Which listings are to be answered is computed from the registry by `tools/shortlist.py`; anything outside the directory that needs to know runs it.
-- **Progress.** The registry row is the one record of a listing's progress. Whoever submits a response records the submission, and later progress, in that row, as Target's step on submission says.
+- **Progress.** The registry row is the one record of a listing's progress. Submit records each attempt, and later progress, in that row.
 
 ## Dossier directory
 
@@ -60,7 +60,7 @@ Methodology documents stay with the methodology and are not copied per campaign.
 
 ## Relationship to other documents
 
-- `sift-methodology.md`: defines the four-phase pipeline and dossier format
+- `sift-methodology.md`: defines the five-phase pipeline and dossier format
 - `sift-registry-format.md`: defines the core registry column schema
 - `campaign-schema.yaml`: defines the keys of the campaign configuration
 - `domains/`: one document per kind of listing, with its sources, columns and hand-over to the response method

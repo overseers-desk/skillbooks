@@ -43,7 +43,7 @@ A recruiter or an agency engaged to fill a post acts for the employer, so its ow
 
 ## One post, and several
 
-An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. Posts the employer gives separate identifiers are separate listings, though their text be the same; whether they are alternatives for one candidacy is the configuration's `group_by` to say. An employer that limits how many of its posts one applicant may apply for within a period is noted in `contact_notes` of its rows, and whoever submits keeps within the limit, taking the employer's shortlisted posts in the shortlist's order.
+An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. Posts the employer gives separate identifiers are separate listings, though their text be the same; whether they are alternatives for one candidacy is the configuration's `group_by` to say. An employer that limits how many of its posts one applicant may apply for within a period is noted in `contact_notes` of its rows, and Submit keeps within the limit, taking the employer's shortlisted posts in the shortlist's order.
 
 ## Core columns in a job campaign
 
@@ -67,6 +67,6 @@ A job campaign's registry carries these after the core columns, in this order.
 
 Investigate records, from the post itself, how the employer is to be reached (`approach_channel`) and where a candidacy is submitted.
 
-Where the configuration names a method that prepares the candidacy, SIFT's part for a shortlisted post ends with the shortlist. SIFT does not choose what the candidacy opens on and argues, or what it emphasises. `../sift-campaign-directory.md` says how the campaign directory sits beside that method's files. The candidacy is sent as SOP 4 of the methodology says.
+Where the configuration names a method that prepares the candidacy, SIFT's part for a shortlisted post ends with the shortlist. SIFT does not choose what the candidacy opens on and argues, or what it emphasises. `../sift-campaign-directory.md` says how the campaign directory sits beside that method's files. The candidacy is sent as SOP 5 of the methodology says.
 
 Where the configuration names none, the methodology's general rule applies: Target notes in `notes_target` what the applicant's CV should emphasise for this listing.
