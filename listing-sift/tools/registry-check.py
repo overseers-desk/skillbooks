@@ -74,10 +74,10 @@ def check_configuration(cfg, directory):
             find("configuration", "-", "`chance` has no numeric `factor`")
         if not chance.get("tags"):
             find("configuration", "-", "`chance` has no `tags`")
-    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(cfg.get("rulings") or {})
+    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(cfg.get("rulings") or {}) | set(cfg.get("sending") or {})
     for key in cfg.get("unconfirmed") or []:
         if key not in known:
-            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs or rulings, or name under `other`")
+            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs or rulings, or name under `other` or `sending`")
 
 
 def check_registry(cfg, header, rows):

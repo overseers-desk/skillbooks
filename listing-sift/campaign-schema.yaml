@@ -151,6 +151,18 @@ chance:
 #   #   ...: ...             # the figure for each of that column's values
 
 # ---------------------------------------------------------------------------
+# SENDING — how the applicant's responses are sent
+#
+# (sift-methodology.md, SOP 4). What a form asks beyond the response itself and
+# the applicant profile does not answer: terms and notices, optional boxes, who
+# acts where a form needs something the sender cannot do, and what is done with
+# a listing whose response cannot be sent.
+# ---------------------------------------------------------------------------
+
+# sending:
+#   {name}: ...              # the choice, in a sentence or two
+
+# ---------------------------------------------------------------------------
 # OTHER CHOICES — whatever else the campaign had to decide
 #
 # A step of the methodology or of a domain document sometimes turns on a choice
