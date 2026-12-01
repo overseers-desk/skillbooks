@@ -117,7 +117,7 @@ The registry has core columns (present in every campaign), then the columns of t
 
 Each campaign has an applicant profile: a description of the entity responding to listings. For a job-seeking campaign, this is the record of a person's career and what they are looking for. For a grant campaign, it is an organisation capability statement. For a CFP campaign, it is a researcher or speaker profile.
 
-The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFTS does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFTS reads from it what the applicant has done and what the applicant is looking for, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFTS leaves the rest alone.
+The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFTS does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFTS reads from it what the applicant has done, what the applicant is looking for and how the applicant answers what a form asks, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFTS leaves the rest alone.
 
 ## Dossier concept
 
@@ -283,6 +283,7 @@ Select the shortlist and hand each listing on it to the preparing of its respons
 
 1. Compute the shortlist (Selection, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
 2. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
+
 ### Output
 
 The shortlist, and for each listing on it, a response prepared or being prepared.
@@ -295,7 +296,8 @@ Send each prepared response to its publisher by the route the listing gives, and
 
 ### Inputs
 
-- The shortlist's rows whose response is prepared and whose `attempt` is empty or begins with `retry`
+- The shortlist's rows whose `attempt` is empty or begins with `retry`, and whose response the response method, or the applicant where none is named, has said is ready to send
+- The rows already submitted, for what their publishers have said since
 - `submission_route` and `submission_notes`, as Investigate recorded them
 - The response, as the method that prepared it left it
 - The applicant profile, the registry and the configuration's `sending` choices
@@ -306,7 +308,7 @@ Send each prepared response to its publisher by the route the listing gives, and
 2. Send the response as it was prepared. Where the method that prepared it keeps several versions, the one it names as the one to send is sent.
 3. Answer what the form asks beyond the response from three places: the applicant profile, for what it asks of the applicant; the registry, for what it asks of this listing and of earlier responses to the same publisher; the configuration's `sending` choices, for the rest. What the form asks again of the response's own content is entered as the response states it.
 4. A question none of these answers stops the attempt, which is recorded as `retry` with the question in `notes_target`. No answer is made up for the applicant, since it would go out in the applicant's name. A question that asks for new prose is part of the response: it goes back to the response method the configuration names, or to the applicant where it names none.
-5. Where the route needs something the sender cannot do, the configuration's `sending` choices say who does it, and the attempt is a `retry` until then.
+5. Where the route needs something the agent sending cannot do, such as an act only a person may perform, the configuration's `sending` choices say who does it, and the attempt is a `retry` until then.
 6. Record the attempt in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. It is `submitted` only where the publisher confirmed it, and the confirmation is quoted in the note; a form that closed with no confirmation is a `retry`.
 7. What the publisher says afterwards updates `status` in the same row.
 
