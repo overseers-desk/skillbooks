@@ -147,7 +147,7 @@ When the candidate does take part in an application, notes given toward a text a
 
 ## E — Examine
 
-Examine runs cheap readers before dear ones, and the candidate last. Every check and what came of it goes into `examine.md`, a one-sentence repair included, with its evidence saved in the folder: what each reader was given and answered, each script with its output. A reader run through a skill or as an agent leaves no file of its own; whoever ran it saves both. Nothing else of a reader's session is evidence: its records, logs and probes stay where the tool that ran it keeps them, outside the folder.
+Examine runs cheap readers before dear ones, and the candidate last. Every check and what came of it goes into `examine.md`, a one-sentence repair included, with its evidence saved in the folder: what each reader was given and answered, each script with its output. `tools/examine.py`, kept with this method, does what is computed: a reader's copy, the briefs of the common-sense reader and the judges, the judges' tally, a summary of prose-stethoscope's table and the comparison of shared wording. Each call is one command, its command and output are the evidence, and it starts no agent and waits for none. A reader run through a skill or as an agent leaves no file of its own; whoever ran it saves both. Nothing else of a reader's session is evidence: its records, logs and probes stay where the tool that ran it keeps them, outside the folder.
 
 ### 1. Sentence readers
 
