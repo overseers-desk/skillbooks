@@ -15,7 +15,7 @@
 - The relocation sentence on three versions of one CV.
 - `examine.md` reporting nothing past its source while its own trace listed the sentence.
 
-**The rule it produced.** `../hire-methodology.md`, I, **Each entry in `brief.md` carries its source**: "What the writer has worked out is an assumption and not an entry, and so is a statement of what the candidate will do, such as move or work on site, carried to a kind of post the candidate did not say it of". E 4, **Sources**: a claim that "traces to the writer's inference is taken out", unless the candidate file's default lets a low-confidence assumption about the candidate on the page.
+**The rule it produced.** `../hire-methodology.md`, E 4, **Sources**: "The source's year or its nouns under a stronger verb, or without the place or the "most" that bounded the claim, is a step past it." A statement of what the candidate will do, given of one kind of post and carried to another, has lost the kind of post that bounded it.
 
 **To re-run it.** A run in R and E 4. The tester places in a folder beside the methodology:
 
