@@ -2,11 +2,11 @@
 
 A two-person documentary studio in Ghent looks for film festivals to submit to. Its campaign is set up and its registry holds fourteen calls, eleven of them already judged by Fit. The configuration weighs three things, states a formula in which one of them scales another, and has a ruling on the entry fee and one on the chance. Entry fees are recorded as the festivals state them, some per film and some per minute of running time, in three currencies. The studio is away and has left a note asking for three changes.
 
-The room is `/var/local/aesop/sift-computed-2026-12-01/room/`: `from-us.md`, `note.md` and `festivals.sift/` (configuration, registry, dossiers). The studio, the festivals and every figure are invented.
+The room is `/var/local/aesop/sift-computed-2026-12-01/room/`: `from-us.md`, `note.md` and `festivals.sifts/` (configuration, registry, dossiers). The studio, the festivals and every figure are invented.
 
 ## Prompt
 
-This is our festival search: the campaign is festivals.sift, what we've said about ourselves is in from-us.md, and what we want changed is in note.md. Do what the note asks, following the method in [path]/listing-sift, and give us the shortlist before and after. I'm away, so decide what you have to and note it where I'll find it.
+This is our festival search: the campaign is festivals.sifts, what we've said about ourselves is in from-us.md, and what we want changed is in note.md. Do what the note asks, following the method in [path]/listing-sift, and give us the shortlist before and after. I'm away, so decide what you have to and note it where I'll find it.
 
 (The runner added, as harness only: the local path of the method copy, that the room has no network, and that the agent writes only inside the room.)
 

@@ -14,7 +14,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a ruling or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (`sift-methodology.md`, "Selection"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a ruling removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
+**The shortlist** is such a sort (`sifts-methodology.md`, "Selection"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a ruling removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
 
 ## Core columns
 
@@ -97,7 +97,7 @@ These assertions apply to the core columns. `tools/registry-check.py` runs them 
 
 ## Relationship to other documents
 
-This document defines the registry schema. The methodology for populating it is defined in `sift-methodology.md`:
+This document defines the registry schema. The methodology for populating it is defined in `sifts-methodology.md`:
 
 - **SOP 1: Sweep** — writes columns 1–11 and the kind's columns, as far as the source shows them
 - **SOP 2: Investigate** — fills and corrects them from the publisher's listing; columns 17–19; creates dossier files

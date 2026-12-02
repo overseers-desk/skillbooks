@@ -2,17 +2,17 @@
 
 **Applies to:** setting up a new SIFTS campaign for an applicant
 
-**Prerequisite reading:** `sift-methodology.md`, `sift-registry-format.md`, `campaign-schema.yaml`, and the domain document for the campaign's kind of listing, where one exists (`domains/`)
+**Prerequisite reading:** `sifts-methodology.md`, `sifts-registry-format.md`, `campaign-schema.yaml`, and the domain document for the campaign's kind of listing, where one exists (`domains/`)
 
 ## Layout
 
 ```
-{name}.sift/
+{name}.sifts/
   campaign.yaml               # the applicant's choices, and where the applicant profile is
-  registry.tsv                # SIFTS registry (schema: sift-registry-format.md)
+  registry.tsv                # SIFTS registry (schema: sifts-registry-format.md)
   {party}-limits.tsv          # publishers' limits on responses, where the kind has them; the domain document names it
   dossiers/
-    {id}.md                   # one per listing Investigate opened, named by its registry id (schema: sift-methodology.md dossier format)
+    {id}.md                   # one per listing Investigate opened, named by its registry id (schema: sifts-methodology.md dossier format)
   applicant-profile.md         # only if the profile lives here (see Applicant profile)
 ```
 
@@ -22,12 +22,12 @@ Anything else kept in the directory is the applicant's own: a helper script writ
 
 ## Naming convention
 
-Campaign directories are named `{name}.sift`, where `{name}` is the applicant's lowercase-hyphenated name for what is being evaluated. The `.sift` suffix identifies it as a SIFTS campaign directory. Examples:
+Campaign directories are named `{name}.sifts`, where `{name}` is the applicant's lowercase-hyphenated name for what is being evaluated. The `.sifts` suffix identifies it as a SIFTS campaign directory. Examples:
 
-- `jobs.sift`: job listings
-- `grant-calls.sift`: grant calls
-- `conference-cfps.sift`: conference CFPs
-- `tenders.sift`: public tenders
+- `jobs.sifts`: job listings
+- `grant-calls.sifts`: grant calls
+- `conference-cfps.sifts`: conference CFPs
+- `tenders.sifts`: public tenders
 
 ## Campaign configuration
 
@@ -43,7 +43,7 @@ The configuration gives the profile's path, or the paths of the files that make 
 
 ## Beside a response method
 
-A campaign directory may sit beside the files of a method that prepares responses, in one parent directory. SIFTS's files stay inside `{name}.sift/`, and nothing of another method's belongs there. What SIFTS offers to anything outside the directory, and what it takes, is this:
+A campaign directory may sit beside the files of a method that prepares responses, in one parent directory. SIFTS's files stay inside `{name}.sifts/`, and nothing of another method's belongs there. What SIFTS offers to anything outside the directory, and what it takes, is this:
 
 - **The applicant profile.** One file may serve as SIFTS's applicant profile and as another method's record of the applicant. SIFTS reads from it what the applicant has done and what the applicant is looking for, leaves the rest alone, and does not write to it.
 - **The dossier.** `dossiers/{id}.md` may be read from outside. Its listing description and source background are what was published and what research found. Its Fit section is SIFTS's own judgement of the listing against the applicant, and is not a source on the publisher. Only SIFTS writes the dossier.
@@ -61,7 +61,7 @@ Methodology documents stay with the methodology and are not copied per campaign.
 
 ## Relationship to other documents
 
-- `sift-methodology.md`: defines the five-phase pipeline and dossier format
-- `sift-registry-format.md`: defines the core registry column schema
+- `sifts-methodology.md`: defines the five-phase pipeline and dossier format
+- `sifts-registry-format.md`: defines the core registry column schema
 - `campaign-schema.yaml`: defines the keys of the campaign configuration
 - `domains/`: one document per kind of listing, with its sources, columns and hand-over to the response method

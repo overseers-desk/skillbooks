@@ -1,6 +1,6 @@
 # SIFTS for job listings
 
-What holds for every SIFTS campaign whose listings are jobs. `../sift-methodology.md` holds what holds for every listing, and the campaign's configuration holds what one applicant chose.
+What holds for every SIFTS campaign whose listings are jobs. `../sifts-methodology.md` holds what holds for every listing, and the campaign's configuration holds what one applicant chose.
 
 ## Terms
 
@@ -67,6 +67,6 @@ A job campaign's registry carries these after the core columns, in this order.
 
 Investigate records, from the post itself, how the employer is to be reached (`approach_channel`) and where a candidacy is submitted.
 
-Where the configuration names a method that prepares the candidacy, Target's part for a shortlisted post ends when the post is handed on. SIFTS does not choose what the candidacy opens on and argues, or what it emphasises. `../sift-campaign-directory.md` says how the campaign directory sits beside that method's files. The candidacy is sent as SOP 5 of the methodology says.
+Where the configuration names a method that prepares the candidacy, Target's part for a shortlisted post ends when the post is handed on. SIFTS does not choose what the candidacy opens on and argues, or what it emphasises. `../sifts-campaign-directory.md` says how the campaign directory sits beside that method's files. The candidacy is sent as SOP 5 of the methodology says.
 
 Where the configuration names none, the methodology's general rule applies: Target notes in `notes_target` what the applicant's CV should emphasise for this listing.

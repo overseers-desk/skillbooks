@@ -105,7 +105,7 @@ A listing is one published need, wherever it is seen. It is known by its publish
 
 ## Campaign directory
 
-SIFTS works from a campaign directory in the applicant's own files: the configuration, the registry and the dossiers. `sift-campaign-directory.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
+SIFTS works from a campaign directory in the applicant's own files: the configuration, the registry and the dossiers. `sifts-campaign-directory.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
 
 Where there is no campaign directory yet, the first act is to set one up, and the applicant is asked for the choices the configuration holds. A choice that could not be put to the applicant, because the applicant is away or because it only came up in a later phase, is made by the phase that needs it and written into the configuration, marked as not yet confirmed by the applicant.
 
@@ -113,7 +113,7 @@ Where there is no campaign directory yet, the first act is to set one up, and th
 
 The registry is a TSV file that accumulates data left-to-right as listings move through the pipeline. One row per listing. Columns are grouped by phase: Sweep's columns are filled first, then Fit's, then the columns that follow a response. How far a row has come is read from what it holds, and no column states it: a row with `ruled_out_by` filled was removed by that ruling and its work has stopped; a row with no dossier has not been read; a row with a dossier that holds source background and an empty `chance_base` is waiting for Fit; a row with `chance_base` filled has been through it.
 
-The registry has core columns (present in every campaign), then the columns of the campaign's kind of listing, so that every campaign of a kind has a registry of the same shape. The core schema is defined in `sift-registry-format.md` and a kind's columns in its domain document; a kind with no domain document defines its columns in the configuration.
+The registry has core columns (present in every campaign), then the columns of the campaign's kind of listing, so that every campaign of a kind has a registry of the same shape. The core schema is defined in `sifts-registry-format.md` and a kind's columns in its domain document; a kind with no domain document defines its columns in the configuration.
 
 ## Applicant profile
 
