@@ -160,6 +160,9 @@ chance:
 # ---------------------------------------------------------------------------
 
 # sending:
+#   questions: ...           # how a question the form asks is answered where nothing above settles
+#                            # it; without it, as the applicant would answer if at the form. To pause
+#                            # sending on such questions, or have them collected first, say so here
 #   {name}: ...              # the choice, in a sentence or two
 
 # ---------------------------------------------------------------------------

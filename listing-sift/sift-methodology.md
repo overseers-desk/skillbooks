@@ -307,14 +307,14 @@ Send each prepared response to its publisher by the route the listing gives, and
 1. Open the listing at the route recorded. A listing found closed gets `alive` = `no`, and the attempt is recorded as `failed`.
 2. Send the response as it was prepared. Where the method that prepared it keeps several versions, the one it names as the one to send is sent.
 3. Answer what the form asks beyond the response from three places: the applicant profile, for what it asks of the applicant; the registry, for what it asks of this listing and of earlier responses to the same publisher; the configuration's `sending` choices, for the rest. What the form asks again of the response's own content is entered as the response states it.
-4. A question none of these answers stops the attempt, which is recorded as `retry` with the question in `notes_target`. No answer is made up for the applicant, since it would go out in the applicant's name. A question that asks for new prose is part of the response: it goes back to the response method the configuration names, or to the applicant where it names none.
+4. A question none of these settles is answered as the configuration's `sending` choice `questions` says, and where it has none, as the applicant would answer it if they were at the form. A question asking for new prose is answered the same way, in keeping with the response it goes with. A fact the sender cannot find out is not invented, since it would go out in the applicant's name: the attempt stops as `retry`, with the question in `notes_target`.
 5. Where the route needs something the agent sending cannot do, such as an act only a person may perform, the configuration's `sending` choices say who does it, and the attempt is a `retry` until then.
 6. Record the attempt in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. It is `submitted` only where the publisher confirmed it, and the confirmation is quoted in the note; a form that closed with no confirmation is a `retry`.
 7. What the publisher says afterwards updates `status` in the same row.
 
 ### What Submit does NOT do
 
-- Does not write or alter a response.
+- Does not alter the response it sends.
 - Does not choose which listings are answered; the shortlist does.
 
 ### Output
@@ -339,7 +339,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 | Investigate | Sonnet | Structured fetch, HTML-to-markdown conversion, factual research, and rulings the listing's text settles. |
 | Fit | Sonnet | Rubric application. The rubric does the intellectual heavy lifting; Sonnet applies it. |
 | Target | A program | The selection is computed, and each listing is opened as it is handed on. The response takes the tier of the method that prepares it. |
-| Submit | Sonnet | Filling a form from recorded answers and recording the outcome. A question nothing answers is not judged; it stops the attempt. |
+| Submit | Sonnet | Filling a form as the applicant would and recording the outcome. |
 
 ## Application areas
 
