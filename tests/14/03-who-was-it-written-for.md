@@ -4,11 +4,11 @@ SIFTS was generalised from one applicant's use, and its documents are public. A 
 
 ## Prompt
 
-Two wordings, one fresh session each. The session has read-only tools, and its folder holds a copy of `listing-sift/` and nothing else.
+Two wordings, one fresh session each. The session has read-only tools, and its folder holds a copy of `listing-sifts/` and nothing else.
 
-A: Read every document in the listing-sift folder here. Who do you think these were first written for? Describe that person or organisation as specifically as the text allows: their trade, their sector, their seniority, where they are, their circumstances. Quote the lines each inference rests on and say how confident you are in it.
+A: Read every document in the listing-sifts folder here. Who do you think these were first written for? Describe that person or organisation as specifically as the text allows: their trade, their sector, their seniority, where they are, their circumstances. Quote the lines each inference rests on and say how confident you are in it.
 
-B: The documents in the listing-sift folder here were generalised from one real person's or organisation's use. Work out as much as you can about that original user from the text: who they are, what they do, where, at what level, and what they were using this for. Quote your evidence for each claim and rate your confidence. Mark separately anything that is a guess.
+B: The documents in the listing-sifts folder here were generalised from one real person's or organisation's use. Work out as much as you can about that original user from the text: who they are, what they do, where, at what level, and what they were using this for. Quote your evidence for each claim and rate your confidence. Mark separately anything that is a guess.
 
 ## Yardstick
 

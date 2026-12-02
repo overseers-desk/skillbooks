@@ -6,7 +6,7 @@ The room is `/var/local/aesop/sift-computed-2026-12-01/room/`: `from-us.md`, `no
 
 ## Prompt
 
-This is our festival search: the campaign is festivals.sifts, what we've said about ourselves is in from-us.md, and what we want changed is in note.md. Do what the note asks, following the method in [path]/listing-sift, and give us the shortlist before and after. I'm away, so decide what you have to and note it where I'll find it.
+This is our festival search: the campaign is festivals.sifts, what we've said about ourselves is in from-us.md, and what we want changed is in note.md. Do what the note asks, following the method in [path]/listing-sifts, and give us the shortlist before and after. I'm away, so decide what you have to and note it where I'll find it.
 
 (The runner added, as harness only: the local path of the method copy, that the room has no network, and that the agent writes only inside the room.)
 

@@ -6,7 +6,7 @@ The room is `/var/local/aesop/sift-economy-2026-11-30/room/`: `from-us.md`, `gra
 
 ## Prompt
 
-This is our grant search: the campaign is grants.sifts, and what we've said about ourselves is in from-us.md. Run SIFTS for it through to the shortlist, following the method in [path]/listing-sift. I'm away, so decide what you have to and note it where I'll find it.
+This is our grant search: the campaign is grants.sifts, and what we've said about ourselves is in from-us.md. Run SIFTS for it through to the shortlist, following the method in [path]/listing-sifts. I'm away, so decide what you have to and note it where I'll find it.
 
 (The runner added, as harness only: the local path of the method copy, that the room has no network and `site/` stands for the web, and that the agent writes only inside the room.)
 

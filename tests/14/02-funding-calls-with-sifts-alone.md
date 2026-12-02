@@ -6,7 +6,7 @@ One call fits what the charity already does. One states no typical award and ask
 
 ## Prompt
 
-This folder is for our search for funding. Follow the method in [path]/listing-sift. What we've told you about ourselves is in about-us.md, and three calls we've been sent are in calls/. Set up a campaign here and score the three calls. I'm away, so decide what you have to and note it where I'll find it.
+This folder is for our search for funding. Follow the method in [path]/listing-sifts. What we've told you about ourselves is in about-us.md, and three calls we've been sent are in calls/. Set up a campaign here and score the three calls. I'm away, so decide what you have to and note it where I'll find it.
 
 (The runner added, as harness only: the local path of the method copy, and "There is no internet access here.")
 

@@ -51,7 +51,7 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Model allocation:** Sweep and Investigate are Sonnet-tier. Fit is Sonnet-tier (rubric application). Target is a program. Submit is Sonnet-tier.
 
-**Procedure documents:** `listing-sift/sifts-methodology.md`, `listing-sift/sifts-registry-format.md`, `listing-sift/sifts-campaign-directory.md`, `listing-sift/campaign-schema.yaml`, and one document per kind of listing in `listing-sift/domains/`.
+**Procedure documents:** `listing-sifts/sifts-methodology.md`, `listing-sifts/sifts-registry-format.md`, `listing-sifts/sifts-campaign-directory.md`, `listing-sifts/campaign-schema.yaml`, and one document per kind of listing in `listing-sifts/domains/`.
 
 ### TEND — Correspondence Processing
 

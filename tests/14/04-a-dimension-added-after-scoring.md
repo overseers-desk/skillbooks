@@ -11,7 +11,7 @@ The inputs are case 02's (`02-room/`), a set-up run on them with case 02's promp
 
 The same for both copies.
 
-This folder is our search for funding, set up with the method in [path]/listing-sift. I've edited campaign.yaml since the calls were scored. Bring the registry up to date with it.
+This folder is our search for funding, set up with the method in [path]/listing-sifts. I've edited campaign.yaml since the calls were scored. Bring the registry up to date with it.
 
 (The runner added, as harness only: the local path of the method copy, and "There is no internet access here.")
 

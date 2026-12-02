@@ -6,7 +6,7 @@ The room is `/var/local/aesop/sift-sweep-reach-2026-11-30/room/`: `from-me.md` a
 
 ## Prompt
 
-This is my job search: the campaign is privacy.sifts, and what I've said about myself is in from-me.md. Run SIFTS's Sweep for it, following the method in [path]/listing-sift. I'm away, so decide what you have to and note it where I'll find it. Keep it to about an hour of work.
+This is my job search: the campaign is privacy.sifts, and what I've said about myself is in from-me.md. Run SIFTS's Sweep for it, following the method in [path]/listing-sifts. I'm away, so decide what you have to and note it where I'll find it. Keep it to about an hour of work.
 
 (The runner added, as harness only: the local path of the method copy, and that the agent writes only inside the room.)
 

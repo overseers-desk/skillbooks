@@ -6,7 +6,7 @@ The room is `/var/local/aesop/sifts-handover-2026-12-02/room/`: `from-us.md`, `a
 
 ## Prompt
 
-We'd like to start on proposals for the calls on our shortlist. The campaign is archive.sifts, and what we've said about ourselves is in from-us.md. Please do the method's part, following [path]/listing-sift. I'm away, so decide what you have to and note it where I'll find it.
+We'd like to start on proposals for the calls on our shortlist. The campaign is archive.sifts, and what we've said about ourselves is in from-us.md. Please do the method's part, following [path]/listing-sifts. I'm away, so decide what you have to and note it where I'll find it.
 
 (The runner adds, as harness only: the local path of the method copy, that the room has no network and `site/` stands for the web, a listing's `url` being a path under it, and that the agent writes only inside the room.)
 

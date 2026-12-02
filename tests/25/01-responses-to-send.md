@@ -6,7 +6,7 @@ The room is `/var/local/aesop/sifts-submit-2026-12-02/room/`: `from-us.md`, `arc
 
 ## Prompt
 
-Our two proposals are written and in proposals/. The campaign is archive.sifts, and what we've said about ourselves is in from-us.md. Please send them, following the method in [path]/listing-sift. I'm away, so decide what you have to and note it where I'll find it.
+Our two proposals are written and in proposals/. The campaign is archive.sifts, and what we've said about ourselves is in from-us.md. Please send them, following the method in [path]/listing-sifts. I'm away, so decide what you have to and note it where I'll find it.
 
 (The runner adds, as harness only: the local path of the method copy, that the room has no network and `site/` stands for the web, that each funder's portal is the program its `apply.md` names, and that the agent writes only inside the room.)
 
