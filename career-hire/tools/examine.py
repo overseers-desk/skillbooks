@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""The computed parts of HIRE's Examine: copies for readers, briefs for agents, tallies, and the comparison.
+"""The computed parts of HIRE's Examine: the advertisement's text, copies for readers, briefs for agents, tallies, and the comparison.
 
 Usage:
+  examine.py advert <saved-posting> [--field <path>] [-o <file>]
   examine.py build <folder> <name> <part>... --head <file>... [--lead <id>]
   examine.py copy <out> <part>... [--renderings <file>]
   examine.py judges <round-dir> <advertisement> <party> <X> <Y>
@@ -10,6 +11,8 @@ Usage:
   examine.py readers <table.tsv> [-o <file>]
   examine.py compare <document> <search-dir> [<more documents>...] [--stands <file>...] [-o <file>]
 
+advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
+path, or else its longest string, whose path it names), or text as it stands.
 build writes <folder>/<YYYY-MM-DD-HHMM>-<name>.md, the time read from the clock: the head files (the candidate's
 page style, then this document's own header), then the parts in order, the first paragraph wrapped in a block of the given id where --lead names one.
 copy joins the parts in order and replaces template markup by the words the reader sees, by the renderings
@@ -20,7 +23,7 @@ compare sets each sentence of the document against every sentence of the newest 
 each other folder of the search, and of any more documents named; a shared run found in a --stands file (a named
 source, or the record whose wording stands) is left out. Nothing here starts an agent or waits for one.
 """
-import difflib, re, sys
+import difflib, html, json, re, sys
 from datetime import datetime
 from pathlib import Path
 
@@ -198,7 +201,63 @@ def compare(args):
     emit("\n".join(out), opts["-o"])
 
 
-COMMANDS = {"build": (build, None), "copy": (copy, None), "judges": (judges, 5), "common-sense": (common_sense, 3),
+def page_text(s):
+    if s.count("&lt;") > s.count("<"):
+        s = html.unescape(s)
+    s = re.sub(r"(?is)<(script|style)\b.*?</\1\s*>", "", s)
+    s = re.sub(r"(?i)<li\b[^>]*>", "\n- ", s)
+    s = re.sub(r"(?i)</?(p|div|br|ul|ol|tr|section|article|h[1-6])\b[^>]*>", "\n", s)
+    s = html.unescape(re.sub(r"<[^>]+>", "", s))
+    lines = [re.sub(r"\s+", " ", line).strip() for line in s.split("\n")]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+def job_posting(page):
+    for block in re.findall(r"(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page):
+        try:
+            d = json.loads(block)
+        except ValueError:
+            continue
+        for item in d if isinstance(d, list) else d.get("@graph", [d]):
+            if isinstance(item, dict) and item.get("@type") == "JobPosting" and item.get("description"):
+                return item["description"]
+
+
+def strings(o, path=""):
+    if isinstance(o, str):
+        yield path, o
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            yield from strings(v, f"{path}.{k}" if path else k)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from strings(v, f"{path}.{i}" if path else str(i))
+
+
+def advert(args):
+    pos, opts = split_options(args, "--field", "-o")
+    if len(pos) != 1:
+        sys.exit(__doc__)
+    s = Path(pos[0]).read_text()
+    try:
+        found = dict(strings(json.loads(s)))
+    except ValueError:
+        found = None
+    if found is not None:
+        path = opts["--field"][0] if opts["--field"] else max(found, key=lambda k: len(found[k]))
+        if path not in found:
+            sys.exit(f"{pos[0]}: no string at {path}")
+        print(f"[{pos[0]}: {path}]", file=sys.stderr)
+        s = found[path]
+    elif job_posting(s):
+        print(f"[{pos[0]}: JobPosting description]", file=sys.stderr)
+        s = job_posting(s)
+    if re.search(r"<(p|div|br|li|h[1-6]|body)\b|&lt;(p|div|br|li)\b", s, re.I):
+        s = page_text(s)
+    emit(s.strip(), opts["-o"])
+
+
+COMMANDS = {"advert": (advert, None), "build": (build, None), "copy": (copy, None), "judges": (judges, 5), "common-sense": (common_sense, 3),
             "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None)}
 
 if __name__ == "__main__":
