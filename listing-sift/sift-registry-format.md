@@ -33,7 +33,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
 | 8 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Investigate (fetches it) | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
 | 9 | source | text | Sweep | Human review | How the listing was found, by a short name kept the same from sweep to sweep. Where several sources found it, each, comma-separated, the one whose URL is kept first; a later sweep that finds it again adds its source |
-| 10 | alive | enum: yes/no/unverified | Sweep; Investigate and Submit update | Every phase | Whether the listing is confirmed live |
+| 10 | alive | enum: yes/no/unverified | Sweep; Investigate, Target and Submit update | Every phase | Whether the listing is confirmed live |
 | 11 | notes_sweep | text | Sweep | Investigate | Free-text observations from discovery |
 
 ### Judgement (Fit)
