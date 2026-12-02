@@ -49,7 +49,7 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 - **Target** computes the shortlist from the registry and the campaign's formula and rulings, and hands each listing on it to the method that prepares its response.
 - **Submit** sends each prepared response by the route the listing gives and records the attempt.
 
-**Model allocation:** Sweep and Investigate are Sonnet-tier. Fit is Sonnet-tier (rubric application). Target is a program. Submit is Sonnet-tier.
+**Model allocation:** Sweep and Investigate are Sonnet-tier. Fit is Sonnet-tier (rubric application). Target is a program, and a fetch of each listing before it is handed on. Submit is Sonnet-tier.
 
 **Procedure documents:** `listing-sift/sift-methodology.md`, `listing-sift/sift-registry-format.md`, `listing-sift/sift-campaign-directory.md`, `listing-sift/campaign-schema.yaml`, and one document per kind of listing in `listing-sift/domains/`.
 

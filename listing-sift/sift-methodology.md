@@ -282,7 +282,7 @@ Select the shortlist and hand each listing on it to the preparing of its respons
 ### Process
 
 1. Compute the shortlist (Selection, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
-2. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
+2. For each listing on it with no response yet, open the listing at its `url` first, since a value of `alive` taken days before says little of today. One found closed gets `alive` = `no` and is not handed on; the shortlist, computed again, gives its place to the next. The others' responses are prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
 
 ### Output
 
@@ -338,7 +338,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 | Sweep | Sonnet | High-volume search and data extraction. Pattern-following. |
 | Investigate | Sonnet | Structured fetch, HTML-to-markdown conversion, factual research, and rulings the listing's text settles. |
 | Fit | Sonnet | Rubric application. The rubric does the intellectual heavy lifting; Sonnet applies it. |
-| Target | A program | The selection is computed. The response takes the tier of the method that prepares it. |
+| Target | A program, and Sonnet | The selection is computed; opening each listing before it is handed on is a fetch. The response takes the tier of the method that prepares it. |
 | Submit | Sonnet | Filling a form from recorded answers and recording the outcome. A question nothing answers is not judged; it stops the attempt. |
 
 ## Application areas
