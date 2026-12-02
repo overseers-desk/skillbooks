@@ -5,8 +5,10 @@ Usage: shortlist.py <campaign-directory> [--all]
 Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
 "id<TAB>title<TAB>stars<TAB>chance" followed by the `shortlist.group_by` columns, best first. Without
 --all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
+A party's unsent listings beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
 """
 import re, sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -128,6 +130,28 @@ def figures_of(row, weighs):
     return out
 
 
+def read_caps(directory):
+    """Party, in lower case -> [(limit, days)], from the campaign's limits file, where it has one."""
+    files = sorted(directory.glob("*-limits.tsv"))
+    if len(files) > 1:
+        sys.exit("more than one limits file: " + ", ".join(f.name for f in files))
+    caps = {}
+    for line in (files[0].read_text().split("\n") if files else []):
+        cells = line.split("\t")
+        if line.strip() and cells[0] != "on_behalf_of":
+            caps.setdefault(cells[0].strip().lower(), []).append((int(cells[1]), int(cells[2])))
+    return caps
+
+
+def sent_at(text):
+    """When an attempt ended, or None where the cell is no ISO time; a time with no offset is read as UTC."""
+    try:
+        t = datetime.fromisoformat(text.strip())
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--all"]
     if len(args) != 1:
@@ -185,6 +209,7 @@ def main():
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
 
+    caps, sent = read_caps(directory), {}
     candidates, answered = [], set()
     for line in lines[1:]:
         if not line:
@@ -195,6 +220,7 @@ def main():
         key = values if group_by and all(values) else ("row", row["id"])
         if row["attempt"].startswith("submitted"):
             answered.add(key)
+            sent.setdefault(row["on_behalf_of"].strip().lower(), []).append(sent_at(row.get("attempted_at", "")))
         if row["alive"] == "no" or row["ruled_out_by"] or not row["chance_base"].strip():
             continue
         try:
@@ -228,6 +254,19 @@ def main():
         if key not in best or (stars, chance) > best[key][:2]:
             best[key] = item
     chosen = sorted(best.values(), key=lambda t: (-t[0], -t[1], t[2]["id"]))
+    now = datetime.now(timezone.utc)
+    # A sent response with no time read is counted as within every period.
+    room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)
+            for p, rules in caps.items()}
+    kept = []
+    for item in chosen:
+        party = item[2]["on_behalf_of"].strip().lower()
+        if party in room and not item[2]["attempt"].startswith("submitted"):
+            if room[party] <= 0:
+                continue
+            room[party] -= 1
+        kept.append(item)
+    chosen = kept
     if not show_all and size:
         chosen = chosen[:int(size)]
     print("\t".join(["id", "title", "stars", "chance"] + group_by))

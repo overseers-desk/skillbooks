@@ -10,6 +10,7 @@
 {name}.sift/
   campaign.yaml               # the applicant's choices, and where the applicant profile is
   registry.tsv                # SIFTS registry (schema: sift-registry-format.md)
+  {party}-limits.tsv          # publishers' limits on responses, where the kind has them; the domain document names it
   dossiers/
     {id}.md                   # one per listing Investigate opened, named by its registry id (schema: sift-methodology.md dossier format)
   applicant-profile.md         # only if the profile lives here (see Applicant profile)

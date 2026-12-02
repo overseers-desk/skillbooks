@@ -43,7 +43,7 @@ A recruiter or an agency engaged to fill a post acts for the employer, so its ow
 
 ## One post, and several
 
-An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. Posts the employer gives separate identifiers are separate listings, though their text be the same; whether they are alternatives for one candidacy is the configuration's `group_by` to say. An employer that limits how many of its posts one applicant may apply for within a period is noted in `contact_notes` of its rows, and Submit keeps within the limit, taking the employer's shortlisted posts in the shortlist's order.
+An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. Posts the employer gives separate identifiers are separate listings, though their text be the same; whether they are alternatives for one candidacy is the configuration's `group_by` to say. An employer's limit on how many of its posts one applicant may apply for within a period is recorded in the campaign's limits file, `employer-limits.tsv`.
 
 ## Core columns in a job campaign
 
@@ -61,7 +61,7 @@ A job campaign's registry carries these after the core columns, in this order.
 | role_family | enum | Sweep | The kind of work, from the configuration's list |
 | commitment | enum: full-time/part-time/fractional/unknown | Sweep; Investigate corrects | How much of the applicant's time the post takes, as the listing states it |
 | approach_channel | enum: cold-apply/warm-intro/recruiter/network | Investigate | How the employer is to be reached: a direct application, an introduction by someone the applicant knows, through a recruiter, or by building a relationship first |
-| contact_notes | text | Investigate; the applicant's additions | Contacts the applicant has named, referral paths, recruiters' names, an employer's limit on applications |
+| contact_notes | text | Investigate; the applicant's additions | Contacts the applicant has named, referral paths, recruiters' names |
 
 ## The response
 

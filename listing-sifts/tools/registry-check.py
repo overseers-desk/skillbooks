@@ -2,7 +2,7 @@
 """Check a SIFTS campaign's registry against its configuration and the registry format.
 
 Usage: registry-check.py <campaign-directory>
-Reads campaign.yaml and registry.tsv in the directory. Prints one line per finding, as
+Reads campaign.yaml, registry.tsv and any `*-limits.tsv` in the directory. Prints one line per finding, as
 "check<TAB>row id<TAB>what is wrong", then the number of rows and a count per check. Exits 1 when
 there is a finding.
 The checks are the registry format's quality checklist and what follows from the campaign's configuration.
@@ -161,6 +161,14 @@ def main():
             rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
     check_configuration(cfg, directory)
     check_registry(cfg, header, rows)
+    for path in directory.glob("*-limits.tsv"):
+        lines = [l for l in path.read_text().split("\n") if l.strip()]
+        if not lines or lines[0].split("\t") != ["on_behalf_of", "limit", "days", "stated"]:
+            find("limits", path.name, "the header is not on_behalf_of, limit, days, stated")
+        for line in lines[1:]:
+            c = line.split("\t") + [""] * 4
+            if not c[0].strip() or not c[1].isdigit() or not c[2].isdigit() or int(c[2]) == 0:
+                find("limits", path.name, f"row {c[0]!r}: a party, a whole limit and a period of days are needed")
     for check, rid, what in findings:
         print(f"{check}\t{rid}\t{what}")
     print(f"{len(rows)} rows checked; {len(findings)} findings" + ("" if findings else "."))
