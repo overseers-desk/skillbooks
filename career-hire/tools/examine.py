@@ -2,6 +2,7 @@
 """The computed parts of HIRE's Examine: copies for readers, briefs for agents, tallies, and the comparison.
 
 Usage:
+  examine.py build <folder> <name> <part>... --head <file>... [--lead <id>]
   examine.py copy <out> <part>... [--renderings <file>]
   examine.py judges <round-dir> <advertisement> <party> <X> <Y>
   examine.py common-sense <out-dir> <advertisement> <copy>
@@ -9,6 +10,8 @@ Usage:
   examine.py readers <table.tsv> [-o <file>]
   examine.py compare <document> <search-dir> [<more documents>...] [--stands <file>...] [-o <file>]
 
+build writes <folder>/<YYYY-MM-DD-HHMM>-<name>.md, the time read from the clock: the head files (the candidate's
+page style, then this document's own header), then the parts in order, the first paragraph wrapped in a block of the given id where --lead names one.
 copy joins the parts in order and replaces template markup by the words the reader sees, by the renderings
 file's lines (a Python regular expression, matched line by line unless it opens with (?s), a tab, its replacement). judges and common-sense write briefs from the
 wordings kept under briefs/ beside this program; agents answer them, each into the brief's name with .reply.
@@ -18,6 +21,7 @@ each other folder of the search, and of any more documents named; a shared run f
 source, or the record whose wording stands) is left out. Nothing here starts an agent or waits for one.
 """
 import difflib, re, sys
+from datetime import datetime
 from pathlib import Path
 
 BRIEFS = Path(__file__).resolve().parent / "briefs"
@@ -41,6 +45,22 @@ def emit(text, out):
     print(text)
     if out:
         Path(out[0]).write_text(text + "\n")
+
+
+def build(args):
+    pos, opts = split_options(args, "--head", "--lead")
+    if len(pos) < 3 or not opts["--head"]:
+        sys.exit(__doc__)
+    out = Path(pos[0]) / f"{datetime.now():%Y-%m-%d-%H%M}-{pos[1]}.md"
+    if out.exists():
+        sys.exit(f"{out} exists: wait for the clock to turn")
+    parts = "\n\n".join(Path(p).read_text().strip() for p in pos[2:])
+    if opts["--lead"]:
+        lead, _, rest = parts.partition("\n\n")
+        parts = f"::: {{#{opts['--lead'][0]}}}\n{lead}\n:::\n\n{rest}"
+    head = "\n".join(Path(h).read_text().rstrip() for h in opts["--head"])
+    out.write_text(head + "\n\n" + parts.strip() + "\n")
+    print(out)
 
 
 def copy(args):
@@ -178,7 +198,7 @@ def compare(args):
     emit("\n".join(out), opts["-o"])
 
 
-COMMANDS = {"copy": (copy, None), "judges": (judges, 5), "common-sense": (common_sense, 3),
+COMMANDS = {"build": (build, None), "copy": (copy, None), "judges": (judges, 5), "common-sense": (common_sense, 3),
             "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None)}
 
 if __name__ == "__main__":
