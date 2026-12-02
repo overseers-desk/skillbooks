@@ -119,7 +119,7 @@ The registry has core columns (present in every campaign), then the columns of t
 
 Each campaign has an applicant profile: a description of the entity responding to listings. For a job-seeking campaign, this is the record of a person's career and what they are looking for. For a grant campaign, it is an organisation capability statement. For a CFP campaign, it is a researcher or speaker profile.
 
-The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFTS does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFTS reads from it what the applicant has done, what the applicant is looking for and how the applicant answers what a form asks, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFTS leaves the rest alone.
+The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFTS does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFTS reads from it what the applicant has done and what the applicant is looking for, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFTS leaves the rest alone.
 
 ## Dossier concept
 
