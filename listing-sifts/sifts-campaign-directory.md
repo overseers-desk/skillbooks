@@ -9,10 +9,10 @@
 ```
 {name}.sifts/
   campaign.yaml               # the applicant's choices, and where the applicant profile is
-  registry.tsv                # SIFTS registry (schema: sifts-registry-format.md)
+  registry.tsv                # SIFTS registry
   {party}-limits.tsv          # publishers' limits on responses, where the kind has them; the domain document names it
   dossiers/
-    {id}.md                   # one per listing Investigate opened, named by its registry id (schema: sifts-methodology.md dossier format)
+    {id}.md                   # one per listing Investigate opened, named by its registry id
   applicant-profile.md         # only if the profile lives here (see Applicant profile)
 ```
 
@@ -58,10 +58,3 @@ Dossiers are the permanent evidence base; they should not be deleted even after 
 ## What does not belong in the campaign directory
 
 Methodology documents stay with the methodology and are not copied per campaign.
-
-## Relationship to other documents
-
-- `sifts-methodology.md`: defines the five-phase pipeline and dossier format
-- `sifts-registry-format.md`: defines the core registry column schema
-- `campaign-schema.yaml`: defines the keys of the campaign configuration
-- `domains/`: one document per kind of listing, with its sources, columns and hand-over to the response method

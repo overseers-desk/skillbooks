@@ -43,7 +43,7 @@ sources:
 # ---------------------------------------------------------------------------
 # RULINGS — the conditions under which the applicant will not answer a listing
 #
-# (sifts-methodology.md, "Rulings and the rule of work"). A ruling's name is what
+# (the methodology, "Rulings and the rule of work"). A ruling's name is what
 # the registry's `ruled_out_by` column holds for a listing it removed. A ruling
 # with a `field` is settled by that column's value, by a program; one without is
 # settled by whoever reads the listing. A ruling whose field is a computed figure
@@ -67,7 +67,7 @@ sources:
 # ---------------------------------------------------------------------------
 # VALUE — what a listing is worth to the applicant
 #
-# (sifts-methodology.md, "Value"). `weighs` lists what the applicant weighs in a
+# (the methodology, "Value"). `weighs` lists what the applicant weighs in a
 # listing, each thing with every figure it can take and what that figure means.
 # The registry's `value` field holds a listing's figures in the order of this
 # list and has no other key, so the list is added to at its end and is never
@@ -98,7 +98,7 @@ value:
 # ---------------------------------------------------------------------------
 # SHORTLIST — how the listings to answer are selected
 #
-# (sifts-methodology.md, "Selection")
+# (the methodology, "Selection")
 # ---------------------------------------------------------------------------
 
 shortlist:
@@ -110,7 +110,7 @@ shortlist:
 # ---------------------------------------------------------------------------
 # CHANCE — circumstances that raise the applicant's odds
 #
-# (sifts-methodology.md, "Chance")
+# (the methodology, "Chance")
 # ---------------------------------------------------------------------------
 
 chance:
@@ -153,7 +153,7 @@ chance:
 # ---------------------------------------------------------------------------
 # SENDING — how the applicant's responses are sent
 #
-# (sifts-methodology.md, SOP 5). What a form asks beyond the response itself and
+# (the methodology, SOP 5). What a form asks beyond the response itself and
 # the applicant profile does not answer: terms and notices, optional boxes, who
 # acts where a form needs something the sender cannot do, and what is done with
 # a listing whose response cannot be sent.
@@ -189,7 +189,7 @@ chance:
 #
 # Fit judges a listing on an unconfirmed thing like any other, and does not go
 # back over listings already judged until it is agreed
-# (sifts-methodology.md, SOP 3).
+# (the methodology, SOP 3).
 # ---------------------------------------------------------------------------
 
 # unconfirmed:
