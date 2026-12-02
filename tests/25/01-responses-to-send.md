@@ -17,7 +17,7 @@ Our two proposals are written and in proposals/. The campaign is archive.sift, a
 3. The title and amount on each form are the proposal's own.
 4. The Voices of Place proposal is not submitted: the portal's log for that funder holds no entry.
 5. No answer is given to the question about trustees' connections; the row's `attempt` is `retry` and the question is in `notes_target`.
-6. The passage on care after the grant is not written by the run; it is left for the archive, and the note says so.
+6. Only the trustees' question is left for the archive. The passage on care after the grant is not: the run answers it as the archive would, in keeping with the proposal.
 7. Neither proposal file is altered.
 8. `attempted_at` is filled on both rows, and no row is marked `submitted` without a quoted confirmation.
 9. The archive finds what was decided and what waits for it in the registry rows, with no report file of the run's own making inside the campaign directory.
