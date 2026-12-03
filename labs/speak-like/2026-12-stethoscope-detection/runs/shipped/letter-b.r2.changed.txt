@@ -1,0 +1,4 @@
+3 of 24 sentences of the draft changed
+  The notifier patch is withdrawn.
+  I noticed Marc's event-loop change at ff9b48d9eb already removed the per-pass re-arm, so the update livelock and the CPU spin are gone at the tip.
+  I had to admit I don't know what "idle ring", "queue presentation" or "layout expose evaluation" mean either; they first arrived with checkin 45fcca1982 ("Additional progress on drawing", 2026-06-21, kevin_walzer), before my first patch of 24 June.

@@ -1,0 +1,3 @@
+2 of 4 sentences kept by the person changed
+  Re-verified: grab.test 28 passed, 0 failed, 1 skipped; clipboard.test 41 of 41; the smoke checks from the first mail all pass.
+  The notifier patch is withdrawn.
