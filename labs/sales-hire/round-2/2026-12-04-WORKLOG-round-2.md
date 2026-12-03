@@ -6,7 +6,7 @@ The problem: a CV cost 44 dollars at the median in late November and 27.8 in Dec
 
 - **The bundle**, on 16 posts against their round-1 CVs: kept, commit `99529166`. Median cost a CV 9.94 dollars against 42.10. Loss, a new CV's mean rank less its round-1 CV's (negative is better): -0.13 (s.e. 0.08) on subagent judges, -0.12 (s.e. 0.16) on sealed judges, the roadmap's sealed rooms.
 - **Subagent judges** in place of sealed ones, on 22 pages ranked by both: correlation 0.93, 0.32 rank better on average, 0.31 to 0.33 dollars a judge against 0.19. Used for the 16 pairs; not adopted.
-- **Detecting machine cadence**: part 2. Two candidate scores of the skill, asked alone on existing pages. `inhuman` hears a sentence in which nobody does the action and flags sentences the owner wrote himself. `officialese`, this-guy-aint's own entry asked for a score, is quiet where it should be and at the skill's cut-off flags 4 of December's 17 upheld findings, against inhuman's 10. Open.
+- **Detecting machine cadence**: part 2. Two candidate scores of the skill, asked alone on existing pages. `inhuman` hears a sentence in which nobody does the action and flags sentences the owner wrote himself. `officialese`, this-guy-aint's own entry asked for a score, is quiet where it should be and does on CVs what the judge it copies did. Open.
 
 Spent at API prices: 163.83 dollars on the 16 CVs, readers and judges included; 43 on 224 sealed judges; about 83 on some 250 subagent judges, then 70 more. Part 2's readers and the agents that started them: 36.95. Unpriced: the first subagent seat, the voice check, the case re-runs (about 600,000 tokens), the directing sessions.
 
@@ -118,7 +118,7 @@ The skill's side then sent a second candidate, `officialese` (skillbooks `e944ee
 | The AI's draft of it: its four planted faults heard | 1 | 4 | |
 | The 120 questions as written, as rewritten | 43%, 4% | 29%, 0% | 46%, 3% |
 
-Officialese is quiet where inhuman was not, and its scores for December's findings sit at 3, one under the skill's cut-off. The two emails are the text the entry was written from, so its result there is no test of it. Under either score a CV by another person draws as many flags for its length as one of round 2's. Of the 33 sentences officialese flags on round 2's pages, the sentence readers had flagged 27 for another reason.
+Officialese is quiet where inhuman was not. Its row for December's findings sets a second reading against a first reading's hits, and the old step's own second reading does no better: of the twenty blind-checked findings, the other judge reading the same CV version gave the same sentence the finding in three, and officialese flags four. December's judges gave the finding to 0.87 sentences a reading of a CV, over 668 readings, and officialese flags 1.76 on those pages and 1.62 on round 2's. So it shows no loss against the judge it copies. The two emails are the text the entry was written from, as they were for the judge. Under either score a CV by another person draws as many flags for its length as one of round 2's. Of the 33 sentences officialese flags on round 2's pages, the sentence readers had flagged 27 for another reason.
 
 Both candidates cost 36.95 dollars, measured: the readers 29.69, the agents that started them and two cold readers of the skill's page 7.26.
 
@@ -126,7 +126,7 @@ Not run: whether either score can share the faults question with its five other 
 
 What is open for part 2:
 
-- Which score takes the place, and for officialese whether its rows are read at 4 or at 3. E 1 already reads one score's 3s (`total`).
+- Which score takes the place.
 - The test with writers as proposed above, which these probes do not replace. Either candidate can be given to the sentence readers by path, as E 1 gives `modules/grain.md`, so the test does not wait for a release of the skill.
 
 ## For the session that finishes round 2
