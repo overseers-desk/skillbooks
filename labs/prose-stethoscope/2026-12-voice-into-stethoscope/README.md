@@ -45,4 +45,92 @@ The readers then answer the prompts, and `--replies <dir>` prints the table, as 
 
 ## Results
 
-Nothing here has been run yet. Whoever evaluates adds the results to this page, with the commit of the files they ran.
+Run on 4 December 2026, each candidate asked alone. No person has judged a sentence here; where a line below reads a result, the reading is the evaluating session's.
+
+### Who ran it, and on what
+
+The evaluation was made for a job-application method that is kept outside this repository. That method writes a CV and has this skill's readers score it. Until 4 December it also ran two other skills over each CV, speak-like's labelling pass and this-guy-aint's judge, and on that day it stopped. Inhuman is meant to hear what those two heard and this skill did not, so the method's own CVs are among the texts.
+
+- **Wordings.** The candidates changed while the readers ran, so inhuman was run in three wordings that differ by one line: with "Here the construction of a sentence counts. Spelling does not." (commit 0ec1569b), with "Spelling and grammar do not count." (95d62ed8), and with neither (e4cacdb1), which is the wording in this folder. Tenor was run with the sentence on grammar, as first committed (e8f00204), and without it (e4cacdb1). A second candidate for inhuman's place, `candidates/officialese.md` (e944ee44), came after those runs and was run on the same texts; it has its own section below.
+- **The two emails** of this folder, three runs of each wording.
+- **Issue #232's questions.** The issue's file holds 355 decision cards, each with its question as shown to the owner and a plain rewrite of it. 120 cards were drawn by seed. Each stands once as shown and once as its rewrite, mixed half and half in eight texts of thirty, so no text holds a card twice. Two runs of each text give 240 readings of the questions as shown and 240 of the rewrites.
+- **Eight CVs by other people**, drawn by seed from thirty that the method's own tests use. Four runs with the sentence on grammar, four with neither, two with the line on construction.
+- **The method's sixteen CVs** of 4 December, written without the other two skills. Two runs of each wording.
+- **Nineteen CVs of December.** That month the other two skills made findings on the method's CVs. Twenty of them, of the kind this-guy-aint calls officialese, sat on sentences this skill's readers had not flagged, and had been put to two blind checkers, a GPT model and a Sonnet, each asked whether the finding's claim was true of its sentence. Both said yes of seventeen. The twenty sit in nineteen CVs. Two runs, the wording in this folder only.
+- **Readers.** The skill's `stethoscope-reader` agent on Opus, one question a reader. 416 prompts: 210 for inhuman's three wordings on the first four sets, 32 for the further runs on the other people's CVs, 38 for December's CVs, 12 for tenor and 124 for officialese. The readers cost 29.69 dollars, and the agents that launched them, with two that read this page cold, 7.26. Asked beforehand what it held besides its prompt, a reader named no git status, no commit message and no person, so nothing of the session that launched it reached a reader.
+- A file written before the first call says what would count. It, the prompts and the replies are kept with the CVs, which are private, outside this repository; the CVs' results are given here as counts.
+
+A flag is a score of 4 or more. An expectation of a text's front matter is met when a score it names flags one of its sentences in more than half the runs.
+
+### Inhuman, the wording in this folder
+
+| Text | Result |
+|---|---|
+| The draft, 3 runs: 3.1, "Re-reviewing my own set after sending it is what triggered the hold" | flagged in 3 of 3 |
+| The draft: a filename where the thing belongs, 5.1 to 10.1 | flagged in 0 of 3, and in 0 of the 9 runs of the three wordings |
+| The draft: the two `any` flags, 3.2 and 4.1 to 9.1 | flagged in 0 of 3 |
+| The draft's quiet lines | 11.1, "The notifier patch is withdrawn.", flagged in 2 of 3 (4, 3, 4) |
+| The email as sent, 3 runs | not quiet: "The notifier patch is withdrawn." scores 5, 4, 4, and "I had to admit I don't know what … mean either; they first arrived with checkin …" 5, 5, 6. It draws 2.00 flags a run, and the draft 2.33 |
+| Issue #232 | the questions as shown are flagged in 104 of 240 readings (43%), their rewrites in 9 of 240 (4%) |
+| Eight CVs by other people, 4 runs | 2.53 flags a run a CV, one CV at 7.0; 3.63 for each thousand words |
+| The method's sixteen CVs, 2 runs | 3.47 flags a run a CV; 3.86 for each thousand words |
+| December's seventeen findings that both checkers upheld | flagged in both runs 7, in one run 3, in neither 7. A sentence of those CVs taken at random is flagged in 10.2% of its runs |
+
+- **What it flags.** On the method's sixteen CVs it raises 111 flags over the two runs, on 69 sentences. 81 of the 111 give as their reason that nobody is doing the action, or name a passive. About six of the 69 are a CV's own form, a bold label or a subjectless fragment. On the CVs by other people the reasons are of the same kind: a duty stated with nobody acting, a passive in a thesis abstract, a result stated as a noun. On one of those CVs they fall on a footer the PDF extraction left in the text.
+- **Issue #232.** The questions come from one business's product studies. It flags the ones in the studies' own terms ("Which surface does this offering own the demand on") and passes the ones written in a buyer's voice ("Am I the kind of person you do this for, and do you do it for people like the ones I am arranging it for?"). The issue lists a question in that voice among its six examples of what the owner reads as inhuman.
+- **Against the two skills it is to stand in for.** Both were run once more on the method's sixteen CVs for this comparison. speak-like's labelling pass coded 51 lines for a passive, a nominalisation or the like, and inhuman flags 25 of them. this-guy-aint's judge made 11 findings of officialese, and inhuman flags 3. Of those 62, 13 sat on sentences this skill's readers had not flagged when the CVs were written, and inhuman flags 2 of the 13.
+
+### The three wordings
+
+| | With the line on construction | With the sentence on grammar | With neither |
+|---|---|---|---|
+| The draft, flags a run; sentences flagged in more than half the runs | 2.00; 3.1, 11.1 | 2.33; 3.1, 11.1, 12.1 | 2.33; 3.1, 11.1, 12.1 |
+| The email as sent, the same | 0.67; none | 1.33; 11.1 | 2.00; 10.1, 11.1 |
+| Issue #232: as shown, rewrites | 40%, 4% | 39%, 4% | 43%, 4% |
+| CVs by other people, flags a run a CV | 3.19 over 16 CV-runs | 1.53 over 32 | 2.53 over 32 |
+| The method's CVs, flags a run a CV | 3.81 | 3.78 | 3.47 |
+
+The method's CVs and issue #232 score alike under the three. On the CVs by other people the sentence "Spelling and grammar do not count." goes with fewer flags: 49 over 32 CV-runs with it against 81 with neither, and fewer on seven of the eight CVs. Those texts are PDF extractions with broken lines, and some are by writers whose first language is not English. Commit e4cacdb1 took that sentence out of every question on the ground that no run on record showed it changing a score. These runs, finished after that commit, are the first on record to compare a question with the sentence and without it.
+
+### Officialese, the second candidate
+
+`candidates/officialese.md` carries this-guy-aint's officialese entry word for word, its definition, its question ("is the sentence built the way the claimed author would say it out loud?") and its examples, and asks for a score on it. It differs from `stance.md` only in its front matter and its criterion. The December findings above were made by this-guy-aint's judge under this entry.
+
+this-guy-aint's page names issue #170 as the reference case for the entry, and the entry's examples are that email's faults in other words: a filename leading each item, a long parenthetical between two verbs, "which precedes". So the two emails are the text it was written on. The questions, the CVs and December's sentences it had not met.
+
+| | Inhuman | Officialese | Officialese, a flag read at 3 |
+|---|---|---|---|
+| The draft's flags at 3.1, on the filenames, and the two `any` flags | 1 of the 4 met | 4 met, each in 3 of 3 runs | |
+| The draft's quiet lines | one flagged in 2 of 3 | none flagged | one flagged |
+| The email as sent, flags a run | 2.00 | 0.00 | 0.33 |
+| Issue #232: as shown, rewrites | 43%, 4% | 29%, 0% | 46%, 3% |
+| CVs by other people, flags a run a CV; for each thousand words | 2.53; 3.63 | 1.34; 1.93 | 4.91; 7.04 |
+| The method's CVs, flags a run a CV; for each thousand words | 3.47; 3.86 | 1.62; 1.81 | 4.88; 5.43 |
+| December's seventeen upheld findings: flagged in at least one run, in both | 10, 7 | 4, 2 | 12, 8 |
+| A sentence of those CVs taken at random, share of its runs flagged | 10.2% | 2.9% | 11.4% |
+| The method's CVs: speak-like's 51 coded lines | 25 | 12 | 26 |
+| The method's CVs: this-guy-aint's 11 findings of officialese | 3 | 5 | 7 |
+| The 13 of those 62 that this skill's readers had not flagged | 2 | 3 | 5 |
+
+- **Where it is quiet.** The email as sent draws no flag in three runs, no rewrite of issue #232 is flagged in 240 readings, and a CV by another person draws 1.34 flags a run, the highest of the eight at 4.5.
+- **What it flags.** On the method's CVs, 33 sentences over the two runs: passives with nobody acting, an aim stated as a noun, relatives of the "through which" kind, and sentences with an abstract subject. This skill's readers had flagged 27 of the 33 for another reason when the CVs were written. On the CVs by other people it flags thesis-abstract passives, "utilize", "subsequently" and stock phrases of management.
+- **Its scores sit at 3.** Twelve of December's seventeen upheld findings score 3 or more in at least one run, and four reach 4. Read at 3 it flags a CV by another person 4.91 times a run.
+
+### Tenor
+
+The draft's front matter has five flags that name distance, power or imposition. The result is the same with the sentence on grammar and without it; the scores below are without it, three runs.
+
+- **The draft's five flags.** Four are met by no score in any run: "Here is the corrected set" (2.1), "Marc, your event-loop change …" (11.2), "Kevin, no rush given the travel." (13.1) and "say so and I will rebase and resend" (13.2). The fifth is the admission about the vocabulary, expected at 12.2 for distance. The readers score it for power, 5 in each run, and number it 12.1, counting the clause before the colon as part of it; their reason is that it puts the unclear terms on the maintainer's own checkin, which is not the reason the front matter gives.
+- **The email as sent.** Flagged in 3 of 3 runs. "Kevin: I see you are still committing while travelling?" scores 7, 7, 7 for distance and "Take care!" 5, 4, 4, the reasons naming a familiarity a newcomer has not earned. "I had to admit I don't know what … mean either" scores 7, 6, 6 for power.
+- **The lines those replaced.** In the draft, "Kevin, no rush given the travel." scores 2, 3, 3 for distance, and "If the tip has moved by the time you get to these, say so and I will rebase and resend." scores 2, 3, 3 for imposition.
+- **The three scores.** Imposition flags nothing in either email. In the email as sent, distance raises 7 flags over the three runs and power 4, and 2 of them are the same sentence in the same run.
+
+The readers pass the lines the AI wrote and flag the lines the sender wrote in their place.
+
+### What it settles
+
+- **Whether they hear what they are for.** Inhuman hears a sentence in which nobody does the action. That covers the flag at 3.1, the questions of issue #232 written in the studies' terms, and ten of December's seventeen upheld findings in at least one run. It does not tell such a sentence by a machine from one by a person: it flags the sender's own "The notifier patch is withdrawn." in the email he sent, and its clause on a filename draws nothing. Officialese hears all four of the draft's flags and leaves the email as sent alone, on the text it was written from; on December's findings it reaches the cut-off of 4 for four of the seventeen, and 3 for twelve. Tenor does not hear what it was written for on this pair of texts.
+- **CVs that people wrote.** Inhuman is not quiet on them. Officialese is, at 1.34 flags a run a CV. For its length a CV by another person draws as many flags as one of the method's under either score.
+- **Sharing faults' question.** Not run for either. By a line fixed before the first call it was to be run only on a wording that first met its expectations on the two emails. Inhuman flags a line the draft keeps and two sentences of the email as sent. Officialese meets them, and has no file that puts it into faults' question; its criterion alone is longer than faults' five together.
+- **Tenor's three scores.** Not reached, since four of the five flags are heard by none of them.
+- **What is left to decide.** Which of the two takes the place, and for officialese whether its flag is read at 4, where it is quiet and hears a quarter of December's findings, or at 3, where it hears most of them and flags a CV by another person about five times. No CV has been written with either score in the method's readings.
