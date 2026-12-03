@@ -2,7 +2,7 @@
 
 Round 1 is closed. The owner, on 28 November 2026: "From what I see, round 1 can be closed. We have a positive outcome, and we have done a few experiments, although not exhaustive, but a few experiments to see What factors are at play."
 
-It ran from 27 to 29 November 2026 over seven sessions (sales-improvement-1, 1.2, 1.3, 1.4, 1.5, 1.6 and 1.7) and cost at least 3,582 dollars as reported. This file states what the round established. The order in which things were found, and the tests set aside as flawed, superseded or made by hand, are in this file's history in git.
+It ran from 27 to 29 November 2026 over seven sessions (sales-improvement-1 to 1.7) and cost at least 5,006 dollars at API prices. This file states what the round established. The order in which things were found, and the tests set aside as flawed, superseded or made by hand, are in this file's history in git.
 
 ## The experiment and its result
 
@@ -210,19 +210,20 @@ A fault that stands in the method: its check that a CV speaks in one person lets
 
 ## Cost
 
-Dollars are what the runs report, at API prices: a writer's `total_cost_usd` and each judge's own record. The owner's measure is a share of the weekly allowance, which nothing here measures; his account reached its weekly limit twice during the round.
+Dollars are each process's `total_cost_usd` at API prices, not the owner's measure, a share of the weekly allowance. A writer's figure covers its session and subagents. Readers and judges it starts as separate processes are measured, as recorded, only for the sixty CVs of `b2-33dd2626`, `delivery` and `b2-80350f5b` (`/var/local/aesop/hire-round-2-prep-2026-12-03/out/ledger/`).
 
 | What | Dollars |
 |---|---|
-| The recorded experiments: writers | 1,157 |
-| The recorded experiments: judges | 218 |
-| The recorded experiments: questions put to writers, readers of CVs, and the agents that chose among four | 93 |
+| Recorded experiments: writers | 1,157 |
+| Recorded experiments: judges | 218 |
+| Recorded experiments: questions to writers, readers of CVs, and agents choosing among four | 93 |
 | The other 24 applications written again | 352 |
-| All of them ranked, the new CV and the one it would replace: judges | 95 |
-| The selling frame ranked: writers, without the readers and judges a writer starts itself | 347 |
+| All 24 ranked, new CV beside old: judges | 95 |
+| The selling frame ranked: writers | 347 |
 | The selling frame ranked, and Kimi's four: judges | 57 |
-| Tests set aside, stopped runs, and a follow-up question to every judge, since dropped | about 758 |
-| The first four sessions directing the round, and their subagents | 505 |
-| In all, at least | 3,582 |
+| Readers and judges the sixty writers started | 1,424 |
+| Tests set aside, stopped runs, and a follow-up to every judge, since dropped | about 758 |
+| The first four directing sessions and their subagents | 505 |
+| In all, at least | 5,006 |
 
-The last three sessions directing the round, their subagents, and Kimi's writers are not priced. A writer taken through the checks costs 8 to 32 dollars and 20 to 70 minutes; a judge who gives the whole order costs about 20 cents.
+Taken through the checks, the method's CV takes 20 to 70 minutes and costs 20 to 66 dollars in all, 44 at the median: writer 13.4, sentence readers 21.5. A judge who ranks a CV costs about 20 cents. Not priced: the last three directing sessions, their subagents, and Kimi's writers.
