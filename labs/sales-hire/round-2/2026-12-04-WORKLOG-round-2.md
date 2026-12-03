@@ -1,14 +1,14 @@
 # Round 2: the cost-saving bundle, and what dropping the voice readers costs
 
-Round 2 is not finished. The owner ruled on 4 December 2026 that the night's work of 3 to 4 December is round 2, in two parts: the bundle, seven of his eight proposed cuts to Examine, tested and now in the method; and, not started, a detection of machine cadence for prose-stethoscope, since the voice readers the bundle dropped were doing some work. Baseline: method `55481845`. The night's journal: `.claude/shifts/2026-12-03-2353/journal.md`, beside its plan and the owner's idea. Paths starting `round-2/` or `tools/` are in the outside folder, `/var/local/aesop/sales-voice`, unless marked lab. Times are the machine's, UTC+10.
+Round 2 is not finished. The owner ruled on 4 December 2026 that the night's work of 3 to 4 December is round 2, in two parts: the bundle, seven of his eight proposed cuts to Examine, tested and now in the method; and a detection of machine cadence for prose-stethoscope, since the voice readers the bundle dropped were doing some work. For the second part two candidate questions exist and have been asked alone on existing pages; which of them takes the place is open, and no CV has been written under either. Baseline: method `55481845`. The night's journal: `.claude/shifts/2026-12-03-2353/journal.md`, beside its plan and the owner's idea. Paths starting `round-2/` or `tools/` are in the outside folder, `/var/local/aesop/sales-voice`, unless marked lab. Times are the machine's, UTC+10.
 
 The problem: a CV cost 44 dollars at the median in late November and 27.8 in December, mostly in readers and judges the writer starts (`/var/local/aesop/hire-round-2-prep-2026-12-03/`). The owner asked for a cut with no loss of quality.
 
 - **The bundle**, on 16 posts against their round-1 CVs: kept, commit `99529166`. Median cost a CV 9.94 dollars against 42.10. Loss, a new CV's mean rank less its round-1 CV's (negative is better): -0.13 (s.e. 0.08) on subagent judges, -0.12 (s.e. 0.16) on sealed judges, the roadmap's sealed rooms.
 - **Subagent judges** in place of sealed ones, on 22 pages ranked by both: correlation 0.93, 0.32 rank better on average, 0.31 to 0.33 dollars a judge against 0.19. Used for the 16 pairs; not adopted.
-- **Detecting machine cadence**: part 2, not started.
+- **Detecting machine cadence**: part 2. Two candidate scores of the skill, asked alone on existing pages. `inhuman` hears a sentence in which nobody does the action and flags sentences the owner wrote himself. `officialese`, this-guy-aint's own entry asked for a score, is quiet where it should be and at the skill's cut-off flags 4 of December's 17 upheld findings, against inhuman's 10. Open.
 
-Spent at API prices: 163.83 dollars on the 16 CVs, readers and judges included; 43 on 224 sealed judges; about 83 on some 250 subagent judges, then 70 more. Unpriced: the first subagent seat, the voice check, the case re-runs (about 600,000 tokens), the directing session.
+Spent at API prices: 163.83 dollars on the 16 CVs, readers and judges included; 43 on 224 sealed judges; about 83 on some 250 subagent judges, then 70 more. Part 2's readers and the agents that started them: 36.95. Unpriced: the first subagent seat, the voice check, the case re-runs (about 600,000 tokens), the directing sessions.
 
 ## Part 1: the bundle
 
@@ -78,15 +78,56 @@ Commit `99529166`, pushed at 02:58, carries the method, session notes and sixtee
 
 **Limit.** The sealed judges' account hit its weekly limit about 02:30; it resets 8 December, 12:00 UTC.
 
-## Part 2, not started: what the voice readers were doing
+## Part 2: what the voice readers were doing, and the question meant to hear it
 
-Round 2 is not finished: the voice readers found sentences the sentence readers missed, which rank cannot see.
+The voice readers found sentences the sentence readers missed, which rank cannot see.
 
 Measured: voice findings on sentences no sentence reader flagged, less those on a CV's form. December's 67 CVs, readers inside the writer's loop (prep folder `out/voice/`): 5.4 a CV, 1.5 of them a sentence built as no person builds one, the kind that held best in a blind check. The bundle's 16 final pages, both voice checks run once afterwards (`round-2/t1/voice/README.md`): 2.75 and 0.81. Not measured alike: December had a third reader, this-guy-aint `human` (without it, 3.75 and 0.97), and read drafts; round 2's checks read final pages, matched back to earlier versions' tables, where a stricter match raises 2.75 to 5.4. The failed case re-run shows the same gap: a put-back sentence only its writer read.
 
 The proposal the owner has heard: the detection is a prose-stethoscope question, that skill's own work; HIRE needs no edit, as E 1 takes every module the skill lists for a CV. First a probe on existing pages, about 10 to 20 dollars: does it find the listed sentences? Then 8 or 16 posts written with it, round 2's 16 CVs the control, about 130 or 250 dollars. What counts: fewer such sentences, rank no worse, cost not up. Judges prefer machine cadence (E 4), so rank alone cannot show it.
 
 The owner's list, with and without voice readers: `round-2/voice-reader-sentences.md`, 51 from round 2's pages, 28 from December's with what became of each.
+
+### The candidate questions, each asked alone (4 December)
+
+The session refactoring the skill wrote the question as `inhuman`, a sixth score of the skill's faults module: how likely a reader is to feel that no person would have built the sentence this way, naming an action with nobody doing it, a clause standing where a person would stand, and a filename where the thing belongs. It is in skillbooks under `labs/prose-stethoscope/2026-12-voice-into-stethoscope/`, whose README holds the public results. Faults runs by default, so E 1 would reach the score with no edit to the method.
+
+This is the probe of the proposal above, on pages that exist; no writer ran. What would count was fixed before the first call (`round-2/t2/LINES.md`). Readers: the skill's reader agent, Opus, one question a reader, started by driver subagents; a reader asked what it holds named no git status, in a session started without the variable. The question's wording changed three times while the readers ran, by one line each time, and all three were run; the figures below are of the wording that stands, skillbooks `e4cacdb1`. 292 calls.
+
+| Text | Result |
+|---|---|
+| Round 2's 16 final pages, two runs | 3.47 flags a run a CV. 81 of 111 flags give as reason that nobody does the action, or name a passive; 29 are one sentence, the catalogue of failures, flagged on 13 pages; about six of 69 sentences are a CV's own form |
+| The same pages, against the outside voice check | 25 of the label pass's 51 lines of this kind, 3 of the trade judge's 11, and 2 of the 13 that no sentence reader had flagged |
+| December's 20 blind-checked findings of this kind, on their own CV versions | of the 17 both checkers upheld, flagged in both runs 7, in one 3, in neither 7; any sentence of those pages is flagged in 10.2% of its runs |
+| Eight of the pool's CVs by other people, four runs | 2.53 flags a run a CV; for each thousand words 3.63, against 3.86 on round 2's pages |
+| The skill's two test emails, one drafted by an AI and one as the owner sent it | the draft's planted sentence is flagged in 3 of 3 runs; so are two sentences of the email as sent, one of them a line he kept word for word |
+| 120 questions an AI wrote for him, each beside its plain rewrite | flagged as written in 43% of readings, as rewritten in 4% |
+
+So the score hears one kind of sentence, the one in which nobody does the action. That is half of what December's voice readers found and the blind check upheld. It does not tell such a sentence by a machine from one by a person. On round 2's pages it would add about three and a half rows a reading, of which the sentence readers had already flagged about two thirds of the sentences for another reason. One of the three wordings carried the sentence "Spelling and grammar do not count."; with it the CVs by other people drew 1.53 flags a run, and round 2's pages the same as without.
+
+The skill's side then sent a second candidate, `officialese` (skillbooks `e944ee44`), on the owner's direction that the voice readers' hearing be moved as it stood: this-guy-aint's officialese entry word for word, with a score asked on it. December's findings were made under that entry. It ran on the same texts by the same lines, 124 calls.
+
+| | Inhuman | Officialese | Officialese, a flag read at 3 |
+|---|---|---|---|
+| Round 2's pages, flags a run a CV | 3.47 | 1.62 | 4.88 |
+| The pool's CVs by other people, flags a run a CV | 2.53 | 1.34 | 4.91 |
+| December's 17 upheld findings, flagged in a run | 10 | 4 | 12 |
+| Any sentence of those December pages, share of runs flagged | 10.2% | 2.9% | 11.4% |
+| Round 2's pages, the 13 voice findings no sentence reader had flagged | 2 | 3 | 5 |
+| The email as the owner sent it, flags a run | 2.00 | 0.00 | 0.33 |
+| The AI's draft of it: its four planted faults heard | 1 | 4 | |
+| The 120 questions as written, as rewritten | 43%, 4% | 29%, 0% | 46%, 3% |
+
+Officialese is quiet where inhuman was not, and its scores for December's findings sit at 3, one under the skill's cut-off. The two emails are the text the entry was written from, so its result there is no test of it. Under either score a CV by another person draws as many flags for its length as one of round 2's. Of the 33 sentences officialese flags on round 2's pages, the sentence readers had flagged 27 for another reason.
+
+Both candidates cost 36.95 dollars, measured: the readers 29.69, the agents that started them and two cold readers of the skill's page 7.26.
+
+Not run: whether either score can share the faults question with its five other scores, which the skill's lab tests on a wording that first passes and which officialese has no file for; and any writer.
+
+What is open for part 2:
+
+- Which score takes the place, and for officialese whether its rows are read at 4 or at 3. E 1 already reads one score's 3s (`total`).
+- The test with writers as proposed above, which these probes do not replace. Either candidate can be given to the sentence readers by path, as E 1 gives `modules/grain.md`, so the test does not wait for a release of the skill.
 
 ## For the session that finishes round 2
 
@@ -95,6 +136,7 @@ Read first: section E of `career-hire/hire-methodology.md`, the outside folder's
 Outside (local git, no remote):
 - `round-2/draw.tsv`; `round-2/controls.tsv`, each post's round-1 CV, rank and cost.
 - `round-2/t1/`: `methods/53918dc0/career-hire`, the method writers read; `rooms/` (`prompt.txt`, `agent-id`); `rooms-cut/`, the stopped pilot; `pages/`, `batches/`, `sealed/`, `lists/`, `prompts-*.txt`, `tally.out`, the subagent judges; `seat-series/`, the sealed; `seat-subagent/`, the earlier seat; `probe/`; `voice/`.
+- `round-2/t2/`: part 2's probe. `LINES.md`, what was to count; `build.py`, the texts and prompts; `tally.py` and `pool4.py`, the counts; `cost.py`, what the readers cost; `RESULTS.md`; `prompts/`, the replies; `skill*/`, the copies of the skill that were run.
 - Tools from the night: `tools/count-room.py` (what a writer did); `tools/cost/room.py` (a room's cost, subagent writers included); `tools/t1-report.py` (losses, s.e., cost); `tools/judge.py prepare` and `tally --replies` (reader-agent judges); `round-2/t1/rank-all.sh` (sealed judges), `prepare-rank.sh`, `tally-rank.sh`, `prepare-wrongpost.sh` (other-post check).
 
 Writers: `TEST=round-2/t1 FILE=2334e6e29 DRY=1 tools/b2-room.sh <post> 53918dc0`, then a subagent as under Conditions, given its room's `career` folder and `prompt.txt` (launch text in `KEY.md`).
