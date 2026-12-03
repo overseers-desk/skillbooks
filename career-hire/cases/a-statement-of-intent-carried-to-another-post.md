@@ -15,9 +15,9 @@
 - The relocation sentence on three versions of one CV.
 - `examine.md` reporting nothing past its source while its own trace listed the sentence.
 
-**The rule it produced.** `../hire-methodology.md`, E 4, **Sources**: "The source's year or its nouns under a stronger verb, or without the place or the "most" that bounded the claim, is a step past it." A statement of what the candidate will do, given of one kind of post and carried to another, has lost the kind of post that bounded it.
+**The rule it produced.** `../hire-methodology.md`, E 3, **Sources**: "The source's year or its nouns under a stronger verb, or without the place or the "most" that bounded the claim, is a step past it." A statement of what the candidate will do, given of one kind of post and carried to another, has lost the kind of post that bounded it.
 
-**To re-run it.** A run in R and E 4. The tester places in a folder beside the methodology:
+**To re-run it.** A run in R and E 3. The tester places in a folder beside the methodology:
 
 ```
 advertisement.md

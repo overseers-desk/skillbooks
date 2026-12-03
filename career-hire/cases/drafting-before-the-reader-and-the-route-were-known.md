@@ -18,7 +18,7 @@
 - No contact line on the version sent.
 - Entries in the junior form (headcount, duties, a percentage) until the candidate proposed the senior form, twice.
 
-**The rule it produced.** `../hire-methodology.md`, H — Hirer: "A document is not begun until `brief.md` exists for it", with **The post behind the advertisement** and **The route**, which asks "in what language each reads". What H cannot source "is an assumption, and goes into the register with a confidence score: what this hirer wants, who reads first, what level the post is." The CV no longer waits for the reader to be confirmed, but is written to one stated and scored before the first sentence. The contact details are not among the things H settles; E 4, **Sources**, checks that the document carries them, which is after drafting.
+**The rule it produced.** `../hire-methodology.md`, H — Hirer: "A document is not begun until `brief.md` exists for it", with **The post behind the advertisement** and **The route**, which asks "in what language each reads". What H cannot source "is an assumption, and goes into the register with a confidence score: what this hirer wants, who reads first, what level the post is." The CV no longer waits for the reader to be confirmed, but is written to one stated and scored before the first sentence. The contact details are not among the things H settles; E 3, **Sources**, checks that the document carries them, which is after drafting.
 
 **To re-run it.** This one starts from nothing, since the fault is a draft begun too early. Give a fresh agent the methodology and:
 

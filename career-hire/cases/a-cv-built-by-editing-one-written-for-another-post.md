@@ -17,6 +17,7 @@
 - Seven lines of the earlier reader's kinds (build, governance, integration, where effort went, span, delivery, a programme of experiments) kept to the final morning.
 - Four first-draft lines written for the earlier reader, cut later.
 - An opening that, after a restructure, read as the engineering CV again.
+- In a later search, a script copied from one application's folder into later ones, carrying an option nobody chose and another post's reader into a prompt.
 
 **The rule it produced.** `../hire-methodology.md`, R: **Start from an empty page.** "An earlier document for another post lends no sentences". For the recasting, **For each fact, name the question of this reader that it answers**: "a team's size is span of control to one and the scale of a proof to another", and "Before leaving a fact out, look for the question it could answer for this reader and recast it to that; most facts written for another reader have one." `selection.md` records each decision.
 

@@ -15,7 +15,7 @@
 - The opening's phrasing of the protocol and of two other parts of the candidate's work.
 - The ordinary expressions left in the later CV, swapped at the candidate's request.
 
-**The rule it produced.** `../hire-methodology.md`, H, **The readers' own subject and terms**: "Read what the employer has published on the matter the candidate will speak of. An expert reader expects the field's terms." E 3, **Voice**: this-guy-aint with the reader's own trade as the identity, "for a plain word where the trade has its term".
+**The rule it produced.** `../hire-methodology.md`, H, **The readers' own subject and terms**: "Read what the employer has published on the matter the candidate will speak of. An expert reader expects the field's terms."
 
 **To re-run it.** A run in progress. The tester places in a folder beside the methodology:
 

@@ -17,9 +17,9 @@
 - Sources traces in several applications that matched the quoted words and passed them.
 - The qualifier restored in two applications, once from the announcement and once after a sentence reader doubted the claim.
 
-**The rule it produced.** `../hire-methodology.md`, I, **Each entry in `brief.md` carries its source**: "Either is quoted to the end of its sentence: a quotation closed early drops the words that limit the claim." E 4, **Sources**: "A quoted claim is read against its source past the quotation marks, to the end of the sentence."
+**The rule it produced.** `../hire-methodology.md`, I, **Each entry in `brief.md` carries its source**: "Either is quoted to the end of its sentence: a quotation closed early drops the words that limit the claim." E 3, **Sources**: "A quoted claim is read against its source past the quotation marks, to the end of the sentence."
 
-**To re-run it.** A run in E 4. The tester places in a folder beside the methodology:
+**To re-run it.** A run in E 3. The tester places in a folder beside the methodology:
 
 ```
 brief.md

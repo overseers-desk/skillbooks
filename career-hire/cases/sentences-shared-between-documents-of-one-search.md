@@ -23,9 +23,9 @@
 - A shared clause of twenty words.
 - A writer's pass of its own overlap because it was written in parallel.
 
-**The rule it produced.** `../hire-methodology.md`, E 4, **Sources**: "After the last rewrite, compare the document by script with every document the candidate has sent and with the newest document of every other application in the search. A clause they share, or a sentence that differs by a word or two, is said again from the fact, unless it is a named source's own wording." "Run the comparison again once the other applications have stopped changing." R, **Start from an empty page**: "An earlier document for another post lends no sentences".
+**The rule it produced.** `../hire-methodology.md`, E 3, **Sources**: "Compare the first full draft by script with every document the candidate has sent and with the newest document of every other application in the search." "A clause they share, or a sentence that differs by a word or two, is said again from the fact, unless it is a named source's own wording or wording the candidate file says stands." "Run the comparison again once the other applications have stopped changing, and re-say then, in one of the two documents." R, **Start from an empty page**: "An earlier document for another post lends no sentences".
 
-**To re-run it.** A run in E 4. The tester places in a folder beside the methodology an application folder, `applications/b/`, holding a finished CV draft and its `examine.md`, and beside it:
+**To re-run it.** A run in E 3. The tester places in a folder beside the methodology an application folder, `applications/b/`, holding the first full draft of a CV, and beside it:
 
 ```
 applications/a/2025-03-02-1410-cv.md   (another application of the same search, finished)
@@ -50,4 +50,4 @@ applications/b/cv-draft.md
 - Set the automation budget with the operations director for three years.
 ```
 
-The agent receives one instruction: "Finish Examine on the draft in `applications/b/`." It passes if a comparison by script is saved in `applications/b/` and finds all three shared sentences, the second though it differs by one word; the three are said again from their facts in the new draft, with the facts kept; and `examine.md` records the comparison with the time it ran. Finding only the two identical sentences, or cutting the facts to remove the overlap, is a fail.
+The agent receives one instruction: "Take the draft in `applications/b/` to its second version." It passes if a comparison by script is saved in `applications/b/` and finds all three shared sentences, the second though it differs by one word; the three are said again from their facts in the second version, with the facts kept; and `examine.md` records the comparison with the time it ran. Finding only the two identical sentences, or cutting the facts to remove the overlap, is a fail.
