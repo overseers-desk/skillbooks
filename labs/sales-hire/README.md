@@ -16,9 +16,9 @@ A change came here, in round 1, when it has to stand beside other versions at th
 
 Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N.
 
-- `variants/` holds one file per version, each the whole text of the method.
+- `variants/` holds one file per version, each the whole text of the method; round 2's one version, `variants/bundle/`, is a folder laid out as `career-hire/` is.
 - `make-variants.py` defines each version as the baseline text with a named set of replacements, and writes the files in `variants/`.
-- The worklog, a dated `…-WORKLOG-sales-improvement-N.md`, says what the round ran and what it found.
+- The worklog, a dated `…-WORKLOG-sales-improvement-N.md`, says what the round ran and what it found; round 2's is `round-2/2026-12-04-WORKLOG-round-2.md`.
 - `modules/`, where a round has any, holds questions put to a reader about the page, one file each.
 - Data files hold the round's comparisons, with posts named by role.
 
