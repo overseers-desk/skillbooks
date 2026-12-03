@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SPLIT = re.compile(r'(?<=[.?!:])\s+(?=[A-Z"*“‘])')
 BRIDGE = "A further question on the same text, scored by itself."
 GONE = {  # modules that were removed and which module now asks their question, so a caller's old list stops with the new name
-    "height": "footing, whose score it is", "level": "impression, as one of its two scores",
+    "height": "stance, whose score it is", "footing": "stance, which asks the same question under its new name", "level": "impression, as one of its two scores",
     "must-not-conclude": "impression, as its score unwanted, whose fact is now --fact unwanted",
     "frame": "impression, as a clause of its score unwanted, which reads whom the author is to be taken for from --fact taken-for",
     "learning-path": "selection, as one of its two scores", "work": "selection, as one of its two scores",
