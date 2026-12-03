@@ -9,7 +9,7 @@ The test email is from issue #170 of this repository (overseers-desk/skillbooks)
 ## The files
 
 - `candidates/inhuman.md` asks `inhuman` alone, in the frame of the skill's one-score questions. It scores a sentence built as no person builds one: an action with nobody doing it, a clause standing where a person would stand, a filename where the thing itself belongs.
-- `candidates/faults-inhuman.md` is faults' question rewritten as a whole with `inhuman` as its sixth score. The five shipped criteria keep their wording. Inhuman's criterion, the sixth, leaves a line shaped as a saying to glib. In the rest of the question only the counts change and one line: "Spelling and grammar do not count" becomes the line `questions/restate.md` uses, since construction is what inhuman asks about.
+- `candidates/faults-inhuman.md` is faults' question rewritten as a whole with `inhuman` as its sixth score. The five shipped criteria keep their wording. Inhuman's criterion, the sixth, leaves a line shaped as a saying to glib. In the rest of the question only the counts change.
 - `candidates/tenor.md` asks three scores in one question, each scored apart. `distance` hears a line that assumes more or less closeness than there is. `power` hears a line that speaks down or up where the writer has no such standing. `imposition` hears an ask made without the care it calls for. The module needs the fact `relation`, a sentence saying who the reader is to the writer, and stops without it.
 - `texts/170-draft.md` is the email as the AI agent drafted it, and `texts/170-sent.md` is the email as its sender sent it. The signature line is dropped from each.
 

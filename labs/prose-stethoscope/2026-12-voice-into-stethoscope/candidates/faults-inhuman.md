@@ -17,6 +17,6 @@ Score each sentence on the six offences below. A score is roughly how many reade
 5. Shouted at: score 0 to 9 how likely a reader is to feel shouted at or ruled over at this sentence, because its wording, its typography or a label on it claims more urgency, importance or authority than what it asks of them.
 6. Inhuman: score 0 to 9 how likely a reader is to feel at this sentence that no person would have built it this way: an action with nobody doing it, as a noun or as a passive; a clause standing where a person would stand; a filename where the thing itself belongs. A sentence that is merely plain or dull scores 0. A line shaped as a saying is scored under glib (3), not here.
 
-Spelling and grammar do not count. For the sixth score alone, the way a sentence is built counts.
+Spelling and grammar do not count.
 
 Write a TSV and nothing else. One row per sentence where any offence scores 2 or more, in reading order: paragraph.sentence (e.g. 3.2), TAB, the six scores comma-separated in the order above, TAB, why: what the reader meets at this sentence, in at most 15 words. Describe the stumble, not a way to fix it. Where total (1) scores 4 or more, the why names the exception the reader thinks of. Last line: END.
