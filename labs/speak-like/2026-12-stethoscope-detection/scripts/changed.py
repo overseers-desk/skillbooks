@@ -8,8 +8,9 @@ rewrite. Sentences are cut as prose-stethoscope's stethoscope.py cuts them. With
 is limited to the draft's sentences that the person's version also kept word for word: the lines the
 person kept. Prints the counts, then each changed sentence.
 """
-import argparse, importlib.util, os, re
+import argparse, importlib.util, os, re, sys
 
+sys.dont_write_bytecode = True
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 spec = importlib.util.spec_from_file_location("stethoscope", os.path.join(ROOT, "skills", "prose-stethoscope", "stethoscope.py"))
 st = importlib.util.module_from_spec(spec)
