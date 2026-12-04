@@ -1,0 +1,5 @@
+2.3	2	"Tests pass again" works, but the sentence has no subject and does not say which of the two bases just named the results were run on.
+3.1	2	"Re-reviewing caused the hold" depends on "the hold", which this sentence never pins down; a reader who missed a hold notice cannot say what was held.
+3.2	3	The long parenthetical sits between "restores them" and the other verbs, and "the same mapping the win port uses" could attach to either mapping; "per-apply" has no stated object.
+5.1	3	"Registers the handler on a dup of the fd" works, but "torn down" hangs loose: it could be the handler or the dup that is torn down.
+END

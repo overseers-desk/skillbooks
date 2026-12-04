@@ -1,0 +1,7 @@
+2.3	2	"Re-verified" has no subject or base; reader cannot say whether results are against b8aff6ba47, 62b1edc657 or both.
+3.1	3	"the hold" is given as known; reader restating "re-review caused the hold" cannot say what was held or who held it.
+3.2	3	Long parenthetical inside the object list; "the same mapping the win port uses" could attach to buttons 4/5 or to 8/9; "per-apply" unclear.
+5.1	3	"torn down on disconnect and shutdown" hangs between dup and handler; reader cannot say which one is torn down.
+6.1	2	"cursors restore" has no object; reader cannot say what cursors restore, or to what, after the pointer hand-off.
+12.1	2	Reader restates "I don't know these terms either" but must infer, via "which predates", that the terms are not from the sender's patches.
+END

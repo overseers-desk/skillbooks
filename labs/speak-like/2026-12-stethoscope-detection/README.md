@@ -64,3 +64,22 @@ What this means for the stethoscope arm:
 - On letter-a the shipped arm leaves the leaks of build and address. Officialese heard the draft's leaks of build in the voice lab, but letter-a is the text it was written from, so a better result there would not show the arm better. A held-out text with leaks of that kind is needed.
 - The refactor plan finds no stethoscope vector that hears an invented specific: height flagged 1 of 60 such findings. note-a holds two, which the shipped arm repaired in both runs. That is where the stethoscope arm is most likely to do worse.
 - The shipped arm's changes to the sender's email come from the passive rule and from trims of the sender's own phrasing. The stethoscope arm is checked for the same on letter-b.
+
+### Detection compared, 4 December 2026
+
+prose-stethoscope at commit 7a8b568a, with flow, faults and `construction`, two runs of each text, one Opus reader to each question. `marks.py` was run beside it. The reader lines were the voice lab's line for the two letters and "a nursery hand doing the morning watering round" for the notes. The tables and replies are in `runs/stethoscope/`. Rewrites have not been made from these flags; this compares where each detector points the editor.
+
+| Text | The stethoscope flags | The shipped label pass |
+|---|---|---|
+| letter-a, the nine keyed leaks | rows 2, 4 and 8 in both runs, by `construction` and long-dependency | coded the lines holding rows 2, 4 and 8 in both runs |
+| letter-a, the leaks of address (rows 1, 5, 6, 7, 9) and the filenames (row 3) | none | none |
+| letter-a, "The notifier patch is withdrawn." | not flagged | coded `W04` and rewritten in both runs |
+| note-a, the seven planted leaks | rows 2, 4, 5, 6 and 7 in both runs, row 3 in one; row 1, the opening sentence that restates the title, in neither | six repaired in each run |
+| note-a, "Approximately 10-15% of customers" | flagged in both runs by missing-link, for what it is for and not for its precision | coded `W11` and cut to "some" |
+| letter-b, the email as sent | "I had to admit …" in both runs (flow, defensive, `construction`); "My own pointer patch … held that set" in both runs (unanchored reference, restate); "The notifier patch is withdrawn." in one; the footnote in one; "Kevin:" in one | four lines coded a run; the editor rewrote "The notifier patch is withdrawn." and the "I had to admit" sentence in both |
+| note-b, the clean note | "between May and August; winter watering" in both runs (contradiction, for a reader in the north); one further line a run (missing-link) | the title alone |
+
+- Of what the label pass caught on these texts, the stethoscope missed one leak: note-a's opening sentence that restates the title.
+- The invented "10-15%" is flagged, though for the reader's not knowing why it is there.
+- The stethoscope leaves the plain passive the sender kept. It flags more lines of the two texts a person wrote, mostly by flow, for a reader's stumble rather than for a sign that no person wrote it. An editor that rewrites every flag of 4 or more would change more of those texts than the shipped arm did.
+- Neither detector hears the leaks of address on letter-a. `construction` was built in the voice lab, whose test emails are letter-a and letter-b.

@@ -1,0 +1,8 @@
+5.1	2	"Restores" has no object, so the reader has to work out that the cursor is never put back rather than that something fails to restore it.
+5.2	3	Semicolons string the symptoms together, so the reader can't tell whether the grab and pointerxy failures follow from the sash hover or are separate faults.
+9.2	4	"Which" could point to the dropping or to the patch, and "held that set" is unclear: held back, or kept? That clashes with the maintainers having seen it.
+10.2	2	"So" makes the livelock fix follow from "I noticed", and "the update livelock" and "the CPU spin" refer back to problems this mail never states.
+11.1	5	"Either" implies someone else who also doesn't know, but no one is given, and "had to admit" has no occasion, so the reader can't say what is conceded to whom.
+12.1	2	A statement ends in a question mark, so the reader can't tell whether Kevin is being asked to confirm something or simply told.
+14.1	3	The reader can't tell whether delivering buttons 4/5 as Button-8/9 describes current behaviour or what the patch restores, so the footnote's claim is unclear.
+END

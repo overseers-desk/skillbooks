@@ -1,0 +1,5 @@
+5.2	3	Reader tries "a sash hover sticks the cursor, which also breaks grab and pointerxy", but the semicolons don't say if the last two follow from the hover.
+9.2	4	Reader tries "my patch dropped them, so I withheld the set"; "which" could point at the dropping or the patch, and "held" (withheld? kept?) has no clear sense.
+11.1	5	Reader tries "I don't know these terms either", but "either" points at someone's admission the email never gives, and "had to admit" has no occasion.
+14.1	2	Reader tries "buttons 4/5 arrive as Button-8/9"; it's unclear whether "them" means the buttons or the masks, and what "the same mapping" attaches to.
+END

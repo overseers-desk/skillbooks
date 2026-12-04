@@ -1,0 +1,6 @@
+2.1	0,1,0,3,0,0,0,0,0	"five of the original" leaves which patch was dropped unexplained until P11.
+3.1	0,4,2,0,0,0,0,0,0	"the hold" appears without this mail saying a hold was announced.
+3.2	0,0,0,0,0,0,0,0,5	Long parenthetical splits "restores them" from "removes" and "corrects", the list's other verbs.
+11.1	0,0,2,0,0,0,0,0,0	Withdrawal arrives abruptly after the list, unconnected to P2's "five of the original".
+12.1	0,3,2,0,0,0,0,2,3	"the block you quoted" is not identified; the parenthetical separates "which" from checkin.
+END

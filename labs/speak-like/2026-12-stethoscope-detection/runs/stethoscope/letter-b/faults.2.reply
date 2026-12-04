@@ -1,0 +1,8 @@
+4.2	3,0,0,0,0	"Any script" dying sounds broader than readers expect; they may doubt it.
+5.1	3,0,0,0,0	"Never restores" reads absolute; a reader may wonder whether it ever does.
+6.1	3,0,0,0,0	"Every color" sounds sweeping before the examples back it up.
+9.1	2,0,0,0,0	"Never arrive" is absolute; a reader may wonder about other backends.
+9.2	0,2,0,0,0	Explaining why the earlier set was held sounds like answering an unasked complaint.
+11.1	0,5,0,0,0	The checkin date and "before my first patch" read as denying blame nobody assigned.
+14.1	0,2,0,2,0	Citing the win port's mapping justifies the choice; maintainers already know Tk's mapping.
+END

@@ -1,0 +1,8 @@
+2.1	0,3,0,3,0,0,0,0,0	Which original patch was dropped, and which is new, is left unsaid until later.
+5.2	0,0,3,0,0,0,0,0,0	Grab failing and pointerxy returning -1 -1 are listed with no tie to the cursor.
+9.2	0,4,3,0,0,2,0,0,0	"Earlier set" and "held" are vague; reader must infer this is the new patch.
+10.1	0,0,3,2,0,2,0,0,0	A withdrawn patch appears as a seventh item after "the six problems" heading.
+11.1	4,5,7,0,0,0,5,4,3	Abrupt jump to unexplained terms; "either" points to an exchange the text never shows.
+12.1	0,0,2,0,0,0,0,3,0	Sudden personal aside after technical content, phrased as an odd question.
+14.1	0,2,4,0,0,3,0,0,0	The footnote explains a button mapping but not why it made him hold the set.
+END
