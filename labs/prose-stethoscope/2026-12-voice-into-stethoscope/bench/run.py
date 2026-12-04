@@ -55,8 +55,10 @@ def main():
     a = a.parse_args()
     if os.path.isdir(a.out) and os.listdir(a.out):
         sys.exit(f"{a.out} is not empty: give each wording a new folder")
-    if os.path.exists(os.path.join(os.path.dirname(SCRIPT), os.path.basename(a.module))):
-        sys.exit(f"{os.path.basename(a.module)} is a shipped module's name, and the shipped one would run in its place")
+    sys.path.insert(0, os.path.dirname(SCRIPT))
+    import stethoscope
+    if os.path.basename(a.module)[:-3] in {n for n, _ in stethoscope.base()}:
+        sys.exit(f"{os.path.basename(a.module)} is the name of a module that runs by default, which would run in its place")
     os.makedirs(a.out, exist_ok=True)
     module = os.path.join(os.path.abspath(a.out), os.path.basename(a.module))
     shutil.copyfile(a.module, module)
