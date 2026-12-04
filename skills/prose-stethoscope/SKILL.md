@@ -46,7 +46,7 @@ A module of your own is a file like the shipped ones: front matter of `key: valu
 
 ## Reading the rows
 
-- Read the reason before the sentence number. Readers sometimes count a short sentence together with the one before it, so a row can name the sentence next to the one its reason describes; the printed text shows which.
+- Read the reason before the sentence number. Readers sometimes count a short sentence together with the one before it, so a row can name the sentence next to the one its reason describes; the printed text shows which. Readers also split where the script does not, before a sentence that starts with a digit or after a bold run-in heading. Such a row reads "(no sentence at this position)", and later rows in that paragraph can name the sentence before the one meant.
 - A forgotten beat can land on either sentence at the join between two paragraphs: on the line that opens something, or on the next paragraph's turn away from it.
 - Judge each row against what the sentence is for before changing anything. A row is a reader's report, not a verdict: the right response is sometimes a bridge, sometimes a cut, sometimes nothing, and a change made only to clear the flag tends to remove what the sentence carried. A total flagged where the passage shows less can be met by showing more as well as by claiming less. Rows from `impression` report what the author chose to tell, which the author may have chosen on purpose: ask the author before cutting such a line.
 - In selection, a score sits a little lower than when asked alone, so read the 3s of selection. forgotten-beat and `work` each sit near the cut-off as well.
