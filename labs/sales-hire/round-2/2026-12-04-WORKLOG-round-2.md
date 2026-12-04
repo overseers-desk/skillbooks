@@ -129,6 +129,18 @@ What is open for part 2:
 - Which score takes the place.
 - The test with writers as proposed above, which these probes do not replace. Either candidate can be given to the sentence readers by path, as E 1 gives `modules/grain.md`, so the test does not wait for a release of the skill.
 
+### The test with writers (4 December)
+
+On the owner's choice: eight posts, no ranking, the officialese question given to the sentence readers by path. Method `fde69abb` (lab variant `round-2/variants/officialese/`): round 2's bundle text with that one question added. Control: the same posts' CVs of `round-2/t1`. Record: `round-2/t3/` in the outside folder, with `LINES.md` fixed before the first room and `RESULTS.md`.
+
+| What counts | Result |
+|---|---|
+| Writers act on the flags | 17 sentences flagged over the eight CVs; 12 changed or gone on the final page (71%) |
+| Officialese left on the final page, by this-guy-aint's judge, four readings a page, both arms on one reader | 0.97 findings a reading against 1.34; post by post -0.38, standard error 0.58, four posts lower and four higher |
+| Cost a CV | median 8.91 dollars against 10.43 |
+
+Each line holds as fixed beforehand. The fall in what the judge finds is not shown beyond chance on eight posts. Adopting it is mechanical: the variant's one sentence in E 1 and `modules/officialese.md` into `career-hire/`.
+
 ## For the session that finishes round 2
 
 Read first: section E of `career-hire/hire-methodology.md`, the outside folder's `KEY.md`, the night's journal.
