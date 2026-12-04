@@ -64,6 +64,7 @@ A draft that draws no flag has not been cleared of these.
 - Whether a passage serves its purpose. A smooth sentence that leads with the outcome where the point is the cause scores nothing.
 - Where a passage stands. An analogy that comes before the author's own account of the matter, and so reads as the way the author worked the matter out, drew no row from `height` in three variants of its prompt, one of which invited a row for a run of sentences. A chapter that opens on a scene before its reader has the problem drew none from `work` when that was tried. `height` may still score a sentence elsewhere that makes the placing a fault, such as one disowning the author's knowledge.
 - Faults that live in a paragraph or a whole passage: short-sentence rhythm, the cadence and diction of machine-written prose, the order of an argument. `construction` hears two faults in how one sentence is built.
+- A sentence that only restates the title. A first line starting with `#` is dropped before the readers see the draft, so nothing tells them what the title said.
 - A sentence that is gone. Rows land on sentences, so a cut that lost something the text needed draws nothing.
 - Grain: a passage at a much finer level of detail than the document around it, such as three anecdotes in a document of theses. `level` hears detail only against its fact and only about the author's own part, and gave such a passage in a CV no row in three runs.
 - A total on the cut-off. total scores a borderline case 3 more often than 4, in the lab 2 runs of 9 at 4 or more; read its 3s.
