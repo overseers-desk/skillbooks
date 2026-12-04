@@ -4,9 +4,10 @@ last, as the skill orders a session; faults is left out unless --faults is given
 
 usage: run.py <module.md> <out> [--sets targets,marks,r2,pool,dec,q232,email] [--runs N] [--faults]
 
-The texts come from ../private/texts, checked against texts.tsv, and the two emails from ../texts. The module is copied
+The texts come from ../private/texts, checked against texts.tsv, and the emails from ../texts. The module is copied
 into <out> under its own name, so score.py finds it there. One line is printed for each reader: the prompt paths in the
-order the reader answers them, TAB-separated."""
+order the reader answers them, TAB-separated. <out> is a new folder for each wording, so no earlier run is scored with
+it. A module that needs a fact, or names its questions in a questions: line, is not run here."""
 import argparse, csv, hashlib, os, shutil, subprocess, sys
 
 BENCH = os.path.dirname(os.path.abspath(__file__))
@@ -25,16 +26,18 @@ def texts(sets):
     readers = {r["reader"]: r["line"] for r in table("readers.tsv")}
     manifest = {r["text"]: r for r in table("texts.tsv")}
     named = {"targets": {r["text"] for r in table("targets.tsv")}, "marks": {r["text"] for r in table("marks.tsv")}}
-    out = []
+    out, seen = [], set()
     for s in sets:
         if s == "email":
             for n in ("170-draft", "170-sent"):
-                out.append((n, os.path.join(LAB, "texts", n + ".md"), None))
+                if n not in seen:
+                    seen.add(n); out.append((n, os.path.join(LAB, "texts", n + ".md"), None))
             continue
         names = named[s] if s in named else {n for n, r in manifest.items() if r["set"] == s}
         if not names:
             sys.exit(f"no texts in set {s}")
-        for n in sorted(names):
+        for n in sorted(names - seen):
+            seen.add(n)
             p = os.path.join(PRIVATE, n + ".md")
             if not os.path.exists(p):
                 sys.exit(f"{p} is missing: the bench's private texts are not on this machine")
@@ -50,6 +53,10 @@ def main():
     a.add_argument("--sets", default="targets"); a.add_argument("--runs", type=int, default=1)
     a.add_argument("--faults", action="store_true")
     a = a.parse_args()
+    if os.path.isdir(a.out) and os.listdir(a.out):
+        sys.exit(f"{a.out} is not empty: give each wording a new folder")
+    if os.path.exists(os.path.join(os.path.dirname(SCRIPT), os.path.basename(a.module))):
+        sys.exit(f"{os.path.basename(a.module)} is a shipped module's name, and the shipped one would run in its place")
     os.makedirs(a.out, exist_ok=True)
     module = os.path.join(os.path.abspath(a.out), os.path.basename(a.module))
     shutil.copyfile(a.module, module)

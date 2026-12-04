@@ -48,12 +48,12 @@ The readers then answer the prompts, and `--replies <dir>` prints the table, as 
 
 `private/runs/` keeps the prompts and replies of the runs reported here. A clone without `private/` can read the results but cannot repeat the runs.
 
-`bench/` is committed and holds four tables and two scripts:
+`bench/` is committed and holds:
 
-- `texts.tsv` gives each private text's set, reader line and SHA-256.
+- `texts.tsv` gives each private text's set, reader (a key into `readers.tsv`) and SHA-256.
 - `readers.tsv` holds the reader lines.
-- `targets.tsv` holds the eleven sentences scored by hand, with the session's scores.
-- `marks.tsv` holds the owner's verdicts, by sentence.
+- `targets.tsv` holds the sentences scored by hand, with the session's scores.
+- `marks.tsv` holds the owner's verdicts, by sentence. Both tables keep a checksum of each sentence, so `score.py` warns when a change to the skill's split puts another sentence at a recorded number.
 
 From the repository's root:
 
@@ -62,7 +62,7 @@ python3 labs/prose-stethoscope/2026-12-voice-into-stethoscope/bench/run.py <cand
 python3 labs/prose-stethoscope/2026-12-voice-into-stethoscope/bench/score.py <out> [--flags]
 ```
 
-`run.py` refuses a text whose checksum differs from the one recorded. It writes each text's prompts with flow first and faults left out, as the results below were run; `--faults` puts faults between flow and the candidate. It prints one line for each reader. Each line is answered by one `stethoscope-reader` agent, which is sent the line's next path after each `done`, as the skill's step 4 says.
+`run.py` refuses a text whose checksum differs from the one recorded, and an `<out>` that is not empty, so each wording gets a folder of its own. It writes each text's prompts with flow first and faults left out, as the results below were run; `--faults` puts faults between flow and the candidate. It prints one line for each reader. Each line is answered by one `stethoscope-reader` agent, which is sent the line's next path after each `done`, as the skill's step 4 says.
 
 `score.py` prints, for whatever has replies:
 

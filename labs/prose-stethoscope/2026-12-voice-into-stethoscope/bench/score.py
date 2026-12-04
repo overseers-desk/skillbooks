@@ -3,11 +3,11 @@
 
 usage: score.py <out> [--flags]
 
-For whichever texts have replies it prints: the session's eleven targets against the module's scores in each run; the
-owner's nineteen marked sentences; December's findings (private/texts/dec-key.tsv); the questions of issue #232 as shown
-and as rewritten (private/texts/q232-key.tsv); and flags a text-run for each set of texts, split by the module's scores.
+For whichever texts have replies it prints: the hand-scored sentences of targets.tsv against the module's scores in each
+run; the owner's sentences of marks.tsv; December's findings (private/texts/dec-key.tsv); the questions of issue #232 as
+shown and as rewritten (private/texts/q232-key.tsv); and flags a text-run for each set of texts, split by the module's scores.
 --flags also lists every flagged sentence with the reader's reason. A flag is a score of 4 or more."""
-import argparse, collections, csv, difflib, glob, os, re, subprocess, sys
+import argparse, collections, csv, difflib, glob, hashlib, os, re, subprocess, sys
 
 BENCH = os.path.dirname(os.path.abspath(__file__))
 LAB = os.path.dirname(BENCH)
@@ -17,6 +17,9 @@ sys.path.insert(0, SKILL)
 import stethoscope  # noqa: E402
 
 CUT = 4
+# The owner's verdicts in marks.tsv. machine-unseen is a sentence he could tell a machine wrote but thought no reader
+# could; the lab has counted it with his passes, as human-accepted, a sentence that passes as a person's.
+VERDICTS = {"machine": "machine", "machine-unseen": "passed", "human": "passed", "human-accepted": "passed"}
 
 
 def table(path):
@@ -48,28 +51,43 @@ def read(out, module):
         mods = os.path.join(out, module + ".md")
         if not os.path.exists(os.path.join(d, "faults.1.prompt")):
             mods = "-faults," + mods
-        t = subprocess.run([sys.executable, os.path.join(SKILL, "stethoscope.py"), draft(out, name), "--replies", d,
-                            "--modules", mods, "--runs", str(runs)], capture_output=True, text=True).stdout.split("\n")
+        p = subprocess.run([sys.executable, os.path.join(SKILL, "stethoscope.py"), draft(out, name), "--replies", d,
+                            "--modules", mods, "--runs", str(runs)], capture_output=True, text=True)
+        t = p.stdout.split("\n")
         head = t[0].split("\t")
-        col = next(i for i, h in enumerate(head) if h.startswith(module + ":"))
-        rows = {r: {} for r in range(1, runs + 1)}
+        col = next((i for i, h in enumerate(head) if h.startswith(module + ":")), None)
+        if col is None:
+            sys.exit(f"{name}: stethoscope.py gave no column for {module}\n{p.stderr}")
+        cols = head[col].split(":", 1)[1].split(",")
+        rows, bad = {r: {} for r in range(1, runs + 1)}, set()
         for line in t[1:]:
             f = line.split("\t")
             if len(f) <= col:
                 continue
             if f[0] == "-":
                 if f[col]:
-                    print(f"{name} run {f[1]}: no complete reply")
+                    bad.add(int(f[1]))
                 continue
             if f[col]:
                 why = next((w[len(module) + 2:] for w in f[-2].split(" | ") if w.startswith(module + ":")), "")
                 rows[int(f[1])][f[0]] = ([int(x) for x in re.findall(r"\d+", f[col])], why)
+        for r in sorted(bad):  # a run with no complete reply is left out, not read as all zeros
+            print(f"{name} run {r}: no complete reply, left out")
+            del rows[r]
         res[name] = rows
-    return res
+    return res, cols
 
 
-def scores(res, text, sid, n):
-    return [res[text][r].get(sid, ([0] * n, ""))[0] for r in sorted(res[text])]
+def scores(res, text, sids, n):
+    """Each run's scores for a sentence, or the highest of several; a sentence a reader left out scored below 2."""
+    return [[max(res[text][r].get(s, ([0] * n, ""))[0][i] for s in sids) for i in range(n)] for r in sorted(res[text])]
+
+
+def check(row, text_sents):
+    """Warn when the sentence at a recorded number is no longer the one recorded, as after a change to the split."""
+    s = text_sents.get(row["sentence"], "")
+    if hashlib.sha256(s.encode()).hexdigest()[:12] != row["sentence-sha256"]:
+        print(f"warning: {row['text']} {row['sentence']} is not the sentence recorded; its scores below are of another")
 
 
 def main():
@@ -79,21 +97,23 @@ def main():
     if len(mods) != 1:
         sys.exit(f"{a.out} should hold the one module file run.py copied there")
     module = os.path.basename(mods[0])[:-3]
-    res = read(a.out, module)
-    n = max((len(s) for t in res.values() for r in t.values() for s, _ in r.values()), default=1)
+    res, cols = read(a.out, module)
+    n = len(cols)
     fmt = lambda runs: "; ".join(",".join(map(str, s)) for s in runs)
 
     tg = [t for t in table(os.path.join(BENCH, "targets.tsv")) if t["text"] in res]
     if tg:
-        cols = [c for c in tg[0] if c not in ("text", "sentence", "note")]
-        print(f"== the session's targets ({', '.join(cols)}): session | each run | met in more than half the runs")
+        shared = [c for c in cols if c in tg[0]]
+        print(f"== the session's targets ({', '.join(shared) or 'no score in common with the module'}): "
+              "session | each run | met in more than half the runs")
         met = 0
         for t in tg:
-            want = [int(t[c]) >= CUT for c in cols]
-            runs = scores(res, t["text"], t["sentence"], n)
-            ok = sum([x >= CUT for x in s[:len(cols)]] == want for s in runs) * 2 > len(runs)
+            check(t, sentences(draft(a.out, t["text"])))
+            want = [int(t[c]) >= CUT for c in shared]
+            runs = scores(res, t["text"], [t["sentence"]], n)
+            ok = bool(shared) and sum([s[cols.index(c)] >= CUT for c in shared] == want for s in runs) * 2 > len(runs)
             met += ok
-            print(f"{t['text']} {t['sentence']}\t{','.join(t[c] for c in cols)} | {fmt(runs)} | {'met' if ok else 'missed'}")
+            print(f"{t['text']} {t['sentence']}\t{','.join(t[c] for c in shared)} | {fmt(runs)} | {'met' if ok else 'missed'}")
         print(f"met {met} of {len(tg)}")
 
     mk = [m for m in table(os.path.join(BENCH, "marks.tsv")) if m["text"] in res]
@@ -101,10 +121,11 @@ def main():
         print("== the owner's marks: verdict | each run | flagged in every run, some, none")
         tally = collections.Counter()
         for m in mk:
-            runs = scores(res, m["text"], m["sentence"], n)
+            check(m, sentences(draft(a.out, m["text"])))
+            runs = scores(res, m["text"], [m["sentence"]], n)
             k = sum(max(s) >= CUT for s in runs)
             got = "every" if k == len(runs) else "some" if k else "none"
-            kind = "machine" if m["verdict"] == "machine" else "passed"
+            kind = VERDICTS[m["verdict"]]
             tally[kind, got] += 1
             print(f"{m['mark']}\t{m['text']} {m['sentence']}\t{m['verdict']} | {fmt(runs)} | {got}")
         for kind in ("machine", "passed"):
@@ -118,7 +139,9 @@ def main():
         for d in dec:
             sents = sentences(draft(a.out, d["text"]))
             best = max(sents, key=lambda k: difflib.SequenceMatcher(None, sents[k], d["sentence"], autojunk=False).ratio())
-            runs = scores(res, d["text"], best, n)
+            # a finding the split cuts in pieces is flagged where any piece is
+            parts = [k for k, s in sents.items() if len(s) > 8 and s.strip() in d["sentence"]] or [best]
+            runs = scores(res, d["text"], parts, n)
             k = sum(max(s) >= CUT for s in runs)
             up = d["gpt"] == "True" and d["sonnet"] == "True"
             got[up, "every" if k == len(runs) else "some" if k else "none"] += 1

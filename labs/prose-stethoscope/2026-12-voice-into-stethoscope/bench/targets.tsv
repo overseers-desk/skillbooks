@@ -1,12 +1,12 @@
-text	sentence	agent-demotion	long-winding	note
-r2-38	11.2	7	1	
-r2-24	14.1	3	0	
-r2-09	17.2	2	0	
-r2-40	17.1	5	0	
-r2-23	22.3	5	0	the 5 is for a person's wording that leaves out who issued the tickets, not for the build
-r2-35	2.2	1	6	scored after reading the owner's "drags too long" on it
-r2-35	23.1	1	7	
-r2-24	26.1	1	3	
-r2-05	30.1	1	2	
-r2-24	21.2	2	6	one sentence, which the script cuts at its colon into 21.2 and 21.3
-r2-38	16.1	1	3	the sentence runs on into the first sentence of 16.2
+text	sentence	sentence-sha256	agent-demotion	long-winding	note
+r2-38	11.2	50adccf5ab71	7	1	
+r2-24	14.1	eba7abb8dbb7	3	0	
+r2-09	17.2	863e698b98a5	2	0	
+r2-40	17.1	ea304c0769e4	5	0	
+r2-23	22.3	430c548d29d8	5	0	the 5 is for a person's wording that leaves out who issued the tickets, not for the build
+r2-35	2.2	1307094cd38b	1	6	"scored after reading the owner's ""drags too long"" on it"
+r2-35	23.1	dbf80329d0b0	1	7	
+r2-24	26.1	c64eae679ff7	1	3	
+r2-05	30.1	4752cfaabacf	1	2	
+r2-24	21.2	19ae5b4cfeb5	2	6	one sentence, which the script cuts at its colon into 21.2 and 21.3
+r2-38	16.1	ba590863e193	1	3	the sentence runs on into the first sentence of 16.2

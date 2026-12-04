@@ -1,20 +1,20 @@
-mark	text	sentence	verdict
-1	r2-38	16.2	human
-2	r2-38	11.2	machine
-3	r2-24	21.1	human
-4	r2-29	20.2	human
-5	r2-05	2.3	human
-6	r2-29	25.1	human
-7	r2-40	2.1	machine
-8	r2-23	17.1	machine
-9	r2-05	9.1	machine-unseen
-10	r2-24	24.2	machine
-11	r2-09	11.2	machine
-12	r2-08	15.2	machine
-13	r2-36	31.2	human
-14	r2-23	3.1	machine
-15	r2-38	7.3	machine
-16	r2-24	12.1	machine
-17	r2-35	2.2	machine
-18	r2-36	27.1	machine
-19	r2-31	13.3	human-accepted
+mark	text	sentence	sentence-sha256	verdict
+1	r2-38	16.2	0c5607fde015	human
+2	r2-38	11.2	50adccf5ab71	machine
+3	r2-24	21.1	919102d0937e	human
+4	r2-29	20.2	5eebeee6c43f	human
+5	r2-05	2.3	c4416fe6d5fb	human
+6	r2-29	25.1	e29ee10349d8	human
+7	r2-40	2.1	229a0a6f049e	machine
+8	r2-23	17.1	6e0a9a755527	machine
+9	r2-05	9.1	bfb707394cab	machine-unseen
+10	r2-24	24.2	a4e507b96428	machine
+11	r2-09	11.2	70d9b5ac89b3	machine
+12	r2-08	15.2	26163d43c975	machine
+13	r2-36	31.2	9762fd3c70ec	human
+14	r2-23	3.1	6d3a7cc4dfa3	machine
+15	r2-38	7.3	7bb9749a1329	machine
+16	r2-24	12.1	f760f44f7f83	machine
+17	r2-35	2.2	1307094cd38b	machine
+18	r2-36	27.1	e157c67abed7	machine
+19	r2-31	13.3	332fa604fedc	human-accepted
