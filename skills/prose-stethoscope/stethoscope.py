@@ -9,7 +9,8 @@ or when one module runs or none can start a session, each module gets a reader o
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
        [--modules M,-M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its columns, then the prompt, with {text} where the draft goes
-and a {slot} for each thing the caller supplies. --modules is a comma-separated list: the name of a module
+and a {slot} for each thing the caller supplies. A score is flagged (*) at 4 or more, or at what the file's
+cut-off line sets for one of its columns, as in "cut-off: long-winding=5". --modules is a comma-separated list: the name of a module
 beside this script, or the path of one anywhere, runs it after those that run by default, and a minus before
 a name leaves one of those out. flow always runs. --fact fills a module's slot with
 a sentence, or with a file's text when the value starts with @; a slot left unfilled stops the run.
@@ -48,6 +49,16 @@ def template(module, starts=False):
     meta, body = front(path)
     out = os.path.splitext(os.path.basename(path))[0], [c.strip() for c in meta["columns"].split(",")], body.rstrip("\n")
     return out + (meta.get("can-start") == "yes",) if starts else out
+
+
+def cuts(path, cols):
+    """The score at which each column is flagged: 4, or what the file's cut-off line sets for a column its readers score high."""
+    meta = front(path)[0]
+    set_ = dict(p.strip().split("=", 1) for p in meta.get("cut-off", "").split(",") if p.strip())
+    for c in set_:
+        if c not in cols:
+            sys.exit(f"{path}: cut-off names {c}, which the file does not score")
+    return [int(set_.get(c, 4)) for c in cols]
 
 
 def turns(prompts, text, folder, run):
@@ -141,7 +152,8 @@ def main():
             unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
             if unfilled:
                 sys.exit(f"the {mname} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
-            mods.append((mname if len(qs) == 1 else f"{mname}-{name}", cols, body.replace("{text}", text), starts, mname, qi))
+            mods.append((mname if len(qs) == 1 else f"{mname}-{name}", cols, body.replace("{text}", text), starts, mname, qi,
+                         cuts(q, cols)))
     folder = a.prompts or a.replies
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
@@ -153,7 +165,7 @@ def main():
         mine = turns(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
         files += mine
         lines += ["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]
-        jobs += [(m[0], m[1], m[4], m[5], r) for m in mods]
+        jobs += [(m[0], m[1], m[4], m[5], r, m[6]) for m in mods]
     if a.prompts:
         os.makedirs(a.prompts, exist_ok=True)
         for path, body in files:
@@ -165,18 +177,18 @@ def main():
     replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p, _ in files)]
 
     heads, rows = {}, {}  # each module's columns, question by question
-    for _, cols, module, qi, _ in jobs:
+    for _, cols, module, qi, _, _ in jobs:
         heads.setdefault(module, {})[qi] = cols
     heads = {m: [qs[i] for i in sorted(qs)] for m, qs in heads.items()}
     print("sentence\trun\t" + "\t".join(f"{m}:{','.join(c for q in qs for c in q)}" for m, qs in heads.items()) + "\twhy\ttext")
-    for (_, cols, module, qi, r), reply in zip(jobs, replies):
+    for (_, cols, module, qi, r, cut), reply in zip(jobs, replies):
         if "END" not in reply or "API Error" in reply:
             print(f"-\t{r}\t" + "\t".join("no complete reply" if m == module else "" for m in heads) + "\t" + " ".join(reply.split())[:200] + "\t")
             continue
         # a reader sometimes puts a comma where the TAB before the reason belongs, so either ends the scores; a module
         # that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after the scores
         for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(cols) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
-            cell = ",".join(x + "*" * (x >= "4") for x in re.findall(r"\d", sc))
+            cell = ",".join(x + "*" * (int(x) >= c) for x, c in zip(re.findall(r"\d", sc), cut))
             rows.setdefault((int(p), int(s), r), {}).setdefault(module, {})[qi] = (cell, " ".join((why or "").split()).replace("|", "/"))
     for (p, s, r), row in sorted(rows.items()):
         # a question of a module that did not report this sentence scored it below 2, shown as 0
