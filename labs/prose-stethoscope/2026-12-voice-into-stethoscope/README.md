@@ -256,3 +256,13 @@ The session's 5 for r2-23 22.3 was for a person's wording that leaves out who is
 - **Not run.** The method's other five CVs were not read with this wording.
 
 **What it settles.** Agent demotion asked by the test of saying it aloud scores as the session did. On CVs by other people, December's findings and issue #232 its flags come about as often as officialese's. Long-winding does not score as the session did. In five wordings the readers put long sentences that read straight through one to two points above the session, at or just past the cut-off. It flags long sentences people write: two of the owner's passes and a sentence of the email he sent. The session scored r2-35 2.2 at 6 after reading the owner's "drags too long" on it. No reader in five wordings scored that sentence above 4.
+
+**Long-winding read at 5.** The owner judged long-winding's scores about a point high: the scores as they stand forgivable, and a point less right. So `candidates/construction.md` sets that score's cut-off at 5 with a `cut-off:` line. `stethoscope.py` reads the line from skillbooks 70271a81 on, and `bench/score.py` reads it too. Read again at 5, the same replies give:
+
+- **The session's targets:** 7 of 11 met, against 5 at 4.
+- **The owner's sentences:** 8 of his 11 machine-written ones flagged in every run and one in some, against 9 and 1. 2 of his 8 passes flagged, against 3.
+- **December's upheld findings:** 4 of 17 flagged.
+- **Issue #232:** the questions as shown flagged in 25% of card-runs, their rewrites in 2%.
+- **Long-winding flags a CV-run:** 1.5 on the CVs by other people and 4.1 on the method's.
+
+Two sentences stay flagged: the owner's pass r2-29 20.2 and the email's 11.1. r2-35 2.2, the sentence the owner called "drags too long", is no longer flagged in either run.

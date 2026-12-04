@@ -6,7 +6,8 @@ usage: score.py <out> [--flags]
 For whichever texts have replies it prints: the hand-scored sentences of targets.tsv against the module's scores in each
 run; the owner's sentences of marks.tsv; December's findings (private/texts/dec-key.tsv); the questions of issue #232 as
 shown and as rewritten (private/texts/q232-key.tsv); and flags a text-run for each set of texts, split by the module's scores.
---flags also lists every flagged sentence with the reader's reason. A flag is a score of 4 or more."""
+--flags also lists every flagged sentence with the reader's reason. A flag is a score at its column's cut-off or above: 4,
+or what the module's cut-off line sets, as stethoscope.py marks it. The session's scores are read at 4."""
 import argparse, collections, csv, difflib, glob, hashlib, os, re, subprocess, sys
 
 BENCH = os.path.dirname(os.path.abspath(__file__))
@@ -99,6 +100,8 @@ def main():
     module = os.path.basename(mods[0])[:-3]
     res, cols = read(a.out, module)
     n = len(cols)
+    cut = stethoscope.cuts(mods[0], cols)
+    flag = lambda s: any(x >= c for x, c in zip(s, cut))
     fmt = lambda runs: "; ".join(",".join(map(str, s)) for s in runs)
 
     tg = [t for t in table(os.path.join(BENCH, "targets.tsv")) if t["text"] in res]
@@ -111,7 +114,7 @@ def main():
             check(t, sentences(draft(a.out, t["text"])))
             want = [int(t[c]) >= CUT for c in shared]
             runs = scores(res, t["text"], [t["sentence"]], n)
-            ok = bool(shared) and sum([s[cols.index(c)] >= CUT for c in shared] == want for s in runs) * 2 > len(runs)
+            ok = bool(shared) and sum([s[cols.index(c)] >= cut[cols.index(c)] for c in shared] == want for s in runs) * 2 > len(runs)
             met += ok
             print(f"{t['text']} {t['sentence']}\t{','.join(t[c] for c in shared)} | {fmt(runs)} | {'met' if ok else 'missed'}")
         print(f"met {met} of {len(tg)}")
@@ -123,7 +126,7 @@ def main():
         for m in mk:
             check(m, sentences(draft(a.out, m["text"])))
             runs = scores(res, m["text"], [m["sentence"]], n)
-            k = sum(max(s) >= CUT for s in runs)
+            k = sum(flag(s) for s in runs)
             got = "every" if k == len(runs) else "some" if k else "none"
             kind = VERDICTS[m["verdict"]]
             tally[kind, got] += 1
@@ -142,7 +145,7 @@ def main():
             # a finding the split cuts in pieces is flagged where any piece is
             parts = [k for k, s in sents.items() if len(s) > 8 and s.strip() in d["sentence"]] or [best]
             runs = scores(res, d["text"], parts, n)
-            k = sum(max(s) >= CUT for s in runs)
+            k = sum(flag(s) for s in runs)
             up = d["gpt"] == "True" and d["sonnet"] == "True"
             got[up, "every" if k == len(runs) else "some" if k else "none"] += 1
             print(f"{d['text']} {best}\t{fmt(runs)}\t{'upheld' if up else '-'}")
@@ -156,7 +159,7 @@ def main():
         for r in q:
             for run, rows in res[r["text"]].items():
                 tot[r["form"]] += 1
-                hit[r["form"]] += any(s.split(".")[0] == r["paragraph"] and max(sc) >= CUT for s, (sc, _) in rows.items())
+                hit[r["form"]] += any(s.split(".")[0] == r["paragraph"] and flag(sc) for s, (sc, _) in rows.items())
         print(f"== issue #232: questions as shown flagged in {hit['q']} of {tot['q']} card-runs, "
               f"plain rewrites in {hit['r']} of {tot['r']}")
 
@@ -167,7 +170,7 @@ def main():
             sets[s][0] += 1
             for sc, _ in rows.values():
                 for i, x in enumerate(sc):
-                    sets[s][1][i] += x >= CUT
+                    sets[s][1][i] += x >= cut[i]
     print("== flags a text-run, by score")
     for s, (k, f) in sorted(sets.items()):
         print(f"{s}: {k} text-runs; " + ", ".join(f"{x / k:.2f}" for x in f))
@@ -176,7 +179,7 @@ def main():
             sents = sentences(draft(a.out, name))
             for r, rows in sorted(runs.items()):
                 for sid, (sc, why) in rows.items():
-                    if max(sc) >= CUT:
+                    if flag(sc):
                         print(f"{name} {sid} r{r} {','.join(map(str, sc))} | {why} || {sents.get(sid, '?')[:100]}")
 
 
