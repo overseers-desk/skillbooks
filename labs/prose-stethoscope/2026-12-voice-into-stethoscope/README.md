@@ -173,3 +173,49 @@ The readers pass the lines the AI wrote and flag the lines the sender wrote in t
 Between them the two scores flag nine of the owner's eleven machine-written sentences in most runs, where officialese flags eight, and one sentence he passes, where officialese flags three. Long-winding was tuned on those sentences, so that row is not a test of it. On the texts it was not tuned on, the question flags CVs by other people about five times as often as officialese, 7.3 sentences a CV against 1.34, and for their length nearly as often as the method's CVs. Agent-demotion behaves as inhuman did.
 
 So construction does not take officialese's place in the method: on CVs it would add some seven flags a reading, most of them on sentences a person writes.
+
+### Construction asked after flow, each score in another dimension (skillbooks c12926b4)
+
+At c12926b4, `candidates/construction.md` asks agent demotion by officialese's test: whether the author would say the sentence this way out loud. A plain passive, or a thing as the subject in everyday use, scores low. It asks long-winding the way restate asks its score: whether the reader loses the thread and has to go back because of how the sentence is built. It names two builds, a phrase wedged between a verb and its object, and a second sentence's worth after a colon or semicolon that follows a long first part. It names no kind of text.
+
+**What it was set against.** Eleven sentences were drawn from construction's flags at 52a70dc4 on seven of the method's sixteen CVs, named here as `r2-NN` with paragraph.sentence. A session asked whether each reads as machine-written scored them by hand. On 4 December the owner, shown that scoring beside the readers', said the session's was the better in every case. Six of the eleven are his marked sentences or near copies, which the session had read before scoring. The session's scores, agent demotion then long-winding, and this wording's in two runs:
+
+| Sentence | Session | This wording, two runs |
+|---|---|---|
+| r2-38 11.2 | 7, 1 | 5, 0; 6, 2 |
+| r2-24 14.1 | 3, 0 | 3, 0; 3, 0 |
+| r2-09 17.2 | 2, 0 | 3, 0; 4, 1 |
+| r2-40 17.1 | 5, 0 | 5, 0; 4, 0 |
+| r2-23 22.3 | 5, 0 | 3, 0; 4, 0 |
+| r2-35 2.2 | 1, 6 | 0, 4; 0, 3 |
+| r2-35 23.1 | 1, 7 | 0, 5; 1, 5 |
+| r2-24 26.1 | 1, 3 | 2, 5; 0, 4 |
+| r2-05 30.1 | 1, 2 | 0, 4; 0, 4 |
+| r2-24 21.2, one sentence that the script cuts at its colon | 2, 6 | 1, 6; 0, 6 |
+| r2-38 16.1 with the first sentence of 16.2 | 1, 3 | 0, 3; 0, 4 |
+
+The session's 5 for r2-23 22.3 was for a person's wording that leaves out who issued the tickets, not for how the sentence is built. The count of targets met below takes the 5 as it stands.
+
+**How it was run.** Each reader answered flow's two questions and then construction, with faults left out. On three of the CVs a reader was also asked faults between flow and construction. It gave construction 10.7 flags a run, against 11.5 without. The sentences it flagged overlapped those of a run without faults as much as two runs without faults overlap each other.
+
+**The wordings tried**, each on the same seven CVs. Each of the eleven sentences is a target for both scores. A target is met when both scores fall on the session's side of 4 (a flag) in more than half the runs, so a target split between two runs counts as missed.
+
+| Wording | Agent demotion asks | Long-winding asks | Runs | Targets met, of 11 | Flags a CV-run |
+|---|---|---|---|---|---|
+| 1 | whether the reader feels no person would put it so; an everyday passive scores low | the owner's definition; one thing, or a list of like things, has a reason | 1 | 6 | 8.9 |
+| 2 | whether a person in the author's place would have written it differently | the same comparison | 1 | 4 | 9.7 |
+| 3 | whether the author would say it this way out loud; a plain passive scores low | whether the reader loses the thread and goes back | 1 | 6 | 12.4 |
+| 4 | as 3, and a thing as the subject in everyday use also scores low | as 3 | 2 | 5 | 10.5 |
+| 5, c12926b4 | as 4 | as 3, naming the two builds | 2 | 5 | 11.3 |
+
+**Results of c12926b4.**
+
+- **Agent demotion.** It puts r2-38 11.2, r2-24 14.1 and r2-40 17.1 on the session's side of 4 in both runs. The sentence the session put at 2, r2-09 17.2, scores 3 and 4. r2-23 22.3 scores 3 and 4, against the session's 5. Wordings 1 and 2 put r2-24 14.1, a plain passive, at 4; every wording with the test of saying it aloud put it at 3.
+- **Long-winding: the session's long targets.** It flags r2-35 23.1 and r2-24 21.2 in both runs. It flags r2-35 2.2 in one run of two. No earlier wording flagged r2-35 2.2 above 3, and flow's long-dependency scored it 2 at most in all eight runs of flow on r2-35 across the five wordings.
+- **Long-winding: the session's short targets.** It also flags r2-05 30.1 and r2-24 26.1 in both runs, which the session scored 2 and 3.
+- **The owner's nineteen sentences.** These are two runs on seven CVs and one run on the other four. It flags 9 of his 11 machine-written sentences in every run, and r2-35 2.2 in one. It flags three of his eight passes, two of them for long-winding (r2-29 20.2 and 25.1). Officialese flagged 8 and 3; construction at 52a70dc4, tuned on these sentences, 9 and 1.
+- **CVs by other people.** In one run on the eight, against four runs for the candidates above, agent demotion raises 1.4 flags a CV and long-winding 3.4. Most of long-winding's flags fall on stretches where the PDF extraction lost the stops. Officialese raised 1.34 flags a CV, and construction at 52a70dc4 raised 7.3.
+- **The email as sent.** In one run it flags one sentence on both scores, 11.1, the sender's own admission (5, 5). Officialese raised no flag there in three runs, and construction at 52a70dc4 raised 0.67 a run.
+- **Not run.** Issue #232's questions, December's seventeen upheld findings and the method's other five CVs were not read with this wording.
+
+**What it settles.** Agent demotion asked by the test of saying it aloud scores as the session did. On CVs by other people its flags come about as often as officialese's. Long-winding does not score as the session did. In five wordings the readers put long sentences that read straight through one to two points above the session, at or just past the cut-off. It flags long sentences people write: two of the owner's passes and a sentence of the email he sent. The session scored r2-35 2.2 at 6 after reading the owner's "drags too long" on it. No reader in five wordings scored that sentence above 4.
