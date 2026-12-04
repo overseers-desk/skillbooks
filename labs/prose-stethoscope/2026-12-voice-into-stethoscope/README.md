@@ -117,6 +117,25 @@ this-guy-aint's page names issue #170 as the reference case for the entry, and t
 - **Against the judge it copies.** The row for December's findings sets a second reading against a first reading's hits, so it needs the judge's own second reading beside it. In December two of this-guy-aint's judges read each CV version, one as a person and one as a member of the reader's trade. Over 668 readings they gave the officialese finding to 0.87 sentences a reading. On the 314 versions both read, each gave it to 35% to 37% of the sentences the other did. Of the twenty blind-checked findings, the other judge reading the same version gave the same sentence the finding in three. Officialese as a score flags four of the twenty in at least one of two readings, 1.76 sentences a reading on those December CVs and 1.62 on the method's sixteen. On the method's sixteen it flags five of the eleven sentences the judge found there in one reading. So against the judge it copies it shows no loss, and flags about twice as many sentences a reading.
 - **Its scores for the judge's findings sit at 3.** Twelve of December's seventeen upheld findings score 3 or more in at least one run, and four reach 4. Read at 3 it flags a CV by another person 4.91 times a run.
 
+### Construction, the third candidate
+
+`candidates/construction.md` (8ba9ab00) splits officialese into three scores in one question: agent-demotion, bookish and long-winding. It ran on officialese's texts, by the same readers and runs, 124 prompts.
+
+| | Officialese | Agent-demotion | Bookish | Long-winding | Any of the three |
+|---|---|---|---|---|---|
+| CVs by other people, flags a run a CV | 1.34 | 3.38 | 1.12 | 4.00 | 6.59 |
+| The method's CVs, flags a run a CV | 1.62 | 4.19 | 0.28 | 9.94 | 12.75 |
+| The email as sent: flags a run; sentences flagged in more than half the runs | 0.00; none | 0.33; none | 0.00; none | 2.33; two | |
+| The draft: sentences flagged in more than half the runs | 3.1, 3.2, 5.1 to 9.1, 12.1 | 3.1 | 12.1 | 3.2, 12.1 | |
+| Issue #232: as shown, rewrites | 29%, 0% | 12%, 2% | 3%, 0% | 18%, 1% | |
+| December's seventeen upheld findings: flagged in at least one run, in both | 4, 2 | 9, 8 | 1, 1 | 4, 4 | |
+| A sentence of those CVs taken at random, share of its runs flagged | 2.9% | 10.2% | 0.2% | 19.4% | |
+
+- **Agent-demotion** flags more of December's findings than officialese, eight of seventeen in both runs, and at the rate inhuman flagged any sentence of those CVs. It leaves the email as sent alone and misses the draft's filenames, whose clause it does not carry.
+- **Bookish** is nearly silent: about one flag a CV by another person and one of the seventeen findings.
+- **Long-winding** flags six of the seven chained sentences on the method's CVs that long-dependency scored 0 (4 to 7 in both runs). It also flags two sentences of the email as sent in most runs, and about ten sentences on each of the method's CVs.
+- No score of the three was asked alone, so whether sharing one question lowered any of them is not measured.
+
 ### Tenor
 
 The draft's front matter has five flags that name distance, power or imposition. The result is the same with the sentence on grammar and without it; the scores below are without it, three runs.
