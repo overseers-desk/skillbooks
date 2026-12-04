@@ -150,7 +150,7 @@ The common-sense reader and each judge hold their brief and not a session's stan
 
 ### 1. Sentence readers
 
-Run prose-stethoscope on the draft, on a copy in which any template markup is replaced by the words the reader will see. For a CV, name every module the skill lists for one and give it the four sentences from `brief.md`. Add this folder's module by path: `modules/grain.md` asks whether a sentence sits at a much finer level of detail than the document around it.
+Run prose-stethoscope on the draft, on a copy in which any template markup is replaced by the words the reader will see. For a CV, name every module the skill lists for one and give it the four sentences from `brief.md`. Add this folder's modules by path: `modules/grain.md` asks whether a sentence sits at a much finer level of detail than the document around it, and `modules/officialese.md` whether a sentence is built the way its author would say it out loud.
 
 One run; a second before a line is cut on a row. Then read the rows as a reader's reports. A passage still flagged after one rewrite is not rewritten a second time, since each rewrite moves the rows to another clause: the writer keeps it or cuts it, and says which and why in `examine.md`.
 
