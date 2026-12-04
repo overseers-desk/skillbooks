@@ -100,6 +100,13 @@ def main():
     module = os.path.basename(mods[0])[:-3]
     res, cols = read(a.out, module)
     n = len(cols)
+    for name, runs in sorted(res.items()):  # a reader that numbered a paragraph differently, as after a bold run-in heading
+        known = sentences(draft(a.out, name))
+        for r, rows in sorted(runs.items()):
+            odd = sorted(s for s in rows if s not in known)
+            if odd:
+                print(f"warning: {name} run {r} scored {', '.join(odd)}, which the split does not have; "
+                      "nearby numbers in that paragraph may name other sentences")
     cut = stethoscope.cuts(mods[0], cols)
     flag = lambda s: any(x >= c for x, c in zip(s, cut))
     fmt = lambda runs: "; ".join(",".join(map(str, s)) for s in runs)
