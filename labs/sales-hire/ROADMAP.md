@@ -18,6 +18,7 @@ Rules of method that round 1 paid for:
 - A change made by hand to a page proves nothing until the method carries it and a writer has run under it.
 - Ask a judge nothing afterwards. Put a question to a writer at the end of its own run, and name the writer's own job in it.
 - The session directs; subagents and scripts write, read and count, and a step ends in one screen.
+- A reader or judge is the skill's own reader agent, launched by the directing session with the path of a prompt file whose last line names the reply file it writes. No agent copies another's returned answer into a file; a reader that writes nothing is launched again.
 - Writers' rooms hold a copy of the candidate's record: they stay outside this repository.
 
 The owner's preference on a round's size: "I still prefer that the next agent to be able to finish a shape that ends within its context."
@@ -102,4 +103,4 @@ Choosing among several pages is the one change tried in round 1 that was shown t
 
 A page's rank is uncertain by about 0.3 and pages of one text differ by about a rank, so a test of one page a post shows only an effect near a full rank.
 
-`round-1/2026-11-27-WORKLOG-sales-improvement-1.md` holds the round as one experiment. A next round is the owner's to start; `round-2/PLAN.md` lists ideas no page has been judged under.
+`round-1/2026-11-27-WORKLOG-sales-improvement-1.md` holds round 1 as one experiment. Round 2 cut a CV's cost to about 9 dollars at the median, ranked no worse, and carried what the dropped voice readers heard into a question for the sentence readers; `round-2/2026-12-04-WORKLOG-round-2.md` holds it. A next round is the owner's to start; `round-2/PLAN.md` lists ideas no page has been judged under.
