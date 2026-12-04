@@ -265,4 +265,4 @@ The session's 5 for r2-23 22.3 was for a person's wording that leaves out who is
 - **Issue #232:** the questions as shown flagged in 25% of card-runs, their rewrites in 2%.
 - **Long-winding flags a CV-run:** 1.5 on the CVs by other people and 4.1 on the method's.
 
-Two sentences stay flagged: the owner's pass r2-29 20.2 and the email's 11.1. r2-35 2.2, the sentence the owner called "drags too long", is no longer flagged in either run.
+Two sentences stay flagged: the owner's pass r2-29 20.2 and the email's 11.1. r2-35 2.2, the sentence the owner called "drags too long", is no longer flagged in either run. The owner accepts both disagreements at 5.
