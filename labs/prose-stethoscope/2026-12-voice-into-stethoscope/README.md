@@ -154,3 +154,22 @@ The readers pass the lines the AI wrote and flag the lines the sender wrote in t
 - **Sharing faults' question.** Not run for either. By a line fixed before the first call it was to be run only on a wording that first met its expectations on the two emails. Inhuman flags a line the draft keeps and two sentences of the email as sent. Officialese meets them, and has no file that puts it into faults' question; its criterion alone is longer than faults' five together.
 - **Tenor's three scores.** Not reached, since four of the five flags are heard by none of them.
 - **What is left to decide.** Which of the two takes the place. No CV has been written with either score in the method's readings.
+
+### Construction, two scores (skillbooks 52a70dc4)
+
+`candidates/construction.md` asks agent-demotion and long-winding in one question, long-winding worded from the owner's definition and tuned on his 19 marked sentences. Run by the skill's reader agent on Opus on the texts above and on the 19 sentences, 127 prompts.
+
+| | Officialese | Agent-demotion | Long-winding |
+|---|---|---|---|
+| Owner's 11 machine-written sentences, flagged in most runs | 8 | 5 | 5 (all four he called too long, and one more) |
+| Owner's 8 passed sentences, flagged in most runs | 3 | 1 | 0 |
+| The email as sent, flags a run | 0.00 | 0.67 | 0.00 |
+| Issue #232: as shown, rewrites | 29%, 0% | 13%, 2% | 12%, 0% |
+| CVs by other people, flags a run a CV | 1.34 | 3.06 | 4.22 |
+| The method's sixteen CVs, flags a run a CV | 1.62 | 4.94 | 6.34 |
+| December's seventeen upheld findings, flagged in at least one run | 4 | 9 | 4 |
+| A sentence of those CVs taken at random, share of runs flagged | 2.9% | 10.3% | 11.3% |
+
+Between them the two scores flag nine of the owner's eleven machine-written sentences in most runs, where officialese flags eight, and one sentence he passes, where officialese flags three. Long-winding was tuned on those sentences, so that row is not a test of it. On the texts it was not tuned on, the question flags CVs by other people about five times as often as officialese, 7.3 sentences a CV against 1.34, and for their length nearly as often as the method's CVs. Agent-demotion behaves as inhuman did.
+
+So construction does not take officialese's place in the method: on CVs it would add some seven flags a reading, most of them on sentences a person writes.
