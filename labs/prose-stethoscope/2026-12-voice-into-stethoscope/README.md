@@ -36,6 +36,42 @@ python3 skills/prose-stethoscope/stethoscope.py <scratch>/draft.md --prompts <di
 
 The readers then answer the prompts, and `--replies <dir>` prints the table, as the skill's `SKILL.md` describes. A candidate's column is headed by its file's name, as in `faults-inhuman:total,defensive,glib,explained-to,shouted,inhuman`.
 
+### The bench
+
+`private/` holds the texts the results below were read on, and git ignores it. They were copied from the job-application method's round 2:
+
+- the method's sixteen CVs (`r2-NN`);
+- the eight CVs by other people (`pool-NN`);
+- December's nineteen CV versions (`dec-NN`), with the key to their findings;
+- the eight lists of issue #232's questions (`q232-*`), with their key;
+- the owner's marks on nineteen sentences.
+
+`private/runs/` keeps the prompts and replies of the runs reported here. A clone without `private/` can read the results but cannot repeat the runs.
+
+`bench/` is committed and holds four tables and two scripts:
+
+- `texts.tsv` gives each private text's set, reader line and SHA-256.
+- `readers.tsv` holds the reader lines.
+- `targets.tsv` holds the eleven sentences scored by hand, with the session's scores.
+- `marks.tsv` holds the owner's verdicts, by sentence.
+
+From the repository's root:
+
+```
+python3 labs/prose-stethoscope/2026-12-voice-into-stethoscope/bench/run.py <candidate.md> <out> --sets targets,marks,pool,dec,q232,email [--runs 2]
+python3 labs/prose-stethoscope/2026-12-voice-into-stethoscope/bench/score.py <out> [--flags]
+```
+
+`run.py` refuses a text whose checksum differs from the one recorded. It writes each text's prompts with flow first and faults left out, as the results below were run; `--faults` puts faults between flow and the candidate. It prints one line for each reader. Each line is answered by one `stethoscope-reader` agent, which is sent the line's next path after each `done`, as the skill's step 4 says.
+
+`score.py` prints, for whatever has replies:
+
+- the targets, against the session's scores;
+- the owner's marks;
+- December's findings;
+- issue #232's questions as shown, against their rewrites;
+- flags a text-run for each set, split by score.
+
 ## What the evaluation decides
 
 - Whether inhuman and tenor hear what they are for. The nine leaks should be flagged in the draft, and the email as sent should stay quiet. Issue #232 gives a second test of the same kind: 355 questions that the owner reads mostly as inhuman, each with a plain rewrite, in a file linked from the issue and not copied here.
@@ -216,6 +252,7 @@ The session's 5 for r2-23 22.3 was for a person's wording that leaves out who is
 - **The owner's nineteen sentences.** These are two runs on seven CVs and one run on the other four. It flags 9 of his 11 machine-written sentences in every run, and r2-35 2.2 in one. It flags three of his eight passes, two of them for long-winding (r2-29 20.2 and 25.1). Officialese flagged 8 and 3; construction at 52a70dc4, tuned on these sentences, 9 and 1.
 - **CVs by other people.** In one run on the eight, against four runs for the candidates above, agent demotion raises 1.4 flags a CV and long-winding 3.4. Most of long-winding's flags fall on stretches where the PDF extraction lost the stops. Officialese raised 1.34 flags a CV, and construction at 52a70dc4 raised 7.3.
 - **The email as sent.** In one run it flags one sentence on both scores, 11.1, the sender's own admission (5, 5). Officialese raised no flag there in three runs, and construction at 52a70dc4 raised 0.67 a run.
-- **Not run.** Issue #232's questions, December's seventeen upheld findings and the method's other five CVs were not read with this wording.
+- **December's findings and issue #232**, one run each. Of December's seventeen upheld findings it flags five, four for agent demotion and one for long-winding. Officialese flagged four of them in at least one of two runs, and construction at 52a70dc4 nine. One of the five is a sentence on how many wallets used products "built under my leadership", the kind of sentence the owner passed on r2-38 16.2. On issue #232 it flags the questions as shown in 38 of 120 card-runs (32%) and their plain rewrites in 2 (2%); officialese flagged 29% and 0%.
+- **Not run.** The method's other five CVs were not read with this wording.
 
-**What it settles.** Agent demotion asked by the test of saying it aloud scores as the session did. On CVs by other people its flags come about as often as officialese's. Long-winding does not score as the session did. In five wordings the readers put long sentences that read straight through one to two points above the session, at or just past the cut-off. It flags long sentences people write: two of the owner's passes and a sentence of the email he sent. The session scored r2-35 2.2 at 6 after reading the owner's "drags too long" on it. No reader in five wordings scored that sentence above 4.
+**What it settles.** Agent demotion asked by the test of saying it aloud scores as the session did. On CVs by other people, December's findings and issue #232 its flags come about as often as officialese's. Long-winding does not score as the session did. In five wordings the readers put long sentences that read straight through one to two points above the session, at or just past the cut-off. It flags long sentences people write: two of the owner's passes and a sentence of the email he sent. The session scored r2-35 2.2 at 6 after reading the owner's "drags too long" on it. No reader in five wordings scored that sentence above 4.
