@@ -101,3 +101,7 @@ The candidate skill (speak-like reading prose-stethoscope's table, `edit-prompt.
 - In both attempts one run dropped the author's name from letter-a's sentence on vocabulary, reading it as shifting blame onto Kevin. The email as sent keeps the name.
 - On letter-b, attempt 2's extra changes are flow rows: "held that set" made "held that set back", the withdrawn patch introduced as one from the first set, the footnote opened with "The patch maps". Like the baseline, it cuts "I noticed" and "I had to admit" in both runs.
 - By the stop rule fixed above, attempt 2 still stops on two counts: a fact lost in one run, and more of the email as sent changed.
+
+### The owner's reading, 6 December 2026
+
+The owner read each changed sentence of attempt 2 against its input. On the AI-drafted email he found no problem in the repairs of the hold and of the long bracket. Of the changes to the email as sent, he found no problem in item 2, item 6 or the notifier line. He found two problems: the run that dropped the committer's name, which solves a problem that is not there, and the cut of "I had to admit … either", which leaves the email not answering what Kevin had raised. The second comes from faults' `defensive` score, which a reader without the thread cannot apply to a reply; it is recorded in `../../prose-stethoscope/2026-12-defensive-in-replies/`. He judged these regressions weaker than the gains on the flagged sentences, and attempt 2 shipped as speak-like at commit a90828f2, overriding the stop rule above.
