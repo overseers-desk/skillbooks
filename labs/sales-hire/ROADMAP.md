@@ -103,4 +103,4 @@ Choosing among several pages is the one change tried in round 1 that was shown t
 
 A page's rank is uncertain by about 0.3 and pages of one text differ by about a rank, so a test of one page a post shows only an effect near a full rank.
 
-`round-1/2026-11-27-WORKLOG-sales-improvement-1.md` holds round 1 as one experiment. Round 2 cut a CV's cost to about 9 dollars at the median, ranked no worse, and carried what the dropped voice readers heard into a question for the sentence readers; `round-2/2026-12-04-WORKLOG-round-2.md` holds it. A next round is the owner's to start; `round-2/PLAN.md` lists ideas no page has been judged under.
+`round-1/2026-11-27-WORKLOG-sales-improvement-1.md` holds round 1 as one experiment. Round 2 cut a CV's cost to about 9 dollars at the median, ranked no worse, and carried what the dropped voice readers heard into the construction module for the sentence readers; `round-2/2026-12-04-WORKLOG-round-2.md` holds it. A next round is the owner's to start; `round-2/PLAN.md` lists ideas no page has been judged under.

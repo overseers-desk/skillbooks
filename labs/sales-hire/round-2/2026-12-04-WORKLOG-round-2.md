@@ -1,6 +1,6 @@
 # Round 2: cutting what a CV costs
 
-Round 2 cut the cost of a CV written under HIRE without the pages standing worse. It ran on 3 and 4 December 2026 and is closed. Baseline: method `55481845`. Paths starting `round-2/` or `tools/` are in the outside folder, `/var/local/aesop/sales-voice`.
+Round 2 cut the cost of a CV written under HIRE without the pages standing worse. It ran from 3 to 6 December 2026 and is closed. Baseline: method `55481845`. Paths starting `round-2/` or `tools/` are in the outside folder, `/var/local/aesop/sales-voice`.
 
 The problem: a CV cost 44 dollars at the median in late November and 27.8 in December, mostly in readers and judges the writer starts, multiplied by the versions a draft goes through (`/var/local/aesop/hire-round-2-prep-2026-12-03/`).
 
@@ -9,11 +9,11 @@ The problem: a CV cost 44 dollars at the median in late November and 27.8 in Dec
 | Dimension | Kept | Result |
 |---|---|---|
 | The cost bundle: fewer readings, versions and judges' rounds in Examine, and the voice readers (speak-like's labelling pass and this-guy-aint's judge) dropped | yes, `99529166` | 9.94 dollars a CV at the median against 42.10 for the same posts in round 1; ranked no worse |
-| What the voice readers heard, carried by a question for prose-stethoscope's sentence readers: this-guy-aint's officialese entry asked as a score | yes, `e016ece4` | writers acted on 71% of its flags; a CV costs no more |
+| What the voice readers heard, carried by a question for prose-stethoscope's sentence readers: the construction module, which hears a sentence that demotes its doer or winds on longer than a person would write | yes, `de83b70f` | ranked no worse than the CVs written without it |
 
-Skills: every writer ran prose-stethoscope, speak-like and this-guy-aint at skillbooks `a16b0d794b9b`. The added question is `career-hire/modules/officialese.md`, taken unchanged from skillbooks `e944ee44`, `labs/prose-stethoscope/2026-12-voice-into-stethoscope/candidates/officialese.md`.
+Skills: every writer ran prose-stethoscope, speak-like and this-guy-aint at skillbooks `a16b0d794b9b`. The added question is `career-hire/modules/construction.md`, the same question as the construction module skillbooks ships at `7a8b568a`, with `long-winding` flagged from 5.
 
-Spent at API prices: 163.83 dollars on the bundle's 16 CVs; 43 on 224 sealed judges and about 153 on subagent judges; 36.95 on probing the candidate questions; 71.78 on the eight CVs with the added question and about 4 on the judge's readings of their pages.
+Spent at API prices: 163.83 dollars on the bundle's 16 CVs; 43 on 224 sealed judges and about 153 on subagent judges; 36.95 on probing the candidate questions; 71.78 on the eight CVs with the officialese question and about 4 on the judge's readings of their pages; about 55 on ranking the construction module's eight CVs against them.
 
 ## The bundle
 
@@ -59,9 +59,19 @@ The owner marked nineteen sentences drawn blind from round 2's pages: of the ele
 | Machine-built sentences left on the final pages, by this-guy-aint's judge, four readings a page, both sets of pages read the same way | 0.97 a reading against 1.34; four posts lower and four higher, so the fall is not shown beyond chance |
 | Cost a CV | median 8.91 dollars against 10.43 |
 
-Every line held. The question is in the method at `e016ece4`.
+Every line held, and the officialese question went into the method. It has since been replaced by the construction module, below.
 
 **For a person to look at:** `round-2/t3/rewrites.md` sets each sentence the question flagged beside what the final page made of it. No person has judged those rewrites.
+
+**The construction module.** A refactor of the question in prose-stethoscope, made to hear the sentences the owner reads as inhuman, which judges pass because they are used to reading AI text. It marks more sentences than the officialese question. The judges were not asked whether a page reads as AI-written, since asking would change their seat, so the test had one line (`round-2/t4/LINES.md`): the module is taken in unless its CVs rank worse by more than 0.4 of a rank, mean loss plus 1.645 standard errors.
+
+Eight posts, one CV each under method `659e60bd` (lab variant `round-2/variants/construction/`), against the same posts' officialese CVs of `round-2/t3`, both arms' 16 pages ranked the same day by subagent judges, ten a page, none void:
+
+| Post | 38 | 01 | 29 | 05 | 09 | 31 | 08 | 06 |
+|---|---|---|---|---|---|---|---|---|
+| Loss | -0.25 | +0.06 | -0.32 | 0.00 | -0.44 | -0.31 | +0.19 | 0.00 |
+
+Mean loss -0.13, standard error 0.08, bound -0.003: the construction CVs rank no worse, slightly better. The module is in the method at `de83b70f`. What it hears was not measured in this test.
 
 ## Running readers and judges
 
@@ -82,6 +92,7 @@ Outside folder, local git:
 - `round-2/t1/`: the bundle test: the method writers read, the rooms, both kinds of judge, the probes, the voice count.
 - `round-2/t2/`: the candidate questions asked alone: texts, prompts, replies, tallies, `RESULTS.md`, and the owner's marks.
 - `round-2/t3/`: the test with writers: rooms, the judge's readings (`judge/`), `acted.py`, `judge.py`, `rewrites.md`, `RESULTS.md`.
+- `round-2/t4/`: the construction module's test: `LINES.md`, the rooms, the judges (`sealed/`, `batches/`, `lists/`), `tally.out`, `RESULTS.md`.
 - Tools: `tools/b2-room.sh` builds a room (`DRY=1` for a subagent writer); `tools/cost/room.py` gives a room's cost; `tools/count-room.py` what a writer did; `tools/judge.py prepare` and `tally --replies` for subagent ranking judges.
 
 Left for a later round: `career-hire/tools/examine.py compare` compares a page with itself when given a relative folder; three cases quote wording the method has moved past (`a-private-matter-put-on-the-page-without-asking`, `a-true-detail-kept-because-it-was-known`, `an-open-question-written-as-settled`).
