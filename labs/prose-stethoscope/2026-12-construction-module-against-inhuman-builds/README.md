@@ -1,6 +1,6 @@
-# voice-into-stethoscope
+# construction-module-against-inhuman-builds
 
-This folder holds candidates for one new score of prose-stethoscope's faults module, named `inhuman`, and for a new module named `tenor`. They are here to be evaluated before either ships. Nothing in `skills/` reads this folder, and the shipped skill runs each file as it stands, since `stethoscope.py` takes the path of a module file anywhere.
+This folder holds the tests of prose-stethoscope's `construction` module, which hears sentences built as no person builds them. It also holds the candidates tried for the same hearing before it: `inhuman`, `faults-inhuman` and `officialese`. A fourth candidate, `tenor`, was tried for a different fault, a line pitched wrongly for who the reader is to the writer. Construction ships as `skills/prose-stethoscope/construction.md`. The other candidates did not ship and stay in `candidates/`, and the shipped `stethoscope.py` runs any of them from its path. The folder's first name was voice-into-stethoscope.
 
 On 4 December 2026 the owner ruled that speak-like and this-guy-aint come to depend on prose-stethoscope and keep no list of faults of their own. Inhuman and tenor take the part of those lists that no score of prose-stethoscope asks about. Inhuman takes this-guy-aint's officialese, a sentence built as no person builds one. Tenor takes its secretary, a line pitched wrongly for who the reader is to the writer. The design behind them was settled that day in a page that is not in this repository and is not public. What an evaluation needs from it is in these files: the criteria, and which score should hear each leak of the test email.
 
@@ -26,7 +26,7 @@ The draft carries one flag for each of the nine leaks in the issue's answer key,
 `stethoscope.py` reads front matter as text, so strip it first. From the repository's root, with `<dir>` a new folder the readers can write in:
 
 ```
-sed '1,/^---$/d' labs/prose-stethoscope/2026-12-voice-into-stethoscope/texts/170-draft.md > <scratch>/draft.md
+sed '1,/^---$/d' labs/prose-stethoscope/2026-12-construction-module-against-inhuman-builds/texts/170-draft.md > <scratch>/draft.md
 python3 skills/prose-stethoscope/stethoscope.py <scratch>/draft.md --prompts <dir> --reader "<the text's reader line>" --modules <path to candidate> [--fact relation="..."]
 ```
 
@@ -58,8 +58,8 @@ The readers then answer the prompts, and `--replies <dir>` prints the table, as 
 From the repository's root:
 
 ```
-python3 labs/prose-stethoscope/2026-12-voice-into-stethoscope/bench/run.py <candidate.md> <out> --sets targets,marks,pool,dec,q232,email [--runs 2]
-python3 labs/prose-stethoscope/2026-12-voice-into-stethoscope/bench/score.py <out> [--flags]
+python3 labs/prose-stethoscope/2026-12-construction-module-against-inhuman-builds/bench/run.py <candidate.md> <out> --sets targets,marks,pool,dec,q232,email [--runs 2]
+python3 labs/prose-stethoscope/2026-12-construction-module-against-inhuman-builds/bench/score.py <out> [--flags]
 ```
 
 `run.py` refuses a text whose checksum differs from the one recorded, and an `<out>` that is not empty, so each wording gets a folder of its own. It writes each text's prompts with flow first and faults left out, as the results below were run; `--faults` puts faults between flow and the candidate. It prints one line for each reader. Each line is answered by one `stethoscope-reader` agent, which is sent the line's next path after each `done`, as the skill's step 4 says.

@@ -7,7 +7,7 @@ speak-like finds the lines it rewrites with a label pass of its own. A reader co
 ## Arms
 
 - `shipped`: speak-like at commit 16bd5f70, run as its `SKILL.md` gives it, with identity `human`, no profile, no dialect and one cycle. Each pass runs as a fresh subagent on Opus.
-- `stethoscope`: prose-stethoscope at the same commit, with flow and faults, the candidate `../../prose-stethoscope/2026-12-voice-into-stethoscope/candidates/officialese.md` read at 3 as well as at 4, and `marks.py`. Together they feed an edit pass that reads the table in place of the `.sc`. This is step 6 of the refactor plan of 4 December, and it is not yet built.
+- `stethoscope`: prose-stethoscope at the same commit, with flow and faults, the candidate `../../prose-stethoscope/2026-12-construction-module-against-inhuman-builds/candidates/officialese.md` read at 3 as well as at 4, and `marks.py`. Together they feed an edit pass that reads the table in place of the `.sc`. This is step 6 of the refactor plan of 4 December, and it is not yet built.
 
 ## Texts
 
@@ -57,7 +57,7 @@ What the rewrites show, read by the evaluating session; no person has judged the
 - **letter-b.** In both runs the editor made "The notifier patch is withdrawn." active, cut "I noticed" from the next sentence, and cut "I had to admit". The answer key gives "I noticed" and "I had to admit" as the sender's own repairs of two of the draft's leaks (rows 6 and 8), so on the email as sent the skill undid two of its sender's repairs in each run. No fact was lost.
 - **note-a.** Both runs repair six of the seven planted leaks, the two invented specifics among them. The one left is a restated reason, moved and kept (row 3 in run 1, row 2 in run 2). `W11` and `W02` caught the invented "10-15%" and "an equivalent secure spot".
 - **note-b.** Both runs changed the title alone, for its title case and em dash.
-- **"The notifier patch is withdrawn."** The sender kept this line of the AI draft. All four runs on the two letters rewrote it, under `W04`. In `../../prose-stethoscope/2026-12-voice-into-stethoscope/` the candidate `inhuman` flagged the same line and `officialese` left it alone.
+- **"The notifier patch is withdrawn."** The sender kept this line of the AI draft. All four runs on the two letters rewrote it, under `W04`. In `../../prose-stethoscope/2026-12-construction-module-against-inhuman-builds/` the candidate `inhuman` flagged the same line and `officialese` left it alone.
 
 What this means for the stethoscope arm:
 
