@@ -1,16 +1,16 @@
 # Economist editorial stylebook
 
-Thirteen closed binary rules, coded `R1` to `R13` in uppercase. Neither the labeller nor the editor invents a fourteenth under this profile. R1–R12 each cite a page in *The Economist Style Guide*, 12th edition (Wroe, 2018), available in this skill at `source/style_guide_12.pdf`; R13 is the dependency-grammar principle, sourced outside the Style Guide.
+Thirteen rules, `R1` to `R13`, that the editor rewrites to under this profile; it invents no fourteenth. R1–R12 each cite a page in *The Economist Style Guide*, 12th edition (Wroe, 2018), available in this skill at `source/style_guide_12.pdf`; R13 is the dependency-grammar principle, sourced outside the Style Guide.
 
-The reader is a global generalist who does not specialise in the country, the institutions, the political history, or the technical vocabulary of the piece. They follow news but they have not been following this story.
+The reader is a global generalist who does not specialise in the country, the institutions, the political history, or the technical vocabulary of the piece. They follow news but they have not been following this story. This is the reader line for prose-stethoscope's read of the draft: "The intended reader is a global generalist who follows the news but has not been following this story, and does not know the country, the institutions or the technical vocabulary of the piece."
 
-The labeller marks each line that fails a rule with the rule's code. A failure has a class: **A** = the fix is fully determined by content already in the draft (the editor applies it), or **B** = the fix needs content the draft does not contain (it goes to the author).
+The editor rewrites each sentence the readers flagged to these rules, and applies them in its whole-draft pass. A failure has a class: **A** = the fix is fully determined by content already in the draft (the editor applies it), or **B** = the fix needs content the draft does not contain (it goes to the author).
 
 Rule of thumb for the A/B split: if the fix can be written without consulting any source outside the draft, it is A; if writing the fix needs the author's intent or a fact the draft does not surface, it is B. Edits rearrange, cut and rephrase what the draft says, and they do not add to it: a count worked out by counting is a fact supplied, and so is an actor inferred.
 
-The editor leaves a class B failure as it stands in every pass, the whole-draft pass included, and keeps its code with `?`. Its report gives the question for each such line: the sentence, what is wrong, and for a sentence-level fault the move, such as the two words that sit too far apart. A question about a source or a date does not carry its answer: "what is the significance of this date?", not "explain that this was the year the Berlin Wall fell".
+The editor leaves a class B failure as it stands in every pass, the whole-draft pass included. Its report gives the question for each such sentence: the sentence, the rule, what is wrong, and for a sentence-level fault the move, such as the two words that sit too far apart. A question about a source or a date does not carry its answer: "what is the significance of this date?", not "explain that this was the year the Berlin Wall fell".
 
-This profile stands alone. The labeller marks only these thirteen rules and emits no other code, and the editor's whole-draft pass repairs the joins between edited lines and does not re-say a paragraph. A line left for the author is still edited for its other R codes; only the part the question is about stays as it stands. A sentence saying what the piece does not claim is a caveat and stays. An R1 or R3 fix lengthens its line, and that is the fix. An unused Sources entry is `R10`.
+Under this profile the editor's whole-draft pass repairs the joins between edited sentences and does not re-say a paragraph. A sentence left for the author is still edited for its other rules; only the part the question is about stays as it stands. A sentence saying what the piece does not claim is a caveat and stays. An R1 or R3 fix lengthens its sentence, and that is the fix. An unused Sources entry fails R10.
 
 ---
 
