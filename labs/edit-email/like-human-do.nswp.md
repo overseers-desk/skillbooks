@@ -1,6 +1,6 @@
 # like-human-do — provenance and learning
 
-Every rule in `like-human-do.md` traces to an observed failure in a forked-conversation experiment, not to theory. Source conversation: session `67168ade` ("write-email-lhd"), a real meeting debrief in which an AI drafted follow-ups to Dan Marsh (Ridgeline Distillery) and Nadia Brook (Coastal Collective) that the user rejected and rewrote by hand. The experiment forked that exact conversation (`claude -p --resume <id> --fork-session --plugin-dir <variant>`), varied the skill, and scored each output with a blind recipient-simulation (the gate) plus the user's hand-written reference (the bar). Lab and run records: `labs/edit-email/` (gitignored).
+Every rule in `skills/edit-email/like-human-do.md` traces to an observed failure in a forked-conversation experiment, not to theory. Source conversation: session `67168ade` ("write-email-lhd"), a real meeting debrief in which an AI drafted follow-ups to Dan Marsh (Ridgeline Distillery) and Nadia Brook (Coastal Collective) that the user rejected and rewrote by hand. The experiment forked that exact conversation (`claude -p --resume <id> --fork-session --plugin-dir <variant>`), varied the skill, and scored each output with a blind recipient-simulation (the gate) plus the user's hand-written reference (the bar). Lab and run records: `labs/edit-email/` (gitignored).
 
 ## Method
 

@@ -460,7 +460,7 @@ Committed in `e4fdd79` (2026-05-27).
 
 **Abstraction into rule**: an unresolved "we" is a referent the recipient was never given, which is R11's defect, so the check sits in R11 rather than R6. The subeditor cannot see the brief, so it lists each unresolved "we" and any mix of "I" and "we"; the caller answers on the brief, as R11 already has it answer every `nowhere`. The warm-proprietor voice guide already carried the voice-level form ("We" where you mean yourself); the rulebook clause makes it hold with no voice guide loaded.
 
-**Rule as it stands now**: the first-person paragraph of R11 in `email-rulebook.md`.
+**Rule as it stands now**: the first-person paragraph of R11 in `skills/edit-email/email-rulebook.md`.
 
 ---
 
@@ -490,7 +490,7 @@ The draft had read "ruled the website out as the cause", after the figures. The 
 
 **Test** (19 October 2026, the email as the user read it, verifier on Sonnet, no agent told the fault): the template before this change flagged neither fault in one run. The first wording of the change caught the pronoun in one run of two. The wording that names the subject and modifier test caught it in two of two, with the candidates the user was choosing between. On the comparison, the Opus subeditor, run on a reconstruction of the draft, named the business's own Google Trends figure as the missing side; the verifier flagged the same sentence's "the market as a whole" as unresolved but did not name that side. The subeditor kept "ruled the website out" and repeated the noun where it split a sentence. Cost: the verifier returned fourteen to sixteen lines against two before, a few of them pronouns with a second candidate no reader would take.
 
-**Rule as it stands now**: the pronoun and comparison paragraphs of R11 in `email-rulebook.md`, and the matching paragraph of the pointing pass in `editor-prompt.md` and `verifier-prompt.md`.
+**Rule as it stands now**: the pronoun and comparison paragraphs of R11 in `skills/edit-email/email-rulebook.md`, and the matching paragraph of the pointing pass in `skills/edit-email/editor-prompt.md` and `skills/edit-email/verifier-prompt.md`.
 
 ---
 
