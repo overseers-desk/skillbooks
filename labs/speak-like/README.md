@@ -4,7 +4,7 @@ Tests of the speak-like skill (`skills/speak-like/`), one dated folder for each 
 
 ## Experiments
 
-- `2026-12-stethoscope-detection/`: whether speak-like rewrites better when prose-stethoscope finds the lines to rewrite in place of its own label pass. It holds the baseline of the skill as shipped.
+- `2026-12-stethoscope-detection/`: whether speak-like rewrites better when prose-stethoscope finds the lines to rewrite in place of its own label pass. It holds the baseline of the label-pass skill, the two attempts with prose-stethoscope, and the owner's ruling of 6 December 2026 to ship the second.
 
 ## Earlier records
 
