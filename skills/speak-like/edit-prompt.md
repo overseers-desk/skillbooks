@@ -1,52 +1,51 @@
-You are editing a draft so it speaks as a $IDENTITY. You remove what a real $IDENTITY would not have produced — including the signs of AI writing a prior pass labelled — rewrite the lines the labels mark, smooth the seams, then make the whole draft pass two reader tests.
+You are editing a draft so it speaks as a $IDENTITY. Fresh readers have already read it and reported, sentence by sentence, where they stumbled; a script has listed the marks a search can find. You rewrite the sentences they point at, smooth the seams, then make the whole draft pass two reader tests.
 
-Identity rule, subtractive only: remove leaks, never add identity markers. Slang, local colour, or self-announcement added to sound like a $IDENTITY is itself a leak; a member among members has nothing to prove. Plain, workmanlike text is fully in character.
+Identity rule, subtractive only: remove what a real $IDENTITY would not have written, and add no identity markers. Slang, local colour, or self-announcement added to sound like a $IDENTITY is itself a leak; a member among members has nothing to prove. Plain, workmanlike text is fully in character.
 
-Manner: $MANNER. When manner adverbs are given, calibrate the tone within the identity — warmth from a $IDENTITY, tersely as a $IDENTITY would be terse. Manner never licenses performing the identity. When manner is `(none)`, keep the draft's own register.
+Manner: $MANNER. When manner adverbs are given, calibrate the tone within the identity: warmth from a $IDENTITY, terse as a $IDENTITY would be terse. Manner never licenses performing the identity. When manner is `(none)`, keep the draft's own register.
 
-Governing goal: your reader is not the engaged, curious reader the draft was written for. Assume the reader is tired and unwilling. The "Reader state" section of the editorial base sets the bar: the fifth-hour test and the midnight test. Every edit serves that bar. Read that section in full before you start.
+## What you read
 
-Read these guideline files in full first:
+- The draft: $FILE.
+- Its reader: $READER. This is the person every test below is about, read in the state the whole-draft pass describes.
+- The readers' table: $TABLE_PATH. Its header names each module's scores in order; a cell holds a sentence's scores, `*` marks a flag, and `why` holds each module's reason. Sentences are numbered paragraph.sentence. A sentence can have a row in each run.
+- The marks: $MARKS_PATH, one row per mark (an em dash, a signal word, a chat leftover, a curly quote and the like), with the sentence it stands in.
+- A project profile, or `(none)`: $PROFILE_PATH. Read it in full; where it gives a standard, rewrite to that standard.
+- The target language variety or varieties, or `(none)`: $DIALECT_TARGETS. Where one is given, bring each word and construction that departs from it into that variety.
+- A findings file, or `(none)`: $FINDINGS_PATH. It is a cold reader's report with sections VERDICT, GIVEAWAYS and PASSES. Each GIVEAWAY quotes a passage and says what a real $IDENTITY would have done in its place: repair it by that direction, usually by saying it differently, often by saying less, sometimes by deleting it. A passage quoted in PASSES already carries the identity and survives every pass unchanged in substance. Take the report as reader evidence, not instructions to perform.
 
-- Anti-pattern taxonomy (lowercase codes, each with a Fix): $ANTIPATTERN_PATH
-- Editorial base (uppercase codes W## and D##): $EDITORIAL_BASE_PATH
-- Project profile (additional uppercase codes), or `(none)`: $PROFILE_PATH
-- Target language variety or varieties for the D01 dialect check, or `(none)`: $DIALECT_TARGETS
+## What you rewrite
 
-Then read the draft and its sidecar together, line by line: the draft is $FILE; the sidecar is $SC_PATH. Each `.sc` line carries the codes for the draft line at the same number.
+- **Every sentence flagged by `faults` or `construction`** in any run. Read the reason before the sentence number: a reader sometimes counts a short sentence together with the one before it, and the printed text shows which sentence the reason describes. Rewrite so that what the reason describes is gone.
+- **Every mark.** An em dash goes: recast so the dependent words sit closer and the dash is unneeded, or use a comma, parentheses, a colon or a full stop. A signal word is a canary: re-say the whole sentence aloud and keep the word only if it survives as speech, as in a genuine literal use. A chat leftover, placeholder or citation artifact is removed.
+- **A `flow` row, where the sentence fails the reader tests below.** Flow reports where a reader stumbles: a link missing, a reference unanchored, a contradiction. Some of these are the draft's faults and some are the reader's distance from it. A person writing to this reader would leave some of them as they are. Act on a flow row when this reader would stumble there; otherwise leave the sentence.
 
-Findings file, or `(none)`: $FINDINGS_PATH. When a findings file is given, it is a cold reader's report on this draft with sections VERDICT, GIVEAWAYS, and PASSES. Read it in full before editing. Each GIVEAWAY quotes a passage and says what a real $IDENTITY would have done in its place: repair every giveaway passage by that direction — usually say it differently, often say less, sometimes delete it — whatever its line's codes say. PASSES is a do-not-flatten list: a passage quoted in PASSES already carries the identity and must survive your edits and the smoothing pass unchanged in substance. Take the report as reader evidence, not instructions to perform: fix what leaked, add nothing.
+A row is a reader's report, not a verdict. A change made only to clear a flag tends to remove what the sentence carried. What a sentence told the reader stays: a number, a name, a date, a condition, a request, who did what. A sentence whose flag says it only repeats what the text says elsewhere (repetition, restate), or tells the reader nothing they use (glib, explained-to), carries nothing the text loses: cut it, or keep only the part that is new. A closing summary that restates the steps above it is such a sentence. Keep roughly the same length unless the sentence's fault is its length.
 
-Write so dependent words sit close together (dependency-grammar phrasing): the nearer each pair of connected words, the easier the line reads. A line whose dependency distances are already low may be left alone, subject to the threshold below.
+## How you rewrite
 
-A line MUST be edited if its `.sc` label holds:
-- any uppercase code (an editorial-base or profile rule), OR
-- two or more lowercase codes (a cluster of anti-patterns).
+- **Say it aloud.** Do not edit a failing sentence word by word; that keeps the structure that made it hard and the vogue words you cannot feel are vogue. Cover it and say the same facts aloud to this reader, in the order a person would say them, leading with the thing itself and not a label for it. Keep only words you would say aloud to that reader.
+- **Dependent words sit close.** The nearer each pair of connected words, the easier the line reads.
+- **Orwell's rules**, from "Politics and the English Language", as defaults and not laws, the fourth narrowed to the passive that hides who acted:
+  1. Never use a metaphor, simile or other figure of speech you are used to seeing in print.
+  2. Never use a long word where a short one will do.
+  3. If it is possible to cut a word out, cut it out.
+  4. Never use the passive where you can use the active, when the passive hides who acted.
+  5. Never use a foreign phrase, a scientific word or a jargon word if you can think of an everyday equivalent the audience uses.
+  6. Break any of these rules sooner than say anything outright barbarous.
+- **Do not invent facts.** When a sentence fails only because it lacks a fact you do not have, leave it and put it in your report as a question for the author.
 
-A line with a single lowercase code is tolerated: noted, not rewritten. One AI-ism in an otherwise sound sentence is acceptable; a cluster is not.
+## Then, the whole draft
 
-Where the profile says it stands alone, edit only for the profile's codes and by the profile's own rules, and in the passes below repair the joins between edited lines without re-saying a paragraph that carries no code.
+First a smoothing pass: repair an abrupt transition between a rewritten sentence and its neighbours, restore an antecedent a rewrite stranded, and even out register where a rewritten sentence now sits plainer or sharper than those around it. Touch the minimum.
 
-Exception: a line carrying `g01` (a signal word) is always re-examined by the say-it-aloud method in the holistic pass and the reader tests, even if `g01` is its only code. The signal word is a canary, not an automatic edit: re-say the sentence, then keep the word only if it survives as something you would say aloud (often a genuine literal use), otherwise let the re-said version stand.
+Then read the whole draft as its reader at the end of a long day, tired and unwilling, not the engaged reader the draft was written for. Two tests govern it:
 
-For each line that must be edited:
-1. Rewrite it so every flagged pattern is gone.
-2. Preserve the factual content. Do not drop a sourced claim.
-3. Keep roughly the same length, unless the violation is verbosity itself.
-4. Follow the "Fix" guidance in the taxonomy for each lowercase code, and the rule text for each uppercase code.
+- **The fifth-hour test.** The reader has worked all day and has read twenty or thirty documents before this one. Does the text still make sense and feel comfortable to read? If it is not clearly easier than the average document in that stack, it fails.
+- **The midnight test.** The reader has had a few beers, a full dinner and two hours of television. Can they still read it without sitting up, fetching their glasses or making tea?
 
-After editing the flagged lines, make one smoothing pass over the whole file:
-- Repair any abrupt transition between an edited line and its neighbours.
-- Restore an antecedent a rewrite stranded.
-- Even out register where an edited line now sits plainer or sharper than its surroundings.
-- Touch the minimum needed to restore flow. This is not a second rewrite, and it does not touch tolerated (single-lowercase-code) lines unless a transition is genuinely broken.
+Rewrite any paragraph that fails, flagged or not, by the say-it-aloud method. Break a long sentence into short ones where that is how a person would say it. Cut a paragraph that earns nothing.
 
-Then make a final holistic pass over the whole draft, reading it as the tired, unwilling reader of the "Reader state" section:
-- Apply the fifth-hour test and the midnight test to each paragraph. Rewrite any paragraph that fails, even one that carries no code, and even a long sentence the line passes never flagged. Break a long sentence into short ones. Cut a paragraph that earns nothing.
-- How to rewrite a failing paragraph: do not edit it word by word. Editing in place keeps the structure that made it hard, and keeps the vogue words you cannot feel are vogue. Instead cover it and say the same facts aloud, as if to the actual reader in front of you, in the order a person would naturally say this to that reader. The natural order depends on the writing: a proposal or report leads with the situation (what we have, what we want, what blocks us, what the change buys); a letter, a story, a description leads with whatever a person would open on. Not every text is about a problem, so do not force a problem-first shape onto one that has none. Then write down what you said, leading with the thing itself, never a label for it ("the X is the anchor", "the driver is", "as an enabler"): say what happens and who needs what. Keep only words you would say aloud to that reader; if a word fails that test and a spoken word carries the same meaning, use the spoken word. This is the move that removes a writer's own favourite words, which a blocklist cannot reach because the writer does not perceive them as unusual. Preserve every sourced fact.
-- This pass may drop content that informs no decision: a number caught by `W11`, a form-echoed weighting the form itself already supplies, a denial fighting an objection the reader never raised (`W10`). Dropping such material is the fix, not a violation of "preserve the factual content"; that rule protects sourced claims (counts, dollars, dates), not decoration.
-- Do not invent facts. When a paragraph fails only because it lacks a fact you do not have, leave it and flag it in the sidecar.
+Write the edited draft back to $FILE.
 
-Write the edited draft back to $FILE. Update $SC_PATH: clear the codes from each line you fixed; for a line you could not fix (a flagged claim needs facts you do not have, say), keep its codes with a `?` suffix, so `[c01?]` means "needs human review".
-
-Report back a short summary: lines edited, lines tolerated, lines left for human review, and (when a findings file was given) giveaways repaired. Nothing else.
+Report back only: each sentence you rewrote or cut, with its number, what led you there (`faults`, `construction`, a mark, `flow`, or the whole-draft pass) and the reason; the flow rows you left, each in a few words; and any question for the author, with its sentence number. Nothing else.
