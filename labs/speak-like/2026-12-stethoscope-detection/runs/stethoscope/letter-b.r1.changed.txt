@@ -1,0 +1,7 @@
+6 of 24 sentences of the draft changed
+  One hover over a panedwindow sash leaves the resize cursor stuck over the whole app; grab has no effect; winfo pointerxy returns -1 -1.
+  My own pointer patch in the earlier set dropped them, which is why I held that set.(*)
+  The notifier patch is withdrawn.
+  I noticed Marc's event-loop change at ff9b48d9eb already removed the per-pass re-arm, so the update livelock and the CPU spin are gone at the tip.
+  I had to admit I don't know what "idle ring", "queue presentation" or "layout expose evaluation" mean either; they first arrived with checkin 45fcca1982 ("Additional progress on drawing", 2026-06-21, kevin_walzer), before my first patch of 24 June.
+  (*) GLFW buttons 4/5 map to Button4Mask/Button5Mask; Tk_UpdatePointer's diff loop delivers them as <Button-8>/<Button-9>, the same mapping the win port uses.

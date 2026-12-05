@@ -83,3 +83,21 @@ prose-stethoscope at commit 7a8b568a, with flow, faults and `construction`, two 
 - The invented "10-15%" is flagged, though for the reader's not knowing why it is there.
 - The stethoscope leaves the plain passive the sender kept. It flags more lines of the two texts a person wrote, mostly by flow, for a reader's stumble rather than for a sign that no person wrote it. An editor that rewrites every flag of 4 or more would change more of those texts than the shipped arm did.
 - Neither detector hears the leaks of address on letter-a. `construction` was built in the voice lab, whose test emails are letter-a and letter-b.
+
+### The stethoscope arm's rewrites, 6 December 2026
+
+The candidate skill (speak-like reading prose-stethoscope's table, `edit-prompt.md` as rewritten for it) on the same four texts, two runs each, reusing the two runs of the detection comparison above as each run's read. The editor was given its agent type's instructions in a general-purpose agent, since the new agent type was not yet installed. Measured as for the baseline. Row 6 of note-a's key, the invented "10-15%", is left out of the counts, since the owner dropped that check from the skill (a figure more exact than the occasion needs) and filed it to come back.
+
+| | Baseline | Attempt 1 | Attempt 2 |
+|---|---|---|---|
+| letter-a, keyed leaks repaired of 9 | 1, 0 | 3, 2 | 2, 3 |
+| letter-a, the sender's 4 kept sentences changed | 2, 1 | 0, 1 | 0, 0 |
+| letter-b, sentences changed of 24 | 3, 3 | 4, 4 | 6, 4 |
+| note-a, keyed leaks repaired of 6 (row 6 left out) | 5, 5 | 3, 3 | 6, 5 |
+| note-b, sentences changed of 14 | 1, 1 | 2, 0 | 0, 1 |
+| facts lost (outside keyed leaks) | none | the checkin's author `kevin_walzer`, in letter-a run 2 | the same, in letter-a run 2 |
+
+- Attempt 1's editor was told to keep every fact a sentence carried, and it kept note-a's restatements and closing summary. Attempt 2 lets it cut a sentence flagged as only repeating or telling the reader nothing, and passes it the reader line.
+- In both attempts one run dropped the author's name from letter-a's sentence on vocabulary, reading it as shifting blame onto Kevin. The email as sent keeps the name.
+- On letter-b, attempt 2's extra changes are flow rows: "held that set" made "held that set back", the withdrawn patch introduced as one from the first set, the footnote opened with "The patch maps". Like the baseline, it cuts "I noticed" and "I had to admit" in both runs.
+- By the stop rule fixed above, attempt 2 still stops on two counts: a fact lost in one run, and more of the email as sent changed.
