@@ -12,7 +12,7 @@ The case on record is the email of issue #170 as its sender sent it (`../../2026
 
 > I had to admit I don't know what "idle ring", "queue presentation" or "layout expose evaluation" mean either; they first arrived with checkin 45fcca1982 ("Additional progress on drawing", 2026-06-21, kevin_walzer), before my first patch of 24 June.
 
-`defensive` scored it 5 and 6 in two runs ("'Had to admit' and 'either' answer an unstated charge, pointing blame at Kevin"; "The checkin date and 'before my first patch' read as denying blame nobody assigned"). speak-like, rewriting the email from prose-stethoscope's table, cut "I had to admit" and "either" in both runs (`../../speak-like/2026-12-stethoscope-detection/`). The email no longer answers what Kevin raised.
+`defensive` scored it 5 and 6 in two runs ("'Had to admit' and 'either' answer an unstated charge, pointing blame at Kevin"; "The checkin date and 'before my first patch' read as denying blame nobody assigned"). speak-like, rewriting the email from prose-stethoscope's table, cut "I had to admit" in each of its four runs on the email and "either" in one (`../../speak-like/2026-12-stethoscope-detection/`). The email no longer answers what Kevin raised.
 
 ## The method tried
 
