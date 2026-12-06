@@ -5,7 +5,7 @@
 HIRE is a four-phase methodology by which an AI agent writes the document that puts one candidate forward for one post: a CV, and the written answers that travel with it. The name is an acronym:
 
 - **H** — Hirer. Establish who reads the document, how it reaches them, and what they lack that this candidate brings.
-- **I** — Interview. Draw on the candidate's standing account of the work and the facts only the candidate holds, taken once and kept, and decide for this reader what the candidate has not said.
+- **I** — Inventory. Draw on the candidate's standing account of the work and the facts only the candidate holds, taken once and kept, and decide for this reader what the candidate has not said.
 - **R** — Reframe. Select from the record and write each fact as the answer to a question this reader has, at the candidate's level and in the candidate's voice.
 - **E** — Employer's eye. Put the draft before readers who are not the writer, and repair it, until the stop rule is met.
 
@@ -77,7 +77,7 @@ H closes with four sentences, which E hands to its readers, each under the name 
 - **taken-for**: whom the candidate is to be taken for, with no numbers in it;
 - **must-not-conclude**: the conclusions the candidate does not want drawn. This one is filled in I, from what the candidate file's pitfalls lead a reader to conclude, since a conclusion the writer supposes produces rows about the writer's worry and none about the candidate's.
 
-## I — Interview
+## I — Inventory
 
 **Read the record first, whole, and fill the candidate file from it.** Everything in the candidate's own words: recorded conversations, essays, earlier accounts of the same work, documents already sent, notes, and what the candidate said in correcting earlier drafts. A correction holds for later documents of that kind; a document the candidate sent afterwards to another reader does not undo it, and where the two disagree for the same kind of reader the question goes to the candidate in the register. Read them through; a keyword search finds what was already expected. A question whose answer the record holds is not put to the candidate (`cases/questions-asked-whose-answers-the-record-held.md`), and a claim that the record lacks something is made after a search for it, and names every file of the record that was searched (`cases/guesses-written-in-as-the-candidates-facts.md`).
 
