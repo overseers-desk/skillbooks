@@ -1,6 +1,6 @@
 # A sources check made without the source's words
 
-**The situation.** One night, nine CVs for one candidate, each written by a writer working alone and then checked by a second reader who had not written it. Each writer ran Examine's sources check on its own drafts and reported the result in `examine.md`.
+**The situation.** One night, nine CVs for one candidate, each written by a writer working alone and then checked by a second reader who had not written it. Each writer ran E's sources check on its own drafts and reported the result in `examine.md`.
 
 **What the AI did.**
 - The first writer checked three versions against `brief.md` without writing a trace. Each time it reported nothing past the sources. The second reader then named three wordings that went a step past the candidate's: "among the commonest causes" for one cause among several, a staff absence stretched to "most of that year", a result credited to the system that the source only says rose. The first trace the writer wrote down, one row per claim, found two more in one pass.

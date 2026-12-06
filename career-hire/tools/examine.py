@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The computed parts of HIRE's Examine: the advertisement's text, copies for readers, briefs for agents, tallies, and the comparison.
+"""The computed parts of HIRE's E: the advertisement's text, copies for readers, briefs for agents, tallies, and the comparison.
 
 Usage:
   examine.py advert <saved-posting> [--field <path>] [-o <file>]

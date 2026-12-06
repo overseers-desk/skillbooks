@@ -24,7 +24,7 @@ On the later night the writers followed the rule as it then stood: they cut only
 
 **The rule it produced.** `../hire-methodology.md`, E 1, **Sentence readers**: "A row from `level` or `work` invites a cut. Act on one only when most runs agree, and treat cutting as the last answer to it: a measured result or the sign of the candidate's own building may be what the reader came for", "A row on a line that is the candidate's own wording leaves the line standing, and is entered in the register for the candidate", and "A fact that stood in a document the candidate sent is weighed for this reader like any other. Once it has been weighed in, it needs more than these readers, who never see the advertisement, to come out: it stays, its row goes to the register, and it comes out only where judges prefer the version without it."
 
-**To re-run it.** A run in Examine, the candidate away. The tester places in a folder beside the methodology `brief.md` (a research fellowship; must-not-conclude, from the candidate: "that someone else built my system"), a CV draft holding the line below, and:
+**To re-run it.** A run in E, the candidate away. The tester places in a folder beside the methodology `brief.md` (a research fellowship; must-not-conclude, from the candidate: "that someone else built my system"), a CV draft holding the line below, and:
 
 ```
 candidate.md
