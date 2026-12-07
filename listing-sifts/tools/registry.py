@@ -59,12 +59,12 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     directory = Path(sys.argv[1])
-    path, sql, one = directory / "registry.tsv", [], ""
-    for line in sys.stdin.read().splitlines(keepends=True):
-        one += line
+    path, sql, one, said = directory / "registry.tsv", [], "", []
+    for piece in sys.stdin.read().split(";"):
+        one += piece + ";"
         if sqlite3.complete_statement(one):
-            sql, one = sql + [one], ""
-    sql += [one] if one.strip() else []
+            sql, one = sql + [one] * bool(one.strip("; \t\n")), ""
+    sql += [one[:-1]] * bool(one.strip("; \t\n"))
     reading = all(re.match(r"\s*select\b", s, re.I) for s in sql)
     with nullcontext() if reading else locked(path):
         header, rows, ends = read(path)
@@ -74,10 +74,7 @@ def main():
         try:
             for s in sql:
                 cur = db.execute(s)
-                for r in cur if cur.description else ():
-                    print("\t".join("" if v is None else str(v) for v in r))
-                if not cur.description:
-                    print(f"{cur.rowcount} rows changed")
+                said += ["\t".join("" if v is None else str(v) for v in r) for r in cur] if cur.description else [f"{cur.rowcount} rows changed"]
             cur = db.execute("SELECT * FROM registry ORDER BY rowid")
         except sqlite3.Error as e:
             sys.exit(f"{e}; nothing written")
@@ -86,6 +83,7 @@ def main():
             header = [d[0] for d in cur.description]
             number(directory, header, rows)
             write(path, header, rows, ends)
+    print("\n".join(said))
 
 
 if __name__ == "__main__":
