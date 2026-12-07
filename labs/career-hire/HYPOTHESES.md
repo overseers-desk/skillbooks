@@ -1,0 +1,76 @@
+# What the HIRE series could test next
+
+This file lists changes the HIRE series could test next and what is known of each. A round takes up a row as `ROADMAP.md` says a round names a dimension. A row leaves the list when a round settles it.
+
+## How large a test has to be
+
+A page is ranked among nine other candidates' CVs, a pile, and a post has four piles. The judges read either as the person the post reports to, the manager's seat, or as the recruiter who reads applications first, the screener's seat. Round 3's figures below are in the results files under `round-3/` of the outside folder, `/var/local/aesop/sales-voice`.
+
+Before sealed judges in the manager's seat, the difference between two versions of a page has a standard deviation across posts of about 0.35 to 0.5 of a rank; before the screener's seat shown the first 17 non-blank lines of each CV, about 0.7.
+
+| Seat, standard deviation | Gain shown, 8 posts | Gain shown, 16 posts | Loss ruled out, 8 posts | Loss ruled out, 16 posts |
+|---|---|---|---|---|
+| Manager's, 0.35 | 0.25 | 0.18 | 0.31 | 0.22 |
+| Manager's, 0.5 | 0.35 | 0.25 | 0.44 | 0.31 |
+| Screener's, 0.7 | 0.49 | 0.35 | 0.62 | 0.43 |
+
+A gain shown stands two standard errors clear of zero, as a true gain of that size does half the time. A loss ruled out is one that the mean plus 1.645 standard errors stays under, four times in five, when the true difference is zero. The largest loss a change may cost is the owner's decision; the series has held changes to 0.26 and to 0.4. The same 16 pages ranked 0.14 better on a second night (standard error 0.06), so an arm and its control are ranked the same night.
+
+Dollars are at API prices. A CV under the method as it stands costs about 11 at the median, 8.44 of it the writer. A sealed judge reading ten whole CVs, as the manager's seat does, costs 15 to 20 cents; one shown their tops, 8. An arm of 16 CVs costs about 180 dollars to write and 29 to rank, 42 in both seats, and so does its same-day control under the method as it stands, shared by arms run that day.
+
+## The changes
+
+E, Employer's eye, is the method's fourth phase, where the first full draft is read, judged and rewritten twice. Each table is ordered by, in turn: a change whose result needs another's comes after it; how much a result alters later tests; expected gain in rank for its cost; cost.
+
+### What the writer does
+
+| Change | Evidence | Cost | Waits on | Its result changes |
+|---|---|---|---|---|
+| In E, the writer starts no sentence reader and no common-sense reader: the first full draft goes straight to the judges for their comments. | The final page ranks where the first full draft ranked: +0.01 over 16 posts, standard error 0.09. The judges do not hear what the sentence readers repair, so rank alone does not say the readers do nothing. | One arm; saves about 2 dollars a CV. | A person's reading of pairs of pages, first draft against final page. | What every later writer runs in E. |
+| Each application is written twice, and the method keeps one page. | In round 1 a set's pair winner ranked 0.62 better than its set of four, and the better of two pages 0.16 better over 22 posts, standard error 0.08. | One arm; 16 posts show 0.19. | The owner's decision whether the method's own judges choose, or judges ranking among other people's CVs. The Sonnet writer's result. | Whether an application takes two writers. |
+| Three arms on the top of the page: the brief names what the reader wants first and the first lines give it (texts at `round-1/variants/v9-leads.md` and `v10-leads-stays-out.md`); a limit on what stands above the first heading; a line under the name naming the kind of post. | In the screener's seat a judge's rewrite of a CV, mostly of its opening, ranks 0.63 better than the final page; in the manager's, 0.10. | One arm each, both seats. | A person's ranking of the piles. | How much of the page the screener's seat should show. |
+| One small call scores each entry of the candidate file for the post; the writer writes from the upper two thirds of the entries it would keep, or the upper third in a second arm, recording each entry's id, score and use in `selection.md`. | A writer keeps or recasts 38 of 96 entries at the median. Two Sonnet runs of the scores agree at a rank correlation of 0.83 to 0.93. | Two arms, both seats; about 22 posts to show 0.3 in the screener's seat. | A person's ranking of the piles. | Which entries every page is written from. |
+| In E, a script counts sentence length, past-tense openings and passives for the writer to rewrite from. A second arm rewords the example under "State what is the case" that sets "I catalogued N failures" aside as homework. | The method's pages open 15% of lines on a past-tense verb; other people's CVs 32%, Opus with no method 26%, Sonnet 39%. | Two arms, both seats. | The Sonnet writer's result. A person's reading of pairs. | The method's rules on how a line is built. |
+| In E, the writer leaves sentences shared with other applications as they are, or compares only documents going to one recruiter. | Writers ran the comparison up to 21 times. | One arm. | The repair to `examine.py compare` below. | Writers' turns on every CV. |
+| A script lists sentences whose subject may be someone other than the candidate, in place of the writer rereading for it. | The method's check passes a CV wholly in the third person; a copy with three third-person sentences lost 8 to 0 in round 1's pairs. | A script; one arm. | No other result. | Whether a clause of the method becomes a tool. |
+| In E, every reader and the claims check read the first full draft once and are answered in one rewrite; the judges read the last version. | Not measured. | One arm. | The first row: read only if writers that start no reader lose rank. | How many versions E writes. |
+
+### The judges the writer starts in E
+
+| Change | Evidence | Cost | Waits on | Its result changes |
+|---|---|---|---|---|
+| The writer revises from one judge's comments in place of four. | Round 3, over 16 posts: on 7 December a revision from four judges' comments ranked 0.28 better than the final page ranked the same night (standard error 0.09); on 6 December a revision from one judge's comments had ranked 0.45 better (0.10). Set side by side, the four-judge pages are 0.04 behind the one-judge pages, standard error 0.08: not told apart. | 16 revisions at about 2 dollars; 65 with ranking. | No other result. | Three judges fewer a CV. |
+| E's judges read the page among nine other people's CVs before they comment on it. | Round 3, 6 December: revisions from the comments of a judge that had read nine other CVs ranked 0.07 better than revisions from a judge that had not, standard error 0.10: not told apart. | Other people's CVs in every consumer's folder. | The owner's decision whether a consumer's folder holds other people's CVs. | Whether a consumer's folder needs other people's CVs. |
+
+### How the lab judges pages
+
+| Change | Evidence | Cost | Waits on | Its result changes |
+|---|---|---|---|---|
+| A person who screens applications ranks the three piles at `/var/local/aesop/sales-voice/round-3/t3/person/` | The screener's seat is steady (two askings differ by 0.13) and follows the post (a page on another post's piles falls 2.55). | Thirty CVs read. | The owner's decision who that person is. | Whether the screener's seat stands for a person. |
+| A person says which page of a pair they would call: first draft or final page, final page or a revision from judges' comments, and the pages on how a line is built. | Every judge so far is a model. Judges shown a first draft and a final page as a pair chose the final page 15 times in 16, where the two rank level. | Some pairs from each test. | The owner's decision who that person is. | Whether the judges' verdicts hold for a person. |
+
+### Who runs a step
+
+| Change | Evidence | Cost | Waits on | Its result changes |
+|---|---|---|---|---|
+| The writer runs on Sonnet 5.5 at medium effort in place of Opus 5.5; a third arm runs GPT through codex. | Sonnet costs half of Opus a token: about 7 dollars a CV if its writer made the same calls. | One arm, 110 dollars to write. | For GPT, the owner's decision whether another company's model may be given the candidate file. | Every later arm's writing cost, by about a third. |
+| The writer runs at another reasoning effort, with thinking off, or with the office's instructions loaded. | Round 2's writers, without the office's instructions, built lines as round 1's did with them; rank was not separated. | One arm each. | No other result. | The cost and rank of every CV. |
+| The prose-stethoscope skill's sentence readers run on Sonnet or with thinking off. | They cost 1.35 dollars of a CV at the median; two Opus readings agreed at 0.45 to 0.88. | About 430 calls, 30 dollars; no CV. | No other result. | Under a dollar a CV. |
+
+## Not known
+
+- What the common-sense reader's findings change on the page.
+- What the construction module's flags change, and whether the sentences it removes read to a person as machine-written.
+- Why writers with the construction module cost more: 8.44 dollars at the median against 7.10.
+- Whether writers keep to the rule that a passage still flagged after one rewrite is kept or cut.
+- How far two CVs for one post differ under one text.
+- What the judges' comments gain when the writer of a whole run makes the third version from them. The gain was measured on revisions of final pages, made by a writer that held the candidate file and the first writer's records.
+- Whether codex can carry the method's checks, which call Claude Code skills.
+- Which of E's checks led to which change on the page.
+- What any of this costs as a share of the weekly allowance.
+
+## Repairs owed to `career-hire/`
+
+- `tools/examine.py compare` resolves the document's path and not the search folder's, so given a relative search folder it compares the page with itself. Mended when a saved room of round 2 gives the same report for a relative and an absolute folder, without the page listed against itself.
+- The case `judges-whose-verdict-followed-the-model-or-the-order`, and any other whose re-run has judges choose between two versions of a page, re-runs a step the method no longer has. Mended when each re-runs a step the method has, and passes.
+- The cases `a-private-matter-put-on-the-page-without-asking`, `a-true-detail-kept-because-it-was-known` and `an-open-question-written-as-settled` quote wording the method has moved past, which a writer takes as the rule. Mended when each, brought to the method as it stands, passes when re-run.

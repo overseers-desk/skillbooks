@@ -1,0 +1,419 @@
+<title>How HIRE writes a CV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+--bg:#f5f7f9;--surface:#ffffff;--ink:#1b2430;--muted:#566273;--line:#d7dde5;--soft:#edf1f5;
+--accent:#0d6b68;--accent-soft:#d9efed;--part:#96600f;
+--seg1:#0d6b68;--seg2:#c9832a;--seg3:#5a6fb3;
+--h0:#edf1f5;--h1:#c9d1dc;--h2:#7fb8b4;--h3:#0d6b68;
+--display:"Space Grotesk", "Inter", system-ui, sans-serif;--body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme:dark) {:root:not([data-theme="light"]) {
+--bg:#11151b;--surface:#191f27;--ink:#e5e9ef;--muted:#9ca8b7;--line:#2b3440;--soft:#1f2630;
+--accent:#56c4bb;--accent-soft:#173836;--part:#e0b05a;
+--seg1:#56c4bb;--seg2:#dba14d;--seg3:#8b9fe0;
+--h0:#1f2630;--h1:#3a4553;--h2:#2f7f7a;--h3:#56c4bb;color-scheme:dark}}
+:root[data-theme="dark"] {
+--bg:#11151b;--surface:#191f27;--ink:#e5e9ef;--muted:#9ca8b7;--line:#2b3440;--soft:#1f2630;
+--accent:#56c4bb;--accent-soft:#173836;--part:#e0b05a;
+--seg1:#56c4bb;--seg2:#dba14d;--seg3:#8b9fe0;
+--h0:#1f2630;--h1:#3a4553;--h2:#2f7f7a;--h3:#56c4bb;color-scheme:dark}
+body {background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap {padding-block:28px 56px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:36px}
+h1, h2, h3 {font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1 {font-size:30px;font-weight:600;letter-spacing:-0.01em}
+h2 {font-size:21px;font-weight:600}
+h3 {font-size:16px;font-weight:600}
+p {margin:0;max-width:72ch}
+.lede {color:var(--muted)}
+.eyebrow {font-size:12px;letter-spacing:0.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
+section {display:flex;flex-direction:column;gap:14px}
+.wrap > header, section > h2, section > ul, section > ol, section > .bar, section > .legend, section > dl {max-width:1040px}
+.finds {display:flex;flex-direction:column;gap:14px;max-width:1040px}
+.find {display:flex;flex-direction:column;gap:6px}
+.find + .find {border-top:1px solid var(--line);padding-top:14px}
+.find h3 {font-size:15.5px}
+.scale {display:grid;grid-template-columns:minmax(180px, 300px) 1fr;gap:8px 12px;align-items:center;max-width:1040px;font-size:13.5px}
+.scroll {overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th, td {text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th {font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--soft)}
+tr:last-child td {border-bottom:0}
+td.num, th.num {text-align:right;white-space:nowrap}
+td.w {min-width:280px}
+.bar {display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar span {display:block;height:100%}
+.legend {display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13.5px;color:var(--muted)}
+.legend b {color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.sw {display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.panel {background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.panel p, .panel li {font-size:14px}
+ol.steps {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:step;max-width:1040px}
+ol.steps > li {counter-increment:step;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:40px 1fr;gap:6px 14px}
+ol.steps > li::before {content:counter(step);font-family:var(--display);font-size:24px;font-weight:600;color:var(--accent);line-height:1.1}
+.step {display:flex;flex-direction:column;gap:10px;min-width:0}
+dl {display:grid;grid-template-columns:150px 1fr;gap:10px 14px;margin:0}
+dt {font-family:var(--display);font-weight:600} dd {margin:0;max-width:72ch}
+ul {margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+ul li {max-width:76ch}
+.note {font-size:13.5px;color:var(--muted)}
+code {font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;font-size:0.92em;background:var(--soft);padding:1px 4px;border-radius:3px}
+#heat {display:block}
+#heat .c0 {fill:var(--h0)} #heat .c1 {fill:var(--h1)} #heat .c2 {fill:var(--h2)} #heat .c3 {fill:var(--h3)}
+#heat .sc {fill:var(--seg2)} #heat text {fill:var(--muted);font-family:var(--body);font-size:9px}
+.heatwrap {padding:12px}
+.flowfig {margin:0;display:flex;flex-direction:column;gap:10px}
+.flowfig figcaption {max-width:72ch;color:var(--muted);font-size:14px}
+#flow {display:block}
+#flow text {font-family:var(--body);font-size:12px;fill:var(--ink)}
+#flow .t {font-family:var(--display);font-size:13px;font-weight:600}
+#flow .m {fill:var(--muted);font-size:11.5px}
+#flow .mult {font-family:var(--display);font-size:24px;font-weight:600;fill:var(--accent)}
+#flow .box {fill:var(--soft);stroke:var(--line)}
+#flow .band {fill:var(--accent-soft);stroke:var(--accent)}
+#flow .div {stroke:var(--accent);stroke-opacity:0.45}
+#flow .plate {fill:none;stroke:var(--muted);stroke-dasharray:6 4}
+#flow .out {stroke:var(--part)}
+#flow .nm {stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4}
+#flow .ctl {stroke:var(--muted)}
+#flow .ah-out {fill:var(--part)} #flow .ah-m {fill:var(--muted)}
+#flow .pulse {stroke:var(--surface);stroke-width:1.2;stroke-dasharray:2 14;animation:flowdash 2.4s linear infinite}
+@keyframes flowdash {to {stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce) {#flow .pulse {animation:none}}
+@media (max-width:620px) {dl {grid-template-columns:1fr;gap:2px 0} dt {margin-top:8px} ol.steps > li {grid-template-columns:1fr} h1 {font-size:25px} .scale {grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <div class="eyebrow">HIRE · 7 December 2026</div>
+  <h1>How HIRE writes a CV</h1>
+  <p class="lede">This page explains how the HIRE method writes one CV for one post, what each part does to the page, and what the lab's records show of it. It describes the method at aesop commit <code>770849ff</code>.</p>
+  <div class="panel">
+    <h3>Reading the figures</h3>
+    <ul>
+      <li>Dollars are at API prices throughout.</li>
+      <li>A post is one advertised job, named by the two-digit number of its folder in the candidate's repository (round 1's log names posts by letter; <code>/var/local/aesop/sales-voice/KEY.md</code> maps one to the other). A room is the folder one writer works in, kept with every version it wrote. A pile is ten pages ranked together, the page and nine other candidates' pages; a page is ranked on its post's four piles.</li>
+      <li>Rank is a CV's mean place on its piles, where 1 is best. A difference in rank is one page's rank less another's, so below zero the first page is better. A standard error says how far a mean could move by chance; a difference more than two standard errors from zero counts as shown.</li>
+      <li>Every judge is a model. Sealed judges, used in rounds 1 and 3, are fresh sessions in a sealed room on another account; round 2's were subagents. The two kinds rank alike (0.93 over 22 pages), but subagent judges rank a page about a third better, so the two are not set side by side. In the manager's seat a judge reads every word as the person the post reports to; in the screener's seat it is the recruiter who reads every application first and can refuse a candidate but not hire one.</li>
+      <li>Agreement is a rank correlation: 1 is the same order, 0 none. A session is one model at work in its own context; a turn is one of its calls. A CV's cost is that of the writer session and every session it starts.</li>
+      <li>Each set of CVs is named by the commit of the method's text it was written under. Round 1's set is 34 CVs written on 28 and 29 November under <code>33dd2626</code>. Round 2 wrote three sets on 4 December. The cost bundle (<code>53918dc0</code>, 16 CVs) cut how often the method's fourth phase, Employer's eye (E), reads and rewrites a page, and dropped the voice readers, two readers that judged whether a page sounds as a person writes. The officialese set (<code>fde69abb</code>, 8 CVs) gave the sentence readers a question of whether a sentence is built as no person would say it aloud. The construction set (<code>659e60bd</code>, 8 CVs) put the construction module in that question's place; aesop <code>de83b70f</code> carries that text, and <code>770849ff</code> adds the judges' comments to it.</li>
+      <li>The office's instructions are the text the office's plugins put into a session's context at its start; round 2's writers ran without them.</li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <h2>How one CV is written</h2>
+  <p class="lede">One writer session works through four phases in order, each leaving files in the application's working folder.</p>
+  <dl>
+    <dt>Hirer</dt><dd>The writer reads the employer's rules for applicants, the advertisement and what the employer has published, and works out who reads the page, what each reader decides and what they lack that the candidate brings. It writes this into <code>brief.md</code>, each line with its source, ending on four sentences that E's readers are given. Each inference about the hirer becomes a row of the assumption register, the search's one table of agents' assumptions, which the candidate marks agreed or not.</dd>
+    <dt>Inventory</dt><dd>The writer reads the candidate file, which holds the candidate's facts with their sources, the candidate's own account of the work and the candidate's rulings on what may be said, filled once for the whole search. It decides for this reader what the candidate has not said, without going back to the candidate, and writes what it took from the file into <code>brief.md</code> with its source. A gap the file's defaults cover is decided by the default. A gap no default covers is decided by the writer, who adds the choice to the file's defaults, marked as one the candidate has not yet accepted, and enters it in the register at low confidence.</dd>
+    <dt>Reframe</dt><dd>The writer sets out at least three approaches in <code>approaches/</code>, each an opening paragraph and an outline, one of them the candidate's own account where the candidate has given one; judges choose among them two at a time, and the choice goes into the register. In <code>selection.md</code> it records each fact considered: the reader's question it answers, what it says of the candidate beyond itself, and whether it is kept, recast or left out. Then it writes the first full draft.</dd>
+    <dt>Employer's eye</dt><dd>Readers who are not the writer read the page and the writer repairs it, through three versions. Each check, what it raised and what was done go into <code>examine.md</code>, with what each reader was given and answered in <code>examine/</code>; earlier versions move to <code>superseded/</code>.</dd>
+  </dl>
+  <h3>Employer's eye, step by step</h3>
+  <ol class="steps">
+    <li><div class="step">
+      <h3>Wording shared with other documents is said again from the facts.</h3>
+      <p>The writer compares the first full draft by script with every document the candidate has sent and the newest document of every other application in the search. A clause the page shares with one of them is said again from the fact, unless it is a named source's wording or wording the candidate file says stands.</p>
+    </div></li>
+    <li><div class="step">
+      <h3>Sentence readers mark the sentences a reader would stumble on.</h3>
+      <p>The writer starts the prose-stethoscope skill's readers on the first full draft, with the four sentences from <code>brief.md</code>. They run every module the skill lists for a CV and two of the method's: one asks whether a sentence sits at a much finer level of detail than the page around it, the other whether it demotes its doer or winds on longer than a person would write. The writer reads each row as a reader's report and rewrites from the thought where it acts. A row that invites a cut is acted on only where most runs agree, and the readers run a second time before a line is cut. A passage still marked after one rewrite is kept or cut. A row on the candidate's own wording, or one that only reports a CV's form, leaves the line standing.</p>
+    </div></li>
+    <li><div class="step">
+      <h3>The common-sense reader says what the page shows of the post and what it lacks.</h3>
+      <p>The writer starts a fresh agent with the advertisement and the page, and nothing else. It lists from the advertisement what this employer most needs done, then says who the applicant is, which lines are finer than a reader would expect, which claims are too general to hold, and where the page shows the candidate meeting each need. The writer repairs the page from both readers' reports, which gives the second version.</p>
+    </div></li>
+    <li><div class="step">
+      <h3>The same two readers read the second version.</h3>
+      <p>The writer carries what it does about their rows into the third version. No reader reads the third version.</p>
+    </div></li>
+    <li><div class="step">
+      <h3>Four judges each say what should be different on the second version.</h3>
+      <p>The writer starts four judges, each a fresh agent holding only its brief: one model, two wordings, two judges a wording. Each is shown the advertisement and the second version and asked what should be different on it. A judge knows the candidate only from the page, so the writer reads all four comments and decides what to do with each from what the candidate file holds. What a comment asks for that a ruling of the candidate's or the check of claims keeps off the page goes to the register. Put to a writer on 16 posts, an edit made from four such comments ranks 0.28 of a rank better than the final page ranked the same night, standard error 0.09.</p>
+      <p>No judge picks between versions, for two reasons. The pick was there to catch a run whose readers had made the page worse, and a judge does not hear the machine-sounding sentences those readers repair. And judges shown a first draft and a final page picked the final page 15 times of 16 in round 3, and the later version in 72% of 794 earlier rounds, while the two versions rank level among other candidates' pages. The first reason is the one the step rests on.</p>
+    </div></li>
+    <li><div class="step">
+      <h3>The writer makes the third version, checks every claim on it against the candidate file, and rereads the whole page.</h3>
+      <p><span>The writer makes the third version from the judges' comments and the readers' rows on the second. </span>It sets the source's words beside each claim and weakens or cuts any claim that says more than its source in degree, extent or certainty. It checks that the page carries the candidate's contact details from the candidate file. It reads the page against each ruling and default in the file. Then it rereads the whole page and changes what it finds, such as a repeat or a contradiction. The result is the final page.</p>
+    </div></li>
+    <li><div class="step">
+      <h3>The writer says what remains.</h3>
+      <p>In <code>examine.md</code> the writer lists the rows left standing and why, the decisions in the register that most deserve the candidate's eye, and the claims resting on them, and gives whoever asked for the CV that account in ten lines or fewer, unless they allow more.</p>
+    </div></li>
+    <li><div class="step">
+      <h3>The candidate reviews.</h3>
+      <p>The candidate reads the register across applications and whichever pages they choose. A correction changes the candidate file, and an objection to how a page is written that no check raised becomes a case in <code>cases/</code>.</p>
+    </div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Every session one CV sets going</h2>
+  <figure class="flowfig">
+    <div class="scroll">
+<svg id="flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 576" width="1150" height="720" role="img" aria-label="One writer session runs through the four phases and starts every other session: 12 judges among the approaches, sentence readers and a common-sense reader on versions 1 and 2, and 4 judges on version 2. The writer makes version 3 and checks it in its own session.">
+<rect class="box" x="20" y="16" width="330" height="80" rx="6"/>
+<text x="34" y="38" class="t">Main session</text>
+<text x="34" y="54">starts each writer as a subagent;</text>
+<text x="34" y="70">round 2: three writers at a time</text>
+<text x="34" y="86" class="m">its own calls are outside a CV’s cost</text>
+<line class="ctl" x1="60" y1="96" x2="60" y2="143.0" stroke-width="1.50"/>
+<polygon class="ah-m" points="55.5,143.0 64.5,143.0 60,150"/>
+<text x="68" y="128" class="m">starts</text>
+<line class="out" x1="400" y1="32" x2="434" y2="32" stroke-width="4.80"/>
+<text x="444" y="36">Out: sessions a CV starts; thicker is more</text>
+<line class="nm" x1="400" y1="60" x2="434" y2="60"/>
+<text x="444" y="64">Back: what the writer acts on; not counted</text>
+<rect class="plate" x="400" y="76" width="34" height="20" rx="4"/>
+<text x="444" y="90">Repeated for versions 1 and 2</text>
+<text x="110" y="124" class="t">Writer session: 1 session, alive through all four phases</text>
+<text x="110" y="141" class="m">Opus 5.5 at medium effort; 67–133 turns in round 2; 8.44 dollars a CV at the median in the construction set</text>
+<rect class="band" x="20" y="150" width="880" height="48" rx="8"/>
+<line class="div" x1="112" y1="156" x2="112" y2="192"/>
+<line class="div" x1="222" y1="156" x2="222" y2="192"/>
+<line class="div" x1="362" y1="156" x2="362" y2="192"/>
+<text x="66" y="179" class="t" text-anchor="middle">Hirer</text>
+<text x="167" y="179" class="t" text-anchor="middle">Inventory</text>
+<text x="292" y="179" class="t" text-anchor="middle">Reframe</text>
+<text x="380" y="172" class="t">Employer’s eye</text>
+<text x="380" y="189" class="m">wording compared, claims checked: the writer’s own work, no session</text>
+<line class="out" x1="262" y1="198" x2="262" y2="261.0" stroke-width="4.80"/>
+<line class="pulse" x1="262" y1="198" x2="262" y2="261.0"/>
+<polygon class="ah-out" points="256.5,261.0 267.5,261.0 262,268"/>
+<line class="nm" x1="322" y1="268" x2="322" y2="205.0" stroke-width="1.20"/>
+<polygon class="ah-m" points="317.5,205.0 326.5,205.0 322,198"/>
+<rect class="box" x="234" y="268" width="116" height="94" rx="6"/>
+<text x="292" y="290" class="t" text-anchor="middle">Judges</text>
+<text x="292" y="306" text-anchor="middle">among 3 or more</text>
+<text x="292" y="322" text-anchor="middle">approaches:</text>
+<text x="292" y="338" text-anchor="middle">3 rounds of 4,</text>
+<text x="292" y="354" class="m" text-anchor="middle">1 turn each</text>
+<text x="242" y="384" class="m">Back: the approach</text>
+<text x="242" y="399" class="m">chosen, with its</text>
+<text x="242" y="414" class="m">margin; not counted</text>
+<text x="242" y="436" class="m">About 0.85 dollars</text>
+<text x="242" y="451" class="m">a CV, 7 cents a judge</text>
+<rect class="plate" x="374" y="214" width="330" height="342" rx="10"/>
+<line class="out" x1="414" y1="198" x2="414" y2="261.0" stroke-width="0.80"/>
+<line class="pulse" x1="414" y1="198" x2="414" y2="261.0"/>
+<polygon class="ah-out" points="410.0,261.0 418.0,261.0 414,268"/>
+<line class="nm" x1="518" y1="268" x2="518" y2="205.0" stroke-width="1.20"/>
+<polygon class="ah-m" points="513.5,205.0 522.5,205.0 518,198"/>
+<rect class="box" x="386" y="268" width="160" height="94" rx="6"/>
+<text x="466" y="290" class="t" text-anchor="middle">Sentence readers*</text>
+<text x="466" y="306" text-anchor="middle">1 session a reading,</text>
+<text x="466" y="322" text-anchor="middle">every question in turn,</text>
+<text x="466" y="338" class="m" text-anchor="middle">with grain, construction</text>
+<text x="394" y="384" class="m">Back: rows the writer acts</text>
+<text x="394" y="399" class="m">on; not counted in round 2</text>
+<text x="394" y="421" class="m">1.35 dollars a CV at the</text>
+<text x="394" y="436" class="m">median (0.87–2.31)</text>
+<line class="out" x1="598" y1="198" x2="598" y2="261.0" stroke-width="0.80"/>
+<line class="pulse" x1="598" y1="198" x2="598" y2="261.0"/>
+<polygon class="ah-out" points="594.0,261.0 602.0,261.0 598,268"/>
+<line class="nm" x1="664" y1="268" x2="664" y2="205.0" stroke-width="1.20"/>
+<polygon class="ah-m" points="659.5,205.0 668.5,205.0 664,198"/>
+<rect class="box" x="570" y="268" width="120" height="94" rx="6"/>
+<text x="630" y="290" class="t" text-anchor="middle">Common-sense</text>
+<text x="630" y="306" class="t" text-anchor="middle">reader</text>
+<text x="630" y="322" text-anchor="middle">1 session,</text>
+<text x="630" y="338" class="m" text-anchor="middle">1 turn</text>
+<text x="578" y="384" class="m">Back: not measured;</text>
+<text x="578" y="399" class="m">no record separates</text>
+<text x="578" y="414" class="m">its changes from</text>
+<text x="578" y="429" class="m">the others’</text>
+<text x="578" y="451" class="m">0.43 dollars a CV</text>
+<text x="386" y="472" class="m">* As designed: one session a reading, and a</text>
+<text x="386" y="486" class="m">second before a line is cut. Round 2’s writers</text>
+<text x="386" y="500" class="m">who gave each question its own session started</text>
+<text x="386" y="514" class="m">about 9 a reading: 2 to 34 a CV in all.</text>
+<text x="388" y="548" class="mult">× 2</text>
+<text x="436" y="534">versions read, the first and the second</text>
+<text x="436" y="550" class="m">no reader reads the third</text>
+<g>
+<line class="out" x1="752" y1="198" x2="752" y2="261.0" stroke-width="1.60"/>
+<line class="pulse" x1="752" y1="198" x2="752" y2="261.0"/>
+<polygon class="ah-out" points="747.5,261.0 756.5,261.0 752,268"/>
+<line class="nm" x1="852" y1="268" x2="852" y2="205.0" stroke-width="1.20"/>
+<polygon class="ah-m" points="847.5,205.0 856.5,205.0 852,198"/>
+<rect class="box" x="720" y="268" width="164" height="94" rx="6"/>
+<text x="802" y="290" class="t" text-anchor="middle">Judges’ comments</text>
+<text x="802" y="306" text-anchor="middle">4 judges, each shown</text>
+<text x="802" y="322" text-anchor="middle">the advertisement and</text>
+<text x="802" y="338" text-anchor="middle">version 2; no pick</text>
+<text x="802" y="354" class="m" text-anchor="middle">1 turn each</text>
+<text x="728" y="384" class="m">Back: all four comments;</text>
+<text x="728" y="399" class="m">version 3 is made from</text>
+<text x="728" y="414" class="m">them and from what the</text>
+<text x="728" y="429" class="m">candidate file holds</text>
+<text x="728" y="451" class="m">Cost: about $0.50</text>
+</g>
+<line class="ctl" x1="802" y1="458" x2="802" y2="473.0" stroke-width="1.50"/>
+<polygon class="ah-m" points="797.5,473.0 806.5,473.0 802,480"/>
+<rect class="box" x="720" y="480" width="164" height="80" rx="6"/>
+<text x="802" y="502" class="t" text-anchor="middle">Version 3</text>
+<text x="802" y="519" text-anchor="middle">claims checked against</text>
+<text x="802" y="535" text-anchor="middle">the file, page reread</text>
+<text x="802" y="551" class="m" text-anchor="middle">no session</text>
+</svg>
+    </div>
+    <h3>Sessions and cost for one CV</h3>
+    <div class="scroll"><table style="width:auto">
+      <thead><tr><th></th><th class="num">Design<br>770849ff</th><th class="num">Cost bundle<br>53918dc0<br>16 CVs, 4 Dec</th><th class="num">Construction set<br>659e60bd<br>8 CVs, 4 Dec</th><th class="num">Round 1<br>33dd2626<br>34 CVs, 28–29 Nov</th></tr></thead>
+      <tbody>
+      <tr><td>Sentence readers</td><td class="num">2*</td><td class="num">16</td><td class="num">10</td><td class="num">123</td></tr>
+      <tr><td>Common-sense reader</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">–</td></tr>
+      <tr><td>Judges</td><td class="num">16</td><td class="num">16</td><td class="num">16</td><td class="num">48</td></tr>
+      <tr><td>Writer</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+      <tr><td>Cost a CV</td><td class="num">–</td><td class="num">$9.94</td><td class="num">$11.13</td><td class="num">$44</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Medians over each set's CVs. * Plus a second run before a line is cut. By design 12 judges choose the approach and 4 comment on version 2; in the measured sets the last 4 picked between versions 2 and 1. The four commenting judges' cost in the diagram, about 0.50 dollars a CV, is 8.17 dollars for the 64 judges of 16 pages on 7 December, run as sealed sessions. – not counted. In round 1 each reader was a separate process.</p>
+    <figcaption>Every box is a session: the band is the writer session, and each box below it a session the writer starts. A line down is as thick as the sessions a check takes by design. The dashed frame repeats for versions 1 and 2. Dollars under the boxes are medians over the construction set.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>What the records show</h2>
+  <div class="finds">
+    <div class="find"><h3>Round 2's text ranks no worse than round 1's, at about a quarter of the cost.</h3><p>The cost bundle's 16 pages ranked 0.13 better than round 1's for the same posts, standard error 0.08, at 9.94 dollars a CV at the median against 42.10. The construction set's 8 pages ranked 0.13 better than the 8 written with the officialese question for the same posts, standard error 0.08.</p></div>
+    <div class="find"><h3>A CV costs about 10 to 11 dollars, and the writer is three quarters of it.</h3><p>The bundle's 16 CVs cost 9.23 to 12.00 dollars, 9.94 at the median: the writer 6.83, the sentence readers 1.41, the 16 judges 1.25 and the common-sense reader's two readings 0.45, each at the median. The construction set's 8 CVs cost 9.24 to 14.98, 11.13 at the median, of which the writer is 8.44. On the same eight posts the bundle's CVs cost 10.44 and their writers 7.10, so the writers with the construction module cost more, with more turns: 72 to 133 against 67 to 101.</p></div>
+    <div class="find"><h3>The writer's cost is its context read again at every call.</h3><p>98% of what a writer of round 2 reads is a re-read: its first call holds about 38,000 tokens, and over a run it reads 14 to 33 million tokens and writes about 0.09 million. Sonnet 5.5 costs half of Opus 5.5 a token, so a Sonnet writer making the same calls would cost about 4 dollars where Opus costs 8.</p></div>
+    <div class="find"><h3>The page a run ends on ranks where its first full draft ranked.</h3><p>Round 3 ranked the first full draft and the final page of round 2's 24 rooms before sealed judges in the manager's seat. The first draft's rank less the final page's is +0.01 over the 16 posts, standard error 0.09; in the screener's seat it is +0.07, standard error 0.19. Over 16 rooms the difference goes at +0.64 with the number of statements about the candidate that the later versions cut or weakened. These judges do not hear how a sentence is built, and a first draft has had no check of its claims, so the result does not show the repairs are worth nothing.</p></div>
+    <div class="find"><h3>Judges' comments, put to a writer who holds the candidate file, raise a page by about half a rank.</h3>
+      <p>Round 3 made new pages from the final page of each of 16 posts, and sealed judges in the manager's seat who took no part ranked them. Each writer was one session of four to nine minutes that edited the page from the comments it was given, checked what it changed against the candidate file, and started no reader or judge.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>What made the new page</th><th class="num">New page less final page</th><th class="num">Standard error</th><th class="num">Posts better, level, worse</th></tr></thead>
+        <tbody>
+        <tr><td class="w">A judge ranked the page among nine other candidates' pages, then rewrote it, keeping to what it states</td><td class="num">−0.10</td><td class="num">0.06</td><td class="num">9, 1, 6</td></tr>
+        <tr><td class="w">The same judge, after ranking, said what should be different; a writer edited from those comments</td><td class="num">−0.53</td><td class="num">0.12</td><td class="num">13, 2, 1</td></tr>
+        <tr><td class="w">A judge shown the advertisement and two versions of the page, and no other candidate, picked one, then said what should be different; a writer edited from those comments</td><td class="num">−0.45</td><td class="num">0.10</td><td class="num">13, 3, 0</td></tr>
+        <tr><td class="w">Four judges, each shown the advertisement and the final page and asked what should be different; one writer edited from all four comments (7 December, against the final page ranked again that night)</td><td class="num">−0.28</td><td class="num">0.09</td><td class="num">11, 1, 4</td></tr>
+        </tbody>
+      </table></div>
+      <p>The edit from the ranking judge's comments beats that judge's own rewrite by 0.43, standard error 0.10, and the two edits from comments are not told apart (0.07, standard error 0.10). The ranking judge's comments gain 0.46 on the pile whose rivals it had read and 0.55 on the other three. On the five posts whose final page ranked 3 or worse the two edits gain 0.89 and 0.79; on the other eleven, 0.36 and 0.30.</p>
+      <p>A reader holding the candidate file found 352 of the 379 statements the writers added stated in the file or following from it, and ruled out 22. Twenty of the 22 ruled out come from entries the candidate gives only when a form or a post asks; the reader had no advertisement, and several posts do ask. Without the pages carrying such a statement the two edits are 0.30 better (standard error 0.09) and 0.41 (0.12). A judge shown two versions cost 0.26 dollars, and a writer's edit about 2.</p>
+    </div>
+    <div class="find"><h3>Of the changes round 1 tried, writing more than one CV for a post and keeping the better is the one seen to move rank.</h3><p>Round 1 wrote four sets of four pages, each set for one post and each page taken through E. The page that won most of its set's pairings, judged among other candidates' pages, ranked 0.62 better than its set's average. On 22 posts with two CVs each, the better of the two, chosen by one group of such judges and measured by another, ranked 0.16 better than the method's single CV, standard error 0.08. Judges shown only two versions of the candidate's own page choose differently. Where the two were written under different texts of the method, the version they pick ranks no better among other candidates. And over 794 such picks within 101 CVs, they chose the later version in 72%, the earlier in 18%, and split in 10%.</p></div>
+    <div class="find"><h3>A judge in the screener's seat, shown the top of each CV, measures something the manager's seat does not.</h3><p>Shown the first 17 non-blank lines of each of a pile's ten CVs, the recruiter names the three that go forward and orders the rest. Two askings of 8 pages differ by 0.13, and 4 pages put on another post's piles rank 2.55 worse than its own page. Across round 1's 34 posts its ranks go with the manager's seat's at 0.77, more than half a rank apart on 14 posts. Within a post the seats hardly agree on which page moved: over 16 posts their differences go together at 0.16 for the first draft, 0.24 for the judge's rewrite and −0.11 for the edit from the ranking judge's comments, each against the final page. In this seat the rewrite, which changes the opening, is 0.63 better than the final page and that edit 0.86, standard errors 0.17. Shown whole CVs the recruiter ranks as the manager does (0.86). A judge costs about 8 cents shown the top, 18 shown the whole.</p></div>
+    <div class="find"><h3>Sonnet judges also rank the edits from comments about 0.3 of a rank better.</h3><p>Ranked again by Sonnet judges in the manager's seat, ten a page, the edit from the ranking judge's comments is 0.31 better than the final page (standard error 0.10), the edit from the comments of the judge shown two versions 0.30 (0.12), and the judge's own rewrite 0.12 (0.05). Post by post the Sonnet judges' gains go with the Opus judges' at 0.63 and 0.60.</p></div>
+    <div class="find"><h3>Round 2's writers ran without the office's instructions, and their sentences are built as round 1's were.</h3><p>Counted by the script of the table further down, the bundle's 16 pages open 14% of lines on a past-tense verb and put 14.3% of sentences in the passive; round 1's pages for the same posts, written with the office's instructions, have 15% and 12.0%, and other people's CVs 32% and 2.3%. As far as 16 pages show, what makes the method's lines differ from other people's is the method's text and the model, though the bundle changed much else at once. Opus, given an invented record and no method, opens 26% of lines on a past-tense verb, and the method's rule "State what is the case" sets "I catalogued N failures" aside as a report of homework.</p></div>
+    <div class="find"><h3>The construction module halves passives and "only", and leaves the openings as they were.</h3><p>On its eight posts the construction set's pages put 6.9% of sentences in the passive against 12.5% with the officialese question, and 3.8% carry "only" against 7.2%. Lines opening on a past-tense verb stay at 15%, half of other people's 32%. The module's flags, and what writers did with them, were not tallied.</p></div>
+    <div class="find"><h3>The CVs share their facts, their order and their shape, and mostly do not share their sentences.</h3><p>In round 1's 34 CVs, on average 82% of the names and figures in one CV's body are in the CV for another post. The candidate's posts stand in the same order on every page. 16% of sentences recur in another post's CV.</p></div>
+    <div class="find"><h3>The page follows the candidate file far more than it follows the post.</h3><p>How alike two advertisements are has almost no relation to how alike their CVs are: +0.08 for the whole page, +0.24 for the opening, −0.01 for the entries kept. Two of the method's CVs for different posts overlap in names and figures at 0.68. The judges still tell pages apart: in round 1 a page written for another post ranked 9.25 where the right page ranked 5.38. That is one case.</p></div>
+    <div class="find"><h3>Every application records which entries of the candidate file it used, as kept, recast or left out, with no degree.</h3><p>89% of the rows in round 1's 34 selection records trace to an entry, which gives the map below: 96 entries by 34 posts. A writer kept or recast 38 entries at the median. 24 entries are on three pages in four and 21 on none. Two posts' sets of kept entries overlap by 0.56 on average.</p></div>
+    <div class="find"><h3>A score per entry can be had for one small call a post, and it repeats.</h3><p>On three posts, Sonnet's two runs agree at 0.83 to 0.93, and Haiku agrees with Sonnet at 0.80 to 0.86. One post's scores agree with another's at 0.62 to 0.76, so the score follows the entry more than the post. Of the 35 to 40 entries a writer kept, 11 to 22 scored under 4 on a scale of 0 to 9.</p></div>
+    <div class="find"><h3>The method's CVs carry fewer special nouns per word than other people's, and a line's length is what slows a reader.</h3><p>Special nouns are the names of places, products, companies and technologies and the terms of art, counted by script; the table below gives each set's rate. Four readers (GPT, Opus, Sonnet, Haiku), asked which lines make a screener slow down, agree at 0.85 to 0.92, and their answer follows the line's length in words (0.87 to 0.88) more than its names and figures (0.40 to 0.50).</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Where one CV's cost goes</h2>
+  <p class="lede">Three sets of CVs, drawn to one scale: two of round 2's, and round 1's for comparison.<span> In the two round-2 sets the judges' segment includes the four judges who picked between versions 2 and 1, whose place the four commenting judges take.</span></p>
+  <div class="scale">
+    <span>4 December, the construction set's 8 CVs. Every session a subagent; readers on versions 1 and 2.<br><b>$11.13</b> at the median, $9.24 to $14.98</span>
+    <div class="bar" role="img" aria-label="Construction set, mean of 8: the writer 8.10 dollars, sentence readers 1.50, judges 1.15, common-sense reader 0.43"><span style="width:18.6%;background:var(--seg1)"></span><span style="width:3.4%;background:var(--seg2)"></span><span style="width:2.6%;background:var(--seg3)"></span><span style="width:1.0%;background:var(--seg3);opacity:.6"></span></div>
+    <span>4 December, the cost bundle's 16 CVs, without the module.<br><b>$9.94</b> at the median, $9.23 to $12.00</span>
+    <div class="bar" role="img" aria-label="Cost bundle, mean of 16: the writer 6.96 dollars, sentence readers 1.74, judges 1.11, common-sense reader 0.43"><span style="width:16.0%;background:var(--seg1)"></span><span style="width:4.0%;background:var(--seg2)"></span><span style="width:2.5%;background:var(--seg3)"></span><span style="width:1.0%;background:var(--seg3);opacity:.6"></span></div>
+    <span>For comparison: 28 and 29 November, round 1's 34 CVs. Readers are separate processes, 20 a pass.<br><b>$44</b> at the median, $20 to $66</span>
+    <div class="bar" role="img" aria-label="Round 1's method, mean of 34: the writer 14.4 dollars, sentence readers 22.2, judges and other readers 7.0"><span style="width:33.0%;background:var(--seg1)"></span><span style="width:50.9%;background:var(--seg2)"></span><span style="width:16.1%;background:var(--seg3)"></span></div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--seg1)"></i>The writer: <b>$8.10</b>, <b>$6.96</b>; round 1 <b>$14.4</b></span>
+    <span><i class="sw" style="background:var(--seg2)"></i>Sentence readers: <b>$1.50</b>, <b>$1.74</b>; round 1 <b>$22.2</b></span>
+    <span><i class="sw" style="background:var(--seg3)"></i>Judges: <b>$1.15</b>, <b>$1.11</b>; in round 1's bar judges and other readers together, <b>$7.0</b></span>
+    <span><i class="sw" style="background:var(--seg3);opacity:.6"></i>Common-sense reader: <b>$0.43</b>, <b>$0.43</b></span>
+  </div>
+  <p>The bars are drawn from means, which add up; the labels give medians. In the construction set the writer is 72% of a CV's mean cost; under round 1's method the readers and judges were 67%.</p>
+</section>
+
+<section>
+  <h2>How the sentences are built</h2>
+  <p class="lede">Counted by one script over every sentence of four words or more. The script was written for the research of 3 December, the counts and probes made before round 2.</p>
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>CVs</th><th class="num">CVs counted</th><th class="num">Words a sentence</th><th class="num">Lines opening on a past-tense verb</th><th class="num">Passive sentences</th><th class="num">Sentences with "only"</th><th class="num">Special nouns per word</th></tr>
+    </thead>
+    <tbody>
+    <tr><td>Construction set, round 2</td><td class="num">8</td><td class="num">18.7</td><td class="num">15%</td><td class="num">6.9%</td><td class="num">3.8%</td><td class="num">0.089</td></tr>
+    <tr><td>Cost bundle, round 2</td><td class="num">16</td><td class="num">21.7</td><td class="num">14%</td><td class="num">14.3%</td><td class="num">6.9%</td><td class="num">0.083</td></tr>
+    <tr><td>Round 1's method, for comparison</td><td class="num">34</td><td class="num">19.5</td><td class="num">15%</td><td class="num">13.7%</td><td class="num">6.2%</td><td class="num">0.083</td></tr>
+    <tr><td>CVs before round 1</td><td class="num">32</td><td class="num">18.7</td><td class="num">26%</td><td class="num">7.5%</td><td class="num">2.9%</td><td class="num">0.104</td></tr>
+    <tr><td>Other people's CVs</td><td class="num">29</td><td class="num">not reliable</td><td class="num">32%</td><td class="num">2.3%</td><td class="num">0.2%</td><td class="num">0.162</td></tr>
+    <tr><td>Kimi (another company's model), selling-frame text</td><td class="num">1</td><td class="num">13.0</td><td class="num">48%</td><td class="num">0</td><td class="num">2.4%</td><td class="num">0.090</td></tr>
+    <tr><th colspan="7">Probe: an invented record, no method, no office instructions</th></tr>
+    <tr><td>Opus</td><td class="num">2</td><td class="num">15.0</td><td class="num">26%</td><td class="num">3.9%</td><td class="num">1.0%</td><td class="num">0.092</td></tr>
+    <tr><td>Sonnet</td><td class="num">2</td><td class="num">13.3</td><td class="num">39%</td><td class="num">4.8%</td><td class="num">0</td><td class="num">0.086</td></tr>
+    <tr><td>Haiku</td><td class="num">2</td><td class="num">13.9</td><td class="num">57%</td><td class="num">2.5%</td><td class="num">0</td><td class="num">0.078</td></tr>
+    <tr><td>GPT</td><td class="num">4</td><td class="num">13.6</td><td class="num">33%</td><td class="num">0</td><td class="num">0</td><td class="num">0.064</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">CVs before round 1 are the search's CVs for the same posts before round 1. Round 1's pages for the bundle's 16 posts have 19.9 words a sentence, 15% past-tense openings and 12.0% passives; the eight pages with the officialese question have 19.5 words, 17%, 12.5% and 7.2% "only". Other people's CVs are 29 of the 30 the candidate's pages were ranked against; text extraction ran some bullets together, so their sentence length is not given. Kimi's CV, the only one from another company's model, ranked 2.75 where Opus's for the same post under the same text ranked 1.38, and round 1 recorded that one CV as showing nothing.</p>
+</section>
+
+<section>
+  <h2>What the writers kept</h2>
+  <p class="lede">Each row is an entry of the candidate file, each column one of round 1's 34 posts. The three columns at the right are the score probe for posts 06, 12 and 27, from 0 to 9.</p>
+  <div class="scroll"><div class="heatwrap"><svg id="heat" role="img" aria-label="Map of 96 candidate-file entries against 34 posts: kept, recast, left out or not mentioned, with a score probe for three posts"></svg></div></div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--h3)"></i>Kept</span>
+    <span><i class="sw" style="background:var(--h2)"></i>Recast</span>
+    <span><i class="sw" style="background:var(--h1)"></i>Left out</span>
+    <span><i class="sw" style="background:var(--h0);border:1px solid var(--line)"></i>Not mentioned in the application's record</span>
+    <span><i class="sw" style="background:var(--seg2)"></i>Probe score, stronger colour is higher</span>
+  </div>
+  <p class="note">Entries are in order of how many posts kept or recast them, without their names. Posts 25 and 42 named entries by paraphrase, so fewer of their rows could be traced. The key from row to entry is <code>out/selection/matrix.tsv</code> in the research of 3 December.</p>
+</section>
+
+<section>
+  <h2>Not known</h2>
+  <ul>
+    <li>How a person would rank these pages. Every rank here is a model's. Three piles wait for a person who screens applications (<code>round-3/t3/person/</code>).</li>
+    <li>Whether the readers' repairs matter to a person. The judges, before whom first draft and final page stand level, do not hear how a sentence is built.</li>
+    <li>What the comments step does inside a whole run. No writer has run the whole method with it; each edit from comments measured so far revised a finished page.</li>
+    <li>What the common-sense reader's findings change on the page. No record separates its changes from the other checks'.</li>
+    <li>What the construction module's flags change, and whether the sentences it removes are the ones a person reads as machine-written. Of 19 sentences from round 2's pages that the series' owner marked (<code>round-2/t2/review/</code>), the officialese question had flagged 8 of the 11 he called machine-written.</li>
+    <li>Why the construction set's writers cost more: 8.44 dollars at the median against 7.10 for the bundle's on the same posts. They took more turns.</li>
+    <li>Whether the office's instructions change rank.</li>
+    <li>Whether round 2's writers kept or cut a passage still marked after one rewrite, as E asks. It was not counted.</li>
+    <li>Whether a reader or a writer does as well with thinking off. No run has tried it.</li>
+    <li>What any of this is as a share of the weekly allowance. No record holds it.</li>
+    <li>How far two CVs for one post differ under one text. Every pair ranked so far was written under two texts.</li>
+    <li>Which check led to which change. In round 1 the writers' records named no check for about two changes in five; round 2's were not counted.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Where the counts come from</h2>
+  <ul>
+    <li>Round 3, 6 and 7 December. First draft against final page: <code>round-3/t1/RESULTS.md</code> and <code>results.tsv</code>, the judges under <code>round-3/rank1/</code> and <code>rank2/</code>, every page as markdown in <code>round-3/src/</code>. The screener's seat: <code>round-3/t3/RESULTS.md</code> and <code>t3/top/seat-report.tsv</code>. Judges' comments put to a writer: <code>round-3/t8/RESULTS.md</code> and <code>results.tsv</code>, the added statements set against the candidate file in <code>standing/</code> and <code>standing-N/</code>, the Sonnet judges in <code>seat-sonnet/</code>.<span> The four-judge arm is fixed in the last section of <code>round-3/t8/LINES.md</code>.</span> Statements cut or weakened by each room's later versions: <code>examine-effect-2026-12-06/</code>.</li>
+    <li>Round 2, counted on 6 December. Sessions and cost of each of the 32 CVs by <code>tools/count-room.py</code> and <code>tools/cost/room.py</code>, every agent's transcript sorted by the path in its first message; the bundle's median, 9.94 dollars, matches round 2's log. Each post's loss from <code>round-2/t1/seat-compare.out</code> and <code>round-2/t4/RESULTS.md</code>. Sentence counts of the pages as judges read them (<code>round-2/t1/pages/</code>, <code>round-2/t4/pages/</code>) by <code>out/density/measure.py</code>, which gives round 1's figures again exactly; its passive count was checked by eye on post 31's two pages.</li>
+    <li>The probes of 3 December: a score for each of the 96 entries for posts 06, 12 and 27; four readers scoring every line of six CVs on two questions; four models writing a CV from one invented record; what the second reading of each question did, over round 1's reader tables; and the judges' rounds between versions of one page, over 101 CVs.</li>
+  </ul>
+  <p class="note">Paths beginning <code>round-2/</code>, <code>round-3/</code>, <code>tools/</code> or <code>examine-effect-</code> are in <code>/var/local/aesop/sales-voice/</code>. The rounds' logs are <code>labs/career-hire/round-2/2026-12-04-WORKLOG-round-2.md</code> and <code>labs/career-hire/round-3/2026-12-06-WORKLOG-round-3.md</code>. The research of 3 December is in <code>/var/local/aesop/hire-round-2-prep-2026-12-03/</code>.</p>
+</section>
+
+</div>
+
+<script>
+const HEAT = {"posts":["01","02","05","06","07","08","09","10","11","12","13","16","17","19","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","40","42"],"rows":"3333333333333333333333333333333333222 3333333333333333333333333333323332468 3333333333333333333333333333333330886 3313333333333333333333331333333333368 3333333333323333330333332333333330457 3233333333333333330333333333333330348 3323333333333333330333333333333330468 3333333333333333333330333333333330853 3333333333333333330333333333333330454 3333333333333333330333333333333330666 3333333333333333330333333333333330744 3313333333333333330333333323333330478 3033333333333333330333333333333330246 3333333333333333330330333333333330764 3333323333333333330303333333333330566 3333133330333333330333333333323330468 3333333333333333333303133333033330843 3333333313333331330333333321323330346 3333330333033333313333333313133033012 3300003133333333330333333333333033468 3130133313333333130333333333123331348 3133333333313133310333331333333030643 3333330333330030333333333303033300122 3333003333300033330333333333330330866 3110100333331333330333333322333330478 0333003333300033330333303333303330342 3000033300330313330330333333333330012 3303300303330030333333333303033300121 0333003333300033330303303333303033364 3333133131310333310333311311333330232 3330330033333333333301033030000300211 0333000030000333333330330033333330344 3300313133331013313133333331113013246 1100100330330331313133331333333302246 3110113111331113331133333133303333347 3330133111331313310313313311313330332 1000010031333331030333313333331330267 0333000330000003310330330333333303101 3333033030003333030003030030303330522 0333000330000003003330330303303333234 0333000300000033330303300333303330222 0300003333000003330033300333303011264 3333010000000330330300330033033000634 1113131103310313130310333311331010232 3213031111330313310313131131111110346 1100133000100013300313013333033013212 3133313111310113310311111111133311454 1200111033103011320111311101111330266 3133000300000000003300000103030300643 0003000330000031000300300333000000212 0100000003300100030000330103300100002 1100101111110101310311033112113110256 1300000111310111030131111331111010346 3200001011310111010311031101111010234 1100001000003101030311031110003010223 3033000300000000000300000100000000311 0333000030000000000000000000003000634 0333000000000000000000030000003000623 3110111113310111311011101111010011131 0100101000301100030010130000300010223 0100000001001001033010000110100013122 3000300001100000000101001101030001142 1100110010101111011110131110100310245 1110110130110111010100011113010011562 1110001030110101110110010113010010222 3110011000300001000010100110010010462 0010010000111010010001101303001000447 0000000000000000000031030000000000112 0000000003000000030000000100000000342 1000010010100111000000101111103110022 1110000000300100000010000100100000343 0000000000000100010000000100031000122 0100000001000000000000000130000010433 0100000000001000000010030000000000000 0000000000000000000000300100000000342 0000000000110010010101010101001000246 0000000101100000000101001101000001253 0000000101100000000101001101000001122 0100010000000000101010000100000010001 0100010000000000100010000100000010224 0100110000000000000010000100100000232 0100110000000001000000000100000010433 0010000000000000110000011100000000102 0000000000000000000001000101000011122 0000000000000000100000000110000010232 0000000000000100000010100000000000000 0000000000000000100010000000000000222 0100000000000000000010000000000000360 0000000000000000010000000100000000222 0000000000000000000000000110000000222 0000000000000000000000000100000001042 0000000000000000000000000100000000333 0000000000000000000000000100000000332 0000000000000000000010000000000000221 0000000000000000000010000000000000232 0000000000000000000000000000000000000"};
+(function () {
+  const svg = document.getElementById('heat'), ns = 'http://www.w3.org/2000/svg';
+  const cw = 15, ch = 6, gap = 1, left = 4, top = 16, sgap = 14;
+  HEAT.rows = HEAT.rows.split(' ');
+  const cols = HEAT.posts.length, rows = HEAT.rows.length;
+  const w = left + cols * cw + sgap + 3 * cw + 4, h = top + rows * ch + 4;
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.setAttribute('width', w); svg.setAttribute('height', h);
+  svg.style.minWidth = w + 'px';
+  const add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.appendChild(e); return e; };
+  HEAT.posts.forEach((p, j) => add('text', { x: left + j * cw + (cw - gap) / 2, y: 10, 'text-anchor': 'middle' }, p));
+  ['06', '12', '27'].forEach((p, j) => add('text', { x: left + cols * cw + sgap + j * cw + (cw - gap) / 2, y: 10, 'text-anchor': 'middle' }, p));
+  HEAT.rows.forEach((r, i) => {
+    for (let j = 0; j < cols; j++) add('rect', { x: left + j * cw, y: top + i * ch, width: cw - gap, height: ch - gap, class: 'c' + r[j] });
+    [...r.slice(cols)].map(Number).forEach((v, j) => add('rect', { x: left + cols * cw + sgap + j * cw, y: top + i * ch, width: cw - gap, height: ch - gap, class: 'sc', 'fill-opacity': (0.06 + 0.94 * v / 9).toFixed(2) }));
+  });
+})();
+</script>
