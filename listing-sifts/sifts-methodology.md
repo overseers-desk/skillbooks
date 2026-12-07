@@ -40,7 +40,7 @@ The two-axis scoring framework addresses a subtler problem: the conflation of de
 | **Target** | Select the shortlist from what Fit recorded, and hand each selected listing to the preparing of its response. |
 | **Submit** | Send each prepared response by the route the listing gives, and record the attempt. |
 
-Within a phase the sources are worked side by side, each at the pace its site tolerates, and none waits for another. Submit is the exception: responses are sent one at a time, since a form may need the browser window in front.
+Within a phase the sources are worked side by side, each at the pace its site tolerates, and none waits for another. Submit is the exception: responses are sent one at a time, since a form may need the browser window in front. The session running a phase keeps the plan, the applicant's choices, and what comes back as counts and file paths. Listings' texts, lists of rows and each batch's report stay with the agents doing the work: for each source one of them runs its batches and reports once, when the source is done.
 
 ## Rulings and the rule of work
 
