@@ -40,6 +40,8 @@ The two-axis scoring framework addresses a subtler problem: the conflation of de
 | **Target** | Select the shortlist from what Fit recorded, and hand each selected listing to the preparing of its response. |
 | **Submit** | Send each prepared response by the route the listing gives, and record the attempt. |
 
+Within a phase the sources are worked side by side, each at the pace its site tolerates, and none waits for another. Submit is the exception: responses are sent one at a time, since a form may need the browser window in front.
+
 ## Rulings and the rule of work
 
 A campaign's configuration makes two kinds of choice about listings. Some are what the applicant weighs in a listing, and what Fit judges of them ranks the listings (the two axes, below). A **ruling** is a condition under which the applicant will not answer a listing at all, such as a figure below what the applicant would accept, or a rule on who may apply that the applicant does not meet. A ruling removes a listing however it ranks.
@@ -190,7 +192,7 @@ Discover every listing the applicant might answer, record it with what its sourc
 
 ### Process
 
-Steps 2 to 7 are taken source by source. Where a source is searched the way a visitor would search it, they are taken search by search, so that what one search found is read before the next search is made: a site that sees search after search with nothing opened may limit the visitor.
+Steps 2 to 7 are taken for each source. Where a source is searched the way a visitor would search it, they are taken search by search, so that what one search found is read before the next search is made: a site that sees search after search with nothing opened may limit the visitor.
 
 1. Read the applicant profile and the configuration to establish what the applicant might answer.
 2. Search across the campaign's sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders. Taken together, the sources, and what is searched for at each, are meant to reach every kind of listing the applicant would answer, in every location the applicant would take one, as the applicant profile and the configuration describe them. A kind or a location no source reaches is a gap, and Sweep fills it with a source of its own choosing, written into the configuration as unconfirmed. What is searched for at a source is no narrower than the configuration makes it: a narrowing Sweep adds for itself is a ruling the applicant never gave. Each search is read for as long as its results stay relevant. A sweep after the first goes over the same ground as the one before it, and what it adds is whatever the registry does not yet hold, whenever it was posted, since an earlier sweep may have missed it. A source that keeps listings for a shorter time than the sweeps are apart needs sweeping more often than the others.
@@ -198,7 +200,7 @@ Steps 2 to 7 are taken source by source. Where a source is searched the way a vi
 4. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came.
 5. Where the same listing appears on several sources, keep the publisher's own address as `url` and record in `source` every source that found it.
 6. Settle what the results already settle (Rulings and the rule of work, above). Run the program that settles rulings from recorded values (`tools/`), then take the rulings that reading settles, on what the results state of each new row. A row a ruling removes here has the ruling's name in `ruled_out_by` and is not opened; its columns are the record.
-7. Read every row that still stands (Reading a listing, below). The reading may be shared among agents working in parallel, each with a batch of rows.
+7. Read every row that still stands (Reading a listing, below).
 8. Output: the registry with its new rows, each one removed by a named ruling, found closed, or read and still standing with its listing description. Sweep tells the applicant, for each source, how many listings it found, how many of those the registry already held, how many a ruling removed unopened, how many were read, and how many of those still stand. A source few of whose listings stand after reading is being searched for the wrong thing, and Sweep says so, with what its listings fell on. A later sweep that finds several times as many listings as the registry held shows that the search has changed or that listings already held are going unrecognised; Sweep finds out which, and tells the applicant, before it reads what it found. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
 
 ### Reading a listing
