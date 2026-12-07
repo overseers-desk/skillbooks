@@ -27,7 +27,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 1 | id | string (mandatory) | Sweep | All phases | Row identifier. Format defined per campaign (e.g. `J001` for jobs, `G001` for grants). |
 | 2 | date_found | ISO date | Sweep | Human review | Date the listing was discovered |
 | 3 | date_posted | ISO date | Sweep | Human review | Date the listing was originally published. Extracted from structured data where available. Where the source gives only an interval ("two weeks ago"), the date it implies. Empty if not determinable. |
-| 4 | source_name | text | Sweep; Investigate corrects | Investigate, Fit | Who published the listing |
+| 4 | source_name | text | Sweep; Investigate corrects | Investigate, Fit | Who published the listing: the party itself, not the board or platform that hosts it |
 | 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the selection | Whose need the listing states: the party an agent, an intermediary or a platform account published it for, and the publisher itself where it states its own need. Always filled, so listings can be grouped by it |
 | 6 | title | text | Sweep | Fit | Listing title as published |
 | 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
