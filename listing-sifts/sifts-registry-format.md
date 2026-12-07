@@ -31,7 +31,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the selection | Whose need the listing states: the party an agent, an intermediary or a platform account published it for, and the publisher itself where it states its own need. Always filled, so listings can be grouped by it |
 | 6 | title | text | Sweep | Fit | Listing title as published |
 | 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
-| 8 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Investigate (fetches it) | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
+| 8 | url | URL (mandatory) | Sweep, which replaces a copy's when it reads the listing | Whoever opens the listing | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
 | 9 | source | text | Sweep | Human review | How the listing was found, by a short name kept the same from sweep to sweep. Where several sources found it, each, comma-separated, the one whose URL is kept first; a later sweep that finds it again adds its source |
 | 10 | alive | enum: yes/no/unverified | Sweep; Investigate, Target and Submit update | Every phase | Whether the listing is confirmed live |
 | 11 | notes_sweep | text | Sweep | Investigate | Free-text observations from discovery |
@@ -50,9 +50,9 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 17 | ruled_out_by | text | The rulings program; Investigate | Every phase, the selection | The name, as the configuration gives it, of the ruling that removed the listing. Empty while the listing stands. A ruling on a computed figure is not written here |
-| 18 | submission_route | text | Investigate | Submit | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
-| 19 | submission_notes | text | Investigate | Submit | The address or form, what it asks for, and any other route the listing offers |
+| 17 | ruled_out_by | text | The rulings program; Sweep; Investigate | Every phase, the selection | The name, as the configuration gives it, of the ruling that removed the listing. Empty while the listing stands. A ruling on a computed figure is not written here |
+| 18 | submission_route | text | Sweep | Submit | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
+| 19 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
 | 20 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
 | 21 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
 | 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's selection, from the first response on, by the kind's list of stages. Empty before it |
@@ -78,8 +78,8 @@ Where the kind's domain document names one, a TSV beside the registry, one row p
 
 | Phase | Full artefact | Registry column |
 |---|---|---|
-| Sweep | Registry row (Sweep's primary output) | notes_sweep: observations from discovery |
-| Investigate | Dossier file (`dossiers/{id}.md`) | The columns it fills or corrects, and `ruled_out_by` |
+| Sweep | Registry row; the dossier's listing description for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `ruled_out_by` |
+| Investigate | The dossier's source background | The columns research corrects, and `ruled_out_by` |
 | Fit | Dossier Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
 | Target | The response, in the files of the method that prepares it | notes_target: response preparation |
 | Submit | The response as sent, with the publisher's confirmation | `attempted_at`, `attempt`, `status`; notes_target: a question that stopped an attempt, earlier attempts |

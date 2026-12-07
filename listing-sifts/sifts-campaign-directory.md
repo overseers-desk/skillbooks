@@ -12,7 +12,7 @@
   registry.tsv                # SIFTS registry
   {party}-limits.tsv          # publishers' limits on responses, where the kind has them; the domain document names it
   dossiers/
-    {id}.md                   # one per listing Investigate opened, named by its registry id
+    {id}.md                   # one per listing that was read, named by its registry id
   applicant-profile.md         # only if the profile lives here (see Applicant profile)
 ```
 

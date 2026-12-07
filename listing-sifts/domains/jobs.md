@@ -60,12 +60,12 @@ A job campaign's registry carries these after the core columns, in this order.
 | comp_estimate | string | Sweep; Investigate and Fit revise | Pay as the listing states it: its currency's code where it is not the campaign's, the figure, and, where it is stated for less than a year, a slash and the unit, by the names the configuration's `units` gives (`AUD 250k`, `275-425/h`, `SGD 12k-24k/mo`). `45k-52k` is a stated range, `50k` a stated figure, `>60k` a stated floor, `<60k` a stated top ("up to"), and `~50k` an estimate, made where the listing states no pay. A currency symbol is read as the campaign's currency; any other currency is given by its code |
 | role_family | enum | Sweep | The kind of work, from the configuration's list |
 | commitment | enum: full-time/part-time/fractional/unknown | Sweep; Investigate corrects | How much of the applicant's time the post takes, as the listing states it |
-| approach_channel | enum: cold-apply/warm-intro/recruiter/network | Investigate | How the employer is to be reached: a direct application, an introduction by someone the applicant knows, through a recruiter, or by building a relationship first |
+| approach_channel | enum: cold-apply/warm-intro/recruiter/network | Sweep | How the employer is to be reached: a direct application, an introduction by someone the applicant knows, through a recruiter, or by building a relationship first |
 | contact_notes | text | Investigate; the applicant's additions | Contacts the applicant has named, referral paths, recruiters' names |
 
 ## The response
 
-Investigate records, from the post itself, how the employer is to be reached (`approach_channel`) and where a candidacy is submitted.
+Sweep records, when it reads the post, how the employer is to be reached (`approach_channel`) and where a candidacy is submitted.
 
 Where the configuration names a method that prepares the candidacy, Target's part for a shortlisted post ends when the post is handed on. SIFTS does not choose what the candidacy opens on and argues, or what it emphasises. `../sifts-campaign-directory.md` says how the campaign directory sits beside that method's files. The candidacy is sent as SOP 5 of the methodology says.
 
