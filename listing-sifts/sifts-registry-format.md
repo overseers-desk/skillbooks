@@ -31,7 +31,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the selection | Whose need the listing states: the party an agent, an intermediary or a platform account published it for, and the publisher itself where it states its own need. Always filled, so listings can be grouped by it |
 | 6 | title | text | Sweep | Fit | Listing title as published |
 | 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
-| 8 | url | URL (mandatory) | Sweep, which replaces a copy's when it reads the listing | Whoever opens the listing | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
+| 8 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Whoever opens the listing | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
 | 9 | source | text | Sweep | Human review | How the listing was found, by a short name kept the same from sweep to sweep. Where several sources found it, each, comma-separated, the one whose URL is kept first; a later sweep that finds it again adds its source |
 | 10 | alive | enum: yes/no/unverified | Sweep; Investigate, Target and Submit update | Every phase | Whether the listing is confirmed live |
 | 11 | notes_sweep | text | Sweep | Investigate | Free-text observations from discovery |
