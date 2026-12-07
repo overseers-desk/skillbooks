@@ -60,7 +60,7 @@ A job campaign's registry carries these after the core columns, in this order.
 | comp_estimate | string | Sweep; Investigate and Fit revise | Pay as the listing states it: its currency's code where it is not the campaign's, the figure, and, where it is stated for less than a year, a slash and the unit, by the names the configuration's `units` gives (`AUD 250k`, `275-425/h`, `SGD 12k-24k/mo`). `45k-52k` is a stated range, `50k` a stated figure, `>60k` a stated floor, `<60k` a stated top ("up to"), and `~50k` an estimate, made where the listing states no pay. A currency symbol is read as the campaign's currency; any other currency is given by its code |
 | role_family | enum | Sweep | The kind of work, from the configuration's list |
 | commitment | enum: full-time/part-time/fractional/unknown | Sweep; Investigate corrects | How much of the applicant's time the post takes, as the listing states it |
-| approach_channel | enum: cold-apply/warm-intro/recruiter/network | Sweep | How the employer is to be reached: a direct application, an introduction by someone the applicant knows, through a recruiter, or by building a relationship first |
+| approach_channel | enum: cold-apply/warm-intro/recruiter/network | Sweep | How the employer is to be reached: a direct application, an introduction by someone the applicant knows, through a recruiter, or by building a relationship first. `recruiter` is recorded only where the post itself names a recruiter |
 | contact_notes | text | Investigate; the applicant's additions | Contacts the applicant has named, referral paths, recruiters' names |
 
 ## The response
