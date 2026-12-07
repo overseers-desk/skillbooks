@@ -6,6 +6,7 @@ Usage:
   examine.py build <folder> <name> <part>... --head <file>... [--lead <id>]
   examine.py copy <out> <part>... [--renderings <file>]
   examine.py judges <round-dir> <advertisement> <party> <X> <Y>
+  examine.py comments <round-dir> <advertisement> <document>
   examine.py common-sense <out-dir> <advertisement> <copy>
   examine.py tally <round-dir>
   examine.py readers <table.tsv> [-o <file>]
@@ -16,7 +17,7 @@ path, or else its longest string, whose path it names), or text as it stands.
 build writes <folder>/<YYYY-MM-DD-HHMM>-<name>.md, the time read from the clock: the head files (the candidate's
 page style, then this document's own header), then the parts in order, the first paragraph wrapped in a block of the given id where --lead names one.
 copy joins the parts in order and replaces template markup by the words the reader sees, by the renderings
-file's lines (a Python regular expression, matched line by line unless it opens with (?s), a tab, its replacement). judges and common-sense write briefs from the
+file's lines (a Python regular expression, matched line by line unless it opens with (?s), a tab, its replacement). judges, comments and common-sense write briefs from the
 wordings kept under briefs/ beside this program; agents answer them, each into the brief's name with .reply.
 tally reads the replies present, names those missing, and exits. readers summarises prose-stethoscope's table.
 compare sets each sentence of the document against every sentence of the newest document of the same kind in
@@ -99,6 +100,18 @@ def common_sense(out_dir, advert, copy_):
     p.write_text((BRIEFS / "common-sense.md").read_text().strip() + "\n\n=== THE ADVERTISEMENT ===\n\n"
                  + Path(advert).read_text() + "\n\n=== THE DOCUMENT ===\n\n" + Path(copy_).read_text())
     print(p)
+
+
+def comments(round_dir, advert, document):
+    d = Path(round_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    jd, text = Path(advert).read_text(), Path(document).read_text()
+    for w in "ab":
+        brief = (BRIEFS / f"comments-{w}.md").read_text().strip()
+        for k in "12":
+            p = d / f"comments-{w}-{k}.prompt"
+            p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== THE DOCUMENT ===\n\n{text}\n")
+            print(p)
 
 
 def tally(round_dir):
@@ -257,7 +270,7 @@ def advert(args):
     emit(s.strip(), opts["-o"])
 
 
-COMMANDS = {"advert": (advert, None), "build": (build, None), "copy": (copy, None), "judges": (judges, 5), "common-sense": (common_sense, 3),
+COMMANDS = {"advert": (advert, None), "build": (build, None), "copy": (copy, None), "judges": (judges, 5), "comments": (comments, 3), "common-sense": (common_sense, 3),
             "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None)}
 
 if __name__ == "__main__":
