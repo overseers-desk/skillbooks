@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 import registry
 
 COMPUTED = {"stars", "chance"}
