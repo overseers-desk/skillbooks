@@ -12,7 +12,7 @@ A change came here, in round 1, when it has to stand beside other versions at th
 
 ## Layout
 
-`ROADMAP.md` lists the lessons from selling that the rounds test, and what each has shown so far.
+`ROADMAP.md` lists the lessons from selling that the rounds test, and what each has shown so far. `HYPOTHESES.md` lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the page, and what the lab has measured of it.
 
 Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N.
 
