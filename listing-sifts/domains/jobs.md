@@ -15,9 +15,9 @@ What holds for every SIFTS campaign whose listings are jobs. `../sifts-methodolo
 A job campaign's configuration holds these, under the keys `../campaign-schema.yaml` defines:
 
 - `sources`: the places of each kind of source the campaign searches, and what to search for there;
-- `rulings`: what removes a post for this applicant, each with the column that settles it where one does;
+- `gates`: what removes a post for this applicant, each with the column that settles it where one does;
 - `value` and `chance`: what the campaign weighs and its tags, as every campaign's configuration does;
-- `currency`, `rates` and `units`: the currency the pay rulings are in, the rates for converting others into it, and how many of each unit a rate is stated for make the year a pay ruling is for, which may differ by `commitment`;
+- `currency`, `rates` and `units`: the currency the pay gates are in, the rates for converting others into it, and how many of each unit a rate is stated for make the year a pay gate is for, which may differ by `commitment`;
 - `values`: the seniority ladder for the applicant's occupation (`seniority`) and the list of role families (`role_family`);
 - `response_method`: the method that prepares the candidacy, where the campaign uses one;
 - `shortlist`: its size, and under `group_by` what makes two posts alternatives for one candidacy (an employer's posts for the same kind of work in one place, say);

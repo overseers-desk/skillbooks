@@ -4,7 +4,7 @@
 
 SIFTS is a five-phase methodology for evaluating published listings, choosing which to respond to, and sending the responses. The name is an acronym:
 
-- **S** — Sweep. Discover listings from all available sources, record each with what its source shows, and read each one no ruling has yet removed.
+- **S** — Sweep. Discover listings from all available sources, record each with what its source shows, and read each one no gate has yet removed.
 - **I** — Investigate. Research the publisher of each listing that still stands once it has been read.
 - **F** — Fit. Judge each listing still standing on two axes: its value to the applicant and the applicant's chance of being chosen.
 - **T** — Target. Select the listings to answer from what Fit recorded, and hand each to the preparing of its response.
@@ -14,7 +14,7 @@ A "listing" in SIFTS is a published statement of need: someone has declared that
 
 The methodology applies to any domain where the universe of published listings exceeds the applicant's capacity to pursue all of them, and where each listing has both variable desirability and variable probability of success.
 
-This document holds what is true of every listing. What is true of every listing of one kind (the columns a job posting or a grant call needs, where such listings are found, how the response is prepared) is in that kind's domain document under `domains/`. What one applicant chose (the rulings, what the campaign weighs, the sources, the tags) is in the campaign configuration, in the campaign directory in the applicant's own files. A kind of listing with no domain document defines its columns in the campaign configuration too.
+This document holds what is true of every listing. What is true of every listing of one kind (the columns a job posting or a grant call needs, where such listings are found, how the response is prepared) is in that kind's domain document under `domains/`. What one applicant chose (the gates, what the campaign weighs, the sources, the tags) is in the campaign configuration, in the campaign directory in the applicant's own files. A kind of listing with no domain document defines its columns in the campaign configuration too.
 
 ## The problem SIFTS solves
 
@@ -34,7 +34,7 @@ The two-axis scoring framework addresses a subtler problem: the conflation of de
 
 | Phase | Purpose |
 |---|---|
-| **Sweep** | Discover listings, record what their sources show, and read those no ruling has removed. Leave none out. |
+| **Sweep** | Discover listings, record what their sources show, and read those no gate has removed. Leave none out. |
 | **Investigate** | Research the publisher of each listing still standing, into the dossier Fit scores from. |
 | **Fit** | Score each listing still standing against the applicant profile on two axes. |
 | **Target** | Select the shortlist from what Fit recorded, and hand each selected listing to the preparing of its response. |
@@ -42,23 +42,23 @@ The two-axis scoring framework addresses a subtler problem: the conflation of de
 
 No phase waits for another to finish: a row is taken by the phase whose state it is in (Registry concept, below), so some listings are scored while others are still being read. The sources are worked side by side, each at the pace its site tolerates, and none waits for another. Submit is the exception: responses are sent one at a time, since a form may need the browser window in front. The session running a phase keeps the plan, the applicant's choices, and what comes back as counts and file paths. Listings' texts, lists of rows and each batch's report stay with the agents doing the work: for each source one of them runs its batches and reports once, when the source is done.
 
-## Rulings and the rule of work
+## Gates and the rule of work
 
-A campaign's configuration makes two kinds of choice about listings. Some are what the applicant weighs in a listing, and what Fit judges of them ranks the listings (the two axes, below). A **ruling** is a condition under which the applicant will not answer a listing at all, such as a figure below what the applicant would accept, or a rule on who may apply that the applicant does not meet. A ruling removes a listing however it ranks.
+A campaign's configuration makes two kinds of choice about listings. Some are what the applicant weighs in a listing, and what Fit judges of them ranks the listings (the two axes, below). A **gate** is a condition under which the applicant will not answer a listing at all, such as a figure below what the applicant would accept, or a rule on who may apply that the applicant does not meet. A gate removes a listing however it ranks.
 
-The configuration says of each ruling what settles it. Some are settled by a value the registry records in a column of its own, compared with a figure or a list the ruling gives; a program settles those, with no reading. The others are settled by reading, and whoever does the reading settles them: on what the source's results state of the listing, where that already shows it fails, and otherwise on the listing itself.
+The configuration says of each gate what settles it. Some are settled by a value the registry records in a column of its own, compared with a figure or a list the gate gives; a program settles those, with no reading. The others are settled by reading, and whoever does the reading settles them: on what the source's results state of the listing, where that already shows it fails, and otherwise on the listing itself.
 
-The rule of work follows from this. Every phase records each value it meets, in the registry, whether or not anything turns on it yet. A listing is worked on while a ruling on it is unsettled; once every ruling has passed, it is researched and scored. The first ruling that fails ends the work on the listing: the registry's `ruled_out_by` names that ruling, the values already found stay in their columns, and nothing further is sought, so the columns no ruling needed may stay empty. Rulings are taken in the order of the work each costs: first those the source's results settle, a recorded value by the program and a plainly stated fact by whoever is sweeping; then those the listing's own text settles; and research on the publisher only for a listing that stands after both. Before a listing is opened, a ruling removes it only where the results state the fact the ruling turns on and the listing plainly fails it. Where the results are silent, or leave room for doubt, the listing is opened and the ruling is settled on its text. What the applicant weighs settles nothing at this point, so a listing that looks likely to rank low is opened like any other.
+The rule of work follows from this. Every phase records each value it meets, in the registry, whether or not anything turns on it yet. A listing is worked on while a gate on it is unsettled; once every gate has passed, it is researched and scored. The first gate that fails ends the work on the listing: the registry's `removed_by` names that gate, the values already found stay in their columns, and nothing further is sought, so the columns no gate needed may stay empty. Gates are taken in the order of the work each costs: first those the source's results settle, a recorded value by the program and a plainly stated fact by whoever is sweeping; then those the listing's own text settles; and research on the publisher only for a listing that stands after both. Before a listing is opened, a gate removes it only where the results state the fact the gate turns on and the listing plainly fails it. Where the results are silent, or leave room for doubt, the listing is opened and the gate is settled on its text. What the applicant weighs settles nothing at this point, so a listing that looks likely to rank low is opened like any other.
 
-What settles a ruling is what the listing's publisher states. Many sources republish listings that others published, and the copy's values (an amount in another currency, a date, a place, a mark that the listing has closed) are the copier's and may be wrong. A source is an original where whoever has the need, or someone acting for them, put the listing there; the configuration marks the sources that copy. A copy's title and text are read as the listing's own, but neither the program nor anyone reading acts on a copy's values: a ruling that turns on one stays open until the original is found. The original is looked for once the copy has been read and still stands, while its publisher is researched. A copy whose original cannot be found or opened is neither closed nor removed for that; it stands as a copy, and its dossier says so.
+What settles a gate is what the listing's publisher states. Many sources republish listings that others published, and the copy's values (an amount in another currency, a date, a place, a mark that the listing has closed) are the copier's and may be wrong. A source is an original where whoever has the need, or someone acting for them, put the listing there; the configuration marks the sources that copy. A copy's title and text are read as the listing's own, but neither the program nor anyone reading acts on a copy's values: a gate that turns on one stays open until the original is found. The original is looked for once the copy has been read and still stands, while its publisher is researched. A copy whose original cannot be found or opened is neither closed nor removed for that; it stands as a copy, and its dossier says so.
 
-A ruling on a computed figure, such as a floor on the chance, needs no mark in the registry: the selection (below) computes the figure and applies the ruling to it. Its floor may itself follow from the other figure, so that a listing worth more to the applicant is kept at a lower chance.
+A gate on a computed figure, such as a floor on the chance, needs no mark in the registry: the selection (below) computes the figure and applies the gate to it. Its floor may itself follow from the other figure, so that a listing worth more to the applicant is kept at a lower chance.
 
-Rulings change. When one does, the program is run again: a row whose recorded value now passes, or whose ruling the configuration no longer holds, loses its `ruled_out_by` and is taken up where its work stopped, and a row whose value now fails gains one, scored or not. A ruling that reading settles, when it is changed or added, is settled again for every row it could bear on, scored rows included: from the listing description where the dossier holds one, and from the row's own columns where the row was removed unopened. Nothing is swept again, since every listing found was recorded, and nothing is read again that no changed ruling bears on.
+Gates change. When one does, the program is run again: a row whose recorded value now passes, or whose gate the configuration no longer holds, loses its `removed_by` and is taken up where its work stopped, and a row whose value now fails gains one, scored or not. A gate that reading settles, when it is changed or added, is settled again for every row it could bear on, scored rows included: from the listing description where the dossier holds one, and from the row's own columns where the row was removed unopened. Nothing is swept again, since every listing found was recorded, and nothing is read again that no changed gate bears on.
 
 ## What is recorded and what is computed
 
-The registry records what was found and what was judged: what a listing states, and what Fit made of it. Whatever follows from those by a rule of the configuration is computed when someone looks, and is stored nowhere: a listing's stars, its chance, an amount converted to the unit a ruling compares, the shortlist. An amount is recorded as the listing states it, in its own currency and per whatever unit it is stated for, and the program that settles rulings converts it by the configuration's rates. So when the applicant changes a rule, the answer changes and no reading is done again. One mark is kept although it follows from recorded values: `ruled_out_by`, where a recorded value settles the ruling, because it is what stops work on a row; the program rewrites it when the ruling, a rate or a unit changes. Only a change to what is judged, something new to weigh or a scale or its guidance redrawn, costs a reading.
+The registry records what was found and what was judged: what a listing states, and what Fit made of it. Whatever follows from those by a rule of the configuration is computed when someone looks, and is stored nowhere: a listing's stars, its chance, an amount converted to the unit a gate compares, the shortlist. An amount is recorded as the listing states it, in its own currency and per whatever unit it is stated for, and the program that settles gates converts it by the configuration's rates. So when the applicant changes a rule, the answer changes and no reading is done again. One mark is kept although it follows from recorded values: `removed_by`, where a recorded value settles the gate, because it is what stops work on a row; the program rewrites it when the gate, a rate or a unit changes. Only a change to what is judged, something new to weigh or a scale or its guidance redrawn, costs a reading.
 
 ## The two axes
 
@@ -79,31 +79,31 @@ Example families of things weighed (not prescriptive):
 
 Chance is how likely the applicant is to be chosen if they respond, as a percentage. Fit records two things, and the chance is computed from them.
 
-**The base** (`chance_base`, 0–100) compares the listing's stated requirements against the applicant profile. Each hard gate lowers it, by how firmly the publisher is likely to hold to the requirement.
+**The base** (`chance_base`, 0–100) compares the listing's stated requirements against the applicant profile. Each unmet requirement lowers it, by how firmly the publisher is likely to hold to the requirement.
 
 **The tags** (`chance_tags`). The campaign defines tags for circumstances that raise the applicant's odds beyond what matching the stated requirements shows. A tag applies where the listing shows the circumstance and the applicant profile states that the applicant meets its side of it now, as for a requirement.
 
 The chance is the base multiplied by the configuration's factor once for each tag, rounded to a whole number with a half going up, and it stops at 95, because the product can pass 100 and no response is certain to be chosen. The factor is a judgement of how much one such circumstance is worth; 1.15 is where a campaign with no outcomes to judge from starts.
 
-**Hard gates.** Requirements the listing states as required that the applicant does not meet (credentials, registrations, a length of specific experience, and rules on who may apply). A requirement is met where the facts in the applicant profile, read together, show that it is met now. Facts may be combined: dated engagements doing the kind of work asked for add up to a length of it, and work done within a setting is experience of that setting. What the facts do not show stays unmet; a willingness, a plan, a route to meeting it, a lower level of it or a related experience does not show it, and Fit says what stands in its place. A requirement the listing only prefers is not a gate, and neither is one the configuration rules out as a gate for this applicant. Gates enter the chance through `chance_base` and are listed so the applicant can see them before investing effort. A gate does not by itself remove a listing: it removes one only where a ruling of the configuration says so, and such a ruling is settled before Fit, like any other.
+**Unmet requirements.** Requirements the listing states as required that the applicant does not meet (credentials, registrations, a length of specific experience, and rules on who may apply). A requirement is met where the facts in the applicant profile, read together, show that it is met now. Facts may be combined: dated engagements doing the kind of work asked for add up to a length of it, and work done within a setting is experience of that setting. What the facts do not show stays unmet; a willingness, a plan, a route to meeting it, a lower level of it or a related experience does not show it, and Fit says what stands in its place. A requirement the listing only prefers is not one, and neither is one the configuration excludes as such for this applicant. Unmet requirements enter the chance through `chance_base` and are listed so the applicant can see them before investing effort. An unmet requirement does not by itself remove a listing: it removes one only where a gate of the configuration says so, and such a gate is settled before Fit, like any other.
 
 ### The two axes together
 
-Stars answer: "Is this worth pursuing if we could get it?" Chance answers: "Can we realistically get it?" They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a ruling can bear on one alone.
+Stars answer: "Is this worth pursuing if we could get it?" Chance answers: "Can we realistically get it?" They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a gate can bear on one alone.
 
 ## Selection
 
-Which listings the applicant answers is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be dead, have been through Fit and have stars, and are removed by no ruling, ranked by stars and then by chance, down to the number the configuration gives, or all of them where it gives none.
+Which listings the applicant answers is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be dead, have been through Fit and have stars, and are removed by no gate, ranked by stars and then by chance, down to the number the configuration gives, or all of them where it gives none.
 
 Several listings may be alternatives for one response: one publisher's call for the same work under several headings, say. The configuration names the columns whose values, where listings share them all, make the listings alternatives (`group_by`), and the shortlist takes the highest-ranked of each such group. A listing with no value in one of those columns stands by itself, and so does every listing in a campaign that names none. A listing is answered once an attempt to submit a response to it has gone through, and a group one of whose listings has been answered is answered, whatever has become of that listing since.
 
 Some publishers limit how many responses one applicant may send them in a period. A kind whose publishers do this keeps the limits in a file its domain document names, one row per limit. The shortlist counts the responses sent to that party within the period, from `attempt` and `attempted_at`, and takes no more of its listings than the limit leaves, the highest-ranked first.
 
-Because the shortlist is computed when someone looks, it follows every change: a new judgement, a listing that closed, a ruling or a formula the applicant moved. The applicant changes what is selected by changing the configuration, not by marking rows.
+Because the shortlist is computed when someone looks, it follows every change: a new judgement, a listing that closed, a gate or a formula the applicant moved. The applicant changes what is selected by changing the configuration, not by marking rows.
 
 ## Listings and their identity
 
-A listing is one published need, wherever it is seen. It is known by its publisher and the publisher's own identifier for it (a reference number, the address of its page at the publisher's) where any copy shows one, and otherwise by its publisher, title and place, compared as a reader would compare them and not letter by letter. The same listing at another address is not another listing, and one call published for several places under one identifier is one listing with several places. A listing the registry already holds gets no new row; its row gains the source that found it again, and any value that source newly shows. Where two rows are later found to hold one listing, the row entered first is kept, with the other's sources and any value it lacked, and the other row is taken out of the registry; no ruling is settled on a row that is to go.
+A listing is one published need, wherever it is seen. It is known by its publisher and the publisher's own identifier for it (a reference number, the address of its page at the publisher's) where any copy shows one, and otherwise by its publisher, title and place, compared as a reader would compare them and not letter by letter. The same listing at another address is not another listing, and one call published for several places under one identifier is one listing with several places. A listing the registry already holds gets no new row; its row gains the source that found it again, and any value that source newly shows. Where two rows are later found to hold one listing, the row entered first is kept, with the other's sources and any value it lacked, and the other row is taken out of the registry; no gate is settled on a row that is to go.
 
 ## Campaign directory
 
@@ -117,7 +117,7 @@ The registry is a TSV file that accumulates data left-to-right as listings move 
 
 | State | The row holds | Taken by |
 |---|---|---|
-| Removed | `ruled_out_by` | nobody, unless the ruling changes |
+| Removed | `removed_by` | nobody, unless the gate changes |
 | Closed | `alive` = `no` | nobody |
 | Found | no dossier | Sweep, to read it |
 | Read | a dossier with the listing description alone | Investigate |
@@ -136,7 +136,7 @@ The applicant profile is what Fit scores against, and what Submit answers from w
 
 ## Dossier concept
 
-Each listing that is read gets a dossier file: a markdown document that captures the full listing description and, for a listing no ruling removed, background on the publishing organisation and (once Fit runs) the scoring rationale. A listing a ruling removed after it was opened keeps the description alone, which is the evidence for the ruling; one removed unopened, on what its source's results showed, has no dossier. The dossier is the permanent evidence base. When a listing goes dead — the URL returns 404, the listing is taken down — the dossier preserves everything that was known when the listing was read.
+Each listing that is read gets a dossier file: a markdown document that captures the full listing description and, for a listing no gate removed, background on the publishing organisation and (once Fit runs) the scoring rationale. A listing a gate removed after it was opened keeps the description alone, which is the evidence for the gate; one removed unopened, on what its source's results showed, has no dossier. The dossier is the permanent evidence base. When a listing goes dead — the URL returns 404, the listing is taken down — the dossier preserves everything that was known when the listing was read.
 
 Dossiers are stored in the campaign directory at `dossiers/{id}.md`, where `{id}` matches the registry's `id` column.
 
@@ -159,8 +159,8 @@ scored_by: {model that scored, if applicable}
 (The full listing converted from HTML to markdown.
  If fetch failed entirely, state "Fetch failed: [reason]"
  and reproduce whatever is known from sweep notes.
- Where a ruling removed the listing, or a value was
- estimated to settle one, a last line names the ruling
+ Where a gate removed the listing, or a value was
+ estimated to settle one, a last line names the gate
  and gives the words or the basis it rests on.)
 
 ## Source background
@@ -184,7 +184,7 @@ scored_by: {model that scored, if applicable}
 | {each thing the campaign weighs} | ... | ... |
 | chance_base | {value} | (requirement-by-requirement) |
 | chance_tags | {tags} | (which apply and why) |
-| hard_gates | {gates or none} | ... |
+| unmet_requirements | {unmet requirements or none} | ... |
 
 ### Notes
 (Free-text rationale for the key judgments.)
@@ -194,7 +194,7 @@ scored_by: {model that scored, if applicable}
 
 ### Purpose
 
-Discover every listing the applicant might answer, record it with what its source shows, and read each one no ruling has yet removed, so that every listing found comes to be either removed by a ruling the registry names or read and still standing. Sweep leaves no listing out: a listing whose shown values already fail a ruling is recorded like any other, with those values, because rulings change and a listing never recorded cannot be taken up again.
+Discover every listing the applicant might answer, record it with what its source shows, and read each one no gate has yet removed, so that every listing found comes to be either removed by a gate the registry names or read and still standing. Sweep leaves no listing out: a listing whose shown values already fail a gate is recorded like any other, with those values, because gates change and a listing never recorded cannot be taken up again.
 
 ### Inputs
 
@@ -206,24 +206,24 @@ Discover every listing the applicant might answer, record it with what its sourc
 Steps 2 to 7 are taken for each source. Where a source is searched the way a visitor would search it, they are taken search by search, so that what one search found is read before the next search is made: a site that sees search after search with nothing opened may limit the visitor.
 
 1. Read the applicant profile and the configuration to establish what the applicant might answer.
-2. Search across the campaign's sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders. Taken together, the sources, and what is searched for at each, are meant to reach every kind of listing the applicant would answer, in every location the applicant would take one, as the applicant profile and the configuration describe them. A kind or a location no source reaches is a gap, and Sweep fills it with a source of its own choosing, written into the configuration as unconfirmed. What is searched for at a source is no narrower than the configuration makes it: a narrowing Sweep adds for itself is a ruling the applicant never gave. Each search is read for as long as its results stay relevant. A sweep after the first goes over the same ground as the one before it, and what it adds is whatever the registry does not yet hold, whenever it was posted, since an earlier sweep may have missed it. A source that keeps listings for a shorter time than the sweeps are apart needs sweeping more often than the others.
+2. Search across the campaign's sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders. Taken together, the sources, and what is searched for at each, are meant to reach every kind of listing the applicant would answer, in every location the applicant would take one, as the applicant profile and the configuration describe them. A kind or a location no source reaches is a gap, and Sweep fills it with a source of its own choosing, written into the configuration as unconfirmed. What is searched for at a source is no narrower than the configuration makes it: a narrowing Sweep adds for itself is a gate the applicant never gave. Each search is read for as long as its results stay relevant. A sweep after the first goes over the same ground as the one before it, and what it adds is whatever the registry does not yet hold, whenever it was posted, since an earlier sweep may have missed it. A source that keeps listings for a shorter time than the sweeps are apart needs sweeping more often than the others.
 3. For each listing found that the registry does not hold (Listings and their identity, above), write one row: an empty `id`, which is numbered in the campaign's format as the row is written, and every column for which the source's results show a value. `alive` takes what the source shows, and `unverified` where it shows nothing.
 4. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came.
 5. Where the same listing appears on several sources, keep the publisher's own address as `url` and record in `source` every source that found it.
-6. Settle what the results already settle (Rulings and the rule of work, above). Run the program that settles rulings from recorded values (`tools/`), then take the rulings that reading settles, on what the results state of each new row. A row a ruling removes here has the ruling's name in `ruled_out_by` and is not opened; its columns are the record.
+6. Settle what the results already settle (Gates and the rule of work, above). Run the program that settles gates from recorded values (`tools/`), then take the gates that reading settles, on what the results state of each new row. A row a gate removes here has the gate's name in `removed_by` and is not opened; its columns are the record.
 7. Read every row in the state Found (Reading a listing, below).
-8. Output: the registry with its new rows, each one removed by a named ruling, found closed, or read and still standing with its listing description. Sweep tells the applicant, for each source, how many listings it found, how many of those the registry already held, how many a ruling removed unopened, how many were read, and how many of those still stand. A source few of whose listings stand after reading is being searched for the wrong thing, and Sweep says so, with what its listings fell on. A later sweep that finds several times as many listings as the registry held shows that the search has changed or that listings already held are going unrecognised; Sweep finds out which, and tells the applicant, before it reads what it found. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
+8. Output: the registry with its new rows, each one removed by a named gate, found closed, or read and still standing with its listing description. Sweep tells the applicant, for each source, how many listings it found, how many of those the registry already held, how many a gate removed unopened, how many were read, and how many of those still stand. A source few of whose listings stand after reading is being searched for the wrong thing, and Sweep says so, with what its listings fell on. A later sweep that finds several times as many listings as the registry held shows that the search has changed or that listings already held are going unrecognised; Sweep finds out which, and tells the applicant, before it reads what it found. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
 
 ### Reading a listing
 
-1. **Open the listing at its publisher's.** Where the publisher's own results already carried the listing's whole text, that text is the listing and nothing is fetched. Where a skill is installed for the site, read the listing through it: the skill carries the pace the site tolerates, which other sessions using it share. Otherwise try a plain fetch first, a request to the site's own interface for programs being one, and where it is refused or comes back empty, fetch through a browser. A listing that none of these opens is neither closed nor removed for that: it stands unread with `alive` as it was, and `notes_sweep` says what was tried. A refusal shows what one means of opening could not do, so the listing is tried again when another means is to hand. Agents working in parallel take turns with the browser. A republished copy is read as it stands, and the dossier says it is a copy. A row that already has a listing description, its work resumed after a ruling changed, is read from the description, and opened again only for what the description lacks. A listing found closed gets `alive` = `no`, and its work stops.
+1. **Open the listing at its publisher's.** Where the publisher's own results already carried the listing's whole text, that text is the listing and nothing is fetched. Where a skill is installed for the site, read the listing through it: the skill carries the pace the site tolerates, which other sessions using it share. Otherwise try a plain fetch first, a request to the site's own interface for programs being one, and where it is refused or comes back empty, fetch through a browser. A listing that none of these opens is neither closed nor removed for that: it stands unread with `alive` as it was, and `notes_sweep` says what was tried. A refusal shows what one means of opening could not do, so the listing is tried again when another means is to hand. Agents working in parallel take turns with the browser. A republished copy is read as it stands, and the dossier says it is a copy. A row that already has a listing description, its work resumed after a gate changed, is read from the description, and opened again only for what the description lacks. A listing found closed gets `alive` = `no`, and its work stops.
 2. **Record what it shows.** Every column the listing gives a value for is filled or, where a copy's value differs, corrected: who published it and whose need it states (`source_name`, `on_behalf_of`), amounts, places, dates, and where and how a response is submitted, in the columns the kind or the campaign gives for them, and a limit on responses in the limits file (Selection, above).
-3. **Settle the rulings still open, the least work first.** Run the program on the row's recorded values. Then take the rulings that reading settles, on the listing's own text. A value a ruling needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the dossier, and the ruling is settled on the estimate. At the first ruling that fails, write its name in `ruled_out_by` and settle no more.
-4. **Write the listing description.** Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `dossiers/{id}.md`, whether the listing stands or a ruling removed it: the row and the listing description are the record.
+3. **Settle the gates still open, the least work first.** Run the program on the row's recorded values. Then take the gates that reading settles, on the listing's own text. A value a gate needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the dossier, and the gate is settled on the estimate. At the first gate that fails, write its name in `removed_by` and settle no more.
+4. **Write the listing description.** Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `dossiers/{id}.md`, whether the listing stands or a gate removed it: the row and the listing description are the record.
 
 ### What Sweep does NOT do
 
-- Does not leave a listing out for a ruling, a ranking or a guess at either.
+- Does not leave a listing out for a gate, a ranking or a guess at either.
 - Does not hold a listing back from being read for how it is likely to rank.
 - Does not research publishers, score listings or prepare responses.
 
@@ -239,16 +239,16 @@ Investigate is Sonnet-tier work: factual research. Parallel Sonnet agents each p
 
 ### Process
 
-For each row in the state Read (Registry concept), research its source. Where the row is a republished copy, find the original first: make it the row's `url`, put the original's source first in `source`, correct what the copy had wrong, and settle the rulings left open. On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the dossier. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections. Where the research changes a value a ruling turns on, who the publisher is among them, that ruling is settled again. Other open listings of the same publisher met on the way are entered as Sweep enters any listing.
+For each row in the state Read (Registry concept), research its source. Where the row is a republished copy, find the original first: make it the row's `url`, put the original's source first in `source`, correct what the copy had wrong, and settle the gates left open. On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the dossier. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections. Where the research changes a value a gate turns on, who the publisher is among them, that gate is settled again. Other open listings of the same publisher met on the way are entered as Sweep enters any listing.
 
 ### What Investigate does NOT do
 
 - Does not score or rate. The Fit section in the dossier is written by SOP 3.
-- Does not research a publisher before every ruling on its listing is settled.
+- Does not research a publisher before every gate on its listing is settled.
 
 ### Output
 
-For every row it took: `alive` = `no`, or a `ruled_out_by` with the listing description, or a full dossier waiting for Fit; and in each case the columns filled with what was found.
+For every row it took: `alive` = `no`, or a `removed_by` with the listing description, or a full dossier waiting for Fit; and in each case the columns filled with what was found.
 
 ## SOP 3: Fit
 
@@ -256,7 +256,7 @@ For every row it took: `alive` = `no`, or a `ruled_out_by` with the listing desc
 
 Judge every row in the state Researched (Registry concept), using the dossier as primary evidence. A listing found dead before Fit keeps its row and its dossier and stays unjudged; one that dies after keeps what Fit recorded.
 
-When the applicant adds something to weigh, or redraws the scale or guidance of something already weighed, the rows judged before have an empty or an outdated place in `value`; a redrawn one is emptied in every row when the applicant agrees to the change. Fit goes back to fill it once the applicant has agreed to the change, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be selected: alive, removed by no ruling, and with a chance that passes every ruling on it. Going back reads the dossier again, so it is done once for everything agreed by then. A changed formula, factor or ruling needs no going back.
+When the applicant adds something to weigh, or redraws the scale or guidance of something already weighed, the rows judged before have an empty or an outdated place in `value`; a redrawn one is emptied in every row when the applicant agrees to the change. Fit goes back to fill it once the applicant has agreed to the change, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be selected: alive, removed by no gate, and with a chance that passes every gate on it. Going back reads the dossier again, so it is done once for everything agreed by then. A changed formula, factor or gate needs no going back.
 
 ### Model allocation
 
@@ -277,13 +277,13 @@ For each such row, and each row it goes back to:
 
 1. Read the dossier. The listing description and source background are the primary evidence. Where the dossier lacks what a judgement needs, say so in `notes_fit` and judge from what it holds.
 2. Judge the listing on each thing the configuration weighs that the row has no figure for, using the rubric's anchors, and write the figures into `value` in the configuration's order. Where a listing leaves unstated what a judgement turns on (an amount, a size, a duration), estimate it from comparable listings and what is known of the publisher, and mark it as an estimate with its basis. Whether a publisher states a value is its own habit, not a property of what it offers: treating the unstated as zero, or setting it aside, ranks the few who publish above the many who do not.
-3. Assess `chance_base` by comparing each stated requirement against the applicant profile, counting a requirement met only where the profile's facts show it is met now. List any `hard_gates`.
+3. Assess `chance_base` by comparing each stated requirement against the applicant profile, counting a requirement met only where the profile's facts show it is met now. List any `unmet_requirements`.
 4. Record in `chance_tags` the campaign's tags that apply.
 5. Write `notes_fit` explaining the key judgments.
 6. Write the Fit section into the dossier file, including the `scored_by` attribution.
 7. Update the row in the registry.
 
-Fit records judgements and computes nothing from them: stars, chance and the rulings on them belong to the selection.
+Fit records judgements and computes nothing from them: stars, chance and the gates on them belong to the selection.
 
 ### Output
 
@@ -298,7 +298,7 @@ Select the shortlist and hand each listing on it to the preparing of its respons
 ### Inputs
 
 - Registry (the rows Fit has judged)
-- The configuration's formula, factor, rulings, `group_by` and shortlist size
+- The configuration's formula, factor, gates, `group_by` and shortlist size
 
 ### Process
 
@@ -346,18 +346,18 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 
 | Artefact | Created by | Consumed by | Location |
 |---|---|---|---|
-| Registry (TSV) | Sweep (rows, values, `ruled_out_by`); Investigate (what research corrects); Fit (judgements); Submit (attempts) | All phases | Campaign directory |
+| Registry (TSV) | Sweep (rows, values, `removed_by`); Investigate (what research corrects); Fit (judgements); Submit (attempts) | All phases | Campaign directory |
 | Limits file | Sweep, Submit | The selection | Campaign directory, named by the domain document |
 | Dossier files | Sweep (description); Investigate (background for listings that stand); Fit (scoring section) | Fit, the response method, human review | `dossiers/{id}.md` |
-| Applicant profile | Pre-campaign (by the applicant) | Sweep (rulings on who may apply), Fit (scoring against requirements), Submit (what a form asks of the applicant) | Where the campaign configuration says |
-| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources, rulings), Fit (what is weighed, tags), Target (formula, factor, rulings on computed figures, grouping, shortlist size, response method), Submit (`sending`) | `campaign.yaml` in the campaign directory |
+| Applicant profile | Pre-campaign (by the applicant) | Sweep (gates on who may apply), Fit (scoring against requirements), Submit (what a form asks of the applicant) | Where the campaign configuration says |
+| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources, gates), Fit (what is weighed, tags), Target (formula, factor, gates on computed figures, grouping, shortlist size, response method), Submit (`sending`) | `campaign.yaml` in the campaign directory |
 | Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over), Submit (routes, stages of progress) | `domains/` |
 
 ## Model assignment
 
 | Phase | Model tier | Rationale |
 |---|---|---|
-| Sweep | Sonnet | Search, data extraction, reading each listing, and the rulings its results or its text settle. |
+| Sweep | Sonnet | Search, data extraction, reading each listing, and the gates its results or its text settle. |
 | Investigate | Sonnet | Factual research on publishers. |
 | Fit | Sonnet | Rubric application. The rubric does the intellectual heavy lifting; Sonnet applies it. |
 | Target | A program | The selection is computed, and each listing is opened as it is handed on. The response takes the tier of the method that prepares it. |

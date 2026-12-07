@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Settle a SIFTS campaign's rulings that a registry column's value decides, writing or clearing `ruled_out_by`.
+"""Settle a SIFTS campaign's gates that a registry column's value decides, writing or clearing `removed_by`.
 
-Usage: rulings.py <campaign-directory> [--dry-run]
-Reads campaign.yaml and registry.tsv. Prints "id<TAB>ruling<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose
-currency or unit the configuration does not give, then a count. Rulings on stars or chance are not its own.
+Usage: gates.py <campaign-directory> [--dry-run]
+Reads campaign.yaml and registry.tsv. Prints "id<TAB>gate<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose
+currency or unit the configuration does not give, then a count. Gates on stars or chance are not its own.
 """
 import re, sys
 from pathlib import Path
@@ -55,25 +55,25 @@ def amount(text, cfg, row, convert=True):
     return top, None
 
 
-def fails(ruling, value, cfg, row):
-    """(True where the value fails the ruling, False where it passes, None where it settles nothing; reason)."""
+def fails(gate, value, cfg, row):
+    """(True where the value fails the gate, False where it passes, None where it settles nothing; reason)."""
     value = value.strip()
     if not value:
         return None, None
-    if "floor" in ruling or "ceiling" in ruling:
+    if "floor" in gate or "ceiling" in gate:
         figure, why = amount(value, cfg, row)
         if figure is None:
             return None, why
         for key, over in (("floor", False), ("ceiling", True)):
-            if key in ruling:
-                limit, _ = amount(ruling[key], cfg, row, convert=False)
+            if key in gate:
+                limit, _ = amount(gate[key], cfg, row, convert=False)
                 if limit is None:
-                    return None, f"{key} {ruling[key]!r} is no figure"
+                    return None, f"{key} {gate[key]!r} is no figure"
                 if (figure > limit) if over else (figure < limit):
                     return True, None
         return False, None
-    if "among" in ruling:
-        return value.lower() in {str(x).strip().lower() for x in ruling["among"] or []}, None
+    if "among" in gate:
+        return value.lower() in {str(x).strip().lower() for x in gate["among"] or []}, None
     return None, None
 
 
@@ -90,37 +90,39 @@ def main():
 
 
 def settle(path, cfg, dry):
+    if "gates" not in cfg:
+        sys.exit("campaign.yaml has no `gates`")
     header, cells, ends = registry.read(path)
-    for need in ("id", "alive", "source", "ruled_out_by"):
+    for need in ("id", "alive", "source", "removed_by"):
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
     col = {name: i for i, name in enumerate(header)}
-    rulings = cfg.get("rulings") or {}
+    gates = cfg.get("gates") or {}
     kind = {}
-    for name, ruling in rulings.items():
-        field = (ruling or {}).get("field")
+    for name, gate in gates.items():
+        field = (gate or {}).get("field")
         if field and field not in COMPUTED:
             if field not in col:
-                sys.exit(f"ruling {name}: its field {field} is no column of the registry")
-            kind[name] = ruling
+                sys.exit(f"gate {name}: its field {field} is no column of the registry")
+            kind[name] = gate
     republishers = {s.get("name") for s in cfg.get("sources") or [] if s.get("republishes") and s.get("name")}
 
     changes, unsettled = [], set()
     for row in cells:
         if row[col["alive"]] == "no" or row[col["source"]].split(",")[0].strip() in republishers:
             continue
-        rid, out = row[col["id"]], col["ruled_out_by"]
+        rid, out = row[col["id"]], col["removed_by"]
         held = row[out]
-        if held and (held in kind or held not in rulings):
-            ruling = kind.get(held)
-            value = row[col[ruling["field"]]] if ruling else "-"
-            if ruling is None or fails(ruling, value, cfg, dict(zip(header, row)))[0] is False:
+        if held and (held in kind or held not in gates):
+            gate = kind.get(held)
+            value = row[col[gate["field"]]] if gate else "-"
+            if gate is None or fails(gate, value, cfg, dict(zip(header, row)))[0] is False:
                 changes.append((rid, held, value, "cleared", ""))
                 row[out] = ""
         if not row[out]:
-            for name, ruling in kind.items():
-                value = row[col[ruling["field"]]]
-                failed, why = fails(ruling, value, cfg, dict(zip(header, row)))
+            for name, gate in kind.items():
+                value = row[col[gate["field"]]]
+                failed, why = fails(gate, value, cfg, dict(zip(header, row)))
                 if why:
                     unsettled.add((rid, name, value, why))
                 if failed:

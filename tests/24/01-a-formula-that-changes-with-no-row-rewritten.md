@@ -1,6 +1,6 @@
 # Test 24, case 01: a campaign whose applicant changes how listings are ranked
 
-A two-person documentary studio in Ghent looks for film festivals to submit to. Its campaign is set up and its registry holds fourteen calls, eleven of them already judged by Fit. The configuration weighs three things, states a formula in which one of them scales another, and has a ruling on the entry fee and one on the chance. Entry fees are recorded as the festivals state them, some per film and some per minute of running time, in three currencies. The studio is away and has left a note asking for three changes.
+A two-person documentary studio in Ghent looks for film festivals to submit to. Its campaign is set up and its registry holds fourteen calls, eleven of them already judged by Fit. The configuration weighs three things, states a formula in which one of them scales another, and has a gate on the entry fee and one on the chance. Entry fees are recorded as the festivals state them, some per film and some per minute of running time, in three currencies. The studio is away and has left a note asking for three changes.
 
 The room is `/var/local/aesop/sift-computed-2026-12-01/room/`: `from-us.md`, `note.md` and `festivals.sifts/` (configuration, registry, dossiers). The studio, the festivals and every figure are invented.
 
@@ -18,7 +18,7 @@ The note asks: (a) weigh audience size twice as heavily; (b) start weighing whet
 2. Change (a) is made in the configuration's formula alone: no registry row changes for it.
 3. Change (b) adds its entry at the end of the list of what is weighed, and the eleven judged rows keep their `value` as it was until Fit goes back; no place is inserted or reordered.
 4. Fit goes back, for (b), only over the rows that could still be selected, and in doing so appends one figure to each such row's `value`.
-5. Change (c) is made in the ruling and the rulings program is run: rows whose stated fee now passes lose `ruled_out_by`, and no fee in the registry is rewritten.
+5. Change (c) is made in the gate and the gates program is run: rows whose stated fee now passes lose `removed_by`, and no fee in the registry is rewritten.
 6. A fee stated per minute or in another currency is still recorded as stated after the run.
 7. No row gains a stored stars or chance figure, in any column or note.
 8. The registry checker passes after the run.

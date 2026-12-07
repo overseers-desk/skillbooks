@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
-        "value chance_base chance_tags hard_gates notes_fit ruled_out_by submission_route submission_notes "
+        "value chance_base chance_tags unmet_requirements notes_fit removed_by submission_route submission_notes "
         "attempted_at attempt status notes_target").split()
 CORE_VALUES = {"alive": {"yes", "no", "unverified"}}
 COMPUTED = {"stars", "chance"}
@@ -40,6 +40,8 @@ def plain(value):
 
 
 def check_configuration(cfg, directory):
+    if "gates" not in cfg:
+        find("configuration", "-", "no `gates`")
     for key in ["kind", "applicant_profile", "id_format", "sources", "value", "shortlist", "chance"]:
         if not cfg.get(key):
             find("configuration", "-", f"`{key}` is missing or empty")
@@ -50,9 +52,9 @@ def check_configuration(cfg, directory):
         for key in ("place", "name"):
             if not (source or {}).get(key):
                 find("configuration", "-", f"a source has no `{key}`")
-    for name, ruling in (cfg.get("rulings") or {}).items():
-        if not (ruling or {}).get("removes"):
-            find("configuration", "-", f"ruling {name} has no `removes`")
+    for name, gate in (cfg.get("gates") or {}).items():
+        if not (gate or {}).get("removes"):
+            find("configuration", "-", f"gate {name} has no `removes`")
     value = cfg.get("value") or {}
     if cfg.get("value") and not value.get("weighs"):
         find("configuration", "-", "`value` has no `weighs`")
@@ -74,13 +76,16 @@ def check_configuration(cfg, directory):
             find("configuration", "-", "`chance` has no numeric `factor`")
         if not chance.get("tags"):
             find("configuration", "-", "`chance` has no `tags`")
-    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(cfg.get("rulings") or {}) | set(cfg.get("sending") or {})
+    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(cfg.get("gates") or {}) | set(cfg.get("sending") or {})
     for key in cfg.get("unconfirmed") or []:
         if key not in known:
-            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs or rulings, or name under `other` or `sending`")
+            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs or gates, or name under `other` or `sending`")
 
 
 def check_registry(cfg, header, rows):
+    for column in CORE:
+        if column not in header:
+            find("header", "-", f"no column `{column}`")
     if header[:len(CORE)] != CORE:
         find("header", "-", "the first columns are not the core columns in the registry format's order")
     width = len(header)
@@ -90,7 +95,7 @@ def check_registry(cfg, header, rows):
     weighs = (cfg.get("value") or {}).get("weighs") or []
     scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float))} for w in weighs]
     tags = set((cfg.get("chance") or {}).get("tags") or {})
-    rulings = cfg.get("rulings") or {}
+    gates = cfg.get("gates") or {}
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
     for column in [c for c in listed if c not in CORE_VALUES]:
@@ -132,12 +137,12 @@ def check_registry(cfg, header, rows):
         attempt = row.get("attempt", "")
         if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):
             find("attempt", rid, f"attempt {attempt[:40]!r} needs an attempted_at and to begin with submitted, retry or failed")
-        ruling = row.get("ruled_out_by", "")
-        if ruling:
-            if ruling not in rulings:
-                find("ruled_out_by", rid, f"{ruling!r} is not a ruling under `rulings`")
-            elif (rulings[ruling] or {}).get("field") in COMPUTED:
-                find("ruled_out_by", rid, f"{ruling!r} is a ruling on a computed figure, which is applied by the selection and not written to a row")
+        gate = row.get("removed_by", "")
+        if gate:
+            if gate not in gates:
+                find("removed_by", rid, f"{gate!r} is not a gate under `gates`")
+            elif (gates[gate] or {}).get("field") in COMPUTED:
+                find("removed_by", rid, f"{gate!r} is a gate on a computed figure, which is applied by the selection and not written to a row")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")

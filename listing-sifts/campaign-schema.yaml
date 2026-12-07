@@ -41,16 +41,16 @@ sources:
     # republishes: true      # the place copies listings published elsewhere
 
 # ---------------------------------------------------------------------------
-# RULINGS — the conditions under which the applicant will not answer a listing
+# GATES — the conditions under which the applicant will not answer a listing
 #
-# (the methodology, "Rulings and the rule of work"). A ruling's name is what
-# the registry's `ruled_out_by` column holds for a listing it removed. A ruling
+# (the methodology, "Gates and the rule of work"). A gate's name is what
+# the registry's `removed_by` column holds for a listing it removed. A gate
 # with a `field` is settled by that column's value, by a program; one without is
-# settled by whoever reads the listing. A ruling whose field is a computed figure
+# settled by whoever reads the listing. A gate whose field is a computed figure
 # (`stars` or `chance`) is applied by the selection and never written to a row.
 # ---------------------------------------------------------------------------
 
-# rulings:
+# gates:
 #   {name}:
 #     removes: ...           # which listings it removes, in a sentence
 #     # field: ...           # the registry column whose value settles it
@@ -103,7 +103,7 @@ value:
 
 shortlist:
   # size: ...                # how many listings the shortlist holds; without it, every listing
-                             # the rulings keep
+                             # the gates keep
   # group_by: [...]          # the columns whose shared values make listings alternatives for one
                              # response; the shortlist takes the highest-ranked of each group
 
@@ -137,14 +137,14 @@ chance:
 # MONEY — for a campaign whose listings state amounts
 # ---------------------------------------------------------------------------
 
-# currency: ...              # the currency a ruling's figures are in; an amount is recorded as
-                             # the listing states it and converted when a ruling is settled
+# currency: ...              # the currency a gate's figures are in; an amount is recorded as
+                             # the listing states it and converted when a gate is settled
 
 # rates:                     # what one unit of another currency is worth in it
 #   as_of: ...               # the date the rates were taken
 #   ...: ...
 
-# units:                     # where listings state an amount per some unit and a ruling's figure
+# units:                     # where listings state an amount per some unit and a gate's figure
 #   ...: ...                 # is for the whole: how many of that unit make the whole
 #   # ...:                   # or, where that depends on something else the row records:
 #   #   by: ...              # the column it depends on
@@ -172,7 +172,7 @@ chance:
 # of the applicant's that no key above holds: how a value is read or estimated,
 # what a requirement counts for. It is written here under a name of its own, so
 # that the next run reads the same answer. A choice that removes listings is a
-# ruling and belongs under `rulings`.
+# gate and belongs under `gates`.
 # ---------------------------------------------------------------------------
 
 # other:
@@ -182,7 +182,7 @@ chance:
 # UNCONFIRMED — what the applicant has not yet agreed to
 #
 # The keys of this file the applicant has not yet agreed to: a top-level key, a
-# name under `value.weighs`, `rulings` or `other`. A key is here because a phase
+# name under `value.weighs`, `gates` or `other`. A key is here because a phase
 # set its value while the applicant could not be asked, or because the applicant
 # is still settling it. The applicant takes a key off this list on agreeing with
 # its value or correcting it.

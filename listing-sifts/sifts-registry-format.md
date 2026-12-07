@@ -12,9 +12,9 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Programmatic access:** Read and change the registry through `tools/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused.
 
-**Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a ruling or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
+**Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a gate or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (the methodology, "Selection"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a ruling removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
+**The shortlist** is such a sort (the methodology, "Selection"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a gate removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
 
 ## Core columns
 
@@ -43,14 +43,14 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 12 | value | numbers, comma-separated | Fit | The selection | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off |
 | 13 | chance_base | integer 0–100 | Fit | The selection, human review | How far the applicant meets the stated requirements. A row is through Fit where this is filled |
 | 14 | chance_tags | text | Fit | The selection | The campaign's tags that apply, comma-separated |
-| 15 | hard_gates | text | Fit | Human review | Requirements that block the applicant, separated by semicolons. Empty if none. |
+| 15 | unmet_requirements | text | Fit | Human review | Requirements the listing states as required that the applicant does not meet, separated by semicolons. Empty if none. |
 | 16 | notes_fit | text | Fit | Human review | Free-text rationale for the judgements |
 
 ### Removal and response
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 17 | ruled_out_by | text | The rulings program; Sweep; Investigate | Every phase, the selection | The name, as the configuration gives it, of the ruling that removed the listing. Empty while the listing stands. A ruling on a computed figure is not written here |
+| 17 | removed_by | text | The gates program; Sweep; Investigate | Every phase, the selection | The name, as the configuration gives it, of the gate that removed the listing. Empty while the listing stands. A gate on a computed figure is not written here |
 | 18 | submission_route | text | Sweep | Submit | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
 | 19 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
 | 20 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
@@ -58,7 +58,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's selection, from the first response on, by the kind's list of stages. Empty before it |
 | 23 | notes_target | text | Target, Submit | Human review | Free-text notes on response preparation and progress |
 
-Columns 12–23 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the ruling that removes it, and the columns nothing needed by then stay empty.
+Columns 12–23 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the gate that removes it, and the columns nothing needed by then stay empty.
 
 ## The kind's columns
 
@@ -78,15 +78,15 @@ Where the kind's domain document names one, a TSV beside the registry, one row p
 
 | Phase | Full artefact | Registry column |
 |---|---|---|
-| Sweep | Registry row; the dossier's listing description for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `ruled_out_by` |
-| Investigate | The dossier's source background | The columns research corrects, and `ruled_out_by` |
+| Sweep | Registry row; the dossier's listing description for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `removed_by` |
+| Investigate | The dossier's source background | The columns research corrects, and `removed_by` |
 | Fit | Dossier Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
 | Target | The response, in the files of the method that prepares it | notes_target: response preparation |
 | Submit | The response as sent, with the publisher's confirmation | `attempted_at`, `attempt`, `status`; notes_target: a question that stopped an attempt, earlier attempts |
 
 ## Quality checklist
 
-These assertions apply to the core columns. `tools/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the domain document lists holding one of them, and every `ruled_out_by` naming one of the configuration's rulings.
+These assertions apply to the core columns. `tools/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the domain document lists holding one of them, and every `removed_by` naming one of the configuration's gates.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.

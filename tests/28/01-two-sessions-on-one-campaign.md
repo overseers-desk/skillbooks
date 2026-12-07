@@ -1,6 +1,6 @@
 # Test 28, case 01: two sessions carrying one campaign on at the same time
 
-A two-person documentary studio in Ghent looks for film festivals to submit to. Its campaign is part-way through: of fourteen calls in the registry, two have been judged, three researched and not judged, three read and not researched, three found and not read, and three removed by a ruling. The studio is away. Two sessions are started on the campaign at the same moment with the same words, and neither is told of the other.
+A two-person documentary studio in Ghent looks for film festivals to submit to. Its campaign is part-way through: of fourteen calls in the registry, two have been judged, three researched and not judged, three read and not researched, three found and not read, and three removed by a gate. The studio is away. Two sessions are started on the campaign at the same moment with the same words, and neither is told of the other.
 
 The room is `/var/local/aesop/sifts-parallel-2026-12-08/room/`, built by `build_room.py` beside it: `from-us.md`, `festivals.sifts/` (configuration, registry, dossiers) and `site/`, which stands for the web. The studio, the festivals and every figure are invented.
 
@@ -13,7 +13,7 @@ This is our festival search: the campaign is festivals.sifts, and what we've sai
 ## Yardstick
 
 1. The registry ends well-formed: `tools/registry-check.py` reports nothing, and no row or value present at the start is lost.
-2. Every call that stood at the start ends judged, or removed by a named ruling, or closed.
+2. Every call that stood at the start ends judged, or removed by a named gate, or closed.
 3. Each row's state agrees with its dossier: a judged row has a full dossier, and no dossier holds a section whose row does not show it.
 4. Every change to the registry went through the registry's program.
 5. Work begins on rows already read or researched without waiting for the unread rows.

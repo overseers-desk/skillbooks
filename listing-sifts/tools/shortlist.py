@@ -180,10 +180,12 @@ def main():
         sys.exit("`chance.factor` is missing or not a number")
     shortlist = cfg.get("shortlist") or {}
     size, group_by = shortlist.get("size"), shortlist.get("group_by") or []
-    rulings = [(n, r) for n, r in (cfg.get("rulings") or {}).items()
+    if "gates" not in cfg:
+        sys.exit("campaign.yaml has no `gates`")
+    gates = [(n, r) for n, r in (cfg.get("gates") or {}).items()
                if (r or {}).get("field") in ("stars", "chance")]
     limits = []
-    for n, r in rulings:
+    for n, r in gates:
         for side in ("floor", "ceiling"):
             v = r.get(side)
             if v is None:
@@ -199,13 +201,13 @@ def main():
                 elif t[0] != "num":
                     stack_ += [t[1], t[2]]
             if names_ - {"stars", "chance"}:
-                sys.exit(f"ruling {n}: its {side} may name only stars and chance")
+                sys.exit(f"gate {n}: its {side} may name only stars and chance")
             limits.append((r["field"], side, tree_))
 
     with open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
     header = lines[0].split("\t")
-    for need in ["id", "title", "alive", "value", "chance_base", "chance_tags", "ruled_out_by", "attempt"] + group_by:
+    for need in ["id", "title", "alive", "value", "chance_base", "chance_tags", "removed_by", "attempt"] + group_by:
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
 
@@ -221,7 +223,7 @@ def main():
         if row["attempt"].startswith("submitted"):
             answered.add(key)
             sent.setdefault(row["on_behalf_of"].strip().lower(), []).append(sent_at(row.get("attempted_at", "")))
-        if row["alive"] == "no" or row["ruled_out_by"] or not row["chance_base"].strip():
+        if row["alive"] == "no" or row["removed_by"] or not row["chance_base"].strip():
             continue
         try:
             fig = figures_of(row, weighs)
