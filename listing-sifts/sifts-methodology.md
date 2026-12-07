@@ -40,7 +40,7 @@ The two-axis scoring framework addresses a subtler problem: the conflation of de
 | **Target** | Select the shortlist from what Fit recorded, and hand each selected listing to the preparing of its response. |
 | **Submit** | Send each prepared response by the route the listing gives, and record the attempt. |
 
-Within a phase the sources are worked side by side, each at the pace its site tolerates, and none waits for another. Submit is the exception: responses are sent one at a time, since a form may need the browser window in front. The session running a phase keeps the plan, the applicant's choices, and what comes back as counts and file paths. Listings' texts, lists of rows and each batch's report stay with the agents doing the work: for each source one of them runs its batches and reports once, when the source is done.
+No phase waits for another to finish: a row is taken by the phase whose state it is in (Registry concept, below), so some listings are scored while others are still being read. The sources are worked side by side, each at the pace its site tolerates, and none waits for another. Submit is the exception: responses are sent one at a time, since a form may need the browser window in front. The session running a phase keeps the plan, the applicant's choices, and what comes back as counts and file paths. Listings' texts, lists of rows and each batch's report stay with the agents doing the work: for each source one of them runs its batches and reports once, when the source is done.
 
 ## Rulings and the rule of work
 
@@ -113,7 +113,18 @@ Where there is no campaign directory yet, the first act is to set one up, and th
 
 ## Registry concept
 
-The registry is a TSV file that accumulates data left-to-right as listings move through the pipeline. One row per listing. Columns are grouped by phase: Sweep's columns are filled first, then Fit's, then the columns that follow a response. How far a row has come is read from what it holds, and no column states it: a row with `ruled_out_by` filled was removed by that ruling and its work has stopped; a row with no dossier has not been read; a row whose dossier holds the listing description alone has been read and waits for research; a row with a dossier that holds source background and an empty `chance_base` is waiting for Fit; a row with `chance_base` filled has been through it.
+The registry is a TSV file that accumulates data left-to-right as listings move through the pipeline. One row per listing. How far a row has come is read from what it holds, and no column states it:
+
+| State | The row holds | Taken by |
+|---|---|---|
+| Removed | `ruled_out_by` | nobody, unless the ruling changes |
+| Closed | `alive` = `no` | nobody |
+| Found | no dossier | Sweep, to read it |
+| Read | a dossier with the listing description alone | Investigate |
+| Researched | a dossier with source background, and an empty `chance_base` | Fit |
+| Judged | `chance_base` | the selection, then Target and Submit |
+
+Removed and Closed are looked for first. What puts a row in its next state (the listing description, the source background, `chance_base`) is written last, so no row shows a state whose work is unfinished. Whoever works a phase takes waiting rows in random order, so that two seldom meet on one row, and looks at a row's state again just before starting on it. Every change to the registry is made through `tools/registry.py`, with the state the row had to be in as part of the statement: a change that reaches no row means someone else has done the work, and what was prepared for that row is dropped.
 
 The registry has core columns (present in every campaign), then the columns of the campaign's kind of listing, so that every campaign of a kind has a registry of the same shape. The core schema is defined in `sifts-registry-format.md` and a kind's columns in its domain document; a kind with no domain document defines its columns in the configuration.
 
@@ -183,7 +194,7 @@ scored_by: {model that scored, if applicable}
 
 ### Purpose
 
-Discover every listing the applicant might answer, record it with what its source shows, and read each one no ruling has yet removed, so that every listing found ends the sweep either removed by a ruling the registry names or read and still standing. Sweep leaves no listing out: a listing whose shown values already fail a ruling is recorded like any other, with those values, because rulings change and a listing never recorded cannot be taken up again.
+Discover every listing the applicant might answer, record it with what its source shows, and read each one no ruling has yet removed, so that every listing found comes to be either removed by a ruling the registry names or read and still standing. Sweep leaves no listing out: a listing whose shown values already fail a ruling is recorded like any other, with those values, because rulings change and a listing never recorded cannot be taken up again.
 
 ### Inputs
 
@@ -196,18 +207,19 @@ Steps 2 to 7 are taken for each source. Where a source is searched the way a vis
 
 1. Read the applicant profile and the configuration to establish what the applicant might answer.
 2. Search across the campaign's sources. The source mix varies by domain: job boards and company career pages for employment; grant databases and funder websites for funding; conference listings and academic networks for CFPs; procurement portals for tenders. Taken together, the sources, and what is searched for at each, are meant to reach every kind of listing the applicant would answer, in every location the applicant would take one, as the applicant profile and the configuration describe them. A kind or a location no source reaches is a gap, and Sweep fills it with a source of its own choosing, written into the configuration as unconfirmed. What is searched for at a source is no narrower than the configuration makes it: a narrowing Sweep adds for itself is a ruling the applicant never gave. Each search is read for as long as its results stay relevant. A sweep after the first goes over the same ground as the one before it, and what it adds is whatever the registry does not yet hold, whenever it was posted, since an earlier sweep may have missed it. A source that keeps listings for a shorter time than the sweeps are apart needs sweeping more often than the others.
-3. For each listing found that the registry does not hold (Listings and their identity, above), write one row: an `id` in the campaign's format, and every column for which the source's results show a value. `alive` takes what the source shows, and `unverified` where it shows nothing.
+3. For each listing found that the registry does not hold (Listings and their identity, above), write one row: an empty `id`, which is numbered in the campaign's format as the row is written, and every column for which the source's results show a value. `alive` takes what the source shows, and `unverified` where it shows nothing.
 4. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came.
 5. Where the same listing appears on several sources, keep the publisher's own address as `url` and record in `source` every source that found it.
 6. Settle what the results already settle (Rulings and the rule of work, above). Run the program that settles rulings from recorded values (`tools/`), then take the rulings that reading settles, on what the results state of each new row. A row a ruling removes here has the ruling's name in `ruled_out_by` and is not opened; its columns are the record.
-7. Read every row that still stands (Reading a listing, below).
+7. Read every row in the state Found (Reading a listing, below).
 8. Output: the registry with its new rows, each one removed by a named ruling, found closed, or read and still standing with its listing description. Sweep tells the applicant, for each source, how many listings it found, how many of those the registry already held, how many a ruling removed unopened, how many were read, and how many of those still stand. A source few of whose listings stand after reading is being searched for the wrong thing, and Sweep says so, with what its listings fell on. A later sweep that finds several times as many listings as the registry held shows that the search has changed or that listings already held are going unrecognised; Sweep finds out which, and tells the applicant, before it reads what it found. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
 
 ### Reading a listing
 
 1. **Open the listing at its publisher's.** Where the publisher's own results already carried the listing's whole text, that text is the listing and nothing is fetched. Where a skill is installed for the site, read the listing through it: the skill carries the pace the site tolerates, which other sessions using it share. Otherwise try a plain fetch first, a request to the site's own interface for programs being one, and where it is refused or comes back empty, fetch through a browser. A listing that cannot be opened at all is neither closed nor removed for that: it stands unread, and `notes_sweep` says what was tried. Agents working in parallel take turns with the browser. A republished copy is read as it stands, and the dossier says it is a copy. A row that already has a listing description, its work resumed after a ruling changed, is read from the description, and opened again only for what the description lacks. A listing found closed gets `alive` = `no`, and its work stops.
-2. **Record what it shows.** Every column the listing gives a value for is filled or, where a copy's value differs, corrected: who published it and whose need it states (`source_name`, `on_behalf_of`), amounts, places, dates, and where and how a response is submitted, in the columns the kind or the campaign gives for them, and a limit on responses in the limits file (Selection, above). Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `dossiers/{id}.md` as the listing description.
-3. **Settle the rulings still open, the least work first.** Run the program on the row's recorded values. Then take the rulings that reading settles, on the listing's own text. A value a ruling needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the dossier, and the ruling is settled on the estimate. At the first ruling that fails, write its name in `ruled_out_by` and stop: the row and the listing description are the record.
+2. **Record what it shows.** Every column the listing gives a value for is filled or, where a copy's value differs, corrected: who published it and whose need it states (`source_name`, `on_behalf_of`), amounts, places, dates, and where and how a response is submitted, in the columns the kind or the campaign gives for them, and a limit on responses in the limits file (Selection, above).
+3. **Settle the rulings still open, the least work first.** Run the program on the row's recorded values. Then take the rulings that reading settles, on the listing's own text. A value a ruling needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the dossier, and the ruling is settled on the estimate. At the first ruling that fails, write its name in `ruled_out_by` and settle no more.
+4. **Write the listing description.** Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `dossiers/{id}.md`, whether the listing stands or a ruling removed it: the row and the listing description are the record.
 
 ### What Sweep does NOT do
 
@@ -227,10 +239,7 @@ Investigate is Sonnet-tier work: factual research. Parallel Sonnet agents each p
 
 ### Process
 
-For each row whose `ruled_out_by` is empty, whose `alive` is not `no`, and whose dossier has no source background:
-
-1. **Read it, where no sweep has.** A row with no listing description, one entered while another was being researched or one a changed ruling has restored, is read as Sweep reads a listing (SOP 1, Reading a listing), and goes on only if it still stands.
-2. **Research the source of a listing that stands.** Where the row is a republished copy, find the original first: make it the row's `url`, put the original's source first in `source`, correct what the copy had wrong, and settle the rulings left open. On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the dossier. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections. Where the research changes a value a ruling turns on, who the publisher is among them, that ruling is settled again. Other open listings of the same publisher met on the way are entered as Sweep enters any listing.
+For each row in the state Read (Registry concept), research its source. Where the row is a republished copy, find the original first: make it the row's `url`, put the original's source first in `source`, correct what the copy had wrong, and settle the rulings left open. On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the dossier. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections. Where the research changes a value a ruling turns on, who the publisher is among them, that ruling is settled again. Other open listings of the same publisher met on the way are entered as Sweep enters any listing.
 
 ### What Investigate does NOT do
 
@@ -245,7 +254,7 @@ For every row it took: `alive` = `no`, or a `ruled_out_by` with the listing desc
 
 ### Purpose
 
-Judge every row that has a full dossier, no `ruled_out_by` and an empty `chance_base`, and is not known to be dead, using the dossier as primary evidence. A listing found dead before Fit keeps its row and its dossier and stays unjudged; one that dies after keeps what Fit recorded.
+Judge every row in the state Researched (Registry concept), using the dossier as primary evidence. A listing found dead before Fit keeps its row and its dossier and stays unjudged; one that dies after keeps what Fit recorded.
 
 When the applicant adds something to weigh, or redraws the scale or guidance of something already weighed, the rows judged before have an empty or an outdated place in `value`; a redrawn one is emptied in every row when the applicant agrees to the change. Fit goes back to fill it once the applicant has agreed to the change, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be selected: alive, removed by no ruling, and with a chance that passes every ruling on it. Going back reads the dossier again, so it is done once for everything agreed by then. A changed formula, factor or ruling needs no going back.
 
@@ -257,7 +266,7 @@ Fit runs in a session that neither read nor investigated the listings it scores,
 
 ### Inputs
 
-- Registry (with Sweep's and Investigate's columns filled)
+- Registry
 - Dossier files (from Sweep and Investigate)
 - Applicant profile
 - Scoring rubric: what the configuration lists under `value`, each with its guidance, scale and anchors
@@ -288,7 +297,7 @@ Select the shortlist and hand each listing on it to the preparing of its respons
 
 ### Inputs
 
-- Registry (with Fit's judgements)
+- Registry (the rows Fit has judged)
 - The configuration's formula, factor, rulings, `group_by` and shortlist size
 
 ### Process

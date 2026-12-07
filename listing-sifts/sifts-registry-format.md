@@ -10,7 +10,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Delimiter and line-break conventions:** Tab (`\t`) separates fields; newline (`\n`) separates rows. Neither may appear inside a field value. When a field needs to represent a line break within its content (e.g. a multi-sentence note), use carriage return (`\r`) instead of newline. Standard tools (LibreOffice, Python `csv` with `delimiter='\t'`, pandas) read `\r` inside a field without treating it as a row boundary.
 
-**Programmatic access:** Use a tool that writes TSV without CSV quoting, such as `sqlite3`. A tool that applies CSV quoting to its output corrupts fields that contain double quotes.
+**Programmatic access:** Read and change the registry through `tools/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused.
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a ruling or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 

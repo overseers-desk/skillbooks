@@ -35,7 +35,7 @@ Campaign directories are named `{name}.sifts`, where `{name}` is the applicant's
 
 A choice a phase needed and did not find in the configuration is written into it and named under its `unconfirmed` key, for the applicant to agree with or correct.
 
-Three programs are kept with the methodology under `tools/`, each run on Python with PyYAML with the campaign directory as its argument. `shortlist.py` prints the shortlist. `rulings.py` settles, from the values the registry records, the rulings the configuration gives a field for, other than rulings on computed figures, and writes or clears `ruled_out_by`; run it whenever a phase has recorded values or a ruling has changed. `registry-check.py` checks the registry against the configuration and the registry format; run it after a phase has written to the registry.
+The methodology's programs are kept under `tools/`, each run on Python with PyYAML with the campaign directory as its argument. `registry.py` reads and changes the registry, and is the one way it is written. `shortlist.py` prints the shortlist. `rulings.py` settles, from the values the registry records, the rulings the configuration gives a field for, other than rulings on computed figures, and writes or clears `ruled_out_by`; run it whenever a phase has recorded values or a ruling has changed. `registry-check.py` checks the registry against the configuration and the registry format; run it after a phase has written to the registry.
 
 ## Applicant profile
 
