@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+import registry
+
 COMPUTED = {"stars", "chance"}
 AMOUNT = re.compile(r"(?:[~>]|<=?)?(\d+(?:\.\d+)?)([km]?)(?:[-–—](\d+(?:\.\d+)?)([km]?))?(?:/([a-z]+))?")
 MAGNITUDE = {"": 1, "k": 1e3, "m": 1e6}
@@ -81,10 +83,13 @@ def main():
     dry = "--dry-run" in sys.argv[1:]
     directory = Path(args[0])
     cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
-    # A field may hold \r as its own line break, so only \n ends a row, and rows are written back as read.
-    with open(directory / "registry.tsv", newline="") as f:
-        lines = f.read().split("\n")
-    header = lines[0].split("\t")
+    path = directory / "registry.tsv"
+    with registry.locked(path):
+        settle(path, cfg, dry)
+
+
+def settle(path, cfg, dry):
+    header, cells, ends = registry.read(path)
     for need in ("id", "alive", "source", "ruled_out_by"):
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
@@ -100,11 +105,7 @@ def main():
     republishers = {s.get("name") for s in cfg.get("sources") or [] if s.get("republishes") and s.get("name")}
 
     changes, unsettled = [], set()
-    cells = [line.split("\t") for line in lines]
-    for n, row in enumerate(cells[1:], 1):
-        if not lines[n]:
-            continue
-        row += [""] * (len(header) - len(row))
+    for row in cells:
         if row[col["alive"]] == "no" or row[col["source"]].split(",")[0].strip() in republishers:
             continue
         rid, out = row[col["id"]], col["ruled_out_by"]
@@ -113,7 +114,7 @@ def main():
             ruling = kind.get(held)
             value = row[col[ruling["field"]]] if ruling else "-"
             if ruling is None or fails(ruling, value, cfg, dict(zip(header, row)))[0] is False:
-                changes.append((n, rid, held, value, "cleared", ""))
+                changes.append((rid, held, value, "cleared", ""))
                 row[out] = ""
         if not row[out]:
             for name, ruling in kind.items():
@@ -122,20 +123,16 @@ def main():
                 if why:
                     unsettled.add((rid, name, value, why))
                 if failed:
-                    changes.append((n, rid, name, value, "set", name))
+                    changes.append((rid, name, value, "set", name))
                     row[out] = name
                     break
-    for _, rid, name, value, what, _ in changes:
+    for rid, name, value, what, _ in changes:
         print(f"{rid}\t{name}\t{value}\t{what}")
     for rid, name, value, why in sorted(unsettled):
         print(f"{rid}\t{name}\t{value}\tunsettled: {why}")
     print(f"{len(changes)} changes" + (" (dry run, none written)" if dry else ""))
     if changes and not dry:
-        out = lines[:]
-        for n, *_ in changes:
-            out[n] = "\t".join(cells[n])
-        with open(directory / "registry.tsv", "w", newline="") as f:
-            f.write("\n".join(out))
+        registry.write(path, header, cells, ends)
 
 
 if __name__ == "__main__":

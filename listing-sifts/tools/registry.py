@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Read or change a SIFTS campaign's registry with SQL, one writer at a time.
+
+Usage: registry.py <campaign-directory> < statements.sql
+The table is `registry` and every column is text. A SELECT prints its rows tab-separated. Any other statement prints how
+many rows it changed, so a write that restates its row's condition prints 0 where the condition no longer held.
+A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
+"""
+import fcntl, os, re, sqlite3, sys
+from contextlib import nullcontext
+from pathlib import Path
+
+
+def locked(path):
+    """The file, locked, for a `with`. A writer replaces the file by rename, so the lock is taken again until it is on the file now at the path."""
+    while True:
+        f = open(path, "rb")
+        fcntl.flock(f, fcntl.LOCK_EX)
+        if os.path.samestat(os.fstat(f.fileno()), os.stat(path)):
+            return f
+        f.close()
+
+
+def read(path):
+    """(header, rows, whether the file ends in a newline). Only a newline ends a row and only a tab a field; nothing is quoted."""
+    with open(path, newline="") as f:
+        lines = f.read().split("\n")
+    ends = lines[-1] == ""
+    header, *rows = [line.split("\t") for line in (lines[:-1] if ends else lines)]
+    for n, row in enumerate(rows, 2):
+        if len(row) != len(header):
+            sys.exit(f"{path.name} line {n} has {len(row)} fields and the header {len(header)}")
+    return header, rows, ends
+
+
+def write(path, header, rows, ends):
+    for row in rows:
+        if any("\t" in v or "\n" in v for v in row):
+            sys.exit(f"row {row[0]}: a value holds a tab or a newline; nothing written")
+    tmp = path.with_name(f".{path.name}.{os.getpid()}")
+    with open(tmp, "w", newline="") as f:
+        f.write("\n".join("\t".join(r) for r in [header] + rows) + ("\n" if ends else ""))
+    os.replace(tmp, path)
+
+
+def number(directory, header, rows):
+    """Give each row with an empty id the next id in the campaign's format."""
+    at = header.index("id")
+    blank = [r for r in rows if not r[at]]
+    if blank:
+        import yaml
+        prefix, digits = re.fullmatch(r"(\D*)(\d+)", str(yaml.safe_load((directory / "campaign.yaml").read_text())["id_format"])).groups()
+        last = max((int(r[at][len(prefix):]) for r in rows if r[at].startswith(prefix) and r[at][len(prefix):].isdigit()), default=0)
+        for n, r in enumerate(blank, last + 1):
+            r[at] = f"{prefix}{n:0{len(digits)}d}"
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    directory = Path(sys.argv[1])
+    path, sql, one = directory / "registry.tsv", [], ""
+    for line in sys.stdin.read().splitlines(keepends=True):
+        one += line
+        if sqlite3.complete_statement(one):
+            sql, one = sql + [one], ""
+    sql += [one] if one.strip() else []
+    reading = all(re.match(r"\s*select\b", s, re.I) for s in sql)
+    with nullcontext() if reading else locked(path):
+        header, rows, ends = read(path)
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE registry (%s)" % ", ".join('"%s" TEXT' % c.replace('"', '""') for c in header))
+        db.executemany("INSERT INTO registry VALUES (%s)" % ",".join("?" * len(header)), rows)
+        try:
+            for s in sql:
+                cur = db.execute(s)
+                for r in cur if cur.description else ():
+                    print("\t".join("" if v is None else str(v) for v in r))
+                if not cur.description:
+                    print(f"{cur.rowcount} rows changed")
+            cur = db.execute("SELECT * FROM registry ORDER BY rowid")
+        except sqlite3.Error as e:
+            sys.exit(f"{e}; nothing written")
+        if not reading:
+            rows = [["" if v is None else str(v) for v in r] for r in cur]
+            header = [d[0] for d in cur.description]
+            number(directory, header, rows)
+            write(path, header, rows, ends)
+
+
+if __name__ == "__main__":
+    main()
