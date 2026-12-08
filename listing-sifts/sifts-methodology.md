@@ -357,7 +357,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 
 | Phase | Model tier | Rationale |
 |---|---|---|
-| Sweep | Sonnet | Search, data extraction, reading each listing, and the gates its results or its text settle. |
+| Sweep | Sonnet; Opus for the gates settled before a listing is opened | Search, data extraction, reading each listing, and the gates its text settles. A gate settled before opening rests on a line or two, and a listing it removes is never read, so that judgement takes the stronger model; it costs little, since there is little to read. |
 | Investigate | Sonnet | Factual research on publishers. |
 | Fit | Sonnet | Rubric application. The rubric does the intellectual heavy lifting; Sonnet applies it. |
 | Target | A program | The selection is computed, and each listing is opened as it is handed on. The response takes the tier of the method that prepares it. |
