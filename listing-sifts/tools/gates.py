@@ -23,9 +23,9 @@ def amount(text, cfg, row, convert=True):
     and for the whole; or (None, reason) where the configuration lacks the currency or unit, or (None, None)
     where the text is no amount."""
     t = re.sub(r"[\s,$€£¥']", "", str(text))
-    c = re.match(r"([A-Za-z]{3})(?=[~><\d])", t)
-    code = c.group(1).upper() if c else None
-    m = AMOUNT.fullmatch(t[3:].lower() if c else t.lower())
+    c = re.match(r"((?:[~>]|<=?)?)([A-Za-z]{3})(?=[~><\d])", t)  # the sign may stand before the code or after it
+    code = c.group(2).upper() if c else None
+    m = AMOUNT.fullmatch((c.group(1) + t[c.end():] if c else t).lower())
     if not m:
         return None, None
     lo, lo_m, hi, hi_m, unit = m.groups()
