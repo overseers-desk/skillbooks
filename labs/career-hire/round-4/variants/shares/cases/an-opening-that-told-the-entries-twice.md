@@ -8,7 +8,7 @@
 
 **What it missed.**
 - Each rule that sends something to the opening is right taken alone: answer this reader's first question, set the evidence beside the claim. Together, and before judges who read every word and ask for what is missing, they fill the top of the page. Nothing said how much of the page the top was for.
-- No sentence was at fault, so the sentence readers raised nothing. The fault was in how the page's length was spent.
+- No sentence was at fault, so the sentence readers raised nothing. The fault was in how the page's length was spent, between the opening and the entries and among the posts held.
 - The opposite fault lies as near. An opening cut to a length keeps every fact in tighter sentences, or gives up what this reader asked for and keeps what the writer liked.
 - So does a third: an opening that names everything and proves nothing. Told to leave the telling to the entries, a writer took the figures out of the top, and a reader who stopped there had a position with no proof of it.
 
@@ -16,6 +16,7 @@
 - The present work's scale and what its system does, told in the opening and again under the post.
 - An earlier company's size and its product's reach, told in both places on nearly every page of the search.
 - Findings about the field, in the opening alone.
+- The newest post given the most room among the posts held on 170 of 173 pages, whatever the kind of post advertised, where the record held as much on the post before it.
 
 **The rule it produced.** `../hire-methodology.md`, R: **Divide the page before writing sentences.**
 
