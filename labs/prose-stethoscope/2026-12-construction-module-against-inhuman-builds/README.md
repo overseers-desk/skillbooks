@@ -1,6 +1,6 @@
 # construction-module-against-inhuman-builds
 
-This folder holds the tests of prose-stethoscope's `construction` module, which hears sentences built as no person builds them. It also holds the candidates tried for the same hearing before it: `inhuman`, `faults-inhuman` and `officialese`. A fourth candidate, `tenor`, was tried for a different fault, a line pitched wrongly for who the reader is to the writer. Construction ships as `skills/prose-stethoscope/construction.md`. The other candidates did not ship and stay in `candidates/`, and the shipped `stethoscope.py` runs any of them from its path. The folder's first name was voice-into-stethoscope.
+This folder holds the tests of prose-stethoscope's `construction` module, which hears sentences built as no person builds them. It also holds the candidates tried for the same hearing before it: `inhuman`, `faults-inhuman` and `officialese`. A fourth candidate, `tenor`, was tried for a different fault, a line pitched wrongly for who the reader is to the writer. Construction ships as `skills/prose-stethoscope/construction.md`. The other candidates did not ship and stay in `candidates/`, and the shipped `stethoscope.py` runs any of them from its path.
 
 On 4 December 2026 the owner ruled that speak-like and this-guy-aint come to depend on prose-stethoscope and keep no list of faults of their own. Inhuman and tenor take the part of those lists that no score of prose-stethoscope asks about. Inhuman takes this-guy-aint's officialese, a sentence built as no person builds one. Tenor takes its secretary, a line pitched wrongly for who the reader is to the writer. The design behind them was settled that day in a page that is not in this repository and is not public. What an evaluation needs from it is in these files: the criteria, and which score should hear each leak of the test email.
 
@@ -76,7 +76,7 @@ python3 labs/prose-stethoscope/2026-12-construction-module-against-inhuman-build
 
 - Whether inhuman and tenor hear what they are for. The nine leaks should be flagged in the draft, and the email as sent should stay quiet. Issue #232 gives a second test of the same kind: 355 questions that the owner reads mostly as inhuman, each with a plain rewrite, in a file linked from the issue and not copied here.
 - Whether inhuman can share faults' question. `../2026-11-how-many-scores/README.md` gives the rule under "Second rule for tests 3, 5 and 6". The shared question fails if one of the five scores falls past its spread between runs, and by at least a third, on flags a run or on objections met, or rises so on kept lines scored. Inhuman would then be asked as a further question of faults, from `inhuman.md`.
-- Whether inhuman stays quiet on CVs that people other than the owner wrote. Inside faults it reaches every CV by default, and a CV's fragments and passives are where it may fire without cause. The reader-stumble-scores lab ran each of its scores on four such CVs, which stay private.
+- Whether inhuman stays quiet on CVs that people other than the owner wrote. Inside faults it reaches every CV by default, and a CV's fragments and passives are where it may fire without cause.
 - Whether tenor's three scores hear three things. Two that flag the same lines for the same reason are one score, and the owner decides before fewer than three ship.
 
 ## Results
@@ -267,4 +267,4 @@ The session's 5 for r2-23 22.3 was for a person's wording that leaves out who is
 
 Two sentences stay flagged: the owner's pass r2-29 20.2 and the email's 11.1. r2-35 2.2, the sentence the owner called "drags too long", is no longer flagged in either run. The owner accepts both disagreements at 5.
 
-This wording ships as the skill's module `construction`, in `skills/prose-stethoscope/construction.md`. A later wording is tested on the bench under a name of its own.
+This wording ships as the skill's module `construction`. A later wording is tested on the bench under a name of its own.

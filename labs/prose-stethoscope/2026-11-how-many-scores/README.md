@@ -1098,11 +1098,13 @@ Six of the twelve widened runs are of the wording shipped; the other six carried
 
 ```
 python3 -I scripts/dimensions.py [--boot N] [--perm N] [--centred | --kinds | --flags]
-python3 -I scripts/scores.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private [--keep <score>,...]
-python3 -I scripts/expectations.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private [--near] [--primed-only | --only clean|agent] [--labels]
-python3 -I scripts/essays.py --root cv=<CV root> --root essay=<essay root> --sealed ../2026-11-single-pass-versus-multipass/private
+python3 -I scripts/scores.py --root cv=<CV root> --root essay=<essay root> --sealed <sealed> [--keep <score>,...]
+python3 -I scripts/expectations.py --root cv=<CV root> --root essay=<essay root> --sealed <sealed> [--near] [--primed-only | --only clean|agent] [--labels]
+python3 -I scripts/essays.py --root cv=<CV root> --root essay=<essay root> --sealed <sealed>
 python3 -I scripts/candidates.py build|judge --root cv=<CV root> --root essay=<essay root> [--test N]
 ```
+
+`<sealed>` is `../2026-11-single-pass-versus-multipass/private`.
 
 `candidates.py build` writes the material files of the tests with new reader calls into `private/calls/materials`, for `arrange.py --mode clean --out private/calls/runs`; `judge` prints their results.
 

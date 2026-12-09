@@ -7,16 +7,18 @@ speak-like finds the lines it rewrites with a label pass of its own. A reader co
 ## Arms
 
 - `shipped`: speak-like at commit 16bd5f70, run as its `SKILL.md` gives it, with identity `human`, no profile, no dialect and one cycle. Each pass runs as a fresh subagent on Opus.
-- `stethoscope`: prose-stethoscope at the same commit, with flow and faults, the candidate `../../prose-stethoscope/2026-12-construction-module-against-inhuman-builds/candidates/officialese.md` read at 3 as well as at 4, and `marks.py`. Together they feed an edit pass that reads the table in place of the `.sc`. This is step 6 of the refactor plan of 4 December, and it is not yet built.
+- `stethoscope`: prose-stethoscope at the same commit, with flow and faults, the candidate `../../prose-stethoscope/2026-12-construction-module-against-inhuman-builds/candidates/officialese.md` read at 3 as well as at 4, and `marks.py`. Together they feed an edit pass that reads the table in place of the `.sc`. This is step 6 of the refactor plan of 4 December.
 
 ## Texts
 
+The letters are in `../../this-guy-aint/2026-07-tga-register-leaks/` and the notes in `../../this-guy-aint/2026-07-restate-tells/`, each text under its own name with `.md`.
+
 | Text | What it is | What a good rewrite does | Tuned on by |
 |---|---|---|---|
-| letter-a | `../../this-guy-aint/2026-07-tga-register-leaks/letter-a.md`, an email an AI agent drafted for its sender (issue #170), with nine leaks keyed in `answer-key.tsv` | repairs the leaks and leaves alone the four sentences the sender kept word for word | the stethoscope arm: officialese's examples are this email's faults in other words |
-| letter-b | `../../this-guy-aint/2026-07-tga-register-leaks/letter-b.md`, the email the sender sent | changes little | neither |
-| note-a | `../../this-guy-aint/2026-07-restate-tells/note-a.md`, a nursery's watering procedure with seven planted leaks keyed in `answer-key.tsv` | repairs the leaks | neither |
-| note-b | `../../this-guy-aint/2026-07-restate-tells/note-b.md`, the same procedure without them | changes little | neither |
+| letter-a | an email an AI agent drafted for its sender (issue #170), with nine leaks keyed in `answer-key.tsv` | repairs the leaks and leaves alone the four sentences the sender kept word for word | the stethoscope arm: officialese's examples are this email's faults in other words |
+| letter-b | the email the sender sent | changes little | neither |
+| note-a | a nursery's watering procedure with seven planted leaks keyed in `answer-key.tsv` | repairs the leaks | neither |
+| note-b | the same procedure without them | changes little | neither |
 
 ## Measures
 
