@@ -125,6 +125,13 @@ Cost was not priced. Eighteen CVs were written; at about 11 dollars a CV (`HYPOT
 - **The owner's pick** on the four unmarked pairs. It replaces the session's reading in the decision's first half.
 - **The decision's second half,** no failure line on any page, cannot stand as fixed. That is the session's finding, for the owner to confirm. `ROADMAP.md` holds the rule the session proposes for a later test: a line counts against a version only beyond what a second page under the unchanged method shows.
 - **The version's own spread.** No post has a second page under the version, and the advisory and technical posts have no control.
+- **The version's wording.** Its rule is kept as the writers of set 2 read it. An agent reading it cold in a writer's seat, after the test, was left unsure on six points, each to settle before the rule goes into the method:
+  - how a share is arrived at, beyond its being a share of the page's words;
+  - whether the figure that proves the opening's answer is also told in the entry;
+  - how the rule sits with two things the unchanged method says: in R, "make the opening tell the same story as the entries", and in E, that a reader's row on entries repeating the summary is left alone;
+  - how "a part may get none" meets a `wanted` fact, and how a skills list marked `held-back` meets a share given to it in an outline;
+  - where a fact goes when the part it belongs to is full, and where that is recorded;
+  - that the skills sentence has no case of its own, and that the case's re-run has no skills in it and too few facts to produce a long opening.
 - **Whether the version goes into `career-hire/`.** Its files are in `variants/shares/`, and applying them is a copy.
 
 ## Records

@@ -2,13 +2,13 @@
 
 **The situation.** A search of many posts, some leading a function and some hands-on. Each CV opened with a passage on the candidate's work, above the posts held.
 
-**What the AI wrote.** Openings about twice as long as those on the CVs of people who hold such posts: 169 words at the median against 82, and 23% of the length of the entries below them against 15%. The opening gave the scale of the present work and the figures of an earlier company, and the entries gave each again. What the candidate had learned about the field stood in the opening and nowhere under the post it came from. Entries ran to three to five sentences, 44 words at the median where the others' ran to 11 to 18.
+**What the AI wrote.** Openings about twice as long as those on the CVs of people who hold such posts: 169 words at the median against 82, and 23% of the length of the entries below them against 15%. The opening gave the scale of the present work and the figures of an earlier company, and the entries gave each again. What the candidate had learned about the field stood in the opening and nowhere under the post it came from. Entries ran to three to five sentences, 44 words at the median where the others' medians ran from 11 to 18.
 
 **What a reader said.** A person who reads applications: the opening looked long beside other candidates', and covered what the entries would have shown anyway.
 
 **What it missed.**
 - Each rule that sends something to the opening is right taken alone: answer this reader's first question, set the evidence beside the claim. Together, and before judges who read every word and ask for what is missing, they fill the top of the page. Nothing said how much of the page the top was for.
-- No sentence was at fault, so the readers of sentences raised nothing. The fault was in how the page's length was spent.
+- No sentence was at fault, so the sentence readers raised nothing. The fault was in how the page's length was spent.
 - The opposite fault lies as near. An opening cut to a length keeps every fact in tighter sentences, or gives up what this reader asked for and keeps what the writer liked.
 - So does a third: an opening that names everything and proves nothing. Told to leave the telling to the entries, a writer took the figures out of the top, and a reader who stopped there had a position with no proof of it.
 
