@@ -1,6 +1,6 @@
 # Round 4: how much of the page each part gets
 
-Round 4 ran on 9 and 10 December 2026. Its writers and readers have run, and so has its control, a second page under the unchanged method for two of the posts. Its one change to the method is left open until the owner reads four pairs of pages set aside for him (`round-4/t2/for-owner/`). Paths starting `round-4/`, `round-3/` or `tools/` are in the outside folder, `/var/local/aesop/sales-voice`; `variants/` is beside this log.
+Round 4 ran on 9 and 10 December 2026. Its writers and readers have run, and so has its control, a second page under the unchanged method for two of the posts. Its one change to the method is left open until the owner reads four pairs of pages set aside for him (`round-4/t2/for-owner/`). Paths starting `round-4/`, `round-3/` or `tools/` are in the outside folder, `/var/local/aesop/career-hire`; `variants/` is beside this log.
 
 Words this log uses in one sense:
 
