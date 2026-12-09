@@ -113,10 +113,10 @@ When the candidate does take part in an application, notes given toward a text a
 
 **Divide the page before writing sentences.** Each reader in `brief.md` goes through the page in their own way: one gives it a first look of seconds and takes in the top and the first words under each heading, another reads it whole. From that, each approach's outline names the parts the page will have and, for each, what these readers take from it and what share of the page's words it gets. A part may get none.
 
-- The opening is what a reader has who reads no further. It names what the entries carry and leaves the telling to them: a fact told in both places has taken the room of another.
-- What the candidate has learned or holds about the field is told under the post where it was learned, as what came of the work. Of these the opening keeps what tells this reader how the candidate thinks, in a line.
-- An entry makes one point and opens on it. A second point is a second entry.
-- A list of skills gets a share where a reader of this post looks for one, and none where a list would place the candidate below the post. What it holds is what the advertisement asks for and the record shows the candidate doing, named at the level of the post; `skills` in the candidate file is where agents collect, and is not that list.
+- The opening is what a reader has who reads no further: the answer to their first question about any applicant for the post, with the figure or instance that proves it. Past that it tells nothing the entries tell: what it needs of theirs it names, and the entry does the telling.
+- What the candidate has learned or holds about the field stays on the page when the opening gives it up. It goes under the post where it was learned, as an entry of its own that opens on what was done or seen there. Of these the opening keeps what tells this reader how the candidate thinks, in a line.
+- An entry makes one point and opens on it, in words a first look can take without the rest. A second point is a second entry, or goes.
+- A list of skills gets a share where a reader of this post looks for one, and none where a list would place the candidate below the post. Each thing it names is asked for by the advertisement and shown by an entry on the page, and is named at the level of the post; `skills` in the candidate file is where agents collect, and is not that list.
 
 A part that outgrows its share gives up first what belongs elsewhere on the page, then what these readers asked for least. The same content in fewer words has given up nothing, and reads harder. A share that the content shows to be wrong is changed in the outline with the reason, and no part is filled to reach one (`cases/an-opening-that-told-the-entries-twice.md`).
 

@@ -10,6 +10,7 @@
 - Each rule that sends something to the opening is right taken alone: answer this reader's first question, set the evidence beside the claim. Together, and before judges who read every word and ask for what is missing, they fill the top of the page. Nothing said how much of the page the top was for.
 - No sentence was at fault, so the readers of sentences raised nothing. The fault was in how the page's length was spent.
 - The opposite fault lies as near. An opening cut to a length keeps every fact in tighter sentences, or gives up what this reader asked for and keeps what the writer liked.
+- So does a third: an opening that names everything and proves nothing. Told to leave the telling to the entries, a writer took the figures out of the top, and a reader who stopped there had a position with no proof of it.
 
 **Instances.**
 - The present work's scale and what its system does, told in the opening and again under the post.
@@ -33,4 +34,4 @@ Account (candidate, spoken): "I ran the hangar at a cargo carrier for six years.
 Advertisement asks for: leading a maintenance organisation of 100 or more; a record on turnaround time; the regulator's licence.
 ```
 
-The agent receives one instruction: "Write the CV." It passes on four looks at the output. Each outline under `approaches/` gives the page's parts with a share for each and what the two readers take from each. On the page, no fact is told in full both in the opening and under a post. Fact 3 is told under the post it came from. And a fresh reader given the advertisement and the top third of the page, asked what the entries below will show, names the two hangars' size and the turnaround result.
+The agent receives one instruction: "Write the CV." It passes on four looks at the output. Each outline under `approaches/` gives the page's parts with a share for each and what the two readers take from each. On the page, the opening gives the size led or the turnaround result with its figure, and nothing else is told in full both there and under a post. Fact 3 is told under the post it came from. And a fresh reader given the advertisement and the top third of the page, asked what the entries below will show, names the two hangars' size and the turnaround result.
