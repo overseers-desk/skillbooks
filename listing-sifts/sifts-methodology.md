@@ -325,18 +325,42 @@ Send each prepared response to its publisher by the route the listing gives, and
 
 ### Process
 
+Every row the inputs name is sent. Three things stop one, and nothing else holds it back: the listing has closed (step 1), a question goes to the applicant (step 4), or the route needs an act the sender cannot do (step 5). The number of responses already sent to a publisher is the shortlist's to count, and another agent's caution is no reason.
+
 1. Open the listing at the route recorded. A listing found closed gets `alive` = `no`, and the attempt is recorded as `failed`.
 2. Send the response as it was prepared. Where the method that prepared it keeps several versions, the one it names as the one to send is sent.
 3. Answer what the form asks beyond the response from three places: the applicant profile, for what it asks of the applicant; the registry, for what it asks of this listing and of earlier responses to the same publisher; the configuration's `sending` choices, for the rest. What the form asks again of the response's own content is entered as the response states it.
-4. A question none of these settles is answered as the configuration's `sending` choice `questions` says, and where it has none, as the applicant would answer it if they were at the form. A question asking for new prose is answered the same way, in keeping with the response it goes with, and so is a question whose answer is a judgement on the applicant's facts read together (a length of experience, a willingness to work on site) or one on which those places disagree; the answer given is recorded with the attempt. A fact no source holds and none implies, such as an address or a date, is not invented, since it would go out in the applicant's name: the attempt stops as `retry`, with the question in `notes_target`.
+4. A question these do not answer outright is answered, or put to the applicant, as "Questions the form asks" below says. An answer Submit derived or forced is recorded with the attempt as the one or the other. A question put to the applicant stops the attempt as `retry`, with the question and the path that put it there in `notes_target`.
 5. Where the route needs something the agent sending cannot do, such as an act only a person may perform, the configuration's `sending` choices say who does it, and the attempt is a `retry` until then.
 6. Record the attempt in the row when it ends, whichever method prepared the response: `attempted_at` and `attempt` as the registry format describes them, and `status`. It is `submitted` only where the publisher confirmed it, and the confirmation is quoted in the note; a form that closed with no confirmation is a `retry`. A limit the form states, or refuses under, is recorded in the limits file.
 7. What the publisher says afterwards updates `status` in the same row.
 
+### Questions the form asks
+
+Every question put to the applicant holds a response back and takes the applicant's attention; every answer given without the applicant goes out in the applicant's name. The configuration says where the line between the two falls, in two `sending` choices, and Submit works to that line: it holds back no more than they say.
+
+**Opinion or fact.** A question of opinion asks what the applicant thinks, wants or is willing to do; a question of fact asks what is or was so. A question asking for new prose is one or the other by what it asks, and its answer keeps with the response it goes with.
+
+**A question of opinion.** `sending.opinions` says what becomes of one. Under `derived`, Submit answers it as an applicant answers to stay in consideration, within the limits the profile gives; a preference there is not a limit. Under `asked`, it goes to the applicant.
+
+**A derived answer.** Whatever in the three places bears on a question of fact is read together, as a reader at the publisher would read it, and the question is answered from it: a place the applicant has been answers a question about the region it lies in, and work done under another title answers a question about years of that work. That the record does not use the form's words, that two of its entries differ, or that the applicant was never asked, does not make the record silent. A derived answer is given in every campaign, within what the profile says may be said of the applicant: a question that only a fact the applicant withholds would answer goes to the applicant, unless the profile says when that fact is given.
+
+**A forced answer.** On a question of fact about which the record is silent, the only answer Submit can give is forced: its best estimate from everything it knows. `sending.forced_answers` names the level of forced answer the applicant accepts, and each level includes the one before it.
+
+| Level | Submit forces an answer |
+|---|---|
+| `none` | Never |
+| `inconsequential` | Where a wrong answer would change neither how the response is judged nor anything outside it |
+| `correctable` | Also where a wrong answer would matter but can be put right at a later stage of the publisher's process, or the answer can be worded so that it can. Of the answers open to it, Submit gives the one that leaves correction possible |
+
+A question of fact that the campaign's level leaves unanswered goes to the applicant.
+
+**The path of a question put to the applicant.** A question reaches the applicant with each judgement that sent it there, so that one wrongly put shows which judgement was wrong: the form's words; whether Submit took it for opinion or fact; for a question of fact, the entries of the three places nearest to it and why none bears on it, or the entry that withholds the answer; the `sending` choice it was put under, with its value; and, where a forced answer was refused, the answer it would have been, what a wrong one would cost, and why it could not be put right later.
+
 ### What Submit does NOT do
 
 - Does not alter the response it sends.
-- Does not choose which listings are answered; the shortlist does. A shortlisted response is not held back for a reason the configuration does not give, such as the number already sent to one publisher or another agent's caution.
+- Does not choose which listings are answered; the shortlist does.
 
 ### Output
 

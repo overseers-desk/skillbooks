@@ -160,9 +160,13 @@ chance:
 # ---------------------------------------------------------------------------
 
 # sending:
-#   questions: ...           # how a question the form asks is answered where nothing above settles
-#                            # it; without it, as the applicant would answer if at the form. To pause
-#                            # sending on such questions, or have them collected first, say so here
+#   opinions: ...            # what becomes of a question asking what the applicant thinks, wants
+#                            # or is willing to do: `derived` (Submit answers it) or `asked` (it
+#                            # goes to the applicant)
+#   forced_answers: ...      # the level of forced answer accepted on a question of fact the record
+#                            # is silent on: `none`, `inconsequential` or `correctable` (the
+#                            # methodology, SOP 5, "Questions the form asks")
+#   questions: ...           # anything more on how an answer the form asks for is composed
 #   {name}: ...              # the choice, in a sentence or two
 
 # ---------------------------------------------------------------------------
