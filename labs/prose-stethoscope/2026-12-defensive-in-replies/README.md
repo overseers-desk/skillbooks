@@ -8,7 +8,7 @@ A method tried for faults' `defensive` score, so that it stops flagging a reply'
 
 A reader of the score holds the draft and the reader line, and nothing said before the draft. In a reply, an earlier message may have made the charge the sentence answers. The score then flags the answer.
 
-The case on record is the email of issue #170 as its sender sent it (`../../2026-07-tga-register-leaks/letter-b.md`). Kevin's earlier mail had quoted a block of code holding three terms. The sender wrote:
+The case on record is the email of issue #170 as its sender sent it (`../../this-guy-aint/2026-07-tga-register-leaks/letter-b.md`). Kevin's earlier mail had quoted a block of code holding three terms. The sender wrote:
 
 > I had to admit I don't know what "idle ring", "queue presentation" or "layout expose evaluation" mean either; they first arrived with checkin 45fcca1982 ("Additional progress on drawing", 2026-06-21, kevin_walzer), before my first patch of 24 June.
 

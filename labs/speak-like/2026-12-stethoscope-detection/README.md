@@ -13,10 +13,10 @@ speak-like finds the lines it rewrites with a label pass of its own. A reader co
 
 | Text | What it is | What a good rewrite does | Tuned on by |
 |---|---|---|---|
-| letter-a | `../../2026-07-tga-register-leaks/letter-a.md`, an email an AI agent drafted for its sender (issue #170), with nine leaks keyed in `answer-key.tsv` | repairs the leaks and leaves alone the four sentences the sender kept word for word | the stethoscope arm: officialese's examples are this email's faults in other words |
-| letter-b | `../../2026-07-tga-register-leaks/letter-b.md`, the email the sender sent | changes little | neither |
-| note-a | `../../2026-07-restate-tells/note-a.md`, a nursery's watering procedure with seven planted leaks keyed in `answer-key.tsv` | repairs the leaks | neither |
-| note-b | `../../2026-07-restate-tells/note-b.md`, the same procedure without them | changes little | neither |
+| letter-a | `../../this-guy-aint/2026-07-tga-register-leaks/letter-a.md`, an email an AI agent drafted for its sender (issue #170), with nine leaks keyed in `answer-key.tsv` | repairs the leaks and leaves alone the four sentences the sender kept word for word | the stethoscope arm: officialese's examples are this email's faults in other words |
+| letter-b | `../../this-guy-aint/2026-07-tga-register-leaks/letter-b.md`, the email the sender sent | changes little | neither |
+| note-a | `../../this-guy-aint/2026-07-restate-tells/note-a.md`, a nursery's watering procedure with seven planted leaks keyed in `answer-key.tsv` | repairs the leaks | neither |
+| note-b | `../../this-guy-aint/2026-07-restate-tells/note-b.md`, the same procedure without them | changes little | neither |
 
 ## Measures
 
