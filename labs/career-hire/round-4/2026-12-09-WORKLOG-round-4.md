@@ -4,14 +4,14 @@ Round 4 started on 9 December 2026 and is running. Baseline: the method at `7708
 
 A person who reads applications said the opening of the candidate's CVs looked long beside other candidates', and covered what the experience section would have shown. Measured over 183 of the candidate's CVs and the 84 CVs of the pool that have both parts: the opening is 169 words at the median against 82, and 23% of the experience section's length against 15%; a bullet is 44 words at the median against 11 to 18.
 
-The round's aim is a page more likely to get the candidate called. A shorter opening is not the aim, and neither is a page nearer the pool's median.
+The round's aim is a page more likely to get the candidate called. A shorter opening is not the aim, and neither is a page nearer the pool's median. The owner's words on where the effort goes: "Although fixing judge is a desirable goal, the main point is fixing the methodology. Common sense evaluation applies here."
 
 ## Dimensions
 
 | Dimension | Change | Counts as better | State |
 |---|---|---|---|
-| The judging: can a seat see proportion | none yet; test 1 puts pages spoiled in proportion before the manager's seat and the screener's top seat | a seat ranks the spoiled copies worse by more than two standard errors (`round-4/t1/LINES.md`) | running |
-| The method: the page is divided before sentences are written | `variants/shares/`: a rule in R, one sentence on `skills` in the candidate file, one clause in the stop rule, one case | fixed before the writers' pages are read, in `round-4/t2/LINES.md` | version written; writers not started |
+| The judging: can a seat see proportion | none; test 1 would put pages spoiled in proportion before the manager's seat and the screener's top seat | a seat ranks the spoiled copies worse by more than two standard errors (`round-4/t1/LINES.md`) | the 16 pages are made and no judge has run; the owner takes the judging up with the session once pages are agreed to be better |
+| The method: the page is divided before sentences are written | `variants/shares/`: a rule in R, one sentence on `skills` in the candidate file, one clause in the stop rule, one case | decided by reading, with a reader's findings on each pair and no sealed judge, on what `round-4/t2/LINES.md` fixed before any writer started | version written; writers not started |
 
 Not in this round: first person, how a bullet opens, opinions in the experience section, the link, title, degree and dates in the header.
 
