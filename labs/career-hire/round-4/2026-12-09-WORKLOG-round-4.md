@@ -102,6 +102,25 @@ Under the version as first written every writer planned shares and none padded a
 
 The revision answered each: the opening keeps the proof of its answer; a finding stays as an entry of its own, opening on what was done; an entry's point is in its first words; a skills list names only what an entry shows.
 
+### A second revision, tried on four posts and dropped
+
+After the test the owner relayed a second remark from a reader: the candidate's present post seems to get the most room, and to be spoken of first, on every CV whatever the job, where the two posts before it could carry part of the case.
+
+Measured over the 173 CVs written since round 1's method (`round-4/t3/`): the present post is the largest in the experience section on 170 of them, with 49% of that section's words on average where the post before it has 24%, though the candidate file holds about as much on each. The opening speaks of the present post first on 69%: on 93% of the hands-on posts and on 47% of the leadership posts, where an earlier post leads more often than not.
+
+A second revision added two sentences to the version: a post's share follows how much of what the advertisement asks it proves, the newest post need not be the longest, and the opening takes its proof from whichever post gives it. Four writers wrote set 2's posts again under it (`methods/f`).
+
+| Kind | Present post's share of the opening (unchanged method, first revision, second) | Its share of the experience section (same order) |
+|---|---|---|
+| Leadership | 51%, 54%, 68% | 59%, 50%, 63% |
+| Advisory | 36%, 47%, 62% | 50%, 46%, 52% |
+| Technical | 35%, 75%, 64% | 56%, 50%, 60% |
+| Research | 21%, 49%, 61% | 59%, 66%, 70% |
+
+The present post's room did not fall. In the experience section it rose on all four posts, above both earlier pages, and every opening still speaks of it first. Each writer recorded the choice as a judgement, in words like "because it proves most of what the advertisement asks, not because it is the newest post". All four posts are about AI agents, and the candidate's work with AI agents is at the present post.
+
+The second revision was dropped, and the version stands as set 2 tested it. What this leaves: the room the present post gets is a choice the writers make and give a reason for, and telling them the newest post need not be the longest does not change it on posts about AI. Whether the choice is right for a person reading is a question for the judging. A post that is not about AI was not in this trial, and on set 1's one such post, a CTO post in another industry, both methods' writers opened on the earlier company, and under the version the two posts had about equal room (29% and 27% of the page).
+
 ## What the round found about its own judging
 
 - **The decision could not be passed.** A second page under the unchanged method, tested against the first, shows learning gone on both control posts. The unchanged method does not pass the decision against itself.
@@ -139,6 +158,7 @@ Cost was not priced. Eighteen CVs were written; at about 11 dollars a CV (`HYPOT
 Outside folder, local git, under `round-4/`:
 
 - `posts-by-kind.tsv`, `draw.tsv`, `draw.py`, `writers-side.md`: the applications by kind and the seeded draw.
-- `room.sh`, `methods/` (`a` the unchanged method, `d` the version as first written, `e` as revised), `inputs/`.
+- `room.sh`, `methods/` (`a` the unchanged method, `d` the version as first written, `e` as revised, `f` the second revision that was dropped), `inputs/`.
 - `t1/`: `LINES.md`, the sixteen pages, `READY.md`.
+- `t3/`: `measure.py` and its outputs: which post each opening speaks of first and how the room is divided among the posts held, over the candidate's CVs and the round's pages.
 - `t2/`: `LINES.md`; `runs/` (one record a writer, with the application folder it left); `pairs/` and `pairs-control/` with each reader's reply; `count-parts.py`, `make-pair.py`; `counts-set1.txt`, `counts-set2.txt`, `counts-control.txt`, the planned shares; `findings-set1.md`, `findings-set2.md`, `findings-control.md`; `reading-set1.md`, `reading-set2.md`; `reflection-set1.md`, `reflection-set2.md`; `for-owner/`.
