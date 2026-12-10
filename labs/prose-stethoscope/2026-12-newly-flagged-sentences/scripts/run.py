@@ -2,8 +2,9 @@
 """The shipped skill and the candidate, on every text of texts.tsv, asked flow then faults by one reader a run.
 usage: run.py prompts [--runs N]   build both skill trees from git and the candidates, write the prompts, print a line
                                    for each reader: arm, text, then the prompt paths in the order the reader is sent them
-       run.py table                every reply joined into one TSV, each row led by arm and text
-       run.py compare              for each sentence and score, how many runs of each arm flag it, where the arms differ
+       run.py table [--runs N]     every reply joined into one TSV, each row led by arm and text
+       run.py compare [--runs N]   for each sentence and score, how many runs of each arm flag it, where the arms differ
+--runs on table and compare is the most runs any text was asked; a run without a reply is left out of the counts.
 The shipped tree is skills/prose-stethoscope at the commit named in SHIPPED; the candidate is that tree with every file
 of candidates/ put in place of the module of the same name. Everything written goes under private/."""
 import argparse, collections, os, re, shutil, subprocess, sys
@@ -52,30 +53,31 @@ def stethoscope(arm, name, path, reader, how, runs=3):
     return subprocess.run(argv + ["--runs", str(runs)], check=True, capture_output=True, text=True).stdout.splitlines()
 
 
-def rows():
-    """Every reply row as a dict, read under its own arm's header, which names that arm's scores."""
+def rows(runs=3):
+    """Every reply row as a dict, read under its own arm's header, which names that arm's scores. A run with no reply
+    comes back as the script's no-complete-reply row, so the highest run count asked of any text can be given."""
     for arm in ARMS:
         for name, path, reader in texts():
-            got = stethoscope(arm, name, path, reader, "--replies")
+            got = stethoscope(arm, name, path, reader, "--replies", runs)
             head = ["arm", "draft"] + got[0].split("\t")
             yield from (dict(zip(head, [arm, name] + r.split("\t"))) for r in got[1:])
 
 
-def table():
+def table(runs=3):
     """One TSV per arm, each under its own header."""
     head = None
-    for r in rows():
+    for r in rows(runs):
         if list(r) != head:
             head = list(r)
             yield head
         yield list(r.values())
 
 
-def compare():
+def compare(runs=3):
     """Rows: draft, sentence, score, runs of each arm flagging it, the sentence's words. Only where the arms differ."""
     flags = collections.Counter()
     words = {}
-    for r in rows():
+    for r in rows(runs):
         if r["sentence"] == "-":
             print("no complete reply:", r["arm"], r["draft"], r["run"], file=sys.stderr)
             continue
@@ -106,7 +108,7 @@ if __name__ == "__main__":
                 for line in stethoscope(arm, name, path, reader, "--prompts", a.runs):
                     print(f"{arm}\t{name}\t{line}")
     elif a.do == "table":
-        for r in table():
+        for r in table(a.runs):
             print("\t".join(r))
     else:
-        compare()
+        compare(a.runs)
