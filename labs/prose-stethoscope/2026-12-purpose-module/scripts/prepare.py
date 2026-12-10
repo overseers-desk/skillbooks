@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Write the module's prompts for each listed text, or join the readers' replies into one table.
-usage: prepare.py prompts|table LIST.tsv OUT_DIR [--runs N]
-LIST.tsv has a header and a row for each text: name, path, reader (the line saying who reads it).
+"""Write a module's prompts for each listed text, or join the readers' replies into one table.
+usage: prepare.py prompts|table LIST.tsv OUT_DIR [--module NAME_OR_PATH] [--session] [--runs N]
+LIST.tsv has a header and a row for each text: name, path, reader (the line saying who reads it), and a further
+column for each fact the module takes, headed by the fact's name.
 OUT_DIR/<name>/ holds the text as its reader sees it, the prompts, and the replies beside them.
-prompts prints the path of each prompt, one for each reader; table prints the rows of every text, led by its name."""
+prompts prints a line for each reader: one path where the module is asked by itself, or with --session the paths of
+flow, faults and the module in the order the same reader is sent them. table prints the rows of every text, led by its name."""
 import argparse, csv, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,28 +18,33 @@ SKILL = os.path.join(HERE, "../../../../skills/prose-stethoscope")
 ap = argparse.ArgumentParser()
 ap.add_argument("do", choices=["prompts", "table"])
 ap.add_argument("list"); ap.add_argument("out")
+ap.add_argument("--module", default="purpose")
+ap.add_argument("--session", action="store_true")
 ap.add_argument("--runs", type=int, default=2)
 a = ap.parse_args()
+name = os.path.splitext(os.path.basename(a.module))[0]
 for i, t in enumerate(csv.DictReader(open(a.list), delimiter="\t", quoting=csv.QUOTE_NONE)):
     folder = os.path.join(os.path.abspath(a.out), t["name"])
     draft = os.path.join(folder, "draft.md")
     if a.do == "prompts":
         os.makedirs(folder, exist_ok=True)
         open(draft, "w").write(seen_words(open(t["path"]).read()))
+    facts = [x for k, v in t.items() if k not in ("name", "path", "reader") for x in ("--fact", f"{k}={v}")]
     got = subprocess.run([sys.executable, os.path.join(SKILL, "stethoscope.py"), draft, "--prompts" if a.do == "prompts" else "--replies", folder,
-                          "--parallel", "--runs", str(a.runs), "--reader", t["reader"], "--modules", "purpose,-faults"],
+                          "--runs", str(a.runs), "--reader", t["reader"], "--modules", a.module + ("" if a.session else ",-faults")]
+                         + facts + ([] if a.session else ["--parallel"]),
                          check=True, capture_output=True, text=True).stdout.splitlines()
-    if a.do == "prompts":  # flow always gets a prompt; this experiment asks the one module alone
+    if a.do == "prompts":
         for p in got:
-            if os.path.basename(p).startswith("purpose."):
+            if a.session or os.path.basename(p).startswith(name + "."):
                 print(p)
-            else:
+            else:  # flow always gets a prompt, and is not asked where the module is asked by itself
                 os.remove(p)
         continue
     head = got[0].split("\t")
-    col = next(n for n, h in enumerate(head) if h.startswith("purpose:"))
+    keep = [n for n, h in enumerate(head) if a.session or ":" not in h or h.startswith(name + ":")]
     if not i:
-        print("\t".join(["name", "sentence", "run", head[col], "why", "text"]))
+        print("\t".join(["name"] + [head[n] for n in keep]))
     for row in (r.split("\t") for r in got[1:]):
-        if row[col]:
-            print("\t".join([t["name"], row[0], row[1], row[col], row[-2], row[-1]]))
+        if a.session or row[next(n for n in keep if ":" in head[n])]:
+            print("\t".join([t["name"]] + [row[n] for n in keep]))
