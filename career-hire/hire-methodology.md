@@ -17,7 +17,7 @@ An agent asked for a CV has the candidate's record in front of it and a strong h
 
 The second problem is recurrence. A candidate corrects a line; the agent mends that line and writes the same fault into the next. The corrections that follow are the same from one application to the next: detail below the level of the post, a fact told as the story of finding it out, an open question closed, a sentence carried over from a document written for someone else.
 
-HIRE answers the first by fixing the reader and taking the candidate's own telling before any sentence is written. It answers the second with the cases in `cases/`: each is a fault that happened, the class it belongs to, and a way to re-run it. Every rule below names the cases it came from. A rule that reads as arbitrary has a case that explains it.
+HIRE answers the first by fixing the reader before any sentence is written. It answers the second with the cases in `cases/`: each is a fault that happened, the class it belongs to, and a way to re-run it. Every rule below names the cases it came from. A rule that reads as arbitrary has a case that explains it.
 
 ## What a run produces
 
@@ -179,7 +179,6 @@ Judges choose between approaches and comment on the second version of the page. 
 - The same model judges every comparison in a search, and `examine.md` names it. Two models can reverse each other on the same pair, so their verdicts are not set side by side, and three models agreeing is still one opinion.
 - A judge's brief holds the advertisement and what `brief.md` marks as coming from the candidate or a named source. A judge told what the reader values will value it (`cases/judges-briefed-with-the-writers-own-inference.md`).
 - A judge's brief tells the judge not to look the candidate up.
-- At least one version in any comparison of approaches was not written by this session: the candidate's own telling, or a real document of the same kind. Once that version has met each of the writer's approaches, the writer's approaches may meet each other.
 - A judge made to name one thing to fix will name one whether or not anything needs fixing. Such an answer is a prompt to look, and what it asks for is weighed against the level of the document before anything is added.
 - Judges do not hear dryness, and they prefer the advertisement's own words and the cadence of machine-written prose (`cases/machine-cadence-in-a-personal-document.md`).
 

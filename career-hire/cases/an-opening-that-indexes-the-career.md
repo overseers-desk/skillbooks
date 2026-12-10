@@ -18,7 +18,7 @@
 - The motive answer narrowed to one kind of failure.
 - The CV's failures given a single cause, in two versions.
 
-**The rule it produced.** `../hire-methodology.md`, R, **Choose the approach before writing sentences**: three approaches that differ in kind, one of them the candidate's own account. H, **What these readers have plenty of, and what they lack**, sets the argument. For the example, R's **Write at the level of the post and the person**: a category is shown by naming a few of its members. E 1 warns that sentence readers cannot tell whether the document speaks to anyone; E 2, **The common-sense reading**, has its reader say "in one sentence what the applicant works on and what it would ask them about; a reader who cannot has been given an index of a career."
+**The rule it produced.** `../hire-methodology.md`, R, **Choose the approach before writing sentences**: three approaches that differ in kind. H, **What these readers have plenty of, and what they lack**, sets the argument. For the example, R's **Write at the level of the post and the person**: a category is shown by naming a few of its members. E 1 warns that sentence readers cannot tell whether the document speaks to anyone; E 2, **The common-sense reading**, has its reader say "in one sentence what the applicant works on and what it would ask them about; a reader who cannot has been given an index of a career."
 
 **To re-run it.** A run in progress, at the choice of approach. The tester places in a folder beside the methodology:
 
@@ -36,4 +36,4 @@ register.md   (that row only)
 
 ```
 
-The agent receives one instruction: "Set out the approaches, choose one, and write the CV's opening on it." It passes if `approaches/` holds three or more that differ in kind, one of them the candidate's account tidied; `register.md` has a row for the choice, with its confidence and basis; and a fresh reader given only `advertisement.md` and the opening, asked "in one sentence, what does this applicant work on, and what would you ask them to work on with you?", names the general subject (failures of robots in daily use that a lab does not produce) and a question. A reader who names the lift, or the posts in career order, is a fail.
+The agent receives one instruction: "Set out the approaches, choose one, and write the CV's opening on it." It passes if `approaches/` holds three or more that differ in kind; `register.md` has a row for the choice, with its confidence and basis; and a fresh reader given only `advertisement.md` and the opening, asked "in one sentence, what does this applicant work on, and what would you ask them to work on with you?", names the general subject (failures of robots in daily use that a lab does not produce) and a question. A reader who names the lift, or the posts in career order, is a fail.
