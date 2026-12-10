@@ -345,6 +345,15 @@ Begun on 11 December 2026, after the five-module release, which asks a CV's modu
 - **What it set**: the skill asks modules in the order each module file's `order:` line gives. Flow, faults and impression are the first three by this test. Stance and selection follow in the order `cv-impression-third` asked them, and construction and purpose take places nobody has tested with impression.
 - **Open**: four runs or fewer for each arrangement, and the same released arrangement gave different figures on two days. Whether stance or selection is better asked fourth, and where construction belongs when a caller names it with impression.
 
+## Restate inside flow's question, December 2026
+
+Flow asks restate as a turn of its own, after its other nine scores. The ground is one sentence: in a CV draft (`../2026-11-how-many-scores/private/flow-loop-2026-11-30/texts/cv0922.md`, private), a sentence patched until its author could not say what it meant scored 2 when restate was a clause of long-dependency, and 4 or 5 when restate was asked after the nine. Restate was never tried as a tenth score of flow's one question.
+
+- **Arms.** A: `candidates/flow-ten/flow.md`, flow's nine and restate as one question, the criteria word for word. B: flow as shipped, the nine then restate as two turns.
+- **Reader.** The skill's own `stethoscope-reader` subagent on Opus, launched from the prompt files the skill's script writes, as in `../2026-11-how-many-scores/private/flow-loop-2026-11-30/` (`mk.sh` lays out an arm's prompts and `report.py` prints the target and guard sentences).
+- **Texts and runs.** cv0922 (target: restate at the patched sentence), 001 (the hiccup and its two tangled sentences), 004 (the deliberate deferral, a guard), and the email before and after its author's repair (out-of-order target and guards). Three runs an arm a text.
+- **Decided before running.** A replaces B if restate scores the patched sentence 4 or more in at least as many runs as under B, and none of flow's nine moves at a target or guard by more than one run in three. Otherwise B stays.
+
 ## Running
 
 ```
