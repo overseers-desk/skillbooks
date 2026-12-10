@@ -64,7 +64,6 @@ E, Employer's eye, is the method's fourth phase, where the first full draft is r
 - What the common-sense reader's findings change on the page.
 - What the construction module's flags change, and whether the sentences it removes read to a person as machine-written.
 - Why writers with the construction module cost more: 8.44 dollars at the median against 7.10.
-- Whether writers keep to the rule that a passage still flagged after one rewrite is kept or cut.
 - How far two CVs for one post differ under one text.
 - What the judges' comments gain when the writer of a whole run makes the third version from them. The gain was measured on revisions of final pages, made by a writer that held the candidate file and the first writer's records.
 - Whether codex can carry the method's checks, which call Claude Code skills.
