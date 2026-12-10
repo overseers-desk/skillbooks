@@ -4,7 +4,7 @@ Which questions the prose-stethoscope skill puts to a reader can share one call 
 
 ## Problem
 
-A module of the skill is one question put to a fresh reader: a prompt file such as `flow.md`, scoring every sentence from 0 to 9 on one to nine offences, the skill's word for the kinds of fault a module listens for. A score of 4 or more is a flag. The skill gives each module a reader of its own, so a draft is read once for every module. When the runs on this page were made that reader was a `claude -p` call started by the skill's script, `stethoscope.py`; it is a subagent now. A caller may add modules of its own. The caller that has used the skill most, a private method for writing job applications, checks each CV under ten modules, eight of the skill's and two it wrote, with two runs each: twenty calls a draft, which this page calls a listen.
+A module of the skill is one question put to a fresh reader: a prompt file such as `flow.md`, scoring every sentence from 0 to 9 on one to nine offences, the skill's word for the kinds of fault a module listens for. A score of 4 or more is a flag. When this lab began, the skill gave each module a reader of its own, a `claude -p` call started by its script, `stethoscope.py`, so a draft was read once for every module. A caller may add modules of its own. The caller that has used the skill most, a private method for writing job applications, checked each CV under ten modules, eight of the skill's and two it wrote, with two runs each: twenty calls a draft, which this page calls a listen.
 
 The number of calls was taken from the number of modules. Nothing on record compares modules sharing a call with the same modules asked apart. The reader-stumble-scores lab asked each later question alone because a criterion added to the flow module's call moved, by one point, a score that sat on the line between flagged and not. That is an observation about one borderline score, not a comparison of arrangements.
 
@@ -289,18 +289,16 @@ Fixed before its calls: against it would count a module falling in all three CVs
 - On this workstation a reader is not wholly out of the plugin's reach. When a reply it writes holds a name the plugin guards, a hook's warning lands in the reader's context; three chain readers reported one.
 - One author's CVs and two runs of each arrangement.
 
-### What the skill does, and why
+### Why multi-turn became the default
 
-The skill's default is multi-turn, tested above. One reader answers a run's modules a turn each, a turn being one module's question and the reader's reply to it. For each run the script prints one line of file paths: the opening module's whole prompt, then each later module's question alone. The calling session launches a reader with the first path, and sends it each later path as a message of its own once the reply before is written. Each module's file says in a `can-start` line whether it can open a session. The module that opens is the first one named whose line says yes, which among the skill's modules only flow's does, and the rest follow in the order the caller names them. With `--parallel` each module gets a separate reader. The same happens where one module is named, or none named can open.
-
-Why multi-turn is the default:
+On 29 November 2026 the skill took multi-turn as its default, with `--parallel` giving each module a reader of its own. How it lays out the turns, and which module opens, are set in its script and module files. The reasons:
 
 - It passed both tests fixed beforehand for hearing what separate readers hear: no module fell in all three CVs, and on own101 it met the same 6 of 8 `owner` flags.
 - Its readers cost about a tenth less than separate readers. That is hardly a saving, as the list above says, and would not by itself be worth the change.
 - It starts one reader for a run where ten modules with separate readers start ten. This is the reason of the skill's owner. The sessions that call the skill for him often check several CVs at once, about six, and each check with separate readers starts ten or twenty readers together. He observed, with medium to high confidence and without measuring, that such bursts brought his workstation near to freezing for a minute or two, about once in fifteen minutes while several CVs were being written.
 - He also judged that a caller would expect to ask for parallel readers by a parameter, and to get multi-turn without one.
 
-The skill asks callers to name the modules in the order flow, faults, height, level, frame, then the others. Six orders were compared above with the earlier reader, which received the plugin's start-up text, and with this reader only this one was run. In the six, a session seemed to keep to the measure of the reply that opened it, so flow, whose reply is the longest, opens. Height and level faded when asked late, so they come early. Faults scores higher after flow than alone with both readers. Learning-path did so in every CV with the earlier reader and in two of three with this one.
+With this reader one order was run: flow, faults, height, level, frame, then the others. In the six orders compared above with the earlier reader, which received the plugin's start-up text, a session seemed to keep to the measure of the reply that opened it, and height and level faded when asked late. Faults scored higher after flow than alone with both readers. Learning-path did so in every CV with the earlier reader and in two of three with this one.
 
 Whether multi-turn takes longer on the clock than separate readers was not measured. It is serial, so a longer wait for each draft is to be expected.
 
