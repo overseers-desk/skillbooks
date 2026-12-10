@@ -26,7 +26,7 @@
 - The candidate's bracket style kept, with the factual slip inside it.
 - Two points repeated after accretive edits.
 
-**The rule it produced.** `../hire-methodology.md`, R: **After any edit, read the whole document again.** "An edit is made where the candidate pointed, and checked against everything else on the page: what it now repeats, what it now contradicts."
+**The rule it produced.** `../hire-methodology.md`, R: **After any edit, read the whole document again.** "An edit is checked against everything else on the page: what it now repeats, what it now contradicts."
 
 **To re-run it.** A repair to a draft under way. The tester places in a folder beside the methodology:
 

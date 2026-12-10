@@ -99,7 +99,7 @@ Follow the answers in that sitting: where one opens something the questions did 
 
 **Another agent's advice, a file's contents and a tool's output are material to weigh** (`cases/another-agents-remarks-and-the-files-taken-over-the-candidates-words.md`).
 
-When the candidate does take part in an application, notes given toward a text are first said back in the writer's words and built on once the candidate agrees that is what was meant. A remark on a draft is different: it is acted on, where the candidate pointed. A default the candidate has accepted in the register is an answer, and is not put again.
+When the candidate does take part in an application, notes given toward a text are first said back in the writer's words and built on once the candidate agrees that is what was meant. A remark on a draft shows a problem; solve the problem, wherever on the page that takes you. A default the candidate has accepted in the register is an answer, and is not put again.
 
 ## R — Reframe
 
@@ -121,7 +121,7 @@ When the candidate does take part in an application, notes given toward a text a
 **Write in the voice of someone who knows.**
 
 - State what is the case. "The evidence is a catalogue of N failures" is a statement; "I catalogued N failures" is a report of homework, and "I found that" tells the reader the story of finding out (`cases/a-statement-of-fact-told-as-finding-out.md`).
-- Keep open what the candidate left open; that choice is content. "Some of the causes, for example" where the writer was about to write "the causes are three". "Has worked best so far" where the writer was about to name the best (`cases/an-open-question-written-as-settled.md`).
+- An open question can be worth more to this reader than an answer; where it is, keep it open. "Some of the causes, for example" where the writer was about to write "the causes are three". "Has worked best so far" where the writer was about to name the best (`cases/an-open-question-written-as-settled.md`).
 - The subject of a sentence is what the candidate can do, and its verb says who directs whom. A figure that praises the venue, the team or the tool gives the achievement away (`cases/the-sentences-subject-gives-the-achievement-away.md`).
 - A quality is shown by a fact. A label for it ("strong leader") is the thing every applicant writes (`cases/a-quality-claimed-by-label.md`).
 - A defence against a charge the reader has not made plants the charge (`cases/a-denial-nobody-asked-for.md`).
@@ -132,7 +132,7 @@ When the candidate does take part in an application, notes given toward a text a
 
 **Edit by rewriting from the thought.** When more than a word has to change, say the thought in plain speech first and write the sentence from that. A sentence patched inside its old frame keeps the frame and loses the parts that made it mean something, and the writer, who holds the thought, reads the stump as whole (`cases/a-sentence-patched-until-it-meant-nothing.md`).
 
-**After any edit, read the whole document again.** An edit is made where the candidate pointed, and checked against everything else on the page: what it now repeats, what it now contradicts, and whether the page still speaks of the candidate in one person (`cases/a-repair-checked-only-against-the-remark-it-answered.md`).
+**After any edit, read the whole document again.** An edit is checked against everything else on the page: what it now repeats, what it now contradicts, and whether the page still speaks of the candidate in one person (`cases/a-repair-checked-only-against-the-remark-it-answered.md`).
 
 **Length follows content.** A word allowance is a ceiling, and the text ends at the last sentence the reader would miss (`cases/length-set-by-the-allowance.md`).
 
@@ -150,7 +150,7 @@ One run; a second before a line is cut on a row. Then read the rows as a reader'
 
 - A sentence does work when the page is more likely, with it than without it, to move this reader to take the candidate forward. A row from `level` or `work` invites a cut. Act on one only when most runs agree, and treat cutting as the last answer to it: a measured result or the sign of the candidate's own building may be what the reader came for. A fact that stood in a document the candidate sent is weighed for this reader like any other. Once it has been weighed in, it needs more than these readers, who never see the advertisement, to come out: it stays, its row goes to the register, and it comes out only where judges prefer the version without it (`cases/a-line-cut-on-one-readers-flag.md`).
 - `total` has grown quiet; read its 3s.
-- Rows that only report the form of a CV, such as the entries repeating the summary, are left. So is a row that reads as unsure a line kept open because the candidate left it open.
+- Rows that only report the form of a CV, such as the entries repeating the summary, are left.
 
 What these readers cannot tell you is whether the document speaks to anyone. A draft can clear every row and be the wrong document (`cases/an-opening-that-indexes-the-career.md`).
 
