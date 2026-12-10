@@ -1,6 +1,6 @@
 ---
 runs: always
-columns: forgotten-beat, unanchored-reference, missing-link, out-of-order, repetition, contradiction, purpose-unclear, register-shift, long-dependency, restate
+columns: forgotten-beat, unanchored-reference, missing-link, out-of-order, repetition, contradiction, purpose-unclear, register-shift, long-dependency, restatable
 can-start: yes
 can-start-why: Tried first on six CVs, twice in each of two orders: the session raised 36 and 31 flags a run where ten separate readers raise 34. Its reply is the longest of the modules'.
 order: 1
