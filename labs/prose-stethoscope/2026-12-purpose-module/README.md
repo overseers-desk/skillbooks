@@ -1,0 +1,26 @@
+# Does a reader hear the words inside a sentence that work against it?
+
+## The question
+
+A sentence can be worth its place and still hold a word or phrase that fights what the sentence is for. The first case is "a very small team", on most of the CVs a private job-application method wrote for one candidate. The sentence tells of a system he built, which its reader came for, and "a team" would have been as true. `selection`'s `work` scores what a sentence is about, so it passes the sentence whole. `impression`'s `level` scores whether what is told suits the author's standing; it heard the phrase, mostly below the flag line.
+
+The `purpose` module scores the fault by itself. This experiment asks whether its vectors hear the first case, and whether the other words they flag are ones the text would be better without.
+
+## What is read
+
+Texts known to hold the phrase, one for each kind of post, so that the same words stand in different sentences before different readers. One of them is a text where the phrase may serve the sentence, as when the point is how much was done by how few.
+
+## Running it
+
+```
+scripts/prepare.py prompts private/list.tsv private/readers
+scripts/prepare.py table private/list.tsv private/readers
+```
+
+The first command prints a prompt's path for each reader. Each goes to a `stethoscope-reader` agent of its own, which answers this module alone. `private/` holds the list of texts, the prompts and the replies, and is not committed. The vectors are defined in the module's file and nowhere else.
+
+## Reading the output
+
+- A row counts as hearing the first case only where the words it quotes are the ones at fault. The same sentences hold other phrases a reader may stumble on.
+- A flag on anything else is judged on its page: write the correction it implies, and ask whether the reader would think better of the author for it. A limit that makes a claim believable, or a low starting figure that makes a result visible, is a flag the module should not have raised.
+- Two vectors that quote the same words for the same reason are one hearing under two names.
