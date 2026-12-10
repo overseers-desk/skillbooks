@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""The shipped skill and the candidate, on every text of texts.tsv, asked flow then faults by one reader a run.
+usage: run.py prompts [--runs N]   build both skill trees from git and the candidates, write the prompts, print a line
+                                   for each reader: arm, text, then the prompt paths in the order the reader is sent them
+       run.py table                every reply joined into one TSV, each row led by arm and text
+       run.py compare              for each sentence and score, how many runs of each arm flag it, where the arms differ
+The shipped tree is skills/prose-stethoscope at the commit named in SHIPPED; the candidate is that tree with every file
+of candidates/ put in place of the module of the same name. Everything written goes under private/."""
+import argparse, collections, os, re, shutil, subprocess, sys
+
+LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = subprocess.run(["git", "-C", LAB, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
+SHIPPED = "8410b075"
+PRIVATE = os.path.join(LAB, "private")
+ARMS = ("shipped", "candidate")
+sys.path.insert(0, os.path.join(LAB, "../2026-12-density-and-relevance-in-cvs/scripts"))
+sys.dont_write_bytecode = True
+from cvtext import seen_words
+
+
+def tree(arm):
+    d = os.path.join(PRIVATE, f"skill-{arm}")
+    if not os.path.isdir(d):
+        os.makedirs(d)
+        subprocess.run(f"git -C '{REPO}' archive {SHIPPED} skills/prose-stethoscope | tar -x --strip-components=2 --exclude=__pycache__ -C '{d}'",
+                       shell=True, check=True)
+        if arm == "candidate":
+            for f in os.listdir(os.path.join(LAB, "candidates")):
+                shutil.copy(os.path.join(LAB, "candidates", f), os.path.join(d, f))
+    return d
+
+
+def texts():
+    lines = open(os.path.join(LAB, "texts.tsv")).read().splitlines()
+    for line in lines[1:]:
+        name, path, reader = line.split("\t")
+        path = os.path.join(LAB, path)
+        if reader == "front":
+            reader = re.search(r"^reader: (.*)$", open(path).read(), re.M).group(1)
+        elif reader.startswith("@"):
+            reader = open(os.path.join(LAB, reader[1:])).read().strip()
+        yield name, path, reader
+
+
+def stethoscope(arm, name, path, reader, how, runs=3):
+    folder = os.path.join(PRIVATE, "runs", arm, name)
+    draft = os.path.join(folder, "draft.md")
+    if how == "--prompts":
+        os.makedirs(folder, exist_ok=True)
+        open(draft, "w").write(seen_words(open(path).read()))
+    argv = [sys.executable, os.path.join(tree(arm), "stethoscope.py"), draft, how, folder, "--reader", reader]
+    return subprocess.run(argv + (["--runs", str(runs)] if how == "--prompts" else []), check=True, capture_output=True, text=True).stdout.splitlines()
+
+
+def table():
+    head = None
+    for arm in ARMS:
+        for name, path, reader in texts():
+            got = stethoscope(arm, name, path, reader, "--replies")
+            if head is None:
+                head = ["arm", "draft"] + got[0].split("\t")
+                yield head
+            yield from ([arm, name] + r.split("\t") for r in got[1:])
+
+
+def compare():
+    """Rows: draft, sentence, score, runs of each arm flagging it, the sentence's words. Only where the arms differ."""
+    rows = list(table())
+    head = rows[0]
+    flags = collections.Counter()
+    words = {}
+    for r in rows[1:]:
+        r = dict(zip(head, r))
+        if r["sentence"] == "-":
+            print("no complete reply:", r["arm"], r["draft"], r["run"], file=sys.stderr)
+            continue
+        words[r["draft"], r["sentence"]] = r["text"]
+        for col, cell in r.items():
+            if ":" not in col or not cell:
+                continue
+            module, names = col.split(":", 1)
+            for score_name, v in zip(names.split(","), cell.split(",")):
+                if v.rstrip("*").isdigit() and int(v.rstrip("*")) >= 4:
+                    flags[r["arm"], r["draft"], r["sentence"], f"{module}:{score_name}"] += 1
+    keys = sorted({k[1:] for k in flags})
+    print("draft\tsentence\tscore\tshipped\tcandidate\ttext")
+    for k in keys:
+        s, c = flags["shipped", *k], flags["candidate", *k]
+        if s != c:
+            print("\t".join(k) + f"\t{s}\t{c}\t" + words[k[0], k[1]])
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("do", choices=["prompts", "table", "compare"])
+    ap.add_argument("--runs", type=int, default=3)
+    a = ap.parse_args()
+    if a.do == "prompts":
+        for arm in ARMS:
+            for name, path, reader in texts():
+                for line in stethoscope(arm, name, path, reader, "--prompts", a.runs):
+                    print(f"{arm}\t{name}\t{line}")
+    elif a.do == "table":
+        for r in table():
+            print("\t".join(r))
+    else:
+        compare()

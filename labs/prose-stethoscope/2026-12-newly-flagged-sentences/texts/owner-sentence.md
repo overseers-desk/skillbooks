@@ -1,0 +1,1 @@
+One reader answers a run's modules in turn. The opening module is the first one named whose file says `can-start: yes`. Each later module is sent to that reader after it answers done, without the draft.
