@@ -1061,6 +1061,15 @@ Six of the twelve widened runs are of the wording shipped; the other six carried
 - Restate was tried as the second turn and not later. Flow's other recorded expectations, on CVs 101 to 104 and the lab's texts 005 to 031, were not run again.
 - A judge asked whether a person wrote the email (`this-guy-aint human`, three runs) believed it each time and named no fault of order.
 
+### Test 26: glib widened to a capping phrase with no verb
+
+Written on 11 December 2026 before any run. The owner's CV draft holds "X is a rough signal, and the one available from outside a lab", which he counts as sage-speak. Glib scored it 0 in every run: its wording asks for two full clauses. `candidates/faults-glib-capped/faults.md` adds one clause to glib: a statement capped by a phrase joined with "and" or "so" that has no verb of its own. Nothing else in faults changes.
+
+- **Reader.** The skill's own `stethoscope-reader` subagent on Opus, faults asked in its own turn, three runs an arm a text.
+- **Texts.** The CV draft (`private/flow-loop-2026-11-30/texts/cv0922.md`, target: glib flags the sentence); the texts carrying glib's rulings (015, 016, 017, 019, 021 to 026); and those carrying total's (013, 017).
+- **Arms.** Faults as shipped, and the candidate.
+- **Decided before running.** The candidate replaces faults as shipped if glib flags the target in 2 of 3 runs or more, glib keeps each of the owner's sage-speak rulings it meets now, it flags no line he kept that it leaves alone now, and total meets as many of his recorded totals as now, counted over the runs by the lab's judge.
+
 ### Faults met in the runner and the records
 
 - **`arrange.py` judges a reply complete by "END" alone** (`one()`, `ok = "END" in res["result"]`). A reply in another form that ends with END is kept as a complete run, and `parse` reads no row from it.
