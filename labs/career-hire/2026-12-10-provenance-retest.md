@@ -34,12 +34,9 @@ The question was whether pages written this way carry fewer sentences readers st
 
 ## Failure lines
 
-- **The fourth version changed claims on all four new pages**: two, two, three and five changes. Most rest on the candidate file, some go past it:
-  - "Other experiments he led include …" adds a claim of leadership;
-  - "Most ran across several departments, with the bank's leadership behind them" turns a need into a fact;
-  - a reordered sentence lets the other bank in a trade read as his partner in leading it.
-  
-  Nothing checks sources after the fourth version.
+- **The fourth version's edits**, read in context against the candidate file, state nothing past it. A pair checker counted twelve changes of claim, among them "my 38 engineers" for a CTO who built and led them, and "I keep a catalogue" where the file holds the failures he has catalogued. In context these are rewordings. Two leave a reading open:
+  - a sentence on a trade with another bank, reordered so that the bank can read as his partner in leading it;
+  - a project line whose colon, which limited what he led, became a full stop.
 - **A location line in the header on all four new pages and on none of the old.** Three are allowed by the candidate's rulings on relocation. One, available in the post's city from a named month, states without condition a start the file makes depend on a permit the employer sponsors. Every old-arm writer kept location off the header "by your rulings". The quotation behind the right-to-work pitfall, now in the provenance file, said that right to work "is a topic to be solved if they are interested in us".
 - **Claims past the source** stood on pages of both arms, of the same kinds.
 - **Asks.** The new page gained asks on one post and lost a measurable-outcomes ask on another, cut at the fourth version.
