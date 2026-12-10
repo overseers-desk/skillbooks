@@ -14,7 +14,7 @@ A change came here, in round 1, when it has to stand beside other versions at th
 
 `ROADMAP.md` lists the lessons from selling that the rounds test, and what each has shown so far. `HYPOTHESES.md` lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the page, and what the lab has measured of it.
 
-Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N.
+Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject.
 
 - `variants/` holds one file per version, each the whole text of the method; round 2's one version, `variants/bundle/`, is a folder laid out as `career-hire/` is.
 - `make-variants.py` defines each version as the baseline text with a named set of replacements, and writes the files in `variants/`.
