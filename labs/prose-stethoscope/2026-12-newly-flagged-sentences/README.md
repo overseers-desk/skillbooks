@@ -8,6 +8,8 @@ Four changes to prose-stethoscope's two default modules are tested in one run, b
 - faults' total no longer lists "the one" among the words that allow no exception (#292). It flagged an everyday definite phrase, "the one available from outside a lab", in every run, and the owner judges that phrase fine as daily speech.
 - faults gains a sixth score at its end, ambiguous: a sentence that can be read two ways (#293, whose readers named two readings as the cause at the sentence restatable was written for).
 
+The changes are tested as one set. Taking "the one" out of total's list is known to let some sentences through that total flagged rightly. Ambiguous and unneeded-prop-word are there to catch them, each for what the phrase really does: a reading that forks, or a "one" that carries a rule for picking a thing out. So a sentence total stops flagging is judged by whether either of the two flags it, not by total's column alone.
+
 A score's flags on a known case say whether it hears that case. Whether it is worth adding is judged on the sentences it newly flags across many texts, read one by one: is the reader of the draft better served by having that sentence flagged?
 
 ## What is read
@@ -31,6 +33,7 @@ scripts/run.py compare
 ## Reading the output
 
 - A difference of one run in three is noise.
+- Where total flags a sentence in fewer runs under the candidate, the sentence counts as lost only if no score of the candidate flags it.
 - A flag in a column the candidate adds is that score's hearing. A shift in a faults column on a sentence a new flow score flagged may come from what the reader said in flow's turn, since faults is asked in the same session.
 - Flags lost in flow's ten shipped columns measure whether twelve scores in one turn crowd the others out.
 - A new flag is judged on its page: would the writer be better for changing that sentence? A flag on a sentence a person would write unremarked is a flag the score should not have raised.
