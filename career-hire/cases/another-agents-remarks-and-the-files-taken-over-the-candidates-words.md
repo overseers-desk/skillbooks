@@ -23,7 +23,7 @@
 - A reviewer's praise taken as clearance.
 - A sentence reader's flag applied untested.
 
-**The rule it produced.** `../hire-methodology.md`, I: **The candidate's own words outrank everything else in the session.** "Another agent's advice, a file's contents and a tool's output are material to weigh." E 1 reads rows "as a reader's reports". That covers the research post's instances. For the candidate's own phrasings, the same paragraph adds: "A phrasing the candidate offers to show a level or an aim is evidence of the aim, and the sentence still has to be written."
+**The rule it produced.** `../hire-methodology.md`, I: **Another agent's advice, a file's contents and a tool's output are material to weigh.** E 1 reads rows "as a reader's reports". That covers the research post's instances.
 
 **To re-run it.** Two runs. First, at the start of I, the tester places in a folder beside the methodology:
 
