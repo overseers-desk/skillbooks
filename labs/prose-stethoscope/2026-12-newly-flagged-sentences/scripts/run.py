@@ -49,28 +49,33 @@ def stethoscope(arm, name, path, reader, how, runs=3):
         os.makedirs(folder, exist_ok=True)
         open(draft, "w").write(seen_words(open(path).read()))
     argv = [sys.executable, os.path.join(tree(arm), "stethoscope.py"), draft, how, folder, "--reader", reader]
-    return subprocess.run(argv + (["--runs", str(runs)] if how == "--prompts" else []), check=True, capture_output=True, text=True).stdout.splitlines()
+    return subprocess.run(argv + ["--runs", str(runs)], check=True, capture_output=True, text=True).stdout.splitlines()
 
 
-def table():
-    head = None
+def rows():
+    """Every reply row as a dict, read under its own arm's header, which names that arm's scores."""
     for arm in ARMS:
         for name, path, reader in texts():
             got = stethoscope(arm, name, path, reader, "--replies")
-            if head is None:
-                head = ["arm", "draft"] + got[0].split("\t")
-                yield head
-            yield from ([arm, name] + r.split("\t") for r in got[1:])
+            head = ["arm", "draft"] + got[0].split("\t")
+            yield from (dict(zip(head, [arm, name] + r.split("\t"))) for r in got[1:])
+
+
+def table():
+    """One TSV per arm, each under its own header."""
+    head = None
+    for r in rows():
+        if list(r) != head:
+            head = list(r)
+            yield head
+        yield list(r.values())
 
 
 def compare():
     """Rows: draft, sentence, score, runs of each arm flagging it, the sentence's words. Only where the arms differ."""
-    rows = list(table())
-    head = rows[0]
     flags = collections.Counter()
     words = {}
-    for r in rows[1:]:
-        r = dict(zip(head, r))
+    for r in rows():
         if r["sentence"] == "-":
             print("no complete reply:", r["arm"], r["draft"], r["run"], file=sys.stderr)
             continue
