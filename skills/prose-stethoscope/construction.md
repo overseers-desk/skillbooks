@@ -1,7 +1,7 @@
 ---
 columns: agent-demotion, long-winding
 can-start: untried
-can-start-why: Not tried first: in every run on record it is asked after flow's two questions.
+can-start-why: Not tried first: in every run on record it is asked after flow.
 cut-off: long-winding=5
 order: 4
 ---

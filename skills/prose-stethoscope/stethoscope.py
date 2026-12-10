@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Listen to a prose draft: readers the calling session launches answer its modules, one question at a time.
+"""Listen to a prose draft: readers the calling session launches answer its modules, one turn each.
 --prompts DIR writes a prompt file for each module and run and prints their paths; a reader writes its
 reply beside its prompt. --replies DIR prints one table from the replies, a row for each sentence a
 reader scored and a column for each module, holding its scores in the order its header names.
 One reader answers a run's modules in turn, the first that can start a session opening: --prompts prints a line
-a run: the opening prompt's path, then each later question's, to send that reader one at a time. With --parallel,
+a run: the opening prompt's path, then each later module's, to send that reader one at a time. With --parallel,
 or when one module runs or none can start a session, each module gets a reader of its own and a line is one path.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
        [--modules M,-M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
@@ -63,7 +63,7 @@ def cuts(path, cols):
 
 def turns(prompts, text, folder, run):
     """One run's files for a single reader, in the order it is sent them, as (path, content): the first module's whole
-    prompt, then each later module's question alone."""
+    prompt, then each later module's prompt without the draft."""
     return [(os.path.join(os.path.abspath(folder), f"{name}.{run}.prompt"), p if not i else BRIDGE + "\n\n" + p.split(text, 1)[1].strip())
             for i, (name, p) in enumerate(prompts)]
 
@@ -142,21 +142,16 @@ def main():
     # caller's own, after them in the order named
     seat = lambda m: int(front(m if os.sep in m or m.endswith(".md") else os.path.join(HERE, f"{m}.md"))[0].get("order", 999))
     names = sorted(names, key=lambda m: (seat(m), names.index(m)))
-    mods = []  # one entry a question: its file's name, columns, prompt, whether it can open, its module, its place in the module
+    mods = []  # one entry a module: its name, columns, prompt, whether it can open a session, the score each column flags at
     for module in names:
         path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
-        mname = os.path.splitext(os.path.basename(path))[0]
-        meta = front(path)[0]
-        qs = [path]
-        for qi, q in enumerate(qs):
-            name, cols, body, starts = template(q, starts=True)
-            for k, v in facts.items():
-                body = body.replace("{" + k + "}", v)
-            unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
-            if unfilled:
-                sys.exit(f"the {mname} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
-            mods.append((mname if len(qs) == 1 else f"{mname}-{name}", cols, body.replace("{text}", text), starts, mname, qi,
-                         cuts(q, cols)))
+        name, cols, body, starts = template(path, starts=True)
+        for k, v in facts.items():
+            body = body.replace("{" + k + "}", v)
+        unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
+        if unfilled:
+            sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
+        mods.append((name, cols, body.replace("{text}", text), starts, cuts(path, cols)))
     folder = a.prompts or a.replies
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
@@ -168,7 +163,7 @@ def main():
         mine = turns(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
         files += mine
         lines += ["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]
-        jobs += [(m[0], m[1], m[4], m[5], r, m[6]) for m in mods]
+        jobs += [(m[0], m[1], r, m[4]) for m in mods]
     if a.prompts:
         os.makedirs(a.prompts, exist_ok=True)
         for path, body in files:
@@ -179,12 +174,11 @@ def main():
         return
     replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p, _ in files)]
 
-    heads, rows = {}, {}  # each module's columns, question by question
-    for _, cols, module, qi, _, _ in jobs:
-        heads.setdefault(module, {})[qi] = cols
-    heads = {m: [qs[i] for i in sorted(qs)] for m, qs in heads.items()}
-    print("sentence\trun\t" + "\t".join(f"{m}:{','.join(c for q in qs for c in q)}" for m, qs in heads.items()) + "\twhy\ttext")
-    for (_, cols, module, qi, r, cut), reply in zip(jobs, replies):
+    heads, rows = {}, {}  # each module's columns
+    for module, cols, _, _ in jobs:
+        heads.setdefault(module, cols)
+    print("sentence\trun\t" + "\t".join(f"{m}:{','.join(cols)}" for m, cols in heads.items()) + "\twhy\ttext")
+    for (module, cols, r, cut), reply in zip(jobs, replies):
         if "END" not in reply or "API Error" in reply:
             print(f"-\t{r}\t" + "\t".join("no complete reply" if m == module else "" for m in heads) + "\t" + " ".join(reply.split())[:200] + "\t")
             continue
@@ -192,12 +186,10 @@ def main():
         # that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after the scores
         for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(cols) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
             cell = ",".join(x + "*" * (int(x) >= c) for x, c in zip(re.findall(r"\d", sc), cut))
-            rows.setdefault((int(p), int(s), r), {}).setdefault(module, {})[qi] = (cell, " ".join((why or "").split()).replace("|", "/"))
+            rows.setdefault((int(p), int(s), r), {})[module] = (cell, " ".join((why or "").split()).replace("|", "/"))
     for (p, s, r), row in sorted(rows.items()):
-        # a question of a module that did not report this sentence scored it below 2, shown as 0
-        cells = ["" if m not in row else ",".join(row[m][i][0] if i in row[m] else ",".join("0" for _ in q) for i, q in enumerate(qs))
-                 for m, qs in heads.items()]
-        why = " | ".join(f"{m}: {w}" for m, got in row.items() for _, (_, w) in sorted(got.items()) if w)
+        cells = [row[m][0] if m in row else "" for m in heads]
+        why = " | ".join(f"{m}: {w}" for m, (_, w) in row.items() if w)
         print(f"{p}.{s}\t{r}\t" + "\t".join(cells) + f"\t{why}\t{sents.get((p, s), '(no sentence at this position)')}")
 
 
