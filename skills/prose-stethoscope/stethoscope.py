@@ -138,6 +138,10 @@ def main():
             sys.exit(f"--modules -{m}: " + ("it always runs" if (m, True) in named else "it does not run by default"))
     names = [n for n, _ in named if n not in off]
     names += [m for m in asked if m[0] != "-" and os.path.splitext(os.path.basename(m))[0] not in names]
+    # asked in the order the module files give, whatever order they were named in; a module without one, such as a
+    # caller's own, after them in the order named
+    seat = lambda m: int(front(m if os.sep in m or m.endswith(".md") else os.path.join(HERE, f"{m}.md"))[0].get("order", 999))
+    names = sorted(names, key=lambda m: (seat(m), names.index(m)))
     mods = []  # one entry a question: its file's name, columns, prompt, whether it can open, its module, its place in the module
     for module in names:
         path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")

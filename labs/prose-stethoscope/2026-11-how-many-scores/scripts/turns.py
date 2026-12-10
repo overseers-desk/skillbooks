@@ -61,6 +61,14 @@ ARRANGEMENTS = {
     "cv-fix-shipped": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
                        ("level", f"{RELEASED}/questions/level.md", {}), ("unwanted", f"{RELEASED}/questions/unwanted.md", {"unwanted": "must-not-conclude"}),
                        ("selection", f"{RELEASED}/selection.md", {})],
+    # the released five, impression as one shared question asked second, straight after flow
+    "cv-impression-second": [("flow", f"{CAND}/../private/skill-at-6aa18325/flow.md", {}), ("impression", f"{CAND}/whole-3/impression.md", {}),
+                             ("faults", f"{CAND}/faults-swap/faults.md", {}), ("footing", f"{CAND}/../private/skill-at-6aa18325/footing.md", {}),
+                             ("selection", f"{CAND}/whole-selection/selection.md", {})],
+    # the same, impression asked third, after the two base modules, the earliest the skill's order allows
+    "cv-impression-third": [("flow", f"{CAND}/../private/skill-at-6aa18325/flow.md", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}),
+                            ("impression", f"{CAND}/whole-3/impression.md", {}), ("footing", f"{CAND}/../private/skill-at-6aa18325/footing.md", {}),
+                            ("selection", f"{CAND}/whole-selection/selection.md", {})],
     "cv-released": [("flow", f"{RELEASED}/flow.md", {}), ("faults", f"{RELEASED}/faults.md", {}), ("footing", f"{RELEASED}/footing.md", {}),
                     ("impression", f"{RELEASED}/impression.md", {"unwanted": "must-not-conclude"}), ("selection", f"{RELEASED}/selection.md", {})],
     "essay-recut": [("flow", "flow", {}), ("faults", f"{CAND}/faults-swap/faults.md", {}), ("height", "height", {})],

@@ -335,6 +335,16 @@ Whether the start-up text makes the reader more useful, where useful means meeti
 - **Cost.** A run of seven modules on one of the author's CVs, each in a sealed call of its own, cost $0.35. The same seven modules as multi-turn with the start-up text cost $0.47.
 - **Limits.** The runs with the text were made over two weeks in which the text itself changed, and the runs without it on one day. The private texts have two runs of each reader. Every text is one author's.
 
+## The order of a CV check's modules, December 2026
+
+Begun on 11 December 2026, after the five-module release, which asks a CV's modules a turn each of one reader. The question is where impression, whose level score is the one known to fade, should be asked among a CV's modules, and whether level heard less inside impression because of its place or because it shared a turn with unwanted.
+
+- **Arrangements**, each a turn each of one sealed reader on CVs 101, 102 and 104: impression fourth, after stance (as released); impression second, before faults; impression third, after flow and faults, the earliest the skill's order allows; and level in a turn of its own beside unwanted in another. Each is named in `../2026-11-how-many-scores/scripts/turns.py`: `cv-released`, `cv-impression-second`, `cv-impression-third`, `cv-fix-shipped`.
+- **Measure**: run-lines at which level scores 4 or more on its recorded objections on CV 101, and the owner's recorded objections and kept lines scored by any score on the three CVs.
+- **Runs** sit in `../2026-11-how-many-scores/private/calls/turns/`. `turns.py judge` prints the comparison of any two arrangements.
+- **What it set**: the skill asks modules in the order each module file's `order:` line gives. Flow, faults and impression are the first three by this test. Stance and selection follow in the order `cv-impression-third` asked them, and construction and purpose take places nobody has tested with impression.
+- **Open**: four runs or fewer for each arrangement, and the same released arrangement gave different figures on two days. Whether stance or selection is better asked fourth, and where construction belongs when a caller names it with impression.
+
 ## Running
 
 ```
