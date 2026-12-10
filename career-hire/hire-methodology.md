@@ -94,6 +94,7 @@ Follow the answers in that sitting: where one opens something the questions did 
 
 - A gap the record's defaults cover is decided by the default, and the row names it.
 - A gap about the candidate that no default covers is decided by the writer, who adds the choice to the record's defaults marked as not yet confirmed by the candidate, so the next application makes the same one. The register carries it as an assumption at low confidence. The work does not stop for it.
+- Decide for each post whom the candidate should be taken for, and write it in that application's `brief.md`. Do not save it as a default: the next employer needs a different answer.
 
 **Each entry in `brief.md` carries its source.** A fact about the candidate is given as the candidate file has it, with its id; a document's words, with its path. Either is quoted to the end of its sentence: a quotation closed early drops the words that limit the claim (`cases/a-quotation-closed-before-the-words-that-limit-it.md`). A sentence in the final document that rests on a decision of the writer's has its row in the register (`cases/guesses-written-in-as-the-candidates-facts.md`).
 
