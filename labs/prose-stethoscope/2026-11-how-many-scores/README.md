@@ -1063,7 +1063,7 @@ Six of the twelve widened runs are of the wording shipped; the other six carried
 
 ### Test 26: glib widened to a capping phrase with no verb
 
-Written on 11 December 2026 before any run. The owner's CV draft holds "X is a rough signal, and the one available from outside a lab", which he counts as sage-speak. Glib scored it 0 in every run: its wording asks for two full clauses. `candidates/faults-glib-capped/faults.md` adds one clause to glib: a statement capped by a phrase joined with "and" or "so" that has no verb of its own. Nothing else in faults changes.
+Written on 11 December 2026 before any run. The owner's CV draft holds a sentence that states a thing and then caps it with a verbless phrase joined by "and", which he counts as sage-speak. Glib scored it 0 in every run: its wording asks for two full clauses. `candidates/faults-glib-capped/faults.md` adds one clause to glib: a statement capped by a phrase joined with "and" or "so" that has no verb of its own. Nothing else in faults changes.
 
 - **Reader.** The skill's own `stethoscope-reader` subagent on Opus, faults asked in its own turn, three runs an arm a text.
 - **Texts.** The CV draft (`private/flow-loop-2026-11-30/texts/cv0922.md`, target: glib flags the sentence); the texts carrying glib's rulings (015, 016, 017, 019, 021 to 026); and those carrying total's (013, 017).
