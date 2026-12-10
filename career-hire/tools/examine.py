@@ -150,10 +150,13 @@ def readers(args):
         row = dict(zip(head, line.split("\t")))
         flags = [c.split(":")[0] + "." + n for c in head if ":" in c and "*" in row.get(c, "")
                  for n, v in zip(c.split(":")[1].split(","), row[c].split(",")) if "*" in v]
+        why = " | ".join(w for w in row.get("why", "").split(" | ") if any(w.startswith(f.split(".")[0] + ":") for f in flags))
+        if row["sentence"] == "-":  # a module with no complete reply: its prompt is sent again, not read as clean
+            flags, why = [c.split(":")[0] + " NO COMPLETE REPLY" for c in head if row.get(c) == "no complete reply"], row.get("why", "")
         if flags:
             s = seen.setdefault(row["sentence"], {"text": row.get("text", "")[:100], "runs": {}, "why": []})
-            s["runs"][row["run"]] = flags
-            s["why"].append(f"r{row['run']}: {row.get('why', '')[:360]}")
+            s["runs"].setdefault(row["run"], []).extend(flags)
+            s["why"].append(f"r{row['run']}: {why}")
     out = []
     for sentence, s in seen.items():
         both = set.intersection(*(set(f) for f in s["runs"].values())) if len(s["runs"]) > 1 else set()
