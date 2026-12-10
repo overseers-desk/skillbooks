@@ -186,13 +186,14 @@ def sentences(t):
 
 def compare(args):
     pos, opts = split_options(args, "--stands", "-o")
-    mine, search = Path(pos[0]).resolve(), Path(pos[1])
+    mine, search = Path(pos[0]).resolve(), Path(pos[1]).resolve()
+    own = mine.parent.parent if mine.parent.name == "superseded" else mine.parent
     m = re.match(r"\d{4}-\d{2}-\d{2}-\d{4}-([a-z]+)-.*?(\.\w+)?\.md$", mine.name)
     if not m:
         sys.exit(f"{mine.name}: not a stamped document (YYYY-MM-DD-HHMM-<kind>-…md)")
     kind, lang = m.group(1), m.group(2) or ""
     others = [Path(p) for p in pos[2:]]
-    for d in sorted(p for p in search.iterdir() if p.is_dir() and p != mine.parent):
+    for d in sorted(p for p in search.iterdir() if p.is_dir() and p != own):
         docs = sorted(p for p in d.glob(f"*-{kind}-*{lang}.md") if re.match(r"\d{4}-\d{2}-\d{2}-\d{4}-", p.name))
         if docs:
             others.append(docs[-1])
