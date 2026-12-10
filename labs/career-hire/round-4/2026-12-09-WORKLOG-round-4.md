@@ -151,7 +151,7 @@ Cost was not priced. Eighteen CVs were written; at about 11 dollars a CV (`HYPOT
   - how "a part may get none" meets a `wanted` fact, and how a skills list marked `held-back` meets a share given to it in an outline;
   - where a fact goes when the part it belongs to is full, and where that is recorded;
   - that the skills sentence has no case of its own, and that the case's re-run has no skills in it and too few facts to produce a long opening.
-- **Whether the version goes into `career-hire/`.** Its files are in `variants/shares/`. The method's text has changed since the baseline (`2d428cb2`), so the version's four changes to `hire-methodology.md` are made again on the present text, and its case is copied.
+- **Whether the version goes into `career-hire/`.** Its files are in `variants/shares/`. The method's text has changed since the baseline, so the version's four changes to `hire-methodology.md` are made again on the present text, and its case is copied.
 
 ## Records
 
