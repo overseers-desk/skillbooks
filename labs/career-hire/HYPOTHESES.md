@@ -77,9 +77,7 @@ E, Employer's eye, is the method's fourth phase, where the first full draft is r
 
 ## Repairs owed to `career-hire/`
 
-- `tools/examine.py compare` resolves the document's path and not the search folder's, so given a relative search folder it compares the page with itself. Mended when a saved room of round 2 gives the same report for a relative and an absolute folder, without the page listed against itself.
 - The case `judges-whose-verdict-followed-the-model-or-the-order`, and any other whose re-run has judges choose between two versions of a page, re-runs a step the method no longer has. Mended when each re-runs a step the method has, and passes.
 - The cases `a-private-matter-put-on-the-page-without-asking`, `a-true-detail-kept-because-it-was-known` and `an-open-question-written-as-settled` quote wording the method has moved past, which a writer takes as the rule. Mended when each, brought to the method as it stands, passes when re-run.
-- `modules/construction.md` has the same name as a module the prose-stethoscope skill ships, so when a writer names the method's module to the skill by its path the skill's own module runs in its place. Four of round 4's writers reported it. Mended when a writer naming the method's module gets the method's questions.
 - `tools/examine.py advert` gives readers an advertisement copy with no title line where the posting's own text has none. One of round 4's writers met it on a research post. Mended when the copy for such a posting opens on the post's title.
 - `tools/examine.py judges` takes two wordings of the judges' brief. Where a round follows the reading order the method asks for further wordings, and a writer then builds the extra prompts by hand; writers of round 4 and of the framing test of 10 December 2026 both did. Mended when the tool takes a third and fourth wording.
