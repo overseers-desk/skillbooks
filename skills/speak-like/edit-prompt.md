@@ -48,4 +48,4 @@ Rewrite any paragraph that fails, flagged or not, by the say-it-aloud method. Br
 
 Write the edited draft back to $FILE.
 
-Report back only: each sentence you rewrote or cut, with its number, what led you there (`faults`, `construction`, a mark, `flow`, or the whole-draft pass) and the reason; the flow rows you left, each in a few words; and any question for the author, with its sentence number. Nothing else.
+Report back only: each sentence you rewrote or cut, with its number, what led you there (`faults`, `construction`, a mark, `flow`, or the whole-draft pass) and the reason; the rows you left, each in a few words; and any question for the author, with its sentence number. Nothing else.

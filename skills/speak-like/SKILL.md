@@ -43,7 +43,7 @@ The draft must already be a file on disk, so that no step reads a shortened copy
 2. **Marks.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/prose-stethoscope/marks.py <draft>` and keep its output in a file beside the table.
 3. **Copy.** Keep a copy of the draft as it was, beside it as `<name>.orig.<ext>`, until the user accepts.
 4. **Edit.** Write the editor's prompt file: `${CLAUDE_PLUGIN_ROOT}/skills/speak-like/edit-prompt.md` with `$IDENTITY` the identity, `$MANNER` the manner adverbs or `(none)`, `$FILE` the draft's absolute path, `$READER` the reader line or `someone who comes to the draft fresh`, `$TABLE_PATH` and `$MARKS_PATH` the two files, `$PROFILE_PATH` the `--profile` path (for a name, the shipped `${CLAUDE_PLUGIN_ROOT}/skills/speak-like/profile-<name>.md`) or `(none)`, `$DIALECT_TARGETS` the `--dialect` value or `(none)`, and `$FINDINGS_PATH` the `--findings` path or `(none)`. Save it with a name ending `.prompt` and launch this plugin's `speak-like-editor` agent with its path as the whole message. It rewrites every sentence flagged by `faults` or `construction` and every mark, acts on `flow` rows only where the draft's reader would stumble, cuts a sentence flagged as only repeating or telling the reader nothing, then smooths the seams, rewrites any paragraph that fails its two reader tests, and writes the draft back.
-5. **Review gate.** Answer any question the editor left from what you hold, such as the conversation or the project, never by inference; leave the rest as questions for the author. Then show the user the summary below. Nothing is committed until the user accepts.
+5. **Review gate.** Answer any question the editor left from what you hold, such as the conversation or the project, never by inference, and write the answer into its sentence; leave the rest as questions for the author. Then show the user the summary below. Nothing is committed until the user accepts.
 6. With `--two-pass`, read and edit the revised draft once more, to catch what the first edit surfaced.
 
 ### Summary report
@@ -53,7 +53,7 @@ The draft must already be a file on disk, so that no step reads a shortened copy
 
 Reader: <the reader line, or "fresh, no reader given">
 Sentences rewritten:   <n>   (faults <n>, construction <n>, marks <n>, flow <n>, whole-draft <n>)
-Flow rows left:        <n>
+Rows left:             <n>
 Questions for author:  <n>
 
 ### Sample edits
