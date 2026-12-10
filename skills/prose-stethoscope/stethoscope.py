@@ -147,8 +147,7 @@ def main():
         path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
         mname = os.path.splitext(os.path.basename(path))[0]
         meta = front(path)[0]
-        # a module whose scores are heard better apart names its questions; the report still gives it one cell
-        qs = [os.path.join(os.path.dirname(path), q.strip()) for q in meta["questions"].split(",")] if "questions" in meta else [path]
+        qs = [path]
         for qi, q in enumerate(qs):
             name, cols, body, starts = template(q, starts=True)
             for k, v in facts.items():
