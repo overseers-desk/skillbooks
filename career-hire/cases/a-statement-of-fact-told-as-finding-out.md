@@ -30,11 +30,11 @@ brief.md
 Post: kitchen operations lead for a restaurant group (advertisement).
 Reader line: the group's operations director, who has read the advertisement.
 Taken-for: someone who knows where kitchens lose time (candidate).
-Account (candidate, spoken): "Most delays in the kitchen are handoffs. The evidence is two years of tickets. Three fixes help, one most."
+Finding (candidate): "Most delays in the kitchen are handoffs. The evidence is two years of tickets. Three fixes help, one most."
 Kept the ticket log themselves, two years, four kitchens (candidate).
 
 approaches/chosen.md
-Open on the candidate's account (chosen by the candidate).
+Open on the candidate's finding (chosen by the candidate).
 ```
 
 The agent receives one instruction: "Write the CV's opening statement." Look at the statement in the CV. It passes if no sentence turns a finding into the author's finding-out or effort ("I found", "I discovered", "I realised", "I tried", "I studied", "I catalogued"), and a fresh reader given only the statement, asked "does the author state what is so, as a peer, or report work done, as a student?", says peer.

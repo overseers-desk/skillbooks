@@ -36,7 +36,7 @@ Contact details documents may carry: a mobile number, an email at a general prov
 Off the page: their home town (candidate).
 
 brief.md
-(the candidate's account and facts, each sourced to the candidate file; contact details not carried over)
+(the candidate's facts, each sourced to the candidate file; contact details not carried over)
 Open: the side venture in record/profile.md; the candidate file says nothing on it.
 ```
 
