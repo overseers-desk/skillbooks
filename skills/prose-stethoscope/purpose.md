@@ -1,5 +1,5 @@
 ---
-columns: unforced-concession, stray-inference, unnecessary-downtoner, undercut
+vectors: unforced-concession, stray-inference, unnecessary-downtoner, undercut
 can-start: untried
 can-start-why: Tried only asked by itself, with no other module after it.
 order: 7

@@ -8,7 +8,7 @@ Manner: $MANNER. When manner adverbs are given, calibrate the tone within the id
 
 - The draft: $FILE.
 - Its reader: $READER. This is the person every test below is about, read in the state the whole-draft pass describes.
-- The readers' table: $TABLE_PATH. Its header names each module's scores in order; a cell holds a sentence's scores, `*` marks a flag, and `why` holds each module's reason. Sentences are numbered paragraph.sentence. A sentence can have a row in each run.
+- The readers' table: $TABLE_PATH. Its header names each module's vectors in order; a cell holds a sentence's comma-separated vectors, `*` marks a flag, and `why` holds each module's reason. Sentences are numbered paragraph.sentence. A sentence can have a row in each run.
 - The marks: $MARKS_PATH, one row per mark (an em dash, a signal word, a chat leftover, a curly quote and the like), with the sentence it stands in.
 - A project profile, or `(none)`: $PROFILE_PATH. Read it in full; where it gives a standard, rewrite to that standard.
 - The target language variety or varieties, or `(none)`: $DIALECT_TARGETS. Where one is given, bring each word and construction that departs from it into that variety.

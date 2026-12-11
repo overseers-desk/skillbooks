@@ -1,5 +1,5 @@
 ---
-columns: learning-path, work
+vectors: learning-path, work
 can-start: untried
 can-start-why: Not tried first. Tested asked fifth, after flow, faults, stance and impression.
 order: 6

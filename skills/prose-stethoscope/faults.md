@@ -1,6 +1,6 @@
 ---
 runs: by-default
-columns: total, defensive, glib, explained-to, shouted
+vectors: total, defensive, glib, explained-to, shouted
 can-start: untried
 can-start-why: Not tried first. Its prompt has no place for the reader line, so a session it opened would not tell the later modules who reads. Asked second, after flow, in every session of several modules it was tried in.
 order: 2

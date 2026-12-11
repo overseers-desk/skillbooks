@@ -2,15 +2,15 @@
 """Listen to a prose draft: readers the calling session launches answer its modules, one turn each.
 --prompts DIR writes a prompt file for each module and run and prints their paths; a reader writes its
 reply beside its prompt. --replies DIR prints one table from the replies, a row for each sentence a
-reader scored and a column for each module, holding its scores in the order its header names.
+reader scored and a column for each module, holding its comma-separated vectors in the order its header names.
 One reader answers a run's modules in turn, the first that can start a session opening: --prompts prints a line
 a run: the opening prompt's path, then each later module's, to send that reader one at a time. With --parallel,
 or when one module runs or none can start a session, each module gets a reader of its own and a line is one path.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
        [--modules M,-M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
-A module is a file: front matter naming its columns, then the prompt, with {text} where the draft goes
-and a {slot} for each thing the caller supplies. A score is flagged (*) at 4 or more, or at what the file's
-cut-off line sets for one of its columns, as in "cut-off: long-winding=5". --modules is a comma-separated list: the name of a module
+A module is a file: front matter naming its vectors, then the prompt, with {text} where the draft goes
+and a {slot} for each thing the caller supplies. A vector is flagged (*) where a reader scores it 4 or more, or
+what the file's cut-off line sets for it, as in "cut-off: long-winding=5". --modules is a comma-separated list: the name of a module
 beside this script, or the path of one anywhere, runs it after those that run by default, and a minus before
 a name leaves one of those out. flow always runs. --fact fills a module's slot with
 a sentence, or with a file's text when the value starts with @; a slot left unfilled stops the run.
@@ -23,11 +23,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SPLIT = re.compile(r'(?<=[.?!:])\s+(?=[A-Z"*“‘])')
 BRIDGE = "A further question on the same text, scored by itself."
 GONE = {  # modules that were removed and which module now asks their question, so a caller's old list stops with the new name
-    "height": "stance, whose score it is", "footing": "stance, which asks the same question under its new name", "level": "impression, as one of its two scores",
-    "must-not-conclude": "impression, as its score unwanted, whose fact is now --fact unwanted",
-    "frame": "impression, as a clause of its score unwanted, which reads whom the author is to be taken for from --fact taken-for",
-    "learning-path": "selection, as one of its two scores", "work": "selection, as one of its two scores",
-    "infantilization": "faults, which runs by default: its score shouted, with explained-to and total",
+    "height": "stance, whose vector it is", "footing": "stance, which asks the same question under its new name", "level": "impression, as one of its two vectors",
+    "must-not-conclude": "impression, as its vector unwanted, whose fact is now --fact unwanted",
+    "frame": "impression, as a clause of its vector unwanted, which reads whom the author is to be taken for from --fact taken-for",
+    "learning-path": "selection, as one of its two vectors", "work": "selection, as one of its two vectors",
+    "infantilization": "faults, which runs by default: its vector shouted, with explained-to and total",
 }
 
 
@@ -44,21 +44,23 @@ def base():
 
 
 def template(module, starts=False):
-    """A module's name, columns and prompt, from a name beside this script or a path; with starts, also whether it can open a session."""
+    """A module's name, vectors and prompt, from a name beside this script or a path; with starts, also whether it can open a session."""
     path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
     meta, body = front(path)
-    out = os.path.splitext(os.path.basename(path))[0], [c.strip() for c in meta["columns"].split(",")], body.rstrip("\n")
+    if "vectors" not in meta:
+        sys.exit(f"{path}: name its vectors in a vectors: line")
+    out = os.path.splitext(os.path.basename(path))[0], [v.strip() for v in meta["vectors"].split(",")], body.rstrip("\n")
     return out + (meta.get("can-start") == "yes",) if starts else out
 
 
-def cuts(path, cols):
-    """The score at which each column is flagged: 4, or what the file's cut-off line sets for a column its readers score high."""
+def cuts(path, vectors):
+    """Where each vector is flagged: 4, or what the file's cut-off line sets for a vector its readers score high."""
     meta = front(path)[0]
     set_ = dict(p.strip().split("=", 1) for p in meta.get("cut-off", "").split(",") if p.strip())
-    for c in set_:
-        if c not in cols:
-            sys.exit(f"{path}: cut-off names {c}, which the file does not score")
-    return [int(set_.get(c, 4)) for c in cols]
+    for v in set_:
+        if v not in vectors:
+            sys.exit(f"{path}: cut-off names {v}, which is not one of its vectors")
+    return [int(set_.get(v, 4)) for v in vectors]
 
 
 def turns(prompts, text, folder, run):
@@ -142,16 +144,16 @@ def main():
     # caller's own, after them in the order named
     seat = lambda m: int(front(m if os.sep in m or m.endswith(".md") else os.path.join(HERE, f"{m}.md"))[0].get("order", 999))
     names = sorted(names, key=lambda m: (seat(m), names.index(m)))
-    mods = []  # one entry a module: its name, columns, prompt, whether it can open a session, the score each column flags at
+    mods = []  # one entry a module: its name, vectors, prompt, whether it can open a session, where each vector flags
     for module in names:
         path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
-        name, cols, body, starts = template(path, starts=True)
+        name, vectors, body, starts = template(path, starts=True)
         for k, v in facts.items():
             body = body.replace("{" + k + "}", v)
         unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
         if unfilled:
             sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
-        mods.append((name, cols, body.replace("{text}", text), starts, cuts(path, cols)))
+        mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors)))
     folder = a.prompts or a.replies
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
@@ -174,17 +176,17 @@ def main():
         return
     replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p, _ in files)]
 
-    heads, rows = {}, {}  # each module's columns
-    for module, cols, _, _ in jobs:
-        heads.setdefault(module, cols)
-    print("sentence\trun\t" + "\t".join(f"{m}:{','.join(cols)}" for m, cols in heads.items()) + "\twhy\ttext")
-    for (module, cols, r, cut), reply in zip(jobs, replies):
+    heads, rows = {}, {}  # each module's vectors
+    for module, vectors, _, _ in jobs:
+        heads.setdefault(module, vectors)
+    print("sentence\trun\t" + "\t".join(f"{m}:{','.join(vectors)}" for m, vectors in heads.items()) + "\twhy\ttext")
+    for (module, vectors, r, cut), reply in zip(jobs, replies):
         if "END" not in reply or "API Error" in reply:
             print(f"-\t{r}\t" + "\t".join("no complete reply" if m == module else "" for m in heads) + "\t" + " ".join(reply.split())[:200] + "\t")
             continue
-        # a reader sometimes puts a comma where the TAB before the reason belongs, so either ends the scores; a module
-        # that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after the scores
-        for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(cols) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
+        # a reader sometimes puts a comma where the TAB before the reason belongs, so either ends the comma-separated
+        # vectors; a module that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after them
+        for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(vectors) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
             cell = ",".join(x + "*" * (int(x) >= c) for x, c in zip(re.findall(r"\d", sc), cut))
             rows.setdefault((int(p), int(s), r), {})[module] = (cell, " ".join((why or "").split()).replace("|", "/"))
     for (p, s, r), row in sorted(rows.items()):

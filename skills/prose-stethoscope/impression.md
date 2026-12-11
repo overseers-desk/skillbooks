@@ -1,5 +1,5 @@
 ---
-columns: level, unwanted
+vectors: level, unwanted
 can-start: untried
 can-start-why: Not tried first. Tested asked third, after flow and faults, and fourth, after stance.
 order: 3
