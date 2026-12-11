@@ -1,0 +1,7 @@
+arm	files	texts	modules
+shipped	-	013,015,cv0922	
+full	r2-full	013,015,cv0922	
+flowonly	r2-flow	013,015,cv0922	
+ambiguous	r2-amb	013,015,cv0922	
+cvshipped	-	retool-director,gem-manager,airwallex-engineer,dbs-risk	stance
+cvstance	r2-stance	retool-director,gem-manager,airwallex-engineer,dbs-risk	stance
