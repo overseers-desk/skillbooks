@@ -6,7 +6,7 @@ Take a missing or hard-to-find reference, for example. A model with a long atten
 
 The skill instead names the ways we know a text can fail, one vector for each, groups the vectors into modules, and flags sentences by vector.
 
-Because the skill works this way, a test of a vector cannot begin by having an AI decide which sentences are sick and then check whether the vector flags them. The skill exists to replace that decision: if an agent could make it reliably, the skill would not be needed. Measured against that decision, a vector can score well only by agreeing with it, and every sentence it rightly flagged that nobody had foreseen would count against it. The test runs the vector and then examines what it flags. This holds for a module as for a vector.
+Because the skill works this way, a test of a vector cannot start from an AI's list of the sick sentences and then check whether the vector flags them. If an AI could make that list reliably, the skill would not be needed. And a vector tested against the list could do well only by flagging the sentences already on it; when the vector caught a sick sentence nobody had thought of, we would count that as its mistake. So the test runs the vector first and then examines what it flags. This holds for a module as for a vector.
 
 ## How a flag is judged
 
