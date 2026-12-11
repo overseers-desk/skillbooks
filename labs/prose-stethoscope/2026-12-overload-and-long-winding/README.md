@@ -26,7 +26,7 @@ Before a text's first run, a fresh agent reads it with the brief in `scripts/lab
 ```
 scripts/sentences.py private/labels-in
 scripts/run.py prompts <round> > private/<round>-prompts.tsv
-scripts/run.py table <round>
+scripts/run.py table <round> > private/<round>/table.tsv
 scripts/run.py compare <round>
 scripts/merge.py <round>... > private/all.tsv
 scripts/score.py private/all.tsv [--sentences | --added shipped]
