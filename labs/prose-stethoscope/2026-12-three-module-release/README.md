@@ -2,21 +2,21 @@
 
 ## The question
 
-Three modules of prose-stethoscope are changed in one release, each still asked in one turn:
+These modules of prose-stethoscope are changed in one release, each still asked in one turn:
 
-- flow gains unprompted-specificational and unneeded-prop-word, and restatable leaves the cause a phrase that could attach to two things to faults' ambiguous;
+- flow gains unprompted-specificational and unneeded-prop-word;
 - faults gains ambiguous, and total no longer lists "the one" among the words that allow no exception;
-- impression gains unforced-concession and stray-inference.
+- impression gains unforced-concession and stray-inference, which a later round asks in stance's turn instead.
 
 No definition copies the wording another definition uses for its stumble, cause, cue words, examples or exceptions. The release is worth shipping if it still catches almost every sentence the owner has marked unacceptable, by one vector or another. A flag on a sentence he finds acceptable is read on its page: it may show a better way to write it.
 
 ## What is read
 
-`texts.tsv` lists texts that hold sentences the owner marked, by a ruling, by an issue or by rewriting them, and sentences he kept, each with its reader line. `private/texts.tsv` lists CVs read to size up their author; they are also asked impression, with the facts it takes in further columns.
+`texts.tsv` lists texts that hold sentences the owner marked, by a ruling, by an issue or by rewriting them, and sentences he kept, each with its reader line. `private/texts.tsv` lists CVs read to size up their author; they are also asked impression, with the facts it takes in further columns. `private/marked.tsv` names the sentences each text is read for, what the owner wants of each, and why.
 
 ## The arms
 
-`shipped` is `skills/prose-stethoscope` at the commit `scripts/run.py` names. `candidate` is the same tree with the files of `candidates/` in place of its own. A run is one `stethoscope-reader` agent on Opus, sent each module's prompt in turn once it has answered the last. The arms are run in the same sitting, interleaved.
+`shipped` is `skills/prose-stethoscope` at the commit `scripts/run.py` names. `candidate` is the same tree with the files of `candidates/` in place of its own. A run is one `stethoscope-reader` agent on Opus, sent each module's prompt in turn once it has answered the last. The arms are run in the same sitting, interleaved. A later round is a file of `rounds/`, a row for each arm: its name, the folder of `candidates/` whose files it puts in place, the texts it reads and the modules named beside the default ones.
 
 ## Running it
 
@@ -26,7 +26,9 @@ scripts/run.py table
 scripts/run.py compare
 ```
 
-`prompts` prints a line for each reader: arm, text, run, then the paths sent to that reader in turn. `compare` lists, for each sentence and vector, how many runs of each arm flag it, where the arms differ.
+Each takes a round's name after the command; without one it runs `candidates/` against the shipped skill.
+
+`compare` lists, for each sentence and vector, how many runs of each arm flag it, where the arms differ.
 
 ## Reading the output
 

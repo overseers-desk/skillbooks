@@ -26,8 +26,8 @@ A module is what a caller names and reads one cell from, asked in one turn holdi
 
 | Module | What it listens for | Run on | Fact it needs |
 |---|---|---|---|
-| `flow`, always | where the reader loses the thread, between sentences or within one | every text | none |
-| `faults`, by default | a line that costs the passage the reader's trust, or handles the reader badly | every text | none |
+| `flow`, always | where the reader loses the thread, between sentences or within one, or meets a sentence no person would put that way | every text | none |
+| `faults`, by default | a line that costs the passage the reader's trust, can be read two ways, or handles the reader badly | every text | none |
 | `stance` | how the author stands toward what they know | a text whose author speaks from what they know, such as an essay or a CV | none |
 | `impression` | what the reader concludes about the author from what the author chose to report | a text read to size up its author, such as a CV | `taken-for`: whom the reader should take the author to be; `unwanted`: the conclusions the author does not want drawn |
 | `selection` | what the page is spent on, against what the reader came for | the same | `reading-for`: what the reader is reading the text for, in a sentence or a document such as an advertisement |
