@@ -1,11 +1,5 @@
 # Do overload and a reworded long-winding flag sick sentences in CVs, and are the sentences they flag worth rewriting?
 
-## Why a test of a vector starts from its flags
-
-Before prose-stethoscope, an AI was asked whether a sentence made sense, whether a person would follow it, or was handed the text to proofread. None of these got a reader's stumbles corrected, because none named the way a sentence fails its reader. A model with a long attention span follows a reference ten sentences back, or a verb far from its object, without effort, and calls the sentence fine where a person reading at speed loses it. The skill asks instead about one named kind of stumble at a time, a vector, and scores every sentence on it.
-
-So a test of a vector cannot begin by deciding which sentences are sick and then check whether the vector flags them. That decision is the one the skill exists to replace: if an agent could make it reliably, the skill would not be needed. A vector measured against that decision could only agree with it, and every sentence the vector rightly flagged that nobody had foreseen would count against the vector. The test runs the vector and then examines what it flags.
-
 ## What this tests
 
 A sick sentence, in the owner's test, is one that could be written a lot better with nothing to lose. prose-stethoscope's construction module asks `long-winding`, which hears two shapes of sentence, and a CV the job-application method wrote can hold sick sentences of neither shape. Two candidates are tried beside it:
@@ -17,9 +11,7 @@ The question is whether the sentences each candidate flags are sick; the flagged
 
 ## How a flag is judged
 
-For each sentence a vector flags, a better version is written. A fresh agent sees the original and that version in their paragraph, without being told which is which, and says which reads better and whether either loses anything the other says. The flag is right where the new version reads better with nothing lost. It is wrong where every version tried loses something or reads worse; those sentences mark where the vector's line should be. The owner's rulings on single sentences stand over this judgment.
-
-A sentence no vector flags is not examined this way. What the vectors miss is learnt from the owner's rulings and from the cases already known to be sick.
+The method is the one `../README.md` sets out; here it takes this form. For each sentence a vector flags, a better version is written. A fresh agent sees the original and that version in their paragraph, without being told which is which, and says which reads better and whether either loses anything the other says. The flag is right where the new version reads better with nothing lost. It is wrong where every version tried loses something or reads worse; those sentences mark where the vector's line should be.
 
 ## What is compared
 
