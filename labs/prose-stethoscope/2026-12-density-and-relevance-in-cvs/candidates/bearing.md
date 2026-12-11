@@ -1,7 +1,7 @@
 ---
-columns: said, spare
+vectors: said, spare
 can-start: untried
-can-start-why: Tried only as a reader's second question, after overload.
+can-start-why: Tried only in a reader's second turn, after overload.
 ---
 {reader}
 

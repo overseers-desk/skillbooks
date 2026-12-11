@@ -1,7 +1,7 @@
 ---
-columns: overload
+vectors: overload
 can-start: untried
-can-start-why: Tried only as the question that opens a reader's session.
+can-start-why: Tried only in the turn that opens a reader's session.
 ---
 {reader}
 

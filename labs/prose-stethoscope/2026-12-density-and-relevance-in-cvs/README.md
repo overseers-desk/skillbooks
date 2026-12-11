@@ -19,7 +19,7 @@ Both sets are read from the candidate's career repository, at the places the doc
 
 **Counts.** `scripts/measure.py` cuts each CV into the stethoscope's units and sentences, so that a row of its output and a row of the skill's table name one sentence, and counts each sentence. The columns it writes are the counts; they are defined in that script and nowhere else. `scripts/summarise.py` turns them into one figure a CV and prints each set's median and spread.
 
-**Readers.** Each file in `candidates/` is a question in the form of a stethoscope module. `scripts/prepare.py` draws a sample of both sets with a fixed seed and writes each reader's prompts. The line about the reader is the same sentence for both sets: a hiring manager filling a named post. A reader is this plugin's `stethoscope-reader` agent, one for each CV, given the first prompt's path and then each later one in turn, with no sign of which set the CV came from.
+**Readers.** Each file in `candidates/` is a module in the stethoscope's form, asked in a turn of its own. `scripts/prepare.py` draws a sample of both sets with a fixed seed and writes each reader's prompts. The line about the reader is the same sentence for both sets: a hiring manager filling a named post. A reader is this plugin's `stethoscope-reader` agent, one for each CV, given the first prompt's path and then each later one in turn, with no sign of which set the CV came from.
 
 **The two together.** `scripts/readings.py` joins the readers' replies to the counts, sentence by sentence. It prints each CV and each set, and how closely each count follows a reader's score, both as it stands and with sentence length taken out.
 

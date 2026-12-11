@@ -2,7 +2,7 @@
 """Draw a sample of our CVs and of the comparables and write each reader's prompts.
 usage: prepare.py CAREER_REPO OUT_DIR [--ours N] [--old N] [--new N] [--seed S]
 Each CV gets a folder OUT_DIR/<doc>/ holding its draft as the reader sees it, overload.1.prompt (the whole first
-question) and bearing.1.prompt (the second question alone, for the same reader). OUT_DIR/sample.tsv lists the sample.
+turn) and bearing.1.prompt (the second turn alone, for the same reader). OUT_DIR/sample.tsv lists the sample.
 A comparable is drawn from the CV documents of 400 to 1,600 words, old ones dated 2022 or earlier."""
 import argparse, os, random, subprocess, sys
 from cvtext import seen_words, documents
