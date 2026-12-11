@@ -28,9 +28,11 @@ scripts/sentences.py private/labels-in
 scripts/run.py prompts <round> > private/<round>-prompts.tsv
 scripts/run.py table <round>
 scripts/run.py compare <round>
+scripts/merge.py <round>... > private/all.tsv
+scripts/score.py private/all.tsv [--sentences | --added shipped]
 ```
 
-`prompts` prints a line for each reader: the arm, the text, the run, then the prompt paths in the order that reader is sent them. `table` and `compare` read the replies once all are in. `private/ledger.tsv` keeps the calls each round made, and `private/rounds/<round>.md` what was read in it.
+`prompts` prints a line for each reader: the arm, the text, the run, then the prompt paths in the order that reader is sent them. `table` and `compare` read the replies once all are in. `merge.py` joins rounds so that runs of one candidate wording add up, and `score.py` reads the flags against the labels. `private/ledger.tsv` keeps the calls each round made, and `private/rounds/<round>.md` what was read in it.
 
 ## Reading the output
 

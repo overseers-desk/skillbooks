@@ -5,7 +5,8 @@ Labels come from private/labels/<text>.tsv (number, label, better, why); the ses
 stands over a label, and the owner's ruling in private/owner.tsv over both.
 A sentence is flagged when any vector's score carries the star the table gives a flag. Without --sentences it prints,
 for each arm and text, the sick sentences flagged in any vector and in construction, and the fine ones construction
-flags; with it, every labelled sentence and the vectors each arm flags there."""
+flags; with it, every labelled sentence and the vectors each arm flags there. With --added BASE, for each other arm, the
+labelled sentences it flags in at least half its runs that BASE flags in none of its own."""
 import collections, os, sys
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 labels = {}
@@ -43,6 +44,21 @@ if "--sentences" in sys.argv:
             continue
         cells = [",".join(sorted({v for m, v, _ in flags.get((a, t, s), ())})) for a in arms]
         print(f"{t}\t{s}\t{l['label']}\t{l['by']}\t" + "\t".join(cells) + f"\t{text.get((t, s), '')[:150]}")
+    sys.exit()
+if "--added" in sys.argv:
+    base = sys.argv[sys.argv.index("--added") + 1]
+    print("arm\ttext\tsentence\tlabel\tby\truns flagged\tvectors\ttext")
+    for a in arms:
+        if a == base:
+            continue
+        for (t, s), l in sorted(labels.items()):
+            if (a, t) not in runs or l["label"] not in ("sick", "fine") or flags.get((base, t, s)):
+                continue
+            got = flags.get((a, t, s), set())
+            k = len({run for _, _, run in got})
+            if k and 2 * k >= len(runs[(a, t)]):
+                vs = ",".join(sorted({v for _, v, _ in got}))
+                print(f"{a}\t{t}\t{s}\t{l['label']}\t{l['by']}\t{k}/{len(runs[(a, t)])}\t{vs}\t{text.get((t, s), '')[:140]}")
     sys.exit()
 print("arm\ttext\truns\tsick\tsick flagged, any\tsick flagged, construction\tfine\tfine flagged, construction\tfine flagged, any")
 for a in arms:
