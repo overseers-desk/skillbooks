@@ -5,8 +5,6 @@ can-start: yes
 can-start-why: Tried first on six CVs, twice in each of two orders: the session raised 36 and 31 flags a run where ten separate readers raise 34. Its reply is the longest of the modules'.
 order: 1
 note-forgotten-beat: It can land on either sentence at the join between two paragraphs: on the line that opens something, or on the next paragraph's turn away from it. It sits near the cut-off.
-note-unanchored-reference: On a CV it flags names the document has not introduced. A CV is built that way, so most of those rows report its form, and the ones worth the author's attention are the few that would trouble this reader.
-note-repetition: On a CV it flags the body for repeating the summary. A CV is built that way, so most of those rows report its form, and the ones worth the author's attention are the few that would trouble this reader.
 ---
 {reader}
 

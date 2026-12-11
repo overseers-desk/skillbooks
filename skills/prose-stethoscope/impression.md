@@ -3,7 +3,6 @@ vectors: level, unwanted
 can-start: untried
 can-start-why: Not tried first. Tested asked third, after flow and faults, and fourth, after stance.
 order: 3
-note-level: It can flag most of the sentences under one job in a CV; where it does, the reader stumbles on what that part of the CV is spent on, and rewording its sentences one at a time will not clear the rows.
 ---
 {reader}
 

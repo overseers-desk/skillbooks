@@ -3,7 +3,7 @@ vectors: learning-path, work
 can-start: untried
 can-start-why: Not tried first. Tested asked fifth, after flow, faults, stance and impression.
 order: 6
-note-work: It sits near the cut-off. It can flag most of the sentences under one job in a CV; where it does, the reader stumbles on what that part of the CV is spent on, and rewording its sentences one at a time will not clear the rows.
+note-work: It sits near the cut-off.
 ---
 {reader}
 
