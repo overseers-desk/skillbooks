@@ -3,6 +3,7 @@ vectors: height
 can-start: no
 can-start-why: Tried first on six CVs, twice: the session raised 23 flags a run where ten separate readers raise 34, and flow, asked fifth, lost more than half of its own.
 order: 5
+note-height: It flags at the cut-off a sentence that leans on another voice: one that cites press for the author's own work, reports research in the passive, hands a point to a named authority, or says what other people must think. Where the author means that voice as support, leave the sentence as it is.
 ---
 {reader}
 

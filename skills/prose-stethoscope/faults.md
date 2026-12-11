@@ -4,6 +4,7 @@ vectors: total, defensive, glib, explained-to, shouted
 can-start: untried
 can-start-why: Not tried first. Its prompt has no place for the reader line, so a session it opened would not tell the later modules who reads. Asked second, after flow, in every session of several modules it was tried in.
 order: 2
+note-total: A total flagged where the passage shows less can be met by showing more as well as by claiming less.
 ---
 The text, each paragraph starting with its number:
 

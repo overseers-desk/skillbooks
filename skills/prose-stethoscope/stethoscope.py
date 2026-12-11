@@ -10,7 +10,8 @@ usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who re
        [--modules M,-M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its vectors, then the prompt, with {text} where the draft goes
 and a {slot} for each thing the caller supplies. A vector is flagged (*) where a reader scores it 4 or more, or
-what the file's cut-off line sets for it, as in "cut-off: long-winding=5". --modules is a comma-separated list: the name of a module
+what the file's cut-off line sets for it, as in "cut-off: long-winding=5". After the table, each vector a reader scored 2 or more
+brings the note its file's note-<vector> line holds, on stderr. --modules is a comma-separated list: the name of a module
 beside this script, or the path of one anywhere, runs it after those that run by default, and a minus before
 a name leaves one of those out. flow always runs. --fact fills a module's slot with
 a sentence, or with a file's text when the value starts with @; a slot left unfilled stops the run.
@@ -61,6 +62,15 @@ def cuts(path, vectors):
         if v not in vectors:
             sys.exit(f"{path}: cut-off names {v}, which is not one of its vectors")
     return [int(set_.get(v, 4)) for v in vectors]
+
+
+def notes(path, vectors):
+    """What the file's note-<vector> lines tell a caller reading that vector's rows, by vector."""
+    out = {k[5:]: t for k, t in front(path)[0].items() if k.startswith("note-")}
+    for v in out:
+        if v not in vectors:
+            sys.exit(f"{path}: note-{v} names {v}, which is not one of its vectors")
+    return out
 
 
 def turns(prompts, text, folder, run):
@@ -144,7 +154,7 @@ def main():
     # caller's own, after them in the order named
     seat = lambda m: int(front(m if os.sep in m or m.endswith(".md") else os.path.join(HERE, f"{m}.md"))[0].get("order", 999))
     names = sorted(names, key=lambda m: (seat(m), names.index(m)))
-    mods = []  # one entry a module: its name, vectors, prompt, whether it can open a session, where each vector flags
+    mods = []  # one entry a module: its name, vectors, prompt, whether it can open a session, where each vector flags, the notes on its vectors
     for module in names:
         path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
         name, vectors, body, starts = template(path, starts=True)
@@ -153,7 +163,7 @@ def main():
         unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
         if unfilled:
             sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
-        mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors)))
+        mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors), notes(path, vectors)))
     folder = a.prompts or a.replies
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
@@ -176,7 +186,7 @@ def main():
         return
     replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p, _ in files)]
 
-    heads, rows = {}, {}  # each module's vectors
+    heads, rows, heard = {}, {}, set()  # each module's vectors; the (module, vector) pairs a reader scored 2 or more
     for module, vectors, _, _ in jobs:
         heads.setdefault(module, vectors)
     print("sentence\trun\t" + "\t".join(f"{m}:{','.join(vectors)}" for m, vectors in heads.items()) + "\twhy\ttext")
@@ -188,11 +198,18 @@ def main():
         # vectors; a module that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after them
         for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(vectors) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
             cell = ",".join(x + "*" * (int(x) >= c) for x, c in zip(re.findall(r"\d", sc), cut))
+            heard |= {(module, v) for v, x in zip(vectors, re.findall(r"\d", sc)) if int(x) >= 2}
             rows.setdefault((int(p), int(s), r), {})[module] = (cell, " ".join((why or "").split()).replace("|", "/"))
     for (p, s, r), row in sorted(rows.items()):
         cells = [row[m][0] if m in row else "" for m in heads]
         why = " | ".join(f"{m}: {w}" for m, (_, w) in row.items() if w)
         print(f"{p}.{s}\t{r}\t" + "\t".join(cells) + f"\t{why}\t{sents.get((p, s), '(no sentence at this position)')}")
+    sys.stdout.flush()  # the notes follow the table wherever the two streams meet
+    noted = {m[0]: m[5] for m in mods}
+    for m, vectors in heads.items():
+        for v in vectors:
+            if (m, v) in heard and v in noted[m]:
+                print(f"{m}:{v}: {noted[m][v]}", file=sys.stderr)
 
 
 if __name__ == "__main__":
