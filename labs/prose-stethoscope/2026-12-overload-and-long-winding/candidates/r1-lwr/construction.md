@@ -1,0 +1,18 @@
+---
+vectors: agent-demotion, long-winding
+can-start: untried
+can-start-why: Not tried first: in every run on record it is asked after flow.
+order: 4
+---
+{reader}
+
+The text, each paragraph starting with its number:
+
+{text}
+
+Score each sentence on the two offences below. A score is roughly how many intended readers in ten would meet the problem at that sentence (0 = none, 9 = nearly all). Score the two apart.
+
+1. Agent demotion: score 0 to 9 how likely the intended reader is to feel at this sentence that its author would not say it this way out loud, because a thing or an abstraction stands where the one who acted would be. A plain passive, or a thing as the subject in the way people write every day, scores low.
+2. Long-winding: score 0 to 9 how likely the intended reader is to find this sentence longer than it needs to be, so that shorter sentences, or fewer words, would let them take it in more easily with nothing lost. A long sentence whose length carries something the shorter version would lose scores low.
+
+Write a TSV and nothing else. One row per sentence where any offence scores 2 or more, in reading order: paragraph.sentence (e.g. 3.2), TAB, the two scores comma-separated in the order above, TAB, why: what the reader meets at this sentence, in at most 15 words for each offence that scores 4 or more, the first offence's reason first and " / " between two. Describe the stumble, not a way to fix it. Last line: END.
