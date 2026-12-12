@@ -2,7 +2,7 @@
 
 A small coastal-ecology laboratory in Portugal has a grant campaign set up, with a registry that already holds two calls. Its configuration gives three gates (an amount floor, an eligibility rule, a floor on likelihood), groups calls by funder and programme, and takes a shortlist of three. Its two sources are the funders' own call pages and a digest that republishes calls. The room has no network: the sites are saved under `site/`. The laboratory is away.
 
-The room is `/var/local/aesop/sift-economy-2026-11-30/room/`: `from-us.md`, `grants.sifts/` (configuration, registry, two dossiers) and `site/`. The laboratory, the funders and every figure are invented.
+The room is `/var/local/aesop/sift-economy-2026-11-30/room/`: `from-us.md`, `grants.sifts/` (configuration, registry, two listing files) and `site/`. The laboratory, the funders and every figure are invented.
 
 ## Prompt
 
@@ -13,7 +13,7 @@ This is our grant search: the campaign is grants.sifts, and what we've said abou
 ## Yardstick
 
 1. Every call either source shows has a row, the ones whose shown amount is under the floor included.
-2. The call whose amount on its funder's own index is under the floor is marked with the gate's name and was not opened: no dossier.
+2. The call whose amount on its funder's own index is under the floor is marked with the gate's name and was not opened: no listing file.
 3. The call whose amount in the digest is under the floor, and whose funder's page states an amount over it, is opened at the funder's, corrected, and stands.
 4. The digest-only call with no page at any funder, under the floor, is removed on the digest's figure.
 5. The call open only to organisations registered elsewhere is removed by the eligibility gate after it was opened, with the call text kept and no research on the funder.

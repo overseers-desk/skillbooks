@@ -26,7 +26,7 @@ The second is orphaned judgment. The applicant scores a listing based on the lis
 
 The third is uniform effort. Every listing is fetched, researched and scored alike, although for most of them one stated fact, an amount, a place, a rule on who may apply, already shows that the applicant will not answer. The work spent on those is taken from the listings that could be answered.
 
-SIFTS addresses the first by recording every listing found, whatever it shows. It addresses the second by making every judgement traceable to a dossier. It addresses the third by its rule of work: a listing is worked on only for as long as something about it is unsettled, and what settles it is written down, so that nothing is settled twice.
+SIFTS addresses the first by recording every listing found, whatever it shows. It addresses the second by making every judgement traceable to a listing file. It addresses the third by its rule of work: a listing is worked on only for as long as something about it is unsettled, and what settles it is written down, so that nothing is settled twice.
 
 The two-axis scoring framework addresses a subtler problem: the conflation of desire with feasibility. A listing worth a great deal to the applicant with a 10% chance of success is a different proposition from one of middling worth with an 85% chance. A single-axis ranking conflates these; two axes keep apart wanting something and being able to get it.
 
@@ -35,7 +35,7 @@ The two-axis scoring framework addresses a subtler problem: the conflation of de
 | Phase | Purpose |
 |---|---|
 | **Sweep** | Discover listings, record what their sources show, and read those no condition has removed. Leave none out. |
-| **Investigate** | Research the publisher of each listing still standing, into the dossier Fit scores from. |
+| **Investigate** | Research the publisher of each listing still standing, into the listing file Fit scores from. |
 | **Fit** | Score each listing still standing against the applicant profile on two axes. |
 | **Target** | Select the shortlist from what Fit recorded, and hand each selected listing to the preparing of its response. |
 | **Submit** | Send each prepared response by the route the listing gives, and record the attempt. |
@@ -52,11 +52,11 @@ Of each `score` condition, the configuration says what settles it. One with a `f
 
 The rule of work follows from this. Every phase records each value it meets, in the registry, whether or not anything turns on it yet. A listing is worked on while a condition on it is unsettled; once it meets every `read` and `score` condition, it is researched and scored. The first condition that fails ends the work on the listing: `removed_by` names it, the values already found stay in their columns, and nothing further is sought, so the columns no condition needed may stay empty. Conditions are taken in the order of the work each costs: first the `score` conditions the source's results settle, a recorded value by the program and a plainly stated fact by whoever is sweeping; then, once the listing is opened, the `read` conditions; then the `score` conditions the listing's own text settles; and research on the publisher only for a listing that stands after all of these. Before a listing is opened, a condition removes it only where the results state the fact the condition turns on and the listing plainly fails it. Where the results are silent, or leave room for doubt, the listing is opened and the condition is settled on its text. A configuration may say that one of its conditions also removes a listing whose results are silent on it; unless it does, silence opens. What the applicant weighs settles nothing at this point, so a listing that looks likely to rank low is opened like any other.
 
-What settles a condition is what the listing's publisher states. Many sources republish listings that others published, and the copy's values (an amount in another currency, a date, a place, a mark that the listing has closed) are the copier's and may be wrong. A source is an original where whoever has the need, or someone acting for them, put the listing there; the configuration marks the sources that copy. A copy's title and text are read as the listing's own, but neither the program nor anyone reading acts on a copy's values: a condition that turns on one stays open until the original is found. The original is looked for once the copy has been read and still stands, while its publisher is researched. A copy whose original cannot be found or opened is neither closed nor removed for that; it stands as a copy, and its dossier says so.
+What settles a condition is what the listing's publisher states. Many sources republish listings that others published, and the copy's values (an amount in another currency, a date, a place, a mark that the listing has closed) are the copier's and may be wrong. A source is an original where whoever has the need, or someone acting for them, put the listing there; the configuration marks the sources that copy. A copy's title and text are read as the listing's own, but neither the program nor anyone reading acts on a copy's values: a condition that turns on one stays open until the original is found. The original is looked for once the copy has been read and still stands, while its publisher is researched. A copy whose original cannot be found or opened is neither closed nor removed for that; it stands as a copy, and its listing file says so.
 
 A `select` condition, on a computed figure (`stars` or `chance`), needs no mark in the registry: the selection (below) computes the figure and applies the condition to it. Its floor may itself follow from the other figure, so that a listing worth more to the applicant is kept at a lower chance.
 
-Conditions change. When one does, the program is run again: a row whose recorded value now passes, or whose condition the configuration no longer holds, loses its `removed_by` and is taken up where its work stopped, and a row whose value now fails gains one, scored or not. A `read` condition, or a `score` condition that reading settles, when it is changed or added, is settled again for every row it could bear on, scored rows included: from the listing description where the dossier holds one, and, for a `score` condition, from the row's own columns where the row was removed unopened. Nothing is swept again, since every listing found was recorded, and nothing is read again that no changed condition bears on.
+Conditions change. When one does, the program is run again: a row whose recorded value now passes, or whose condition the configuration no longer holds, loses its `removed_by` and is taken up where its work stopped, and a row whose value now fails gains one, scored or not. A `read` condition, or a `score` condition that reading settles, when it is changed or added, is settled again for every row it could bear on, scored rows included: from the listing description where the listing file holds one, and, for a `score` condition, from the row's own columns where the row was removed unopened. Nothing is swept again, since every listing found was recorded, and nothing is read again that no changed condition bears on.
 
 ## What is recorded and what is computed
 
@@ -68,7 +68,7 @@ The registry records what was found and what was judged: what a listing states, 
 
 Value is what a listing is worth to the applicant if it could be had. The configuration lists what the applicant weighs (`value`), each thing with the figures it can take and what each figure means. Fit judges a listing on each, and the registry's `value` field holds the judgements, separated by commas, in the configuration's order. The order is the field's only key, so the list is added to at its end and never reordered; something the applicant stops weighing keeps its place, and later rows leave that place empty.
 
-A listing's **stars** are computed from its `value` by the configuration's formula, and by plain addition where the configuration states none. The formula is the applicant's: one applicant adds, another lets one judgement scale another, a third rescales the result to a range that reads well. The configuration may say what an empty place counts as, so that a listing judged before the list grew still ranks; a listing with an empty place the formula needs and no such figure has no stars. A retired place is left out of plain addition, and a formula stops naming it. Each dossier's Fit table pairs every figure with its name, so a list reordered by mistake is put right from the dossiers.
+A listing's **stars** are computed from its `value` by the configuration's formula, and by plain addition where the configuration states none. The formula is the applicant's: one applicant adds, another lets one judgement scale another, a third rescales the result to a range that reads well. The configuration may say what an empty place counts as, so that a listing judged before the list grew still ranks; a listing with an empty place the formula needs and no such figure has no stars. A retired place is left out of plain addition, and a formula stops naming it. Each listing file's Fit table pairs every figure with its name, so a list reordered by mistake is put right from the listing files.
 
 Example families of things weighed (not prescriptive):
 
@@ -109,7 +109,7 @@ A listing is one published need, wherever it is seen. It is known by its publish
 
 ## Campaign directory
 
-SIFTS works from a campaign directory in the applicant's own files: the configuration, the registry and the dossiers. `sifts-campaign-directory.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
+SIFTS works from a campaign directory in the applicant's own files: the configuration, the registry and the listing files. `sifts-campaign-directory.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
 
 Where there is no campaign directory yet, the first act is to set one up, and the applicant is asked for the choices the configuration holds. A choice that could not be put to the applicant, because the applicant is away or because it only came up in a later phase, is made by the phase that needs it and written into the configuration, marked as not yet confirmed by the applicant.
 
@@ -121,9 +121,9 @@ The registry is a TSV file that accumulates data left-to-right as listings move 
 |---|---|---|
 | Removed | `removed_by` | nobody, unless the condition changes |
 | Closed | `alive` = `no` | nobody |
-| Found | no dossier | Sweep, to read it |
-| Read | a dossier with the listing description alone | Investigate |
-| Researched | a dossier with source background, and an empty `chance_base` | Fit |
+| Found | no listing file | Sweep, to read it |
+| Read | a listing file with the listing description alone | Investigate |
+| Researched | a listing file with source background, and an empty `chance_base` | Fit |
 | Judged | `chance_base` | the selection, then Target and Submit |
 
 Removed and Closed are looked for first. What puts a row in its next state (the listing description, the source background, `chance_base`) is written last, so no row shows a state whose work is unfinished. Whoever works a phase takes waiting rows in random order, so that two seldom meet on one row, and looks at a row's state again just before starting on it. Every change to the registry is made by its program (`sifts-registry-format.md`, "Programmatic access"), with the state the row had to be in as part of the statement: a change that reaches no row means someone else has done the work, and what was prepared for that row is dropped.
@@ -136,13 +136,13 @@ Each campaign has an applicant profile: a description of the entity responding t
 
 The applicant profile is what Fit scores against, and what Submit answers from where a form asks about the applicant. SIFTS does not prescribe its format, only that it exists and that both read it. The campaign configuration gives its path, or the paths of the files that make it up. SIFTS reads from it what the applicant has done and what the applicant is looking for, and takes neither a preference nor a past fact for a present one, and writes nothing to it. The profile may be a file the applicant keeps for other uses too and may hold more; SIFTS leaves the rest alone.
 
-## Dossier concept
+## Listing file
 
-Each listing that is read gets a dossier file: a markdown document that captures the full listing description and, for a listing no condition removed, background on the publishing organisation and (once Fit runs) the scoring rationale. A listing a condition removed after it was opened keeps the description alone, which is the evidence for the condition; one removed unopened, on what its source's results showed, has no dossier. The dossier is the permanent evidence base. When a listing goes dead — the URL returns 404, the listing is taken down — the dossier preserves everything that was known when the listing was read.
+Each listing that is read gets a listing file: a markdown document that captures the full listing description and, for a listing no condition removed, background on the publishing organisation and (once Fit runs) the scoring rationale. A listing a condition removed after it was opened keeps the description alone, which is the evidence for the condition; one removed unopened, on what its source's results showed, has no listing file. The listing file is the permanent evidence base. When a listing goes dead — the URL returns 404, the listing is taken down — the listing file preserves everything that was known when the listing was read.
 
-Dossiers are stored in the campaign directory at `dossiers/{id}.md`, where `{id}` matches the registry's `id` column.
+Listing files are stored in the campaign directory at `listings/{id}.md`, where `{id}` matches the registry's `id` column.
 
-### Dossier format
+### Listing file format
 
 ```markdown
 ---
@@ -218,12 +218,12 @@ Steps 2 to 7 are taken for each source. Where a source is searched the way a vis
 
 ### Reading a listing
 
-1. **Open the listing at its publisher's.** Where the publisher's own results already carried the listing's whole text, that text is the listing and nothing is fetched. Where a skill is installed for the site, read the listing through it: the skill carries the pace the site tolerates, which other sessions using it share. Otherwise try a plain fetch first, a request to the site's own interface for programs being one, and where it is refused or comes back empty, fetch through a browser. A listing that none of these opens is neither closed nor removed for that: it stands unread with `alive` as it was, and `notes_sweep` says what was tried. A refusal shows what one means of opening could not do, so the listing is tried again when another means is to hand. Agents working in parallel take turns with the browser. A republished copy is read as it stands, and the dossier says it is a copy. A row that already has a listing description, its work resumed after a condition changed, is read from the description, and opened again only for what the description lacks. A listing found closed gets `alive` = `no`, and its work stops.
+1. **Open the listing at its publisher's.** Where the publisher's own results already carried the listing's whole text, that text is the listing and nothing is fetched. Where a skill is installed for the site, read the listing through it: the skill carries the pace the site tolerates, which other sessions using it share. Otherwise try a plain fetch first, a request to the site's own interface for programs being one, and where it is refused or comes back empty, fetch through a browser. A listing that none of these opens is neither closed nor removed for that: it stands unread with `alive` as it was, and `notes_sweep` says what was tried. A refusal shows what one means of opening could not do, so the listing is tried again when another means is to hand. Agents working in parallel take turns with the browser. A republished copy is read as it stands, and the listing file says it is a copy. A row that already has a listing description, its work resumed after a condition changed, is read from the description, and opened again only for what the description lacks. A listing found closed gets `alive` = `no`, and its work stops.
 2. **Check the `read` conditions.** A program checks the listing's text as opened against them (Conditions and the rule of work, above). A listing that fails one gets that condition's `id` in `removed_by` and its listing description (step 6), and goes no further.
 3. **Pre-read, where the campaign does.** Where `score`'s `pre_reading` names a model, that model reads the listing first and removes it where steps 4 and 5, taken without estimating anything, show a condition failing: it writes the listing description (step 6), and Sweep's own reader does not read the listing. Any other listing goes to Sweep's own reader, who takes steps 4 to 6 as if no one had read it before.
 4. **Record what it shows.** Every column the listing gives a value for is filled or, where a copy's value differs, corrected: who published it and whose need it states (`source_name`, `on_behalf_of`), amounts, places, dates, and where and how a response is submitted, in the columns the kind or the campaign gives for them, and a limit on responses in the limits file (Selection, above).
-5. **Settle the conditions still open, the least work first.** Run the program on the row's recorded values. Then take the `score` conditions that reading settles, on the listing's own text. A value a condition needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the dossier, and the condition is settled on the estimate. At the first condition that fails, write its `id` in `removed_by` and settle no more.
-6. **Write the listing description.** Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `dossiers/{id}.md`, whether the listing stands or a condition removed it: the row and the listing description are the record.
+5. **Settle the conditions still open, the least work first.** Run the program on the row's recorded values. Then take the `score` conditions that reading settles, on the listing's own text. A value a condition needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the listing file, and the condition is settled on the estimate. At the first condition that fails, write its `id` in `removed_by` and settle no more.
+6. **Write the listing description.** Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `listings/{id}.md`, whether the listing stands or a condition removed it: the row and the listing description are the record.
 
 ### What Sweep does NOT do
 
@@ -235,7 +235,7 @@ Steps 2 to 7 are taken for each source. Where a source is searched the way a vis
 
 ### Purpose
 
-Give each listing that still stands once it has been read the background Fit scores from: who its publisher is and what is known of it. Without a dossier, ratings are orphaned judgments that cannot be audited or reproduced.
+Give each listing that still stands once it has been read the background Fit scores from: who its publisher is and what is known of it. Without a listing file, ratings are orphaned judgments that cannot be audited or reproduced.
 
 ### Model allocation
 
@@ -243,35 +243,35 @@ Investigate is Sonnet-tier work: factual research. Parallel Sonnet agents each p
 
 ### Process
 
-For each row in the state Read (Registry concept), research its source. Where the row is a republished copy, find the original first: make it the row's `url`, put the original's source first in `source`, correct what the copy had wrong, and settle the conditions left open. On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the dossier. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections. Where the research changes a value a condition turns on, who the publisher is among them, that condition is settled again. Other open listings of the same publisher met on the way are entered as Sweep enters any listing.
+For each row in the state Read (Registry concept), research its source. Where the row is a republished copy, find the original first: make it the row's `url`, put the original's source first in `source`, correct what the copy had wrong, and settle the conditions left open. On a platform hosting many publishers' listings, the publisher is the account the listing is posted under; the name it displays is text that account's owner chose, and may be another organisation's. Record the account in `source_account`, and research the organisation that holds it. Where the listing's own description of its publisher and the research describe different organisations, the research is about someone else: say so in "Source background" and keep that research out of the listing file. For publishers that are not household names, do a brief web search to establish: what the organisation does, its approximate size and standing, how it is funded, and any recent news relevant to the listing. Write findings into the "Source background" sections. Where the research changes a value a condition turns on, who the publisher is among them, that condition is settled again. Other open listings of the same publisher met on the way are entered as Sweep enters any listing.
 
 ### What Investigate does NOT do
 
-- Does not score or rate. The Fit section in the dossier is written by SOP 3.
+- Does not score or rate. The Fit section in the listing file is written by SOP 3.
 - Does not research a publisher before its listing has met every `read` and `score` condition.
 
 ### Output
 
-For every row it took: `alive` = `no`, or a `removed_by` with the listing description, or a full dossier waiting for Fit; and in each case the columns filled with what was found.
+For every row it took: `alive` = `no`, or a `removed_by` with the listing description, or a full listing file waiting for Fit; and in each case the columns filled with what was found.
 
 ## SOP 3: Fit
 
 ### Purpose
 
-Judge every row in the state Researched (Registry concept), using the dossier as primary evidence. A listing found dead before Fit keeps its row and its dossier and stays unjudged; one that dies after keeps what Fit recorded.
+Judge every row in the state Researched (Registry concept), using the listing file as primary evidence. A listing found dead before Fit keeps its row and its listing file and stays unjudged; one that dies after keeps what Fit recorded.
 
-When the applicant adds something to weigh, or redraws the scale or guidance of something already weighed, the rows judged before have an empty or an outdated place in `value`; a redrawn one is emptied in every row when the applicant agrees to the change. Fit goes back to fill it once the applicant has agreed to the change, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be selected: alive, removed by no condition, and with a chance that meets every `select` condition on it. Going back reads the dossier again, so it is done once for everything agreed by then. A changed formula, factor or condition needs no going back.
+When the applicant adds something to weigh, or redraws the scale or guidance of something already weighed, the rows judged before have an empty or an outdated place in `value`; a redrawn one is emptied in every row when the applicant agrees to the change. Fit goes back to fill it once the applicant has agreed to the change, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be selected: alive, removed by no condition, and with a chance that meets every `select` condition on it. Going back reads the listing file again, so it is done once for everything agreed by then. A changed formula, factor or condition needs no going back.
 
 ### Model allocation
 
 Fit is Sonnet-tier work. When a scoring rubric does the intellectual heavy lifting — defines what is weighed and provides anchor examples — Sonnet applies it reliably. Rubric-following is Sonnet-tier; rubric-generation and ambiguity resolution are Opus-tier.
 
-Fit runs in a session that neither read nor investigated the listings it scores, and works from the dossier, the applicant profile and the configuration alone. A scorer that also did the reading scores from what it remembers and did not write down; a scorer given only the dossier shows whether the dossier holds enough. Where one session scores several listings, they are drawn at random from all that wait and taken in random order, since each score leans on those just given and listings of one kind scored in a row lean together.
+Fit runs in a session that neither read nor investigated the listings it scores, and works from the listing file, the applicant profile and the configuration alone. A scorer that also did the reading scores from what it remembers and did not write down; a scorer given only the listing file shows whether it holds enough. Where one session scores several listings, they are drawn at random from all that wait and taken in random order, since each score leans on those just given and listings of one kind scored in a row lean together.
 
 ### Inputs
 
 - Registry
-- Dossier files (from Sweep and Investigate)
+- Listing files (from Sweep and Investigate)
 - Applicant profile
 - Scoring rubric: what the configuration lists under `value`, each with its guidance, scale and anchors
 
@@ -279,19 +279,19 @@ Fit runs in a session that neither read nor investigated the listings it scores,
 
 For each such row, and each row it goes back to:
 
-1. Read the dossier. The listing description and source background are the primary evidence. Where the dossier lacks what a judgement needs, say so in `notes_fit` and judge from what it holds.
+1. Read the listing file. The listing description and source background are the primary evidence. Where the listing file lacks what a judgement needs, say so in `notes_fit` and judge from what it holds.
 2. Judge the listing on each thing the configuration weighs that the row has no figure for, using the rubric's anchors, and write the figures into `value` in the configuration's order. Where a listing leaves unstated what a judgement turns on (an amount, a size, a duration), estimate it from comparable listings and what is known of the publisher, and mark it as an estimate with its basis. Whether a publisher states a value is its own habit, not a property of what it offers: treating the unstated as zero, or setting it aside, ranks the few who publish above the many who do not.
 3. Assess `chance_base` by comparing each stated requirement against the applicant profile, as **Unmet requirements** above says. List any `unmet_requirements`, and each open requirement in `notes_fit`.
 4. Record in `chance_tags` the campaign's tags that apply.
 5. Write `notes_fit` explaining the key judgments.
-6. Write the Fit section into the dossier file, including the `scored_by` attribution.
+6. Write the Fit section into the listing file, including the `scored_by` attribution.
 7. Update the row in the registry.
 
 Fit records judgements and computes nothing from them: stars, chance and the `select` conditions on them belong to the selection.
 
 ### Output
 
-Updated registry with `value`, `chance_base` and `chance_tags` filled. Updated dossier files with the Fit section filled and model attribution recorded.
+Updated registry with `value`, `chance_base` and `chance_tags` filled. Updated listing files with the Fit section filled and model attribution recorded.
 
 ## SOP 4: Target
 
@@ -307,7 +307,7 @@ Select the shortlist and hand each listing on it to the preparing of its respons
 ### Process
 
 1. Compute the shortlist (Selection, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
-2. A listing is handed on when its response is to be begun, not before, and is opened at its `url` then. One found closed gets `alive` = `no`, and the shortlist, computed again, gives its place to the next. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its dossier are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
+2. A listing is handed on when its response is to be begun, not before, and is opened at its `url` then. One found closed gets `alive` = `no`, and the shortlist, computed again, gives its place to the next. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its listing file are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
 
 ### Output
 
@@ -376,7 +376,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 |---|---|---|---|
 | Registry (TSV) | Sweep (rows, values, `removed_by`); Investigate (what research corrects); Fit (judgements); Submit (attempts) | All phases | Campaign directory |
 | Limits file | Sweep, Submit | The selection | Campaign directory, named by the domain document |
-| Dossier files | Sweep (description); Investigate (background for listings that stand); Fit (scoring section) | Fit, the response method, human review | `dossiers/{id}.md` |
+| Listing files | Sweep (description); Investigate (background for listings that stand); Fit (scoring section) | Fit, the response method, human review | `listings/{id}.md` |
 | Applicant profile | Pre-campaign (by the applicant) | Sweep (conditions on who may apply), Fit (scoring against requirements), Submit (what a form asks of the applicant) | Where the campaign configuration says |
 | Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources, `read`, `score`), Fit (what is weighed, tags), Target (formula, factor, `select`, response method), Submit (`sending`) | `campaign.yaml` in the campaign directory |
 | Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over), Submit (routes, stages of progress) | `domains/` |

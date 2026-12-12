@@ -44,7 +44,7 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 **What each phase does:**
 
 - **Sweep** discovers listings from campaign-defined sources (job boards, grant databases, company career pages). Casts wide without filtering. Every listing gets a registry row.
-- **Investigate** fetches each listing, archives the full description as a permanent dossier, and researches the source organisation. The dossier ensures that scores remain auditable even after the listing goes offline.
+- **Investigate** fetches each listing, archives the full description as a permanent listing file, and researches the source organisation. The listing file ensures that scores remain auditable even after the listing goes offline.
 - **Fit** scores each listing on two axes: value-to-us (stars, computed from the campaign's dimensions) and likelihood-of-success (percentage, computed from requirement matching against the applicant profile, raised by the campaign's tags for circumstances in the applicant's favour).
 - **Target** computes the shortlist from the registry and the campaign's formula and rulings, and hands each listing on it to the method that prepares its response.
 - **Submit** sends each prepared response by the route the listing gives and records the attempt.

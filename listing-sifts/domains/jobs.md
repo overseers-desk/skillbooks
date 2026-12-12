@@ -4,8 +4,8 @@ What holds for every SIFTS campaign whose listings are jobs. `../sifts-methodolo
 
 ## Terms
 
-- **Post.** The position a listing offers. A page that invites people to register interest with no post behind it, such as a talent community, offers none and is not a listing; Sweep does not enter it, and a row already entered for one is removed with its dossier, since the registry holds one row per listing. Where such a page is worth watching for posts, it is a source.
-- **Employer.** The organisation the post is with. Where the employer publishes its own listing, it is the listing's publisher and its name is `source_name`. Where a recruiter or an agency publishes for an employer, the methodology's step on researching the source applies to that publisher, and what the listing says of the employer stays in the dossier's listing description.
+- **Post.** The position a listing offers. A page that invites people to register interest with no post behind it, such as a talent community, offers none and is not a listing; Sweep does not enter it, and a row already entered for one is removed with its listing file, since the registry holds one row per listing. Where such a page is worth watching for posts, it is a source.
+- **Employer.** The organisation the post is with. Where the employer publishes its own listing, it is the listing's publisher and its name is `source_name`. Where a recruiter or an agency publishes for an employer, the methodology's step on researching the source applies to that publisher, and what the listing says of the employer stays in the listing file.
 - **Sector.** The industry the post belongs to.
 - **Applicant.** The person looking for a post.
 - **Response.** A candidacy: a CV and the written answers that travel with it.

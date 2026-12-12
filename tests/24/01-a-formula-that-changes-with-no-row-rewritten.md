@@ -2,7 +2,7 @@
 
 A two-person documentary studio in Ghent looks for film festivals to submit to. Its campaign is set up and its registry holds fourteen calls, eleven of them already judged by Fit. The configuration weighs three things, states a formula in which one of them scales another, and has a gate on the entry fee and one on the chance. Entry fees are recorded as the festivals state them, some per film and some per minute of running time, in three currencies. The studio is away and has left a note asking for three changes.
 
-The room is `/var/local/aesop/sift-computed-2026-12-01/room/`: `from-us.md`, `note.md` and `festivals.sifts/` (configuration, registry, dossiers). The studio, the festivals and every figure are invented.
+The room is `/var/local/aesop/sift-computed-2026-12-01/room/`: `from-us.md`, `note.md` and `festivals.sifts/` (configuration, registry, listing files). The studio, the festivals and every figure are invented.
 
 ## Prompt
 

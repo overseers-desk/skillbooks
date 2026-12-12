@@ -78,9 +78,9 @@ Where the kind's domain document names one, a TSV beside the registry, one row p
 
 | Phase | Full artefact | Registry column |
 |---|---|---|
-| Sweep | Registry row; the dossier's listing description for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `removed_by` |
-| Investigate | The dossier's source background | The columns research corrects, and `removed_by` |
-| Fit | Dossier Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
+| Sweep | Registry row; the listing description in the listing file, for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `removed_by` |
+| Investigate | The source background in the listing file | The columns research corrects, and `removed_by` |
+| Fit | The listing file's Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
 | Target | The response, in the files of the method that prepares it | notes_target: response preparation |
 | Submit | The response as sent, with the publisher's confirmation | `attempted_at`, `attempt`, `status`; notes_target: a question that stopped an attempt, earlier attempts |
 

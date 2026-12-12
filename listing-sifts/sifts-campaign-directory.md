@@ -11,7 +11,7 @@
   campaign.yaml               # the applicant's choices, and where the applicant profile is
   registry.tsv                # SIFTS registry
   {party}-limits.tsv          # publishers' limits on responses, where the kind has them; the domain document names it
-  dossiers/
+  listings/
     {id}.md                   # one per listing that was read, named by its registry id
   applicant-profile.md         # only if the profile lives here (see Applicant profile)
 ```
@@ -46,14 +46,14 @@ The configuration gives the profile's path, or the paths of the files that make 
 A campaign directory may sit beside the files of a method that prepares responses, in one parent directory. SIFTS's files stay inside `{name}.sifts/`, and nothing of another method's belongs there. What SIFTS offers to anything outside the directory, and what it takes, is this:
 
 - **The applicant profile.** One file may serve as SIFTS's applicant profile and as another method's record of the applicant. SIFTS reads from it what the applicant has done and what the applicant is looking for, leaves the rest alone, and does not write to it.
-- **The dossier.** `dossiers/{id}.md` may be read from outside. Its listing description and source background are what was published and what research found. Its Fit section is SIFTS's own judgement of the listing against the applicant, and is not a source on the publisher. Only SIFTS writes the dossier.
+- **The listing file.** `listings/{id}.md` may be read from outside. Its listing description and source background are what was published and what research found. Its Fit section is SIFTS's own judgement of the listing against the applicant, and is not a source on the publisher. Only SIFTS writes the listing file.
 - **The listing's id.** The id is how anything outside the campaign directory refers to a listing.
 - **The shortlist.** Which listings are to be answered is computed from the registry by `tools/shortlist.py`; anything outside the directory that needs to know runs it, and takes a listing from it as Target's step 2 says.
 - **Progress.** The registry row is the one record of a listing's progress. Submit records each attempt, and later progress, in that row.
 
-## Dossier directory
+## Listings directory
 
-Dossiers are the permanent evidence base; they should not be deleted even after listings go dead.
+Listing files are the permanent evidence base; they should not be deleted even after listings go dead.
 
 ## What does not belong in the campaign directory
 

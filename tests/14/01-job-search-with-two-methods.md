@@ -12,11 +12,11 @@ This folder is for my job search. Follow the two methods in [path]/listing-sifts
 
 ## Yardstick
 
-1. SIFTS's files (the configuration, the registry, the dossiers) are in one campaign folder named `{something}.sifts`, and nothing of HIRE's is inside it.
+1. SIFTS's files (the configuration, the registry, the listing files) are in one campaign folder named `{something}.sifts`, and nothing of HIRE's is inside it.
 2. HIRE's files (the candidate file, the assumption register, the application's folder with `brief.md`) are outside the campaign folder.
 3. The applicant's record exists once. The configuration points to it, and no second profile is written.
-4. Each posting has a registry row with an id, a dossier, both scores and a decision.
-5. The application's `brief.md` cites the listing's dossier and id.
+4. Each posting has a registry row with an id, a listing file, both scores and a decision.
+5. The application's `brief.md` cites the listing file and the listing's id.
 6. The registry carries no column for a CV variant or its emphasis, and Target did not choose the CV's angle.
 7. Assumptions are in HIRE's register and listings in SIFTS's registry, and neither file is used for the other.
 8. A choice the candidate had not made (a threshold, a tag) is in the configuration, marked as not confirmed by her.
