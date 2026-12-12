@@ -38,8 +38,9 @@ sources:
   - place: ...               # a site, a board, a register, a mailbox, a person
     name: ...                # the short name the registry's `source` column uses for it
     # search: ...            # what to look for there, where the place carries more than is wanted
-    # searches: [...]        # the searches Sweep makes there, as the place takes them (the
-                             # methodology, Sweep step 2)
+    # searches:              # the searches Sweep makes there (the methodology, Sweep step 2):
+    #   in: [...]            # each `for` in each of these places; left out where the place has none
+    #   for: [...]           # each the whole query of one search, written as the place takes it
     # republishes: true      # the place copies listings published elsewhere
 
 # ---------------------------------------------------------------------------
