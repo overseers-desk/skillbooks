@@ -13,6 +13,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
+from gates import STAGES, conditions
+
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
         "value chance_base chance_tags unmet_requirements notes_fit removed_by submission_route submission_notes "
         "attempted_at attempt status notes_target").split()
@@ -40,9 +43,9 @@ def plain(value):
 
 
 def check_configuration(cfg, directory):
-    if "gates" not in cfg:
-        find("configuration", "-", "no `gates`")
-    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "shortlist", "chance"]:
+    if not any(s in cfg for s in STAGES):
+        find("configuration", "-", "no `read`, `score` or `select`")
+    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "select", "chance"]:
         if not cfg.get(key):
             find("configuration", "-", f"`{key}` is missing or empty")
     for path in cfg.get("applicant_profile") or []:
@@ -52,9 +55,12 @@ def check_configuration(cfg, directory):
         for key in ("place", "name"):
             if not (source or {}).get(key):
                 find("configuration", "-", f"a source has no `{key}`")
-    for name, gate in (cfg.get("gates") or {}).items():
-        if not (gate or {}).get("removes"):
-            find("configuration", "-", f"gate {name} has no `removes`")
+    for s in STAGES:
+        for c in (cfg.get(s) or {}).get("conditions") or []:
+            if not (c or {}).get("id"):
+                find("configuration", "-", f"a `{s}` condition has no `id`")
+            elif not c.get("removes"):
+                find("configuration", "-", f"condition {c['id']} has no `removes`")
     value = cfg.get("value") or {}
     if cfg.get("value") and not value.get("weighs"):
         find("configuration", "-", "`value` has no `weighs`")
@@ -76,10 +82,10 @@ def check_configuration(cfg, directory):
             find("configuration", "-", "`chance` has no numeric `factor`")
         if not chance.get("tags"):
             find("configuration", "-", "`chance` has no `tags`")
-    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(cfg.get("gates") or {}) | set(cfg.get("sending") or {})
+    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(conditions(cfg)) | set(cfg.get("sending") or {})
     for key in cfg.get("unconfirmed") or []:
         if key not in known:
-            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs or gates, or name under `other` or `sending`")
+            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs, condition id, or name under `other` or `sending`")
 
 
 def check_registry(cfg, header, rows):
@@ -95,15 +101,15 @@ def check_registry(cfg, header, rows):
     weighs = (cfg.get("value") or {}).get("weighs") or []
     scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float))} for w in weighs]
     tags = set((cfg.get("chance") or {}).get("tags") or {})
-    gates = cfg.get("gates") or {}
+    conds = conditions(cfg)
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
     for column in [c for c in listed if c not in CORE_VALUES]:
         if column not in header:
             find("header", "-", f"no column `{column}`, which the configuration calls for")
-    for column in (cfg.get("shortlist") or {}).get("group_by") or []:
+    for column in (cfg.get("select") or {}).get("group_by") or []:
         if column not in header:
-            find("header", "-", f"`shortlist.group_by` names {column}, which is no column of the registry")
+            find("header", "-", f"`select.group_by` names {column}, which is no column of the registry")
 
     for row in rows:
         rid = row.get("id") or f"line {row['_line']}"
@@ -137,12 +143,12 @@ def check_registry(cfg, header, rows):
         attempt = row.get("attempt", "")
         if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):
             find("attempt", rid, f"attempt {attempt[:40]!r} needs an attempted_at and to begin with submitted, retry or failed")
-        gate = row.get("removed_by", "")
-        if gate:
-            if gate not in gates:
-                find("removed_by", rid, f"{gate!r} is not a gate under `gates`")
-            elif (gates[gate] or {}).get("field") in COMPUTED:
-                find("removed_by", rid, f"{gate!r} is a gate on a computed figure, which is applied by the selection and not written to a row")
+        cond = row.get("removed_by", "")
+        if cond:
+            if cond not in conds:
+                find("removed_by", rid, f"{cond!r} is not the id of a condition")
+            elif (conds[cond] or {}).get("field") in COMPUTED:
+                find("removed_by", rid, f"{cond!r} is a condition on a computed figure, which is applied by the selection and not written to a row")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")

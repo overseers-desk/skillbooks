@@ -41,30 +41,6 @@ sources:
     # republishes: true      # the place copies listings published elsewhere
 
 # ---------------------------------------------------------------------------
-# GATES — the conditions under which the applicant will not answer a listing
-#
-# (the methodology, "Gates and the rule of work"). A gate's name is what
-# the registry's `removed_by` column holds for a listing it removed. A gate
-# with a `field` is settled by that column's value, by a program; one without is
-# settled by whoever reads the listing. A gate whose field is a computed figure
-# (`stars` or `chance`) is applied by the selection and never written to a row.
-# ---------------------------------------------------------------------------
-
-# gates:
-#   {name}:
-#     removes: ...           # which listings it removes, in a sentence
-#     # field: ...           # the registry column whose value settles it
-#     # floor: ...           # with `field`: removed where the value is under this figure, in the
-#                            # campaign's currency and for the whole where it is an amount; a range is
-#                            # judged by its top, and an estimate by its figure
-#     # ceiling: ...         # with `field`: removed where the value is over this figure, judged
-#                            # as a floor is
-#                            # On `stars` or `chance`, a floor or a ceiling may be a formula over
-#                            # the two, as `value.formula` is (`50 - 10 * stars`)
-#     # among: [...]         # with `field`: removed where the value is one of these, whatever
-#                            # its capitals
-
-# ---------------------------------------------------------------------------
 # VALUE — what a listing is worth to the applicant
 #
 # (the methodology, "Value"). `weighs` lists what the applicant weighs in a
@@ -96,16 +72,51 @@ value:
   # formula: ...             # for example  a + b * c
 
 # ---------------------------------------------------------------------------
-# SHORTLIST — how the listings to answer are selected
+# READ, SCORE, SELECT — what a listing has to meet at each stage
 #
-# (the methodology, "Selection")
+# (the methodology, "Conditions and the rule of work"). Each stage holds its
+# list of `conditions` and its own settings: `read`, what an opened listing has
+# to meet before anyone reads it; `score`, what a listing has to meet to be
+# researched and scored; `select`, what it has to meet on its computed figures
+# to be selected. A condition's `id` is what the registry's `removed_by` column
+# holds for a listing it removed; a `select` condition is applied by the
+# selection and never written to a row.
 # ---------------------------------------------------------------------------
 
-shortlist:
+# read:
+#   conditions:
+#     - id: ...
+#       removes: ...         # which listings it removes, in a sentence
+#       text_holds_one_of: [...]   # removed unread where the listing's text holds none of these
+#                            # words or phrases; the methodology says how they are matched
+
+# score:
+#   # pre_reading: ...       # a model that reads each opened listing before Sweep's reader
+#                            # (the methodology, "Reading a listing"); `none`, or no key, for none
+#   conditions:
+#     - id: ...
+#       removes: ...
+#       # field: ...         # the registry column whose value settles it, by a program; without
+#                            # it, whoever reads the listing settles it
+#       # floor: ...         # with `field`: removed where the value is under this figure, in the
+#                            # campaign's currency and for the whole where it is an amount; a range is
+#                            # judged by its top, and an estimate by its figure
+#       # ceiling: ...       # with `field`: removed where the value is over this figure, judged
+#                            # as a floor is
+#       # among: [...]       # with `field`: removed where the value is one of these, whatever
+#                            # its capitals
+
+select:
   # size: ...                # how many listings the shortlist holds; without it, every listing
-                             # the gates keep
+                             # the conditions keep
   # group_by: [...]          # the columns whose shared values make listings alternatives for one
                              # response; the shortlist takes the highest-ranked of each group
+  # conditions:
+  #   - id: ...
+  #     removes: ...
+  #     field: ...           # `stars` or `chance`
+  #     # floor: ...         # as under `score`; it may be a formula over the two figures, as
+  #     # ceiling: ...       # `value.formula` is (`50 - 10 * stars`)
 
 # ---------------------------------------------------------------------------
 # CHANCE — circumstances that raise the applicant's odds
@@ -137,14 +148,14 @@ chance:
 # MONEY — for a campaign whose listings state amounts
 # ---------------------------------------------------------------------------
 
-# currency: ...              # the currency a gate's figures are in; an amount is recorded as
-                             # the listing states it and converted when a gate is settled
+# currency: ...              # the currency a condition's figures are in; an amount is recorded as
+                             # the listing states it and converted when a condition is settled
 
 # rates:                     # what one unit of another currency is worth in it
 #   as_of: ...               # the date the rates were taken
 #   ...: ...
 
-# units:                     # where listings state an amount per some unit and a gate's figure
+# units:                     # where listings state an amount per some unit and a condition's figure
 #   ...: ...                 # is for the whole: how many of that unit make the whole
 #   # ...:                   # or, where that depends on something else the row records:
 #   #   by: ...              # the column it depends on
@@ -176,7 +187,7 @@ chance:
 # of the applicant's that no key above holds: how a value is read or estimated,
 # what a requirement counts for. It is written here under a name of its own, so
 # that the next run reads the same answer. A choice that removes listings is a
-# gate and belongs under `gates`.
+# condition and belongs under `read`, `score` or `select`.
 # ---------------------------------------------------------------------------
 
 # other:
@@ -186,7 +197,7 @@ chance:
 # UNCONFIRMED — what the applicant has not yet agreed to
 #
 # The keys of this file the applicant has not yet agreed to: a top-level key, a
-# name under `value.weighs`, `gates` or `other`. A key is here because a phase
+# name under `value.weighs` or `other`, or a condition's `id`. A key is here because a phase
 # set its value while the applicant could not be asked, or because the applicant
 # is still settling it. The applicant takes a key off this list on agreeing with
 # its value or correcting it.

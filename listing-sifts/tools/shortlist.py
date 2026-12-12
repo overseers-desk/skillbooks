@@ -3,8 +3,8 @@
 
 Usage: shortlist.py <campaign-directory> [--all]
 Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
-"id<TAB>title<TAB>stars<TAB>chance" followed by the `shortlist.group_by` columns, best first. Without
---all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
+"id<TAB>title<TAB>stars<TAB>chance" followed by the `select.group_by` columns, best first. Without
+--all the list stops at `select.size`. Rows left out for want of a figure are named on stderr.
 A party's unsent listings beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
 """
 import re, sys
@@ -12,6 +12,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
+from gates import STAGES, conditions
 
 CAP = 95
 TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
@@ -178,14 +181,14 @@ def main():
     factor = (cfg.get("chance") or {}).get("factor")
     if not isinstance(factor, (int, float)):
         sys.exit("`chance.factor` is missing or not a number")
-    shortlist = cfg.get("shortlist") or {}
-    size, group_by = shortlist.get("size"), shortlist.get("group_by") or []
-    if "gates" not in cfg:
-        sys.exit("campaign.yaml has no `gates`")
-    gates = [(n, r) for n, r in (cfg.get("gates") or {}).items()
+    select = cfg.get("select") or {}
+    size, group_by = select.get("size"), select.get("group_by") or []
+    if not any(s in cfg for s in STAGES):
+        sys.exit("campaign.yaml has no `read`, `score` or `select`")
+    conds = [(n, r) for n, r in conditions(cfg).items()
                if (r or {}).get("field") in ("stars", "chance")]
     limits = []
-    for n, r in gates:
+    for n, r in conds:
         for side in ("floor", "ceiling"):
             v = r.get(side)
             if v is None:
@@ -201,7 +204,7 @@ def main():
                 elif t[0] != "num":
                     stack_ += [t[1], t[2]]
             if names_ - {"stars", "chance"}:
-                sys.exit(f"gate {n}: its {side} may name only stars and chance")
+                sys.exit(f"condition {n}: its {side} may name only stars and chance")
             limits.append((r["field"], side, tree_))
 
     with open(directory / "registry.tsv", newline="\n") as f:
