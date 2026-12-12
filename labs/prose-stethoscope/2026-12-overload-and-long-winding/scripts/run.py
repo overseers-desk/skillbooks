@@ -8,7 +8,8 @@ usage: run.py prompts|table|compare ROUND
 The shipped tree is skills/prose-stethoscope at the commit in SHIPPED. The arms are the rows of rounds/ROUND.tsv: an
 arm's name, the folder of candidates/ whose files replace the shipped ones (- for none), the texts it reads (all for
 every listed text), the modules named beside the default ones (a leading - leaves a default one out), and the runs.
-Texts come from private/texts.tsv: name, path relative to this lab, and the reader line. Everything written goes under
+Texts come from private/texts.tsv: name, path relative to this lab, the reader line, and a column for each fact a
+module may need, left empty where a text has none. Everything written goes under
 private/ROUND/."""
 import collections, os, re, shutil, subprocess, sys
 
@@ -69,6 +70,7 @@ def stethoscope(arm, name, path, reader, facts, how):
     named = [m for m in ARMS[arm][2].split(",") if m]
     if named:
         argv += ["--modules", ",".join(named)]
+    argv += [a for k, v in facts.items() if v for a in ("--fact", f"{k}={v}")]
     return subprocess.run(argv, check=True, capture_output=True, text=True).stdout.splitlines()
 
 

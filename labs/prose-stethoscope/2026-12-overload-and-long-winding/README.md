@@ -11,7 +11,7 @@ The question is whether the sentences each candidate flags are sick; the flagged
 
 ## How a flag is judged
 
-The method is the one `../README.md` sets out; here it takes this form. For each sentence a vector flags, a better version is written. A fresh agent sees the original and that version in their paragraph, without being told which is which, and says which reads better and whether either loses anything the other says. The flag is right where the new version reads better with nothing lost. It is wrong where every version tried loses something or reads worse; those sentences mark where the vector's line should be.
+The method is the one `../README.md` sets out; here it takes this form. Every sentence a vector flags goes to a fresh agent, together with a few sentences of the same texts that no arm flags, all listed alike. Told nothing of flags, it writes versions that the text's reader would take in more easily with nothing lost, or says it finds none. A second fresh agent sees each sentence's paragraph once with the original and once with each version, lettered in an order drawn at random. It says which copy it would rather the reader met, what that copy leaves out, and whether it shifts an emphasis the author chose. The flag is right where a version that leaves nothing out is chosen. It is wrong where the original is kept or every version chosen leaves something out; those sentences mark where the vector's line should be. The unflagged sentences show how often the method finds a better version where no vector looked.
 
 ## What is compared
 
@@ -26,9 +26,13 @@ scripts/run.py prompts <round> > private/<round>-prompts.tsv
 scripts/run.py table <round> > private/<round>/table.tsv
 scripts/run.py compare <round>
 scripts/merge.py <round>... > private/all.tsv
+scripts/judge.py items
+scripts/judge.py rewrite <judging>
+scripts/judge.py compare <judging>
+scripts/judge.py verdicts <judging>
 ```
 
-`run.py prompts` prints a line for each reader: the arm, the text, the run, then the prompt paths in the order that reader is sent them. `table` and `compare` read the replies once all are in, and `merge.py` joins rounds so that the runs of one candidate wording add up. `private/ledger.tsv` keeps the calls each round made, and `private/rounds/<round>.md` what was read in it.
+`run.py prompts` prints a line for each reader: the arm, the text, the run, then the prompt paths in the order that reader is sent them. `table` and `compare` read the replies once all are in, and `merge.py` joins rounds so that the runs of one candidate wording add up. `judge.py` judges every sentence `private/all.tsv` holds a flag for; a judging's name sets how its agents are asked, as the script's docstring gives. `private/ledger.tsv` keeps the calls each round made, and `private/rounds/<round>.md` what was read in it.
 
 ## Reading the output
 
