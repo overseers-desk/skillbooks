@@ -177,7 +177,7 @@ Every reference the diff adds, a link or a path in prose, a name in a comment, a
 
 ## C4. Restated operation
 
-A comment that says what the code beside it visibly does is cut. A reason, a constraint, a quirk, a contract, or an argument for a choice is not on the page unless the comment carries it, however plain the code under it looks: "sleeps a whole second, not the 50ms the loop wants: the vendor's rate limiter counts on wall-clock seconds and bills a partial one as a full one" sits on a line that visibly sleeps one second, and the sentence is the only place the reason lives. Where one comment wraps a reason inside restatement, cut to the reason.
+A comment is cut when a reader who had never seen it could write it from the code beside it (Ousterhout's "Comment Repeats Code"). Run that test as though the comment were unread: once read, a reason looks plain in the code it explains. A reason, a constraint, a quirk, a contract, or an argument for a choice is not on the page unless the comment carries it, however plain the code under it looks: "sleeps a whole second, not the 50ms the loop wants: the vendor's rate limiter counts on wall-clock seconds and bills a partial one as a full one" sits on a line that visibly sleeps one second, and the sentence is the only place the reason lives. Where one comment wraps a reason inside restatement, cut to the reason.
 
 ## C5. One fact, one home
 
