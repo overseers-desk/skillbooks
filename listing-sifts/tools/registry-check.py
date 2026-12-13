@@ -44,8 +44,8 @@ def plain(value):
 
 def check_configuration(cfg, directory):
     if not any(s in cfg for s in STAGES):
-        find("configuration", "-", "no `read`, `score` or `select`")
-    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "select", "chance"]:
+        find("configuration", "-", "no `read`, `score` or `shortlist`")
+    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "shortlist", "chance"]:
         if not cfg.get(key):
             find("configuration", "-", f"`{key}` is missing or empty")
     for path in cfg.get("applicant_profile") or []:
@@ -107,9 +107,9 @@ def check_registry(cfg, header, rows):
     for column in [c for c in listed if c not in CORE_VALUES]:
         if column not in header:
             find("header", "-", f"no column `{column}`, which the configuration calls for")
-    for column in (cfg.get("select") or {}).get("group_by") or []:
+    for column in (cfg.get("shortlist") or {}).get("group_by") or []:
         if column not in header:
-            find("header", "-", f"`select.group_by` names {column}, which is no column of the registry")
+            find("header", "-", f"`shortlist.group_by` names {column}, which is no column of the registry")
 
     for row in rows:
         rid = row.get("id") or f"line {row['_line']}"
@@ -148,7 +148,7 @@ def check_registry(cfg, header, rows):
             if cond not in conds:
                 find("removed_by", rid, f"{cond!r} is not the id of a condition")
             elif (conds[cond] or {}).get("field") in COMPUTED:
-                find("removed_by", rid, f"{cond!r} is a condition on a computed figure, which is applied by the selection and not written to a row")
+                find("removed_by", rid, f"{cond!r} is a condition on a computed figure, which is applied by the shortlist and not written to a row")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")

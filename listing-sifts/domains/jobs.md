@@ -20,7 +20,7 @@ A job campaign's configuration holds these, under the keys `../campaign-schema.y
 - `currency`, `rates` and `units`: the currency the pay conditions are in, the rates for converting others into it, and how many of each unit a rate is stated for make the year a pay condition is for, which may differ by `commitment`;
 - `values`: the seniority ladder for the applicant's occupation (`seniority`) and the list of role families (`role_family`);
 - `response_method`: the method that prepares the candidacy, where the campaign uses one;
-- `select`: the shortlist's size, and under `group_by` what makes two posts alternatives for one candidacy (an employer's posts for the same kind of work in one place, say);
+- `shortlist`: the shortlist's size, and under `group_by` what makes two posts alternatives for one candidacy (an employer's posts for the same kind of work in one place, say);
 - `other`: what counts as pay beyond salary.
 
 ## Sources

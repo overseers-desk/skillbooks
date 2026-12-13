@@ -14,7 +14,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a condition or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (the methodology, "Selection"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
+**The shortlist** is such a sort (the methodology, "Shortlist"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
 
 ## Core columns
 
@@ -28,7 +28,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 2 | date_found | ISO date | Sweep | Human review | Date the listing was discovered |
 | 3 | date_posted | ISO date | Sweep | Human review | Date the listing was originally published. Extracted from structured data where available. Where the source gives only an interval ("two weeks ago"), the date it implies. Empty if not determinable. |
 | 4 | source_name | text | Sweep; Investigate corrects | Investigate, Fit | Who published the listing: the party itself, not the board or platform that hosts it |
-| 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the selection | Whose need the listing states: the party an agent, an intermediary or a platform account published it for, and the publisher itself where it states its own need. Always filled, so listings can be grouped by it |
+| 5 | on_behalf_of | text | Sweep; Investigate corrects | Fit, the shortlist | Whose need the listing states: the party an agent, an intermediary or a platform account published it for, and the publisher itself where it states its own need. Always filled, so listings can be grouped by it |
 | 6 | title | text | Sweep | Fit | Listing title as published |
 | 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
 | 8 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Whoever opens the listing | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
@@ -40,9 +40,9 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 12 | value | numbers, comma-separated | Fit | The selection | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off |
-| 13 | chance_base | integer 0–100 | Fit | The selection, human review | How far the applicant meets the stated requirements. A row is through Fit where this is filled |
-| 14 | chance_tags | text | Fit | The selection | The campaign's tags that apply, comma-separated |
+| 12 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off |
+| 13 | chance_base | integer 0–100 | Fit | The shortlist, human review | How far the applicant meets the stated requirements. A row is through Fit where this is filled |
+| 14 | chance_tags | text | Fit | The shortlist | The campaign's tags that apply, comma-separated |
 | 15 | unmet_requirements | text | Fit | Human review | Requirements the listing states as required that the applicant does not meet, separated by semicolons. Empty if none. |
 | 16 | notes_fit | text | Fit | Human review | Free-text rationale for the judgements |
 
@@ -50,12 +50,12 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 17 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the selection | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `select` condition is not written here |
+| 17 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
 | 18 | submission_route | text | Sweep | Submit | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
 | 19 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
 | 20 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
 | 21 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
-| 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's selection, from the first response on, by the kind's list of stages. Empty before it |
+| 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first response on, by the kind's list of stages. Empty before it |
 | 23 | notes_target | text | Target, Submit | Human review | Free-text notes on response preparation and progress |
 
 Columns 12–23 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.

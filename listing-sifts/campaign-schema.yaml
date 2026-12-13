@@ -75,15 +75,15 @@ value:
   # formula: ...             # for example  a + b * c
 
 # ---------------------------------------------------------------------------
-# READ, SCORE, SELECT — what a listing has to meet at each stage
+# READ, SCORE, SHORTLIST — what a listing has to meet at each stage
 #
 # (the methodology, "Conditions and the rule of work"). Each stage holds its
 # list of `conditions` and its own settings: `read`, what an opened listing has
 # to meet before anyone reads it; `score`, what a listing has to meet to be
-# researched and scored; `select`, what it has to meet on its computed figures
-# to be selected. A condition's `id` is what the registry's `removed_by` column
-# holds for a listing it removed; a `select` condition is applied by the
-# selection and never written to a row.
+# researched and scored; `shortlist`, what it has to meet on its computed figures
+# to be shortlisted. A condition's `id` is what the registry's `removed_by` column
+# holds for a listing it removed; a `shortlist` condition is applied when the
+# shortlist is computed and never written to a row.
 # ---------------------------------------------------------------------------
 
 # read:
@@ -109,7 +109,7 @@ value:
 #       # among: [...]       # with `field`: removed where the value is one of these, whatever
 #                            # its capitals
 
-select:
+shortlist:
   # size: ...                # how many listings the shortlist holds; without it, every listing
                              # the conditions keep
   # group_by: [...]          # the columns whose shared values make listings alternatives for one
@@ -190,7 +190,7 @@ chance:
 # of the applicant's that no key above holds: how a value is read or estimated,
 # what a requirement counts for. It is written here under a name of its own, so
 # that the next run reads the same answer. A choice that removes listings is a
-# condition and belongs under `read`, `score` or `select`.
+# condition and belongs under `read`, `score` or `shortlist`.
 # ---------------------------------------------------------------------------
 
 # other:

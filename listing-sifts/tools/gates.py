@@ -16,7 +16,7 @@ import registry
 COMPUTED = {"stars", "chance"}
 AMOUNT = re.compile(r"(?:[~>]|<=?)?(\d+(?:\.\d+)?)([km]?)(?:[-–—](\d+(?:\.\d+)?)([km]?))?(?:/([a-z]+))?")
 MAGNITUDE = {"": 1, "k": 1e3, "m": 1e6}
-STAGES = ("read", "score", "select")
+STAGES = ("read", "score", "shortlist")
 
 
 def conditions(cfg):
@@ -97,7 +97,7 @@ def main():
 
 def settle(path, cfg, dry):
     if not any(s in cfg for s in STAGES):
-        sys.exit("campaign.yaml has no `read`, `score` or `select`")
+        sys.exit("campaign.yaml has no `read`, `score` or `shortlist`")
     header, cells, ends = registry.read(path)
     for need in ("id", "alive", "source", "removed_by"):
         if need not in header:

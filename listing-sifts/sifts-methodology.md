@@ -7,7 +7,7 @@ SIFTS is a five-phase methodology for evaluating published listings, choosing wh
 - **S** — Sweep. Discover listings from all available sources, record each with what its source shows, and read each one no condition has yet removed.
 - **I** — Investigate. Research the publisher of each listing that still stands once it has been read.
 - **F** — Fit. Judge each listing still standing on two axes: its value to the applicant and the applicant's chance of being chosen.
-- **T** — Target. Select the listings to answer from what Fit recorded, and hand each to the preparing of its response.
+- **T** — Target. Shortlist the listings to answer from what Fit recorded, and hand each to the preparing of its response.
 - **S** — Submit. Send each prepared response to its publisher, and record what came of it.
 
 A "listing" in SIFTS is a published statement of need: someone has declared that they want something and invited responses. A job posting is a listing. A grant call is a listing. A conference CFP, a government tender, a programme admission, a partnership call, and an open-source bounty are all listings. The common structure is that the publisher has a need, has described it, and is waiting for candidates to present themselves.
@@ -37,7 +37,7 @@ The two-axis scoring framework addresses a subtler problem: the conflation of de
 | **Sweep** | Discover listings, record what their sources show, and read those no condition has removed. Leave none out. |
 | **Investigate** | Research the publisher of each listing still standing, into the listing file Fit scores from. |
 | **Fit** | Score each listing still standing against the applicant profile on two axes. |
-| **Target** | Select the shortlist from what Fit recorded, and hand each selected listing to the preparing of its response. |
+| **Target** | Compute the shortlist from what Fit recorded, and hand each shortlisted listing to the preparing of its response. |
 | **Submit** | Send each prepared response by the route the listing gives, and record the attempt. |
 
 No phase waits for another to finish: a row is taken by the phase whose state it is in (Registry concept, below), so some listings are scored while others are still being read. The sources are worked side by side, each at the pace its site tolerates, and none waits for another. Submit is the exception: responses are sent one at a time, since a form may need the browser window in front. The session running a phase keeps the plan, the applicant's choices, and what comes back as counts and file paths. Listings' texts, lists of rows and each batch's report stay with the agents doing the work: for each source one of them runs its batches and reports once, when the source is done.
@@ -46,7 +46,7 @@ No phase waits for another to finish: a row is taken by the phase whose state it
 
 A campaign's configuration makes two kinds of choice about listings. Some are what the applicant weighs in a listing, and what Fit judges of them ranks the listings (the two axes, below). A **condition** is something a listing has to meet for the applicant to answer it at all, such as a figure no lower than the applicant would accept, or a rule on who may apply that the applicant meets. A listing that fails one is removed however it ranks, and the registry's `removed_by` holds that condition's `id`.
 
-The configuration holds its conditions in three stages: `read`, what an opened listing has to meet before anyone reads it; `score`, what a listing has to meet to be researched and scored; and `select`, what it has to meet on the figures the selection computes. A `read` condition is checked by a program on the listing's text as opened, the whole of it, the publisher's own sections included. Its `text_holds_one_of` lists words, and the listing is removed unread where its text holds none of them. A word matches where no letter or digit of a script that separates words by spaces adjoins it. One with a capital letter in it matches only as written, and one in lower case in any case. A space in a listed phrase also matches a hyphen. A listing a `read` condition removes keeps its listing description as the evidence, like any listing removed after opening.
+The configuration holds its conditions in three stages: `read`, what an opened listing has to meet before anyone reads it; `score`, what a listing has to meet to be researched and scored; and `shortlist`, what it has to meet on the figures the shortlist computes. A `read` condition is checked by a program on the listing's text as opened, the whole of it, the publisher's own sections included. Its `text_holds_one_of` lists words, and the listing is removed unread where its text holds none of them. A word matches where no letter or digit of a script that separates words by spaces adjoins it. One with a capital letter in it matches only as written, and one in lower case in any case. A space in a listed phrase also matches a hyphen. A listing a `read` condition removes keeps its listing description as the evidence, like any listing removed after opening.
 
 Of each `score` condition, the configuration says what settles it. One with a `field` is settled by a value the registry records in that column, compared with a figure or a list the condition gives; a program settles it, with no reading. The others are settled by reading, and whoever does the reading settles them: on what the source's results state of the listing, where that already shows it fails, and otherwise on the listing itself.
 
@@ -54,7 +54,7 @@ The rule of work follows from this. Every phase records each value it meets, in 
 
 What settles a condition is what the listing's publisher states. Many sources republish listings that others published, and the copy's values (an amount in another currency, a date, a place, a mark that the listing has closed) are the copier's and may be wrong. A source is an original where whoever has the need, or someone acting for them, put the listing there; the configuration marks the sources that copy. A copy's title and text are read as the listing's own, but neither the program nor anyone reading acts on a copy's values: a condition that turns on one stays open until the original is found. The original is looked for once the copy has been read and still stands, while its publisher is researched. A copy whose original cannot be found or opened is neither closed nor removed for that; it stands as a copy, and its listing file says so.
 
-A `select` condition, on a computed figure (`stars` or `chance`), needs no mark in the registry: the selection (below) computes the figure and applies the condition to it. Its floor may itself follow from the other figure, so that a listing worth more to the applicant is kept at a lower chance.
+A `shortlist` condition, on a computed figure (`stars` or `chance`), needs no mark in the registry: the shortlist (below) computes the figure and applies the condition to it. Its floor may itself follow from the other figure, so that a listing worth more to the applicant is kept at a lower chance.
 
 Conditions change. When one does, the program is run again: a row whose recorded value now passes, or whose condition the configuration no longer holds, loses its `removed_by` and is taken up where its work stopped, and a row whose value now fails gains one, scored or not. A `read` condition, or a `score` condition that reading settles, when it is changed or added, is settled again for every row it could bear on, scored rows included: from the listing description where the listing file holds one, and, for a `score` condition, from the row's own columns where the row was removed unopened. Nothing is swept again, since every listing found was recorded, and nothing is read again that no changed condition bears on.
 
@@ -91,17 +91,17 @@ The chance is the base multiplied by the configuration's factor once for each ta
 
 ### The two axes together
 
-Stars answer: "Is this worth pursuing if we could get it?" Chance answers: "Can we realistically get it?" They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `select` condition can bear on one alone.
+Stars answer: "Is this worth pursuing if we could get it?" Chance answers: "Can we realistically get it?" They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `shortlist` condition can bear on one alone.
 
-## Selection
+## Shortlist
 
-Which listings the applicant answers is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be dead, have been through Fit and have stars, are removed by no condition and meet every `select` condition, ranked by stars and then by chance, down to the number `select` gives as its `size`, or all of them where it gives none.
+Which listings the applicant answers is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be dead, have been through Fit and have stars, are removed by no condition and meet every `shortlist` condition, ranked by stars and then by chance, down to the number `shortlist` gives as its `size`, or all of them where it gives none.
 
-Several listings may be alternatives for one response: one publisher's call for the same work under several headings, say. The configuration names the columns whose values, where listings share them all, make the listings alternatives (`select`'s `group_by`), and the shortlist takes the highest-ranked of each such group. A listing with no value in one of those columns stands by itself, and so does every listing in a campaign that names none. A listing is answered once an attempt to submit a response to it has gone through, and a group one of whose listings has been answered is answered, whatever has become of that listing since.
+Several listings may be alternatives for one response: one publisher's call for the same work under several headings, say. The configuration names the columns whose values, where listings share them all, make the listings alternatives (`shortlist`'s `group_by`), and the shortlist takes the highest-ranked of each such group. A listing with no value in one of those columns stands by itself, and so does every listing in a campaign that names none. A listing is answered once an attempt to submit a response to it has gone through, and a group one of whose listings has been answered is answered, whatever has become of that listing since.
 
 Some publishers limit how many responses one applicant may send them in a period. A kind whose publishers do this keeps the limits in a file its domain document names, one row per limit. The shortlist counts the responses sent to that party within the period, from `attempt` and `attempted_at`, and takes no more of its listings than the limit leaves, the highest-ranked first.
 
-Because the shortlist is computed when someone looks, it follows every change: a new judgement, a listing that closed, a condition or a formula the applicant moved. The applicant changes what is selected by changing the configuration, not by marking rows.
+Because the shortlist is computed when someone looks, it follows every change: a new judgement, a listing that closed, a condition or a formula the applicant moved. The applicant changes what is shortlisted by changing the configuration, not by marking rows.
 
 ## Listings and their identity
 
@@ -124,7 +124,7 @@ The registry is a TSV file that accumulates data left-to-right as listings move 
 | Found | no listing file | Sweep, to read it |
 | Read | a listing file with the listing description alone | Investigate |
 | Researched | a listing file with source background, and an empty `chance_base` | Fit |
-| Judged | `chance_base` | the selection, then Target and Submit |
+| Judged | `chance_base` | the shortlist, then Target and Submit |
 
 Removed and Closed are looked for first. What puts a row in its next state (the listing description, the source background, `chance_base`) is written last, so no row shows a state whose work is unfinished. Whoever works a phase takes waiting rows in random order, so that two seldom meet on one row, and looks at a row's state again just before starting on it. Every change to the registry is made by its program (`sifts-registry-format.md`, "Programmatic access"), with the state the row had to be in as part of the statement: a change that reaches no row means someone else has done the work, and what was prepared for that row is dropped.
 
@@ -221,7 +221,7 @@ Steps 2 to 7 are taken for each source. Where a source is searched the way a vis
 1. **Open the listing at its publisher's.** Where the publisher's own results already carried the listing's whole text, that text is the listing and nothing is fetched. Where a skill is installed for the site, read the listing through it: the skill carries the pace the site tolerates, which other sessions using it share. Otherwise try a plain fetch first, a request to the site's own interface for programs being one, and where it is refused or comes back empty, fetch through a browser. A listing that none of these opens is neither closed nor removed for that: it stands unread with `alive` as it was, and `notes_sweep` says what was tried. A refusal shows what one means of opening could not do, so the listing is tried again when another means is to hand. Agents working in parallel take turns with the browser. A republished copy is read as it stands, and the listing file says it is a copy. A row that already has a listing description, its work resumed after a condition changed, is read from the description, and opened again only for what the description lacks. A listing found closed gets `alive` = `no`, and its work stops.
 2. **Check the `read` conditions.** A program checks the listing's text as opened against them (Conditions and the rule of work, above). A listing that fails one gets that condition's `id` in `removed_by` and its listing description (step 6), and goes no further.
 3. **Pre-read, where the campaign does.** Where `score`'s `pre_reading` names a model, that model reads the listing first and removes it where steps 4 and 5, taken without estimating anything, show a condition failing: it writes the listing description (step 6), and Sweep's own reader does not read the listing. Any other listing goes to Sweep's own reader, who takes steps 4 to 6 as if no one had read it before.
-4. **Record what it shows.** Every column the listing gives a value for is filled or, where a copy's value differs, corrected: who published it and whose need it states (`source_name`, `on_behalf_of`), amounts, places, dates, and where and how a response is submitted, in the columns the kind or the campaign gives for them, and a limit on responses in the limits file (Selection, above).
+4. **Record what it shows.** Every column the listing gives a value for is filled or, where a copy's value differs, corrected: who published it and whose need it states (`source_name`, `on_behalf_of`), amounts, places, dates, and where and how a response is submitted, in the columns the kind or the campaign gives for them, and a limit on responses in the limits file (Shortlist, above).
 5. **Settle the conditions still open, the least work first.** Run the program on the row's recorded values. Then take the `score` conditions that reading settles, on the listing's own text. A value a condition needs that the listing leaves unstated is estimated as Fit estimates one (SOP 3, step 2), with its basis in the listing file, and the condition is settled on the estimate. At the first condition that fails, write its `id` in `removed_by` and settle no more.
 6. **Write the listing description.** Convert the listing to markdown, stripped of navigation, footers and other boilerplate, and write it to `listings/{id}.md`, whether the listing stands or a condition removed it: the row and the listing description are the record.
 
@@ -260,7 +260,7 @@ For every row it took: `alive` = `no`, or a `removed_by` with the listing descri
 
 Judge every row in the state Researched (Registry concept), using the listing file as primary evidence. A listing found dead before Fit keeps its row and its listing file and stays unjudged; one that dies after keeps what Fit recorded.
 
-When the applicant adds something to weigh, or redraws the scale or guidance of something already weighed, the rows judged before have an empty or an outdated place in `value`; a redrawn one is emptied in every row when the applicant agrees to the change. Fit goes back to fill it once the applicant has agreed to the change, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be selected: alive, removed by no condition, and with a chance that meets every `select` condition on it. Going back reads the listing file again, so it is done once for everything agreed by then. A changed formula, factor or condition needs no going back.
+When the applicant adds something to weigh, or redraws the scale or guidance of something already weighed, the rows judged before have an empty or an outdated place in `value`; a redrawn one is emptied in every row when the applicant agrees to the change. Fit goes back to fill it once the applicant has agreed to the change, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be shortlisted: alive, removed by no condition, and with a chance that meets every `shortlist` condition on it. Going back reads the listing file again, so it is done once for everything agreed by then. A changed formula, factor or condition needs no going back.
 
 ### Model allocation
 
@@ -287,7 +287,7 @@ For each such row, and each row it goes back to:
 6. Write the Fit section into the listing file, including the `scored_by` attribution.
 7. Update the row in the registry.
 
-Fit records judgements and computes nothing from them: stars, chance and the `select` conditions on them belong to the selection.
+Fit records judgements and computes nothing from them: stars, chance and the `shortlist` conditions on them belong to the shortlist.
 
 ### Output
 
@@ -297,16 +297,16 @@ Updated registry with `value`, `chance_base` and `chance_tags` filled. Updated l
 
 ### Purpose
 
-Select the shortlist and hand each listing on it to the preparing of its response.
+Compute the shortlist and hand each listing on it to the preparing of its response.
 
 ### Inputs
 
 - Registry (the rows Fit has judged)
-- The configuration's formula, factor and `select`
+- The configuration's formula, factor and `shortlist`
 
 ### Process
 
-1. Compute the shortlist (Selection, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
+1. Compute the shortlist (Shortlist, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
 2. A listing is handed on when its response is to be begun, not before, and is opened at its `url` then. One found closed gets `alive` = `no`, and the shortlist, computed again, gives its place to the next. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its listing file are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
 
 ### Output
@@ -375,10 +375,10 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 | Artefact | Created by | Consumed by | Location |
 |---|---|---|---|
 | Registry (TSV) | Sweep (rows, values, `removed_by`); Investigate (what research corrects); Fit (judgements); Submit (attempts) | All phases | Campaign directory |
-| Limits file | Sweep, Submit | The selection | Campaign directory, named by the domain document |
+| Limits file | Sweep, Submit | The shortlist | Campaign directory, named by the domain document |
 | Listing files | Sweep (description); Investigate (background for listings that stand); Fit (scoring section) | Fit, the response method, human review | `listings/{id}.md` |
 | Applicant profile | Pre-campaign (by the applicant) | Sweep (conditions on who may apply), Fit (scoring against requirements), Submit (what a form asks of the applicant) | Where the campaign configuration says |
-| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources, `read`, `score`), Fit (what is weighed, tags), Target (formula, factor, `select`, response method), Submit (`sending`) | `campaign.yaml` in the campaign directory |
+| Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources, `read`, `score`), Fit (what is weighed, tags), Target (formula, factor, `shortlist`, response method), Submit (`sending`) | `campaign.yaml` in the campaign directory |
 | Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over), Submit (routes, stages of progress) | `domains/` |
 
 ## Model assignment
@@ -389,7 +389,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 | Sweep, first reading | The model `score`'s `pre_reading` names, where it names one | The first reading of an opened listing (Reading a listing, step 3). It works on opened listings only, never on the results before opening. Whether to pre-read is the campaign's choice, since it pays only where the share of listings it removes is larger than its cost as a share of Sweep's reader's. |
 | Investigate | Sonnet | Factual research on publishers. |
 | Fit | Sonnet | Rubric application. The rubric does the intellectual heavy lifting; Sonnet applies it. |
-| Target | A program | The selection is computed, and each listing is opened as it is handed on. The response takes the tier of the method that prepares it. |
+| Target | A program | The shortlist is computed, and each listing is opened as it is handed on. The response takes the tier of the method that prepares it. |
 | Submit | Sonnet | Filling a form as the applicant would and recording the outcome. |
 
 ## Application areas
