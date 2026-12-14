@@ -19,7 +19,7 @@ The procedure enables:
 
 ## Procedure
 
-Use the ihg.com skill for IHG queries (hotel discovery by destination, availability and pricing, price calendar, hotel details).
+Read `platforms/ihg.md` first; it names the skill for IHG queries.
 
 ### Step 1: Single-Date Hotel Discovery
 
@@ -93,32 +93,7 @@ When travelling across multiple cities:
 
 **When**: Total booking savings >€250, IHG Platinum status with voucher available, stay ≤5 nights.
 
-The voucher upgrades to **entry-level suite or premium room only**—not any suite. Before planning to use the voucher for family accommodation, verify that the hotel's entry-level suite accommodates 3+ guests. If the entry-level suite is limited to 2 people, the voucher will not solve the family room problem for that hotel.
-
-**Constraints**:
-
-- Maximum 5 nights per voucher use
-- Must call IHG Customer Care between 14 days and 24 hours before check-in
-- Book refundable rate (fallback if upgrade unavailable)
-- Cannot stack with other guaranteed upgrades
-- Subject to suite availability (exceptions during special events/high demand)
-
-**Eligible rates**: Best Flexible, Member Discount, Reward Night, Government, select Corporate/Package rates.
-
-**Ineligible rates**: Group/convention rates, OTA/Wholesale rates, Employee rates, Prepaid rates with deposit applied.
-
-**Participating brands**: InterContinental, REGENT, Vignette, Hualuxe, Hotel Indigo, voco, Crowne Plaza, Even, Holiday Inn, Kimpton, Garner.
-
-**Excluded brands**: avid, Atwell Suites, IHG Army Hotels, IHG Residences, Six Senses, InterContinental Alliance Resorts Macau, Iberostar.
-
-**Execute**:
-
-1. Verify voucher in IHG Rewards Wallet
-2. **Verify entry-level suite capacity**: Check the hotel's room types to confirm the entry-level suite accommodates 3+ guests
-3. Book base room (cheapest eligible room, NOT the suite) with refundable rate
-4. 14 days before check-in: call IHG Customer Care (number shown when clicking "Redeem" on voucher)
-5. Provide booking confirmation number and request suite upgrade
-6. If upgrade fails: voucher returns to Wallet within 5 business days; cancel booking if needed
+The voucher's eligible rates and brands, its limit on suites, and how to redeem it are in `platforms/ihg.md`. Check there that the hotel's entry-level suite takes the whole party before counting on the voucher.
 
 **Voucher optimisation**: Survey all trip segments before using. Prioritise where total savings (price diff × nights) are highest, and prefer longer stays (4-5 nights) over shorter ones.
 

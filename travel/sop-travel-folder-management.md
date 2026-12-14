@@ -349,9 +349,7 @@ What email to expect, and what to file:
 - The stay is a redemption, not a cash room sale, so it carries no room VAT/GST — name the file with the tax stated as zero per the convention above.
 - A points block bought as a *separate* transaction (not a points-plus-cash rate) instead has its own purchase receipt from the programme's points processor (e.g. Points.com); collect that.
 
-Do not flag such a stay as a missing invoice on the ground that no folio arrived — that absence is expected. The spend is documented on the booking-confirmation email's cash line; open and read that line before recording anything as missing. For IHG the cash figure is only in that email, never in the member account (confirmed against a live booking); the IHG skill notes where to read it.
-
-Observed with IHG; other chains' points-plus-cash confirmations carry the cash line similarly — confirm per programme.
+Do not flag such a stay as a missing invoice on the ground that no folio arrived — that absence is expected. The spend is documented on the booking-confirmation email's cash line; open and read that line before recording anything as missing. Where the chain has a platform module (`platforms/`), it says where that chain shows the cash figure.
 
 ## Procedure 1: File Organization and Naming
 
@@ -581,7 +579,7 @@ Actions to execute (proceed without confirmation):
    - On cache-backed blocks a zero-hit search re-verifies against live IMAP by design (`fell_back_reason: "mu_no_matches"`), so clean zeros run tens of seconds per block, minutes across `-A`.
    - `--no-cache` is accepted only when `search` is invoked without leading `--imap`/`--format` flags (courier #55).
 
-   **Bolt invoice handling**: Bolt invoices are download links, not attachments. Use `courier --imap <imap> links -f FOLDER -u UID` to extract the invoice URL, then download.
+   **Invoices outside the email**: some sellers send an invoice as a download link, keep it in the account, or issue a company invoice only on request. The seller's platform module (`platforms/`), where one exists, says how to get it.
 
 5. **Tabulate All Booking Emails Found**
 

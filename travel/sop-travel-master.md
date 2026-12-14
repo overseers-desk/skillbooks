@@ -13,6 +13,8 @@ This is the master orchestrator for travel planning. It defines interfaces betwe
 | `sop-itinerary-management.md` | Assemble research into a destination-level itinerary | All build/ artifacts | `[Itinerary-File].md` |
 | `sop-mental-journey-simulation.md` | Test itinerary via narrative walkthrough | `[Itinerary-File].md`, segment | `build/test/{N}.{Segment}.md` |
 
+`platforms/` holds one file per website, airline, chain or agency: how to use it, where its invoices are, what it allows after booking. Read a site's file before first using that site in a session.
+
 ## Build Directory Structure
 
 All generated intermediate files reside in `build/` within the journey folder:
