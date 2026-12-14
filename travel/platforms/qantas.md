@@ -1,5 +1,5 @@
 # Qantas — platform module
 
-Read before searching Qantas reward seats.
+Read before searching Qantas reward seats. Recorded in November 2026, from the traveller's earlier notes.
 
-- A points search mixes true reward seats with ordinary fares paid in points at a poor rate. The reward seat is the one with the reward badge and a small cash component.
+- A points search lists true reward seats beside ordinary fares paid in points, and the ordinary fares convert points at a poor rate. The reward seat carries the reward badge and a small cash component; a result without the badge is an ordinary fare priced in points, whatever its points figure.
