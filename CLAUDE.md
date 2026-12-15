@@ -14,6 +14,8 @@ Repository-wide invariants are in `INVARIANTS.md` beside this file, imported bel
 
 @INVARIANTS.md
 
+`pipelines/` holds methodologies written as pipelines, each stage handing a named thing to the next, one folder each with its own `CLAUDE.md`.
+
 `labs/` holds versions of a methodology that are being compared with each other. Nothing in it is a methodology to follow.
 
 ## Authoring AESOPs

@@ -238,6 +238,18 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Procedure documents:** `career-hire/hire-methodology.md`, with the faults its rules came from in `career-hire/cases/`.
 
+### Precedent-trawl — Gathering the Scattered Past Cases of a Rare Event and Reading What They Share
+
+**Stages:** Question, Inclusion, Finding, Source assertion, Ruling, Coding, Counting, Inference, Upkeep
+
+**Direction:** Outward, on events that happened to others. A decision waits on a pattern nobody has compiled: who ends up doing a rare thing, what came before it, who noticed first. Each past case was written up near the time, and the write-ups lie scattered. The method gathers them into one register, coded alike, and reports what the cases share and what the record cannot show. A share among found cases is not a rate; only a closed list of the population gives one.
+
+**Procedure documents:** `pipelines/precedent-trawl/trawl-methodology.md`, `pipelines/precedent-trawl/INVARIANTS.md`, and `pipelines/precedent-trawl/escape-cases.md`, the kinds of event the wording is tested against.
+
+#### Precedent-trawl use cases
+
+**Purchases of a rare kind of property** (runs of November and December 2026). Two questions on one register, who bought and how they came to the place, for an owner preparing a sale. The method was written from this study and has not been run on a second kind of event.
+
 ### How the methodologies relate
 
 SPAR generates outbound messages. Those messages produce replies. The replies arrive in an inbox processed by TEND. TEND's thread assembly recognises the SPAR outreach message in the conversation history and can route the reply accordingly — flagging a positive response rather than filing it as unsolicited inbound.
