@@ -22,7 +22,7 @@ A run is one set of questions put to one kind of event. It lives in a dated fold
 
 ## The stages
 
-Each stage hands a named thing to the next. The brief names who rules and who keeps each artefact, the operator or an agent.
+Each stage hands a named thing to the next. The brief names who rules and who keeps each artefact, the operator or an agent. Where the work is divided among several agents, a judgement is made by one that holds the page, and a record several write to takes appended lines only, a correction being a new line that supersedes the old.
 
 Finding and the stages after it are separable. Where the documents already sit in a searchable collection, Finding is a query and its record is the query. Where a closed list gives the population, Finding is a search for each member, and run control tracks how many members have been covered in place of forecasts and known shares.
 
@@ -50,7 +50,7 @@ Before any searching, the run asks whether a closed list of the population exist
 
 **Receives** the inclusion test. **Hands on** candidate cases, each with at least one saved page, and the search record. A saved page is a capture of the document, or the run's own scan or transcription of one that is not online.
 
-Searching is organised in paths. A path is one way of reaching cases: a kind of source, a language, a trade, an angle of approach. Paths are searched in batches, and each hit is recorded as known, already in the register, or new. The share of hits already known measures how far one way of looking has been used up. It says nothing about ways not yet tried, so when the known share is high the next spend goes to a path of a different kind before anyone concludes the cases have run out.
+Searching is organised in paths. A path is one way of reaching cases: a kind of source, a language, a trade, an angle of approach. Paths are searched in batches, and each hit is recorded as known, already in the register, or new. The run says which register "known" is measured against, the one it began with or that one plus its own finds, since the two give different shares. The share of hits already known measures how far one way of looking has been used up. It says nothing about ways not yet tried, so when the known share is high the next spend goes to a path of a different kind before anyone concludes the cases have run out.
 
 Under any search the notable cases surface first, and a register built from the first results describes the notable. Paths are chosen to reach the unremarkable as well: local and trade sources, official records, other languages.
 
@@ -74,7 +74,7 @@ Several documents that repeat one origin are one source. An account given by a p
 
 **Receives** a candidate with its sources. **Hands on** an admitted case or a reject, each with a reason.
 
-Whoever rules reads the saved page, or is given the deciding passage quoted with its place. A ruling made from a one-line summary is the commonest way a wrong case enters and a right one is turned away.
+Whoever rules reads the saved page, or is given the deciding passage quoted with its place. A claim about a page that arrives without the passage is sent back for it; a ruling made from a one-line summary is the commonest way a wrong case enters and a right one is turned away.
 
 The identity rule is applied here: a candidate that is a second write-up of a case already admitted is merged into it, and the merge is recorded. A borderline ruling or merge is written down as a precedent, so that the next like case is ruled the same way, and when a later ruling departs from it the earlier cases are looked at again. Rejects are kept with their reasons; they show the test was applied, and they are the material for amending it.
 
@@ -94,7 +94,7 @@ Whatever will be counted is coded from a short list of values. A phrase kept bes
 
 **Receives** the register. **Hands on** the figures.
 
-A script computes every figure the report states, and the counting rule lives in the script: the base, how duplicates are treated, which statuses count, how one party with several names is grouped. A rule kept in the script changes every figure with one edit; a rule kept in the report's prose is applied differently each time someone counts.
+A script computes every figure the report states, and the counting rule lives in the script: the base, how duplicates are treated, which statuses count, how one party with several names is grouped. A rule kept in the script changes every figure with one edit; a rule kept in the report's prose is applied differently each time someone counts. The script lists every line it could not read or left out, so that a case dropped on the way is seen.
 
 Each figure is stated with its base, and two figures are compared only on the same base. Before a count goes on to support a conclusion, the run writes what it expected, and where the result surprises it checks the script and the coding before it reads the surprise as news.
 
@@ -116,19 +116,19 @@ An explanation the run arrives at for a pattern, why one kind of case took longe
 
 **Receives** the report and the register. **Hands on** a record that can grow without its published figures going quietly wrong.
 
-A register is added to after its figures have gone out. The report carries the date and the row count of the register it was computed from. Anything else that quotes a figure either renders it from the script or is listed in the run folder as a consumer to refresh. Each artefact has a named keeper, and a fault found in another's artefact goes to its keeper.
+A register is added to after its figures have gone out. The report carries the date and the row count of the register it was computed from. A case ruled out after it was admitted leaves the register, and the figures are computed again. Anything else that quotes a figure either renders it from the script or is listed in the run folder as a consumer to refresh. Each artefact has a named keeper, and a fault found in another's artefact goes to its keeper.
 
 ## Run control
 
 Run control runs across Finding and decides when it ends. Its settings are the run's own and live in the brief.
 
-**Forecast.** Before anything is spent, the run writes how many cases it expects in all and from each path, with the reasoning, however rough: how often such events occur, over how many years, and what share gets written up. A floor, the number of cases a question needs before its answer is worth reading, is a different thing, and a run needs both. The floor says when there is enough; the forecast says how much there is. A run that has only a floor stops at the floor and never learns what it left.
+**Forecast.** Before anything is spent, the run writes how many cases it expects in all and from each path, with the reasoning, however rough: how often such events occur, over how many years, and what share gets written up. The forecast is made in the unit each question needs: a path may yield many cases and nothing on the column a question reads. A floor, the number of cases a question needs before its answer is worth reading, is a different thing, and a run needs both. The floor says when there is enough; the forecast says how much there is. A run that has only a floor stops at the floor and never learns what it left.
 
-**Checkpoints.** The brief fixes checkpoints by spend. At each one the run writes three things: forecast against actual for each path; what it has learned about the sources, a kind of source it had not known, a path richer or poorer than forecast, a kind of case the inclusion test did not foresee; and its decision, to continue as planned, to change, or to stop, with the reason. Continuing is a decision like the other two and carries a reason of its own, because at a checkpoint the easy course is to change nothing.
+**Checkpoints.** The brief fixes checkpoints by spend. At each one the run writes three things: forecast against actual for each path; what it has learned about the sources, a kind of source it had not known, a path richer or poorer than forecast, a path now yielding a neighbouring kind of case, a kind of case the inclusion test did not foresee; and its decision, to continue as planned, to change, or to stop, with the reason. Continuing is a decision like the other two and carries a reason of its own, because at a checkpoint the easy course is to change nothing.
 
-**Closing a path.** A path is judged on its trend over several batches and against its forecast. Two quiet batches are weak evidence on a path that yields slowly and steadily. A path that keeps yielding at a low rate is weighed by the cost of the next case against what that case would add to the answer.
+**Closing a path.** A path is judged on its trend over several batches and against its forecast. Its batches are counted across the whole run, whoever searched them and in whatever round, and a batch cut short is no test of the path. Two quiet batches are weak evidence on a path that yields slowly and steadily. A path that keeps yielding at a low rate is weighed by the cost of the next case against what that case would add to the answer.
 
-**Closing the run.** Finding ends when the questions can be answered on the cuts they need, or when the budget is spent. The report says which, and names what was left unsearched.
+**Closing the run.** Finding ends when the questions can be answered on the cuts they need, when the budget is spent, or on the owner's word. The report says which, and names what was left unsearched.
 
 ## Artefacts
 
@@ -136,7 +136,7 @@ Run control runs across Finding and decides when it ends. Its settings are the r
 |---|---|---|---|
 | Brief: questions, unit, inclusion test, identity rule, who rules and who keeps each artefact, forecast, batch size, budget, checkpoints | Question, Inclusion, run control | every stage | run folder |
 | Saved pages, text with the original | Finding, Source assertion | Ruling, Coding | run folder, as a corpus |
-| Search record: each search with its time, each hit known or new, each source not reached | Finding | run control, report | run folder |
+| Search record: each search with its time and whether it ran or was refused, each hit known or new, each source not reached | Finding | run control, report | run folder |
 | Checkpoint notes: forecast against actual, what was learned, the decision and its reason | run control | report | run folder |
 | Rulings: admitted and rejected, with reasons and precedents | Ruling | Coding, later rulings | run folder |
 | Register: one row per case, value and status per cell, the columns of every question | Coding | Counting | run folder |
