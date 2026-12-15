@@ -6,7 +6,7 @@
 
 A decision often waits on a pattern that nobody has compiled: who ends up doing a rare thing, what came before it, who noticed it first, what the ones that lasted did differently. Each past case was written up near the time by someone, a reporter, a registrar, an inspector, a tribunal, one of the parties, and the write-ups lie scattered. Precedent-trawl gathers them into one register, coded alike, and reports what the cases share and what the record cannot show.
 
-The method fits when three things hold. The events are scattered, and no one has gathered them. Each event left a document written near the time by an author who can be named. The answer wanted is a pattern across cases, not a fact about one.
+The method fits when three things hold. No one has coded the cases for the question in hand, whether they lie scattered or sit together in a collection. Each event left a document whose author can be named. The answer wanted is a pattern across cases, not a fact about one.
 
 A run produces a register with one row per case, each cell traceable to a saved page; a script that computes every figure from the register; and a report giving each finding with what it rests on and what it cannot carry.
 
@@ -22,13 +22,15 @@ A run is one set of questions put to one kind of event. It lives in a dated fold
 
 ## The stages
 
-Each stage hands a named thing to the next. Finding and the stages after it are separable: where the documents already sit in a searchable collection, Finding is a query and its record is the query, and the work begins at Source assertion.
+Each stage hands a named thing to the next. The brief names who rules and who keeps each artefact, the operator or an agent.
+
+Finding and the stages after it are separable. Where the documents already sit in a searchable collection, Finding is a query and its record is the query. Where a closed list gives the population, Finding is a search for each member, and run control tracks how many members have been covered in place of forecasts and known shares.
 
 ### Question
 
 **Receives** the decision that waits, in the owner's words. **Hands on** the questions as patterns to be read from cases, and the unit: what one row of the register is.
 
-Several questions about the same events share one register. Each question adds its own columns to the same rows, since each case is read once from the same pages.
+Several questions about the same events share one register. Each question becomes the columns a reader would need in order to answer it from a single row, added to the same rows, since each case is read once from the same pages.
 
 The questions are written before the sources are surveyed. Sources answer some questions more readily than others, and a run that meets its sources first tends to end up answering the readier question. Where the sources turn out to bear only on a neighbouring question, the report says which question was answered.
 
@@ -40,13 +42,13 @@ The questions are written before the sources are surveyed. Sources answer some q
 
 A feature that may bear on an answer is recorded as a column, not used to exclude. A filter on a column can be applied or lifted at any time; a case never collected cannot be recovered by any later reading. Each question then filters the register in its own way, one narrowly to the cases most like the owner's, another widely.
 
-Before any searching, the run asks whether a closed list of the population exists: a register of licences, a roll kept by a professional body, the full schedule of some authority's decisions. Where one does, it becomes the spine of the register, and the rows include the members for whom nothing followed. This is the one circumstance in which the run can report rates.
+Before any searching, the run asks whether a closed list of the population exists: a register of licences, a roll kept by a professional body, the full schedule of some authority's decisions. Where one does, it becomes the spine of the register, and the rows include the members for whom nothing followed. This is the one circumstance in which the run can report rates. A list may be closed for one outcome only, as where every failure is investigated and no near-miss is; it is then a spine for that outcome, and the report says so.
 
 **Done when** the test and the identity rule are in the brief and have been tried on a handful of found cases, an awkward one among them.
 
 ### Finding
 
-**Receives** the inclusion test. **Hands on** candidate cases, each with at least one saved page, and the search record.
+**Receives** the inclusion test. **Hands on** candidate cases, each with at least one saved page, and the search record. A saved page is a capture of the document, or the run's own scan or transcription of one that is not online.
 
 Searching is organised in paths. A path is one way of reaching cases: a kind of source, a language, a trade, an angle of approach. Paths are searched in batches, and each hit is recorded as known, already in the register, or new. The share of hits already known measures how far one way of looking has been used up. It says nothing about ways not yet tried, so when the known share is high the next spend goes to a path of a different kind before anyone concludes the cases have run out.
 
@@ -60,7 +62,7 @@ Where some cases are known before the run begins, a set of them is held back fro
 
 ### Source assertion
 
-**Receives** candidate cases and their pages. **Hands on**, for each fact that will be coded, the saved document that carries it, who wrote it and in what standing: a party to the event, an observer at the time, an official record, or a later retelling.
+**Receives** candidate cases and their pages. **Hands on**, for each fact that will be coded, the saved document that carries it, who wrote it, in what standing, and how long after the event: a party to it, an observer at the time, an official record, or a later retelling.
 
 Text that a tool produced about a page, a search engine's summary or a model's digest of a fetch, points to a page and is not one. A fact is taken from the saved page, or recorded as not captured.
 
@@ -74,7 +76,7 @@ Several documents that repeat one origin are one source. An account given by a p
 
 Whoever rules reads the saved page, or is given the deciding passage quoted with its place. A ruling made from a one-line summary is the commonest way a wrong case enters and a right one is turned away.
 
-A borderline ruling is written down as a precedent, so that the next like case is ruled the same way, and when a later ruling departs from it the earlier cases are looked at again. Rejects are kept with their reasons; they show the test was applied, and they are the material for amending it.
+The identity rule is applied here: a candidate that is a second write-up of a case already admitted is merged into it, and the merge is recorded. A borderline ruling or merge is written down as a precedent, so that the next like case is ruled the same way, and when a later ruling departs from it the earlier cases are looked at again. Rejects are kept with their reasons; they show the test was applied, and they are the material for amending it.
 
 **Done when** every candidate is admitted or rejected.
 
@@ -94,7 +96,7 @@ Whatever will be counted is coded from a short list of values. A phrase kept bes
 
 A script computes every figure the report states, and the counting rule lives in the script: the base, how duplicates are treated, which statuses count, how one party with several names is grouped. A rule kept in the script changes every figure with one edit; a rule kept in the report's prose is applied differently each time someone counts.
 
-Each figure is stated with its base. Before a count goes on to support a conclusion, the run writes what it expected, and where the result surprises it checks the script and the coding before it reads the surprise as news.
+Each figure is stated with its base, and two figures are compared only on the same base. Before a count goes on to support a conclusion, the run writes what it expected, and where the result surprises it checks the script and the coding before it reads the surprise as news.
 
 **Done when** the report's figures are the script's output.
 
@@ -102,7 +104,9 @@ Each figure is stated with its base. Before a count goes on to support a conclus
 
 **Receives** the figures. **Hands on** the findings, each with what it rests on and what it cannot carry.
 
-Four readings apply to every finding. Which way the record leans: toward the events that were celebrated, or toward those that were investigated, with the unremarked absent in either case. Whether a share is being read as a rate. How much of the finding rests on parties' own accounts. How much rests on values the coder deduced, which are reported apart from those the sources state.
+A finding is made one question at a time. The question's filter is applied to the register, the script's figures for it are read against what the run expected, and the pattern is stated in a sentence the owner could act on, with the number of cases under it. Cells coded "searched for and not found" count toward the base as unknown; they are not read as the thing not having happened.
+
+Four readings then set each finding's limits. Which way the record leans: toward the events that were celebrated, toward those that were investigated, or toward the survivors who wrote their own history, with the unremarked absent in each. Whether a share is being read as a rate. How much of the finding rests on parties' own accounts. How much rests on values the coder deduced, which are reported apart from those the sources state.
 
 An explanation the run arrives at for a pattern, why one kind of case took longer or cost less, stays a hypothesis until a source states it or a check confirms it, and the report words it so.
 
@@ -122,7 +126,7 @@ Run control runs across Finding and decides when it ends. Its settings are the r
 
 **Checkpoints.** The brief fixes checkpoints by spend. At each one the run writes three things: forecast against actual for each path; what it has learned about the sources, a kind of source it had not known, a path richer or poorer than forecast, a kind of case the inclusion test did not foresee; and its decision, to continue as planned, to change, or to stop, with the reason. Continuing is a decision like the other two and carries a reason of its own, because at a checkpoint the easy course is to change nothing.
 
-**Closing a path.** A path is judged on its trend over several batches and against its forecast. Two quiet batches are weak evidence on a path that yields slowly and steadily. A path that keeps yielding at a low rate is weighed by the cost of the next case against what that case would add to the answer. A closed path may be reopened.
+**Closing a path.** A path is judged on its trend over several batches and against its forecast. Two quiet batches are weak evidence on a path that yields slowly and steadily. A path that keeps yielding at a low rate is weighed by the cost of the next case against what that case would add to the answer.
 
 **Closing the run.** Finding ends when the questions can be answered on the cuts they need, or when the budget is spent. The report says which, and names what was left unsearched.
 
@@ -130,7 +134,7 @@ Run control runs across Finding and decides when it ends. Its settings are the r
 
 | Artefact | Made in | Used in | Lives in |
 |---|---|---|---|
-| Brief: questions, unit, inclusion test, identity rule, forecast, batch size, budget, checkpoints | Question, Inclusion, run control | every stage | run folder |
+| Brief: questions, unit, inclusion test, identity rule, who rules and who keeps each artefact, forecast, batch size, budget, checkpoints | Question, Inclusion, run control | every stage | run folder |
 | Saved pages, text with the original | Finding, Source assertion | Ruling, Coding | run folder, as a corpus |
 | Search record: each search with its time, each hit known or new, each source not reached | Finding | run control, report | run folder |
 | Checkpoint notes: forecast against actual, what was learned, the decision and its reason | run control | report | run folder |
