@@ -13,3 +13,34 @@ Because the skill works this way, a test of a vector cannot start from an AI's l
 A human may supply sentences known to be sick. Such a sentence should be flagged by something: not necessarily the vector under test, but some module in the set one would run on that kind of text. A flagged sentence the human did not supply is not a sign of failure. It is judged, like every flagged sentence, for whether it is actually sick. AI can decide some of these with high confidence; the low-confidence ones need human review. A human's marking a sentence sick stands; however, it does not imply that the human knows or cares which vector should catch it, or whether any can. So it cannot be read as a verdict on the quality of a particular vector, unless the human said which vector was expected to catch it.
 
 Success means that almost all the sentences a human marked sick are flagged in some way, and that false positives are reasonably few. A flag on a sentence a human finds acceptable is not, for that reason, a false positive: acceptable does not mean perfect, and an acceptable sentence may still be made better. Whether a flag is a false positive is judged by weighing the improvement a rewrite in its direction would bring against the risk that the rewrite makes the sentence worse. A false positive is a flag where that rewrite is risky. For example, a sentence written in the passive is flagged and the rewrite supplies a subject, when the context shows the author left the subject out on purpose.
+
+## Candidates being tested
+
+Vectors proposed and tested here but not shipped, grouped by the session that proposed them. "The session's reading" is the testing session's judgement of a flag, not the owner's ruling.
+
+**`what-vector-fixes-very-small-team`** `5fcd9cef-657e-45f0-9e49-43128690e266` (its tests ran in `e3dc37d2-e2c2-4754-9b41-b74b22915865` before the fork)
+
+| | `stray-inference` | `unforced-concession` | `unnecessary-downtoner` | `undercut` |
+|---|---|---|---|---|
+| Module | impression; later tried in stance's turn | impression; later tried in stance's turn | purpose | purpose |
+| Problem | A qualifier leads the reader to an inference about the author that the sentence did not need, as "a very small team" does. | A word grants a weakness the reader had not raised. | A word lowers the force of the sentence's own claim. | A word works against what the sentence is written to establish. |
+| Lab | [`2026-12-purpose-module`](2026-12-purpose-module/), [`2026-12-three-module-release`](2026-12-three-module-release/) | the same | [`2026-12-purpose-module`](2026-12-purpose-module/) | the same |
+| Test result | Improves. Asked alone, it hears "very small" on the CVs; the owner judged it the best of the four. Inside a module's turn it scores a point or two lower (#294). Tested; not shipped while its module is unsettled. | Mixed. It flags "very small", and also lines the owner questioned, such as "People take over once a lead replies." Whether it stays is open. Tested; not shipped. | Dropped after round 1: 14 flags at 4 or more in 16 CV runs, against 39 each for the two vectors carried on. | Dropped after round 1: 11 flags at 4 or more in 16 CV runs. |
+
+**`catch-miss-desntiy-study-1`** `77b33225-b941-47c6-adfc-6616894e176c`
+
+| | `cache-miss` | `hollow` | `off-point-cap` |
+|---|---|---|---|
+| Module | flow, or a module of its own | flow | faults |
+| Problem | A sentence counts on something the reader does not have in mind: a referent never introduced, or more things at once than one sentence should carry. | A sentence or CV bullet gives the reader nothing to note down: a duty with no client, act or result, or a line that announces and defers. | A claim the text's own cases contradict. |
+| Lab | [`2026-12-cache-miss-placement`](2026-12-cache-miss-placement/) | [`2026-12-sick-sentences`](2026-12-sick-sentences/) | [`2026-12-sick-sentences`](2026-12-sick-sentences/) |
+| Test result | Open. Its flags for too many things at once overlap `overload`'s, and one of the two is to be reworded first (#296). | Could improve. Asked alone, 10 of its 17 other flags on text 016 are, by the session's reading, worth rewriting. On a CV written in 2022 it flags generic duty bullets (5.2 at 7, 7, 7). Its flags on signposts such as "There is a second obstacle." await the owner. As flow's 13th vector it scores 0 to 3 and keeps only the bullets. Not yet tested against this problem. | Could improve. Its other flags (016 1.4 and 21.4, 015 13.11 and 15.3, and a CV's one reply-rate figure offered as proof of "judged by business outcome") are plausible by the session's reading. It stays quiet on the 2022 CV. In faults' turn it raises the flags of `total` and `glib`. Not yet tested against this problem. |
+
+**`overload-skill-desnity-study-1`** `5a7b8e4f-dbbe-4ec9-9416-3d1d721ded69`
+
+| | `overload` (reworded) | `long-winding` (reworded) | `said`, `spare` |
+|---|---|---|---|
+| Module | construction | construction | density candidates |
+| Problem | A sentence holds more than the reader can take in (#296). | The same; the shipped wording hears only two shapes of sentence. | A CV tells its reader what they did not come for. |
+| Lab | [`2026-12-density-and-relevance-in-cvs`](2026-12-density-and-relevance-in-cvs/), [`2026-12-overload-and-long-winding`](2026-12-overload-and-long-winding/) | [`2026-12-overload-and-long-winding`](2026-12-overload-and-long-winding/) | [`2026-12-density-and-relevance-in-cvs`](2026-12-density-and-relevance-in-cvs/) |
+| Test result | Improves. Beside the shipped `long-winding` it adds the most clearly improvable catches over the shipped set, 12 against 4, where both AI judgings agree. It flags few fine lines, 0.5 to 4 a run. It misses the owner's one ruled sentence (j2124 3.2), on which the AI comparer also disagrees with him. Not shipped while the overlap with `cache-miss` stands. | Improves. It catches about as much as `overload`. It also hears padding and abstract self-praise (costello 12.1, 14.1, 26.1). It flags more long lines that read straight through. Not shipped, for the same reason. | No verdict recorded; the work moved on to `overload`. The sibling session `77b33225` may share the proposal. |
