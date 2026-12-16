@@ -12,7 +12,7 @@ The text, each paragraph starting with its number:
 
 What the author wants this reader to take from the page. {taken-for} {unwanted}
 
-Score each sentence on the two offences below. Each is a way the sentence can spoil the picture this reader forms of the author. A score is roughly how many intended readers in ten would meet the problem at that sentence (0 = none, 9 = nearly all). The two are scored apart: give each the score it would have if it were the only thing you had been asked about this text, and let a high score on one leave the other where it was.
+Score each sentence on the two offences below. A score is roughly how many intended readers in ten would meet the problem at that sentence (0 = none, 9 = nearly all). The two are scored apart: give each the score it would have if it were the only thing you had been asked about this text, and let a high score on one leave the other where it was.
 
 1. Level: score 0 to 9 how likely the intended reader is to place the author lower than they are to be taken for at this sentence because of what the author chose to tell here about their own part: the kind of thing someone at that standing would not stop to report. Count every reader who would notice that, however sound the line is otherwise.
 2. Unwanted: score 0 to 9 how likely the intended reader is to be led by this sentence toward one of the conclusions the author does not want drawn, or to take the author for someone other than they are to be taken for, in another line of work or at another stage of it.
