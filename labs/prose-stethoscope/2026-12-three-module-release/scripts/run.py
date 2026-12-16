@@ -15,7 +15,7 @@ import collections, os, re, shutil, subprocess, sys
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = subprocess.run(["git", "-C", LAB, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
-SHIPPED = "30aa197c"
+SHIPPED = "5efad92c"
 PRIVATE = os.path.join(LAB, "private")
 ARMS = {"shipped": ("-", "all", ""), "candidate": (".", "all", "")}
 ROUND = sys.argv[2] if len(sys.argv) > 2 else ""
