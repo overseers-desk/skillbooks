@@ -12,7 +12,7 @@ No definition copies the wording another definition uses for its stumble, cause,
 
 ## What is read
 
-`texts.tsv` lists texts that hold sentences the owner marked, by a ruling, by an issue or by rewriting them, and sentences he kept, each with its reader line. `private/texts.tsv` lists CVs read to size up their author; they are also asked impression, with the facts it takes in further columns. `private/marked.tsv` names the sentences each text is read for, what the owner wants of each, and why.
+`texts.tsv` lists texts that hold sentences the owner marked, by a ruling, by an issue or by rewriting them, and sentences he kept, each with its reader line. `private/texts.tsv` lists CVs read to size up their author; they are also asked impression, with the facts it takes in further columns. `private/marked.tsv` names the sentences each text is read for, what the owner wants of each, and why. A text whose name ends in `-listed` is the text of the same name with one conclusion added to the end of its `unwanted` fact.
 
 ## The arms
 

@@ -1,7 +1,7 @@
 ---
 vectors: better-dropped
 can-start: untried
-can-start-why: Tried only alone, and as the last turn of a session.
+can-start-why: Tried alone, as the last turn of a session, and here as the turn after flow: its order equals flow's, and the script keeps the opener, flow, ahead of it.
 order: 1
 ---
 {reader}

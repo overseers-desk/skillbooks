@@ -1,7 +1,7 @@
 ---
 vectors: agent-demotion, long-winding
 can-start: yes
-can-start-why: Not tried first: in every run on record it is asked after flow.
+can-start-why: Opens the session in this round only, by its order of -1; in every other run on record it is asked after flow.
 cut-off: long-winding=5
 order: -1
 note-long-winding: Readers score it about a point above what its author would, and its cut-off is set to match. It also flags long sentences people write, built on dashes or a parenthesis, and text where a PDF extraction lost its stops; that cut-off was set with these accepted, so read such a row against what the sentence is for, and leave one that is long for a reason.

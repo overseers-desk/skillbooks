@@ -1,7 +1,7 @@
 ---
 vectors: better-dropped
 can-start: untried
-can-start-why: Tried only alone, and as the last turn of a session.
+can-start-why: Tried alone, as the last turn of a session, and here as the turn after construction, which opens this round.
 order: 0
 ---
 {reader}

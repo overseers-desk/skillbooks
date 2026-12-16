@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rewrites one module's later-turn prompts of a round's arm so that they carry the reader line and the text again.
-usage: text_again.py ROUND ARM MODULE, after run.py prompts ROUND. The opening prompt of each run supplies the reader
-line and the text; the module's own prompt keeps its bridge sentence and its question."""
+usage: text_again.py ROUND ARM MODULE, after run.py prompts ROUND. Each run's flow prompt supplies the reader line and
+the text; the module's own prompt keeps its bridge sentence and its question."""
 import glob, os, sys
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rnd, arm, module = sys.argv[1:4]
