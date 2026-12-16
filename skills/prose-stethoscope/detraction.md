@@ -2,7 +2,7 @@
 vectors: backfiring-qualifier
 golden-snitch: yes
 golden-snitch-why: As the only thing a reader was asked it flagged the hardest case it was tested on in 26 of 27 readings, against at most 2 of 9 after any other module and at most 5 of 9 when another module's vectors shared that one turn.
-note-backfiring-qualifier: The row quotes the words and what this reader takes from them; where those words are the point the author is making for this post, they stay.
+note-backfiring-qualifier: The row gives the sentence as it reads without the words, and what this reader then takes; where those words are the point the author is making to this reader, they stay.
 ---
 {reader}
 

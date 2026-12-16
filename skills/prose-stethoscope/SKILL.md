@@ -32,13 +32,13 @@ A module is what a caller names and reads one cell from, asked in one turn holdi
 | `impression` | what the reader concludes about the author from what the author chose to report | a text read to size up its author, such as a CV | `taken-for`: whom the reader should take the author to be; `unwanted`: the conclusions the author does not want drawn |
 | `selection` | what the page is spent on, against what the reader came for | the same | `reading-for`: what the reader is reading the text for, in a sentence or a document such as an advertisement |
 | `construction` | a sentence built as no person builds one | a text meant to read as its author's own words, such as a CV or an email, above all one an AI drafted for them | none |
-| `!detraction`, golden-snitch | a word or phrase put in to help that works against the case the text makes to this reader | a text that makes a case to its reader, such as a CV | none |
+| `detraction`, golden-snitch | a word or phrase put in to help that works against the case the text makes to this reader | a text that makes a case to its reader, such as a CV | none |
 
 Each fact takes its own `--fact`, as a sentence (`--fact taken-for="The author is to be taken for …"`) or as a document's path (`--fact reading-for=@advert.md`). Facts about the author come from the author, and a document the text answers comes from wherever it was published. Ask for any that is missing: a run without one stops before any call and names it. What a fact says decides what its module hears. Told that the reader should form no view of where the author lives, unwanted, then asked alone, scored every line of a CV pointing to any country; told that the reader should not conclude the author lives outside two named countries, only the lines pointing elsewhere.
 
 Which modules suit a text:
 
-- **A CV, or another text read to size up its author:** `stance`, `impression`, `selection` and `!detraction`.
+- **A CV, or another text read to size up its author:** `stance`, `impression`, `selection` and `detraction`.
 - **An essay or a chapter:** `stance` only. Selection misled on essays: it flagged a story of learning told by a writer who now knows the thing, and a credential given in passing to earn the standing to speak. So the skill cannot say whether anything in an essay should go; where an author asks that, say so. stance drew nothing above 2 from a story of once not knowing.
 - **A text meant to read as its author's own words, such as a CV or an email, above all one an AI drafted:** `construction`, beside the modules its kind of text takes.
 - **A brief, procedure, prompt or skill an agent will act on:** flow and faults, with the reader line naming that agent. faults hears a reader handled as a subordinate.
@@ -49,7 +49,7 @@ A module of your own is a file like the shipped ones: front matter of `key: valu
 
 - Read the reason before the sentence number. Readers sometimes count a short sentence together with the one before it, so a row can name the sentence next to the one its reason describes; the printed text shows which. Readers also split where the script does not, before a sentence that starts with a digit or after a bold run-in heading. Such a row reads "(no sentence at this position)", and later rows in that paragraph can name the sentence before the one meant.
 - Judge each row against what the sentence is for before changing anything. A row is a reader's report, not a verdict: the right response is sometimes a bridge, sometimes a cut, sometimes nothing, and a change made only to clear the flag tends to remove what the sentence carried. Rows from `impression` report what the author chose to tell, which the author may have chosen on purpose: ask the author before cutting such a line.
-- Rows from `detraction` quote words the author put in to help: praise of their own work that reads as selling, a reassurance that raises the doubt it answers, a hedge that shrinks their part. The hardest is a size, as in "a very small team": the post decides whether it helps, so name the post in the reader line.
+- Rows from `detraction` quote words the author put in to help: praise of their own work that reads as selling, a reassurance that raises the doubt it answers, a hedge that shrinks their part. The hardest is a size, as in "a very small team": the job decides whether it helps, so name it in the reader line.
 - In selection, readers score a little lower than when it is asked alone, so read its 3s.
 - On a CV, flow flags the body for repeating the summary, and names the document has not introduced. A CV is built that way, so most of those rows report its form, and the ones worth the author's attention are the few that would trouble this reader.
 - On a CV, impression and selection can each flag most of the sentences under one job. Where they do, the reader stumbles on what that part of the CV is spent on, and rewording its sentences one at a time will not clear the rows.
@@ -72,5 +72,5 @@ A draft that draws no flag has not been cleared of these.
 - An author lowering their own standing, in a text that loads neither stance nor impression. faults does not ask it, and stance heard the one case on record in every run.
 - Whether anyone decided what a brief rules. faults hears how a line handles its reader, not whose authority it spends. `this-guy-aint Gradgrind` lists each closing in a brief with the authority it names.
 - A label of urgency in a real procedure. faults flagged the loud lines of a brief written as a test in every run and nothing on 18 other texts; it has not been run on the labels an author of a real procedure struck.
-- A word that needs replacing, not dropping: detraction gave "was live in 2019", for "went live", nothing.
+- A word to replace, not drop: detraction gave "was live in 2019", written for "went live in 2019", nothing.
 - A mild case of telling the route. selection scores a plain story of learning a skill 8, and a line that names a method by where it came from 3 to 5; read its 3s.

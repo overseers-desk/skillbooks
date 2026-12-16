@@ -7,7 +7,7 @@ One reader answers a run's modules in turn, the first that can start a session o
 a run: the opening prompt's path, then each later module's, to send that reader one at a time. With --parallel,
 or when one module runs or none can start a session, each module gets a reader of its own and a line is one path.
 A golden-snitch module (its file says golden-snitch: yes, or ! precedes its name) gets a line of its own after the
-run's: a reader asked nothing else.
+run's line: a reader asked nothing else.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
        [--modules M,-M,!M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its vectors, then the prompt, with {text} where the draft goes
@@ -170,7 +170,7 @@ def main():
         snitch = name in marked or front(path)[0].get("golden-snitch") == "yes"
         mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors), notes(path, vectors), snitch))
     folder = a.prompts or a.replies
-    apart, mods = [m for m in mods if m[6]], [m for m in mods if not m[6]]  # golden-snitch modules stay out of the session
+    apart, mods = [m for m in mods if m[6]], [m for m in mods if not m[6]]  # golden-snitch modules are not among the one reader's turns
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
         print("a reader for each module: " + ("one module runs" if len(mods) < 2 else "none can start a session"), file=sys.stderr)
