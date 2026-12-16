@@ -1,0 +1,5 @@
+arm	files	texts	modules
+shipped	r3	cv101,cv102	stance,selection,construction
+none	r10-none	cv101,cv102	stance,selection,construction
+author-stray	r7-last	cv101,cv102	stance,selection,construction
+none-stray	r9-none	cv101,cv102	stance,selection,construction
