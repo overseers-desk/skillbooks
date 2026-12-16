@@ -6,8 +6,10 @@ reader scored and a column for each module, holding its comma-separated vectors 
 One reader answers a run's modules in turn, the first that can start a session opening: --prompts prints a line
 a run: the opening prompt's path, then each later module's, to send that reader one at a time. With --parallel,
 or when one module runs or none can start a session, each module gets a reader of its own and a line is one path.
+A golden-snitch module (its file says golden-snitch: yes, or ! precedes its name) gets a line of its own after the
+run's: a reader asked nothing else.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
-       [--modules M,-M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
+       [--modules M,-M,!M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its vectors, then the prompt, with {text} where the draft goes
 and a {slot} for each thing the caller supplies. A vector is flagged (*) where a reader scores it 4 or more, or
 what the file's cut-off line sets for it, as in "cut-off: long-winding=5". After the table, each vector a reader scored 2 or more
@@ -141,6 +143,8 @@ def main():
         facts[k] = v
     named = base()
     asked = [m.strip() for v in a.modules for m in v.split(",") if m.strip()]
+    marked = {os.path.splitext(os.path.basename(m[1:]))[0] for m in asked if m[0] == "!"}
+    asked = [m.lstrip("!") for m in asked]
     for m in asked:
         if m.lstrip("-") in GONE:
             sys.exit(f"--modules {m}: no such module now; its question is asked by {GONE[m.lstrip('-')]}")
@@ -163,8 +167,10 @@ def main():
         unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
         if unfilled:
             sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
-        mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors), notes(path, vectors)))
+        snitch = name in marked or front(path)[0].get("golden-snitch") == "yes"
+        mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors), notes(path, vectors), snitch))
     folder = a.prompts or a.replies
+    apart, mods = [m for m in mods if m[6]], [m for m in mods if not m[6]]  # golden-snitch modules stay out of the session
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
     if not a.parallel and not first:
         print("a reader for each module: " + ("one module runs" if len(mods) < 2 else "none can start a session"), file=sys.stderr)
@@ -173,9 +179,10 @@ def main():
     for r in range(1, a.runs + 1):
         prompts = [(m[0], m[2]) for m in mods]
         mine = turns(prompts, text, folder, r) if first else [(os.path.join(folder, f"{n}.{r}.prompt"), p) for n, p in prompts]
-        files += mine
-        lines += ["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]
-        jobs += [(m[0], m[1], r, m[4]) for m in mods]
+        own = [(os.path.join(os.path.abspath(folder), f"{m[0]}.{r}.prompt"), m[2]) for m in apart]
+        files += mine + own
+        lines += (["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]) + [p for p, _ in own]
+        jobs += [(m[0], m[1], r, m[4]) for m in mods + apart]
     if a.prompts:
         os.makedirs(a.prompts, exist_ok=True)
         for path, body in files:
@@ -205,7 +212,7 @@ def main():
         why = " | ".join(f"{m}: {w}" for m, (_, w) in row.items() if w)
         print(f"{p}.{s}\t{r}\t" + "\t".join(cells) + f"\t{why}\t{sents.get((p, s), '(no sentence at this position)')}")
     sys.stdout.flush()  # the notes follow the table wherever the two streams meet
-    noted = {m[0]: m[5] for m in mods}
+    noted = {m[0]: m[5] for m in mods + apart}
     for m, vectors in heads.items():
         for v in vectors:
             if (m, v) in heard and v in noted[m]:
