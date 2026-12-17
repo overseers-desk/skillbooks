@@ -9,13 +9,14 @@ or when one module runs or none can start a session, each module gets a reader o
 A golden-snitch module (its file says golden-snitch: yes, or ! precedes its name) gets a line of its own after the
 run's line: a reader asked nothing else.
 usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who reads it and what they have read"]
-       [--modules M,-M,!M,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
+       [--modules M,-M,!M,-M:V,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its vectors, then the prompt, with {text} where the draft goes
 and a {slot} for each thing the caller supplies. A vector is flagged (*) where a reader scores it 4 or more, or
 what the file's cut-off line sets for it, as in "cut-off: long-winding=5". After the table, each vector a reader scored 2 or more
 brings the note its file's note-<vector> line holds, on stderr. --modules is a comma-separated list: the name of a module
 beside this script, or the path of one anywhere, runs it after those that run by default, and a minus before
-a name leaves one of those out. flow always runs. --fact fills a module's slot with
+a name leaves one of those out. A minus before module:vector leaves that vector out of the module's prompt, and
+its place in the module's cell empty. flow always runs. --fact fills a module's slot with
 a sentence, or with a file's text when the value starts with @; a slot left unfilled stops the run.
 A first line starting with '#' is taken as the title and not read. Paragraphs are separated by blank lines;
 each list item, table row and later heading is read as a unit of its own, and fenced blocks and ::: fence
@@ -73,6 +74,19 @@ def notes(path, vectors):
         if v not in vectors:
             sys.exit(f"{path}: note-{v} names {v}, which is not one of its vectors")
     return out
+
+
+def unask(path, body, vectors, out):
+    """The prompt with each vector in out not asked: its numbered line keeps its label and asks for its place among the
+    scores to be left empty, so the count, numbers and references the rest of the prompt gives still hold."""
+    lines = body.split("\n")
+    at = [i for i, line in enumerate(lines) if re.match(r"\d+\. [^:]+:", line)]
+    if [lines[i].split(".", 1)[0] for i in at] != [str(n) for n in range(1, len(vectors) + 1)]:
+        sys.exit(f"{path}: to leave a vector out, the prompt gives each vector a line of its own, numbered 1 to {len(vectors)} in the order of its vectors: line")
+    for i, v in zip(at, vectors):
+        if v in out:
+            lines[i] = lines[i].split(":", 1)[0] + ": not asked; leave its place among the scores empty."
+    return "\n".join(lines)
 
 
 def turns(prompts, text, folder, run):
@@ -145,9 +159,14 @@ def main():
     asked = [m.strip() for v in a.modules for m in v.split(",") if m.strip()]
     marked = {os.path.splitext(os.path.basename(m[1:]))[0] for m in asked if m[0] == "!"}
     asked = [m.lstrip("!") for m in asked]
-    for m in asked:
-        if m.lstrip("-") in GONE:
-            sys.exit(f"--modules {m}: no such module now; its question is asked by {GONE[m.lstrip('-')]}")
+    unasked = {}  # a module's name: the vectors left out of its prompt
+    for m in [m for m in asked if m.startswith("-") and ":" in m]:
+        mod, v = m[1:].split(":", 1)
+        unasked.setdefault(os.path.splitext(os.path.basename(mod))[0], set()).add(v)
+    asked = [m for m in asked if not (m.startswith("-") and ":" in m)]
+    for m in [m.lstrip("-") for m in asked] + list(unasked):
+        if m in GONE:
+            sys.exit(f"--modules {m}: no such module now; its question is asked by {GONE[m]}")
     off = [m[1:] for m in asked if m.startswith("-")]
     for m in off:
         if (m, False) not in named:
@@ -158,17 +177,28 @@ def main():
     # caller's own, after them in the order named
     seat = lambda m: int(front(m if os.sep in m or m.endswith(".md") else os.path.join(HERE, f"{m}.md"))[0].get("order", 999))
     names = sorted(names, key=lambda m: (seat(m), names.index(m)))
-    mods = []  # one entry a module: its name, vectors, prompt, whether it can open a session, where each vector flags, the notes on its vectors
+    mods = []  # one entry a module: its name, vectors, prompt, whether it can open a session, where each vector flags, the
+    # notes on its vectors, whether it is a golden snitch, whether each vector is asked
     for module in names:
         path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
         name, vectors, body, starts = template(path, starts=True)
+        out = unasked.pop(name, set())
+        if out - set(vectors):
+            sys.exit(f"--modules -{name}:{min(out - set(vectors))}: the vectors of {name} are {', '.join(vectors)}")
+        if out >= set(vectors):
+            sys.exit(f"--modules: leaving out every vector of {name} leaves it nothing to ask")
+        if out:
+            body = unask(path, body, vectors, out)
         for k, v in facts.items():
             body = body.replace("{" + k + "}", v)
         unfilled = sorted(set(re.findall(r"\{([a-z][a-z-]*)\}", body)) - {"text"})
         if unfilled:
             sys.exit(f"the {name} module needs " + " ".join(f'--fact {k}="..."' for k in unfilled))
         snitch = name in marked or front(path)[0].get("golden-snitch") == "yes"
-        mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors), notes(path, vectors), snitch))
+        mods.append((name, vectors, body.replace("{text}", text), starts, cuts(path, vectors), notes(path, vectors), snitch,
+                     [v not in out for v in vectors]))
+    for m in unasked:
+        sys.exit(f"--modules -{m}:{min(unasked[m])}: {m} does not run")
     folder = a.prompts or a.replies
     apart, mods = [m for m in mods if m[6]], [m for m in mods if not m[6]]  # golden-snitch modules are not among the one reader's turns
     first = next((m for m in mods if m[3]), None) if not a.parallel and len(mods) > 1 else None
@@ -182,7 +212,7 @@ def main():
         own = [(os.path.join(os.path.abspath(folder), f"{m[0]}.{r}.prompt"), m[2]) for m in apart]
         files += mine + own
         lines += (["\t".join(p for p, _ in mine)] if first else [p for p, _ in mine]) + [p for p, _ in own]
-        jobs += [(m[0], m[1], r, m[4]) for m in mods + apart]
+        jobs += [(m[0], m[1], r, m[4], m[7]) for m in mods + apart]
     if a.prompts:
         os.makedirs(a.prompts, exist_ok=True)
         for path, body in files:
@@ -194,18 +224,21 @@ def main():
     replies = [open(q).read() if os.path.exists(q) else "no reply file" for q in (p[:-6] + "reply" for p, _ in files)]
 
     heads, rows, heard = {}, {}, set()  # each module's vectors; the (module, vector) pairs a reader scored 2 or more
-    for module, vectors, _, _ in jobs:
+    for module, vectors, *_ in jobs:
         heads.setdefault(module, vectors)
     print("sentence\trun\t" + "\t".join(f"{m}:{','.join(vectors)}" for m, vectors in heads.items()) + "\twhy\ttext")
-    for (module, vectors, r, cut), reply in zip(jobs, replies):
+    for (module, vectors, r, cut, asks), reply in zip(jobs, replies):
         if "END" not in reply or "API Error" in reply:
             print(f"-\t{r}\t" + "\t".join("no complete reply" if m == module else "" for m in heads) + "\t" + " ".join(reply.split())[:200] + "\t")
             continue
         # a reader sometimes puts a comma where the TAB before the reason belongs, so either ends the comma-separated
-        # vectors; a module that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after them
-        for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t((?:\d[ ,]*){{{len(vectors) - 1}}}\d) *(?:[\t,](.*))?$", reply, re.M):
-            cell = ",".join(x + "*" * (int(x) >= c) for x, c in zip(re.findall(r"\d", sc), cut))
-            heard |= {(module, v) for v, x in zip(vectors, re.findall(r"\d", sc)) if int(x) >= 2}
+        # vectors; a module that asks a reason only at 4 or more gets rows of 2s and 3s with nothing after them; a vector
+        # left out is an empty place among them
+        for p, s, sc, why in re.findall(rf"^\s*P?(\d+)\.(\d+)\t[ ,]*((?:\d[ ,]*){{{sum(asks) - 1}}}\d)[ ,]*(?:[\t,](.*))?$", reply, re.M):
+            xs = iter(re.findall(r"\d", sc))
+            got = [next(xs) if a else "" for a in asks]
+            cell = ",".join(x and x + "*" * (int(x) >= c) for x, c in zip(got, cut))
+            heard |= {(module, v) for v, x in zip(vectors, got) if x and int(x) >= 2}
             rows.setdefault((int(p), int(s), r), {})[module] = (cell, " ".join((why or "").split()).replace("|", "/"))
     for (p, s, r), row in sorted(rows.items()):
         cells = [row[m][0] if m in row else "" for m in heads]
