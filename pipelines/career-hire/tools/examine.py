@@ -10,7 +10,7 @@ Usage:
   examine.py common-sense <out-dir> <advertisement> <copy>
   examine.py tally <round-dir>
   examine.py readers <table.tsv> [-o <file>]
-  examine.py compare <document> <search-dir> [<more documents>...] [--stands <file>...] [-o <file>]
+  examine.py compare <document> <held document>... [--stands <file>...] [-o <file>]
 
 advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
 path, or else its longest string, whose path it names), or text as it stands.
@@ -20,9 +20,8 @@ copy joins the parts in order and replaces template markup by the words the read
 file's lines (a Python regular expression, matched line by line unless it opens with (?s), a tab, its replacement). judges, comments and common-sense write briefs from the
 wordings kept under briefs/ beside this program; agents answer them, each into the brief's name with .reply.
 tally reads the replies present, names those missing, and exits. readers summarises prose-stethoscope's table.
-compare sets each sentence of the document against every sentence of the newest document of the same kind in
-each other folder of the search, and of any more documents named; a shared run found in a --stands file (a named
-source, or the record whose wording stands) is left out. Nothing here starts an agent or waits for one.
+compare sets each sentence of the document against every sentence of each held document named; a shared run found
+in a --stands file (a named source, or the record whose wording stands) is left out. Nothing here starts an agent or waits for one.
 """
 import difflib, html, json, re, sys
 from datetime import datetime
@@ -186,17 +185,9 @@ def sentences(t):
 
 def compare(args):
     pos, opts = split_options(args, "--stands", "-o")
-    mine, search = Path(pos[0]).resolve(), Path(pos[1]).resolve()
-    own = mine.parent.parent if mine.parent.name == "superseded" else mine.parent
-    m = re.match(r"\d{4}-\d{2}-\d{2}-\d{4}-([a-z]+)-.*?(\.\w+)?\.md$", mine.name)
-    if not m:
-        sys.exit(f"{mine.name}: not a stamped document (YYYY-MM-DD-HHMM-<kind>-…md)")
-    kind, lang = m.group(1), m.group(2) or ""
-    others = [Path(p) for p in pos[2:]]
-    for d in sorted(p for p in search.iterdir() if p.is_dir() and p != own):
-        docs = sorted(p for p in d.glob(f"*-{kind}-*{lang}.md") if re.match(r"\d{4}-\d{2}-\d{2}-\d{4}-", p.name))
-        if docs:
-            others.append(docs[-1])
+    if len(pos) < 2:
+        sys.exit(__doc__)
+    mine, others = Path(pos[0]), [Path(p) for p in pos[1:]]
     stands = " ".join(words(" ".join(Path(f).read_text() for f in opts["--stands"])))
     theirs = [(o, sentences(o.read_text())) for o in others]
     out = ["compared with:"] + [f"  {o}" for o in others]
@@ -211,7 +202,7 @@ def compare(args):
                         ("i", "my", "me", "we", "our", "he", "his", "him")) not in stands]
                 near = len(w) >= 8 and max(len(w), len(w2)) - sum(b.size for b in blocks) <= NEAR
                 for r in runs or (["(near: differs by two words or fewer)"] if near else []):
-                    found.setdefault(r, set()).add(o.parent.name)
+                    found.setdefault(r, set()).add(str(o))
         if found:
             out.append(f"\nHERE: {s}")
             out += [f"  [{len(wh)}] {r}  <- {', '.join(sorted(wh))}" for r, wh in found.items()]
