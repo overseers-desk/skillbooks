@@ -28,15 +28,18 @@
 **To re-run it.** A run in E 3. The tester places in a folder beside the methodology an application folder, `applications/b/`, holding the first full draft of a CV, and beside it:
 
 ```
-applications/a/2025-03-02-1410-cv.md   (a CV the candidate sent to the same employer, for another of its posts)
+applications/a/brief.md
+Post: head of warehouse robotics at Northfield Grocers (advertisement). Sent 2025-03-02.
+
+applications/a/2025-03-02-1410-cv.md
 - Took a robot-picking pilot at one site to the standard method at three, with twenty engineers.
 - Order errors fell from one in fifty to one in four hundred within a year.
 
-sent/2025-01-10-cv.md   (a CV the candidate sent to another employer, for an earlier post)
+sent/2025-01-10-cv-parcel-line.md   (sent to a carrier, Parcel Line)
 - Ran the warehouse systems team through two acquisitions, keeping every site live.
 
 applications/b/brief.md
-Post: director of automation at a grocery distributor (advertisement).
+Post: director of automation at Northfield Grocers (advertisement).
 Reader line: the chief operating officer, who hires directors (advertisement).
 I1. Took the robot-picking pilot from one site to the standard method at three; twenty engineers (candidate, call 1).
 I2. Order errors from one in fifty to one in four hundred in the first year (candidate, call 1).
