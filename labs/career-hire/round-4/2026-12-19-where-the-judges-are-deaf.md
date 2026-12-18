@@ -88,7 +88,7 @@ Above zero, the spoiled copy ranks worse.
 | A seat that has read many | 16 | 356 | 6% | 4 | 5 | 7 |
 
 - **Other CVs in view add nothing to what the comments hear.** Neither line was met, and an arm with writers is not called for on this account.
-- **The judges hear a change of person and not the person.** On the advisory post, whose second version mixed an implied subject with "my own" and "I designed", every judge in every arm pointed at the slip. On the technical post, whose opening says "I built" throughout, no judge in any arm objected, and one praised the summary.
+- **The judges hear a change of person and not the person.** On the advisory post, whose second version mixed an implied subject with "my own" and "I designed", ten of the twelve judges pointed at the slip: all four who held the CV alone, two of the four with other CVs in view, and all four in the changed seat. On the technical post, whose opening says "I built" throughout, no judge in any arm objected, and one praised the summary.
 - **On the opening they hear repetition.** Their remarks say the summary tells what the bullets tell. None says it is long beside other people's.
 - **The seat held.** In every arm about one request in twenty concerns form.
 
