@@ -10,7 +10,7 @@ The owner's direction: describe the CV as a genre and give the description to th
 
 ## The version
 
-`variants/definition/` holds the two files that differ from `career-hire/` at aesop `24688ae0`: `genre-definition-cv.md`, and `hire-methodology.md` with one sentence added at the head of R saying where that file is. The Definition states how a CV is read, its parts, the bullet, voice, how a CV argues, and length and layout, each with how common the feature is and what it does for a reader. Its figures for senior CVs were counted on the candidate's 92 comparison CVs.
+The version was two files: `genre-definition-cv.md`, and `hire-methodology.md` with one sentence added at the head of R saying where that file is. Both are in this repository's history at commit `fda20c75`, and the Definition as tested stands in `methods/g2` of the outside folder. The Definition states how a CV is read, its parts, the bullet, voice, how a CV argues, and length and layout, each with how common the feature is and what it does for a reader. Its figures for senior CVs were counted on the candidate's 92 comparison CVs.
 
 Each version was read alone by a fresh agent on the writer's model, asked whether the document is more likely knowledge sharing or writing instruction. Both versions drew the answer knowledge sharing. Version 2 differs from version 1 by a cold reader's corrections and by one figure, below.
 
