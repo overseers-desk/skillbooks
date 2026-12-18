@@ -13,7 +13,7 @@ The owner closes the round. Until he does, a test on what the round produced is 
 | 3 | The owner reads the CVs | "Both kept saying 'I built'"; "It's so hard to read and embarrassing." | the same worklog, "The redo of 18 December" |
 | 4 | Three AI writers, with and without a good CV as example | None writes the genre's form, and an example does not teach it | `2026-12-18-ai-failure-with-genre.md`, with `2026-12-18-research-genre-pipelines.md` on public sources |
 | 5 | The genre described to the writer as knowledge, and what a CV looks like split off the method | First drafts inside other people's range on every count; the whole run ranks 0.31 better | `../2026-12-18-genre-definition/` |
-| 6 | Six tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening grows where the writer answers the judges | `2026-12-19-where-the-judges-are-deaf.md` |
+| 6 | Five tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening grows where the writer answers the judges | `2026-12-19-where-the-judges-are-deaf.md` |
 
 ## What stands
 
