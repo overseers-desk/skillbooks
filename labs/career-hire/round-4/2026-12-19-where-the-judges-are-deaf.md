@@ -27,14 +27,14 @@ Round 4 holds that the CV's departure from its genre lies where the series' two 
 | First-person words, net, first draft to last version | +2 | +18 |
 | of which traced to the sentence readers' rows | +0.3 | +11.5 |
 | of which traced to the judges' comments | −2.3 | +1.0 |
-| Opening's words, net | +48 | +64 |
-| of which traced to the judges' comments | +21.6 | +49.5 |
-| of which traced to wording said again after the comparison | +11.1 | +6.9 |
+| Opening's words, net | +48 | +57 |
+| of which traced to the judges' comments | +21.6 | +44.2 |
+| of which traced to wording said again after the comparison | +11.1 | +6.4 |
 | of which traced to the sentence readers' rows | −0.9 | −3.2 |
 
 - **Under the pipeline the rise in the first-person rate is mostly a shorter CV.** The rate rose on two posts of four while the count of first-person words hardly moved, because E cut 5 to 13 per cent of the CV's other words on three posts. On two of the four the first full draft already stood above the comparison CVs' range, at 1.45 and 1.43 per 100 words, in the opening and in the line under each post.
 - **Before the Definition, E did add the first person,** and most of what it added came where the writer answered a sentence reader's row.
-- **The opening grows in E under both texts,** and the judges' comments are the largest source: 45 per cent of the growth under the pipeline, 77 per cent before it. The openings at the stop are 85 to 162 words under the pipeline, where other people's median is 82.
+- **The opening grows in E under both texts,** and the judges' comments are the largest source: 45 per cent of the growth under the pipeline, 78 per cent before it. The openings at the stop are 85 to 162 words under the pipeline, where other people's median is 82.
 
 **Against the line.** The line fixed beforehand counted new sentences by step, and by that count the sentence readers lead with 38 per cent, in all twelve rooms, with the judges' comments at 19 per cent. That count measures how much each step makes a writer reword. The net counts above were added after the first tally, because they answer the question the test was run for. The record named no step for 13 per cent of the sentences.
 
@@ -56,7 +56,7 @@ Round 4 holds that the CV's departure from its genre lies where the series' two 
 - **Flags are no measure of the genre.** A person's CV in the genre's form draws as many as round 4's CVs, which departed from it on every count.
 - **What the readers flag on other people's CVs is mostly those CVs' own faults:** a quality claimed by label ("demonstrating strong technical and leadership…"), a qualifier that shrinks the claim. The line fixed beforehand, which called a vector one that "flags the genre" by its rate alone, could not tell this from the genre and is set aside for the reading of the flagged sentences (`where.txt`). `flow.repetition`, the body repeating the summary, is the one leading vector that reports the form.
 - **The vectors built from this candidate's CVs are near silent on other people's:** agent-demotion, missing-link, forgotten-beat, the specificational sentence. They hear what a Claude writer does. A writer of another vendor who does not do it draws few flags and is not shown the better writer by that.
-- **Agent-demotion does not flag the verb-led bullet.** Its three flags on other people's CVs land on sentences with a thing as their subject. The inference that it draws a writer toward "I" has nothing under it here.
+- **Agent-demotion does not flag the verb-led bullet.** Its seven flags, on three of the eight CVs and among 178 bullets, each land on a thing standing where the doer would; none is raised by a bullet leaving its subject unstated. The inference that it draws a writer toward "I" has nothing under it here.
 - **No vector hears** how often a CV says "I", how long its opening is, or how many bullets it has.
 
 ## Test 3: three spoils of form, ranked
