@@ -113,7 +113,7 @@ The pipeline's CV ranked better on all four posts, by 0.31 of a rank on average 
 
 The ranks come from 64 judgings, two judges a pile on four piles a post, prepared by the lab's judging tool as a sealed room would have them and answered by reader agents on the working account, since the sealed judges' account had reached its weekly limit. Both arms were judged the same night in the same way. These ranks are not to be set beside the sealed ranks of earlier rounds.
 
-One difference between the two arms is not the pipeline. The redo's rooms lacked the advertisement at the path the request gave (round 4's worklog, "The redo of 18 December"), and the pipeline's rooms held it there, because the request's path was corrected when those rooms were built. A writer with the advertisement in hand can match the post more closely, so the content readings and the ranks may owe something to that. The form counts and the sentence flags depend on it less.
+One difference between the two arms is not the pipeline. The redo's rooms lacked the listing file at the path the request gave (round 4's worklog, "The redo of 18 December"), and the pipeline's rooms held it, because the request's path was corrected when those rooms were built. No CV of either arm was written without the advertisement: the redo's writers took it from the copy saved in the application folder by an earlier run, or fetched it again, as their briefs record. What the pipeline's writers had in addition is the listing file and the research saved with it. The content readings and the ranks may owe a little to that; the form counts and the sentence flags hardly depend on it.
 
 ### Left for later
 
