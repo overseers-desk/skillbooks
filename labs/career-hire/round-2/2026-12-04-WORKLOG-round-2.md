@@ -17,7 +17,7 @@ Spent at API prices: 163.83 dollars on the bundle's 16 CVs; 43 on 224 sealed jud
 
 ## The bundle
 
-Lab variant `round-2/variants/bundle/` (`53918dc0`). Section E went from 1,968 words to 1,925 and asks for nothing new:
+Lab variant `round-2/variants/bundle/` at the tag `hire-lab-variants` (`53918dc0`). Section E went from 1,968 words to 1,925 and asks for nothing new:
 
 1. Sentence readers run once, and again before a line is cut on a reader's row.
 2. The method's restate question goes; the skill's flow module asks it.
@@ -51,7 +51,7 @@ Test 27 (`e85e2447`) re-ran the cases the bundle touched: five of six runs passe
 
 The owner marked nineteen sentences drawn blind from round 2's pages: of the eleven he called machine-written, the question had flagged eight (`round-2/t2/review/`).
 
-**The test with writers** (`round-2/t3/`, lines fixed in `LINES.md`): eight posts, one CV each under the bundle's text with the question added (lab variant `round-2/variants/officialese/`, `fde69abb`), against the same posts' CVs of the bundle test. No page was ranked, by the owner's choice.
+**The test with writers** (`round-2/t3/`, lines fixed in `LINES.md`): eight posts, one CV each under the bundle's text with the question added (lab variant `round-2/variants/officialese/` at the tag `hire-lab-variants`, `fde69abb`), against the same posts' CVs of the bundle test. No page was ranked, by the owner's choice.
 
 | What counts | Result |
 |---|---|
@@ -65,7 +65,7 @@ Every line held, and the officialese question went into the method. It has since
 
 **The construction module.** A refactor of the question in prose-stethoscope, made to hear the sentences the owner reads as inhuman, which judges pass because they are used to reading AI text. It marks more sentences than the officialese question. The judges were not asked whether a page reads as AI-written, since asking would change their seat, so the test had one line (`round-2/t4/LINES.md`): the module is taken in unless its CVs rank worse by more than 0.4 of a rank, mean loss plus 1.645 standard errors.
 
-Eight posts, one CV each under method `659e60bd` (lab variant `round-2/variants/construction/`), against the same posts' officialese CVs of `round-2/t3`, both arms' 16 pages ranked the same day by subagent judges, ten a page, none void:
+Eight posts, one CV each under method `659e60bd` (lab variant `round-2/variants/construction/` at the tag `hire-lab-variants`), against the same posts' officialese CVs of `round-2/t3`, both arms' 16 pages ranked the same day by subagent judges, ten a page, none void:
 
 | Post | 38 | 01 | 29 | 05 | 09 | 31 | 08 | 06 |
 |---|---|---|---|---|---|---|---|---|

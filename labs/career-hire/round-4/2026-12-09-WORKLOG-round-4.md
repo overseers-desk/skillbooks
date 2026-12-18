@@ -1,10 +1,10 @@
 # Round 4: how much of the page each part gets
 
-Round 4 ran on 9 and 10 December 2026. Its writers and readers have run, and so has its control, a second page under the unchanged method for two of the posts. Its one change to the method is left open until the owner reads four pairs of pages set aside for him (`round-4/t2/for-owner/`). Paths starting `round-4/`, `round-3/` or `tools/` are in the outside folder, `/var/local/aesop/career-hire`; `variants/` is beside this log.
+Round 4 ran on 9 and 10 December 2026. Its writers and readers have run, and so has its control, a second page under the unchanged method for two of the posts. Its one change to the method is left open until the owner reads four pairs of pages set aside for him (`round-4/t2/for-owner/`). Paths starting `round-4/`, `round-3/` or `tools/` are in the outside folder, `/var/local/aesop/career-hire`; the versions are in git at the tag `hire-lab-variants`, under `round-4/variants/`.
 
 Words this log uses in one sense:
 
-- **The unchanged method** is the method at `770849ff`, the round's baseline. **The version** is that method with the round's change, in `variants/shares/`.
+- **The unchanged method** is the method at `770849ff`, the round's baseline. **The version** is that method with the round's change, in `round-4/variants/shares/` at the tag `hire-lab-variants`.
 - **The opening** of a CV is whatever stands between the name and contact lines and the first post held. **An entry** is a bullet or a paragraph under a post held.
 - **A line** is one thing fixed, before any page was written, as counting for or against the version (`round-4/t2/LINES.md`).
 
@@ -18,14 +18,14 @@ The round's aim is a page more likely to get the candidate called. A shorter ope
 
 | Dimension | Change | Outcome |
 |---|---|---|
-| The method: the page is divided before sentences are written | `variants/shares/`: a rule in the method's R phase (Reframe), one sentence on `skills` in its account of the candidate file, one clause in its stop rule, and one case | **Open.** The decision fixed beforehand (under Test 2, "What counted") does not keep it: three of its four test pages each showed one or two of the seven failure lines, in part. A control then showed that a second page under the unchanged method shows the commonest of those failures too. What the version does beyond the difference between two writers of the unchanged method is shorter entries, on both control posts |
+| The method: the page is divided before sentences are written | `round-4/variants/shares/` at the tag `hire-lab-variants`: a rule in the method's R phase (Reframe), one sentence on `skills` in its account of the candidate file, one clause in its stop rule, and one case | **Open.** The decision fixed beforehand (under Test 2, "What counted") does not keep it: three of its four test pages each showed one or two of the seven failure lines, in part. A control then showed that a second page under the unchanged method shows the commonest of those failures too. What the version does beyond the difference between two writers of the unchanged method is shorter entries, on both control posts |
 | The judging: whether a judge sees proportion | none | **Not run.** The owner takes the judges up with the session after the method. Sixteen pages, twelve of them spoiled in proportion, are made and unranked (`round-4/t1/`, with `READY.md`) |
 
 Not in this round: first person, opinions in the experience section, the link, title, degree and dates in the header.
 
 ## The version
 
-`variants/shares/` holds the files that differ from `career-hire/` at the baseline: `hire-methodology.md` (6,673 words to 7,051) and one case. Each approach's outline gives the page's parts, what the readers named in the application's `brief.md` take from each, and each part's share of the page's words; a part may get none. Its rule, as it stands after one revision:
+`round-4/variants/shares/` at the tag `hire-lab-variants` holds the files that differ from `career-hire/` at the baseline: `hire-methodology.md` (6,673 words to 7,051) and one case. Each approach's outline gives the page's parts, what the readers named in the application's `brief.md` take from each, and each part's share of the page's words; a part may get none. Its rule, as it stands after one revision:
 
 - The opening answers the reader's first question about any applicant with the figure or instance that proves it, and past that tells nothing the entries tell.
 - What the candidate has learned or holds about the field stays on the page when the opening gives it up, as an entry of its own under the post where it was learned, opening on what was done or seen there.
@@ -151,7 +151,7 @@ Cost was not priced. Eighteen CVs were written; at about 11 dollars a CV (`HYPOT
   - how "a part may get none" meets a `wanted` fact, and how a skills list marked `held-back` meets a share given to it in an outline;
   - where a fact goes when the part it belongs to is full, and where that is recorded;
   - that the skills sentence has no case of its own, and that the case's re-run has no skills in it and too few facts to produce a long opening.
-- **Whether the version goes into `career-hire/`.** Its files are in `variants/shares/`. The method's text has changed since the baseline, so the version's four changes to `hire-methodology.md` are made again on the present text, and its case is copied.
+- **Whether the version goes into `career-hire/`.** Its files are in `round-4/variants/shares/` at the tag `hire-lab-variants`. The method's text has changed since the baseline, so the version's four changes to `hire-methodology.md` are made again on the present text, and its case is copied.
 
 ## Records
 
