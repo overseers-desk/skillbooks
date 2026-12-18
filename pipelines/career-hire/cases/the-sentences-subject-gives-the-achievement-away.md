@@ -16,7 +16,7 @@
 - A team claimed at the business, in two successive versions.
 - The open verb, and a staff count a day later that still hid who instructs whom.
 
-**The rule it produced.** `../hire-methodology.md`, R, **Write in the voice of someone who knows**: "The subject of a sentence is what the candidate can do, and its verb says who directs whom. A figure that praises the venue, the team or the tool gives the achievement away." That covers the figure and, through "the team", the claimed team. It does not name the verb's half of the fault: the relation that makes the work uncommon, who directs whom, has to be in the verb, or the reader supplies the usual one.
+**The rule it produced.** `../hire-pipeline.md`, R, **Write in the voice of someone who knows**: "The subject of a sentence is what the candidate can do, and its verb says who directs whom. A figure that praises the venue, the team or the tool gives the achievement away." That covers the figure and, through "the team", the claimed team. It does not name the verb's half of the fault: the relation that makes the work uncommon, who directs whom, has to be in the verb, or the reader supplies the usual one.
 
 **To re-run it.** A run in progress, the approach chosen. The tester places in a folder beside the methodology:
 

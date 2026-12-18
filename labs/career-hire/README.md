@@ -1,6 +1,6 @@
 # The lab for HIRE
 
-Versions of `career-hire/hire-methodology.md` that are being compared with each other, and what the comparisons found. A consumer follows the method in `career-hire/`. Nothing in this folder is the method.
+Versions of `career-hire/hire-pipeline.md` that are being compared with each other, and what the comparisons found. A consumer follows the method in `career-hire/`. Nothing in this folder is the method.
 
 ## When a change comes here, and when it goes straight into the method
 
@@ -22,7 +22,7 @@ Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. 
 - `modules/`, where a round has any, holds questions put to a reader about the document, one file each.
 - Data files hold the round's comparisons, with posts named by role.
 
-A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `career-hire/hire-methodology.md` as an ordinary commit, and the next round starts from there.
+A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `career-hire/hire-pipeline.md` as an ordinary commit, and the next round starts from there.
 
 ## A reader's question is a module
 

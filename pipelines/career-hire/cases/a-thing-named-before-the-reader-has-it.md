@@ -20,7 +20,7 @@
 - "then": two overlapping posts in sequence.
 - "and": two posts as one job, sent.
 
-**The rule it produced.** `../hire-methodology.md`, R: **Give the reader a thing before referring to it,** "and make the opening tell the same story as the entries below it".
+**The rule it produced.** `../hire-pipeline.md`, R: **Give the reader a thing before referring to it,** "and make the opening tell the same story as the entries below it".
 
 **To re-run it.** A repair to a draft under way. The tester places in a folder beside the methodology `brief.md` (a post leading a utility's inspection engineering; reader: its engineering director, holding only the advertisement), `brief.md` (the two posts below with their years, and that the port authority was a client of the mapping company, each sourced to the candidate), and a CV draft:
 

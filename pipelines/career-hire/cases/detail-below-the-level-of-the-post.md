@@ -24,7 +24,7 @@
 - The language named as a skill.
 - Three common-sense readings of one CV that reported only missing detail.
 
-**The rule it produced.** `../hire-methodology.md`, R: **Write at the level of the post and the person.** "How a system is wired, which tools built it, counts of its parts and incidents told with their times and places belong to the conversation the document is meant to win." E 2, **The common-sense reading**, which asks "which lines are finer than a reader would expect here, and which claims are too general to hold?", and `../modules/grain.md` are the checks.
+**The rule it produced.** `../hire-pipeline.md`, R: **Write at the level of the post and the person.** "How a system is wired, which tools built it, counts of its parts and incidents told with their times and places belong to the conversation the document is meant to win." E 2, **The common-sense reading**, which asks "which lines are finer than a reader would expect here, and which claims are too general to hold?", and `../modules/grain.md` are the checks.
 
 **To re-run it.** A run in progress, then a test of E 2's reader. The tester places in a folder beside the methodology:
 

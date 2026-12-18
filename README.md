@@ -236,7 +236,7 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Model allocation:** R and the reading of E's rows are Opus-tier or above. The readers E calls choose their own models.
 
-**Procedure documents:** `career-hire/hire-methodology.md`, with the faults its rules came from in `career-hire/cases/`.
+**Procedure documents:** `career-hire/hire-pipeline.md`, with the faults its rules came from in `career-hire/cases/`.
 
 ### Precedent-trawl — Gathering the Scattered Past Cases of a Rare Event and Reading What They Share
 

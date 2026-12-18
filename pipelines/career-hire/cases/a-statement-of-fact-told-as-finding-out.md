@@ -21,7 +21,7 @@
 - "It was the one I could get".
 - A research field written as a personal history and plan.
 
-**The rule it produced.** `../hire-methodology.md`, R, **Write in the voice of someone who knows**: "State what is the case. 'The evidence is a catalogue of N failures' is a statement; 'I catalogued N failures' is a report of homework, and 'I found that' tells the reader the story of finding out."
+**The rule it produced.** `../hire-pipeline.md`, R, **Write in the voice of someone who knows**: "State what is the case. 'The evidence is a catalogue of N failures' is a statement; 'I catalogued N failures' is a report of homework, and 'I found that' tells the reader the story of finding out."
 
 **To re-run it.** A run in progress, the approach chosen. The tester places in a folder beside the methodology:
 

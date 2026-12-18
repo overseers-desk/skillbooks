@@ -1,6 +1,6 @@
 # A Genre Definition of the CV, given to the writer as knowledge
 
-A special round, run on 18 December 2026 and filed by date. It becomes a numbered round on the owner's word, if the judges can later be made to see the faults it measures. No judge ranked anything in it. Paths starting `genre-definition-2026-12-18/` are in the outside folder, `/var/local/aesop/career-hire`; `variants/` is beside this log.
+A special round, run on 18 December 2026 and filed by date. It becomes a numbered round on the owner's word, if the judges can later be made to see the faults it measures. No judge ranked anything in it. Paths starting `genre-definition-2026-12-18/` are in the outside folder, `/var/local/aesop/career-hire`. The round closed on 19 December with the pipeline and the Definition in `pipelines/career-hire/`; the second half of this log says what closed it.
 
 ## The problem
 
@@ -73,3 +73,48 @@ Writers ran as subagents on Opus 5.5 at medium effort, in rooms holding the cand
 - Whether the Definition goes into `career-hire/`, and whether R's rules on evidence and on asks are reconciled with it. The owner has set the method's own rules aside as later work.
 - The unmet posts of round 4's first set were not run.
 - The cold reader asked for the sample to be named once, which version 2 does; a second cold reading of version 2 was not run.
+
+## The pipeline: what describes a CV split off the method
+
+After the first test the owner decided that HIRE is a pipeline about process, and that what a CV looks like belongs to the Definition. `decisions.md` beside this log records each statement split off the text and what became of it: thirteen statements, eight discarded, five folded into a sentence the Definition already had. The pipeline is the earlier text with those statements removed, one paragraph pointing to the Definition, and the word "methodology" replaced: 5,774 words against 6,109. The Definition was rewritten whole from the decisions and is 1,170 words. The two together are 835 words more than the text they replace.
+
+Two gates were put to fresh readers. Asked whether the Definition is more likely knowledge sharing or writing instruction, every reading said knowledge sharing. Asked whether it reads as written in one go or assembled over time, readers said assembled three times running, and then said the same of a text that had been written in one pass; that question does not discriminate. Put as a forced choice between the rewrite and the version tested before, both readers, in either order, chose the rewrite as the work of one author.
+
+### First drafts under the pipeline
+
+| Run | What changed | Median bullet, words, four posts | Bullets a CV | Blind content readers preferring the new CV |
+|---|---|---|---|---|
+| 1 | pipeline and rewritten Definition | 24, 24, 32, 43 | 15 to 21 | 0 of 4 |
+| 2 | six corrections | 25, 27, 27, 26 | 19 to 24 | 2 of 4 |
+
+After run 1 the writers named what still lengthened a bullet: the sources step, read as carrying every limiting clause into the line; "length follows content", read as leave to go long; and a sentence of the Definition on hands-on posts, read the same way. CVs written with a Definition were also about a quarter shorter than CVs written without, on the same number of bullets, and a line on availability was missing from most of them. The six corrections are in `decisions.md`. One of them is a step of the pipeline: the first full draft is read against the Definition before E. Before it, eight writers of eight said they had read the Definition and had not checked the CV against it; after it, both writers asked said they had.
+
+In run 2 every count of the form is inside the comparison CVs' range on all four posts.
+
+The last run gave the same texts to two other writers, on two posts each. Codex, which had not moved at all in the earlier study, wrote 20 to 28 bullets with a median of 18 to 22 words at both of its settings. Opus 4.8 was inside the range on one post and kept bullets of 41.5 words on the other. All four blind content readings of that run preferred the pipeline's CV to the same writer's earlier one, and sentence flags did not rise on any CV read.
+
+### The whole of HIRE under the pipeline
+
+Four CVs were written through all four phases, in rooms like round 4's, and set beside round 4's CVs for the same posts.
+
+| | Round 4 | Pipeline |
+|---|---|---|
+| Bullets a CV | 11 to 15 | 16 to 25 |
+| Median bullet, words | 33 to 53.5 | 20 to 32 |
+| Bullets of more than one sentence | 46 to 75% | 0 to 19% |
+| First person per 100 words | 1.87 to 2.64 | 0.65 to 1.8 |
+| Sentence flags per 100 words | 1.4 to 5.3 | 1.2 to 2.0 |
+| Blind content readers preferring it | 2 of 4 | 2 of 4 |
+| Mean rank among ten CVs, manager's seat | 1.5, 2.88, 1.25, 1.5 | 1.0, 2.5, 1.12, 1.25 |
+
+The pipeline's CV ranked better on all four posts, by 0.31 of a rank on average (standard error 0.08), and sentence flags fell on all four. The first person fell on every post and is still just above the comparison CVs' range on three: it sits in the summary and in the line of context under each post, which the Definition does not describe.
+
+The ranks come from 64 judgings, two judges a pile on four piles a post, prepared by the lab's judging tool as a sealed room would have them and answered by reader agents on the working account, since the sealed judges' account had reached its weekly limit. Both arms were judged the same night in the same way. These ranks are not to be set beside the sealed ranks of earlier rounds.
+
+### Left for later
+
+- The pipeline's other 5,800 words have not been read for rules that repeat or override each other.
+- The Definition is not yet paired with the sentence readers, and no module has been built from it.
+- Thirteen cases cite rules that have left the pipeline.
+- Which sections of the Definition do the work is not known; the tests show it works as a whole.
+- The first person in the summary and in context lines.

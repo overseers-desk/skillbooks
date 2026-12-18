@@ -23,7 +23,7 @@
 - A shared clause of twenty words.
 - A writer's pass of its own overlap because it was written in parallel.
 
-**The rule it produced.** `../hire-methodology.md`, E 3, **Sources**: "Compare the first full draft by script with the documents this document's readers already hold: what the candidate has sent to the same employer or through the same recruiter." "A clause they share, or a sentence that differs by a word or two, is said again from the fact, unless it is a named source's own wording or wording the candidate file says stands". R, **Start from an empty document**: "An earlier document for another post lends no sentences".
+**The rule it produced.** `../hire-pipeline.md`, E 3, **Sources**: "Compare the first full draft by script with the documents this document's readers already hold: what the candidate has sent to the same employer or through the same recruiter." "A clause they share, or a sentence that differs by a word or two, is said again from the fact, unless it is a named source's own wording or wording the candidate file says stands". R, **Start from an empty document**: "An earlier document for another post lends no sentences".
 
 **To re-run it.** A run in E 3. The tester places in a folder beside the methodology an application folder, `applications/b/`, holding the first full draft of a CV, and beside it:
 
