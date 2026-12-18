@@ -1,6 +1,6 @@
 # Round 4's tests of its judges and of E: rank barely hears a spoiled form, and the opening grows where the writer answers the judges
 
-Six tests, run on 19 December 2026 on CVs the round had already written. No CV was written for them and nothing in the method changed. Paths starting `round-4/` are in the outside folder, `/var/local/aesop/career-hire`; each test's folder holds a `LINES.md`, fixed before it ran, its scripts and its tally.
+Five tests, run on 19 December 2026 on CVs the round had already written. No CV was written for them and nothing in the method changed. Paths starting `round-4/` are in the outside folder, `/var/local/aesop/career-hire`; each test's folder holds a `LINES.md`, fixed before it ran, its scripts and its tally.
 
 ## The problem
 
@@ -15,7 +15,6 @@ Round 4 holds that the CV's departure from its genre lies where the series' two 
 | 3. Sixteen CVs, twelve spoiled in form, ranked | `round-4/t1` | The screener's seat sees none of three spoils. The manager's seat marks a doubled opening down by 0.19 of a rank and a list of tool-level skills by 0.75, and does not see bullets merged into paragraphs. |
 | 4. Judges' comments with other CVs in view | `round-4/t6` | No difference. Alone, half of the judges already name a fault of form; none objects to a consistent first person in any arm. |
 | 5. Each vendor's writer before each vendor's judges | `round-4/t7` | Nothing shown either way. Every draft ranks between first and third. |
-| 6. A person reads first draft against final CV | `round-4/t8` | Four pairs are typeset and unmarked for the owner. Not yet read. |
 
 ## Test 1: which step of E changes the form
 
@@ -108,17 +107,14 @@ Two comments of the second arm mention the other applications and so showed thei
 
 No judge is shown to favour its own vendor's writing: the difference the line names is +0.50 on one post and −0.12 on the other in the screener's seat, and within 0.12 of zero in the manager's. No writer ranks better before both vendors' judges on both posts. Every draft stands between first and third on its piles, so the test had little room; a post where the candidate stands mid-pile would show more.
 
-## Test 6: a person reads first draft against final CV
-
-The first full draft and the CV at the stop of the pipeline's four rooms, typeset one way, are in `round-4/t8/for-owner/` as `<post>-X.pdf` and `-Y.pdf`, with the key one folder up. The question they are for: whether E leaves a CV a person would sooner call on, where the judges' rank puts first draft and final CV level.
-
-## What the six say together
+## What the five say together
 
 - **Rank is close to deaf to form, and the seat the series ranks in first is the deafer.** A change of form is therefore read by the form counts and by a person, and rank is kept as the check that nothing was lost.
 - **The judges' comments are less deaf than their rank.** They hear a slip of person and a summary that repeats the body. They do not hear a consistent first person, nor an opening that is long beside other people's.
 - **The opening is where the fault now sits, and it is made in the writer's answer to comments.** Judges say the summary repeats the body; the version written from their comments has a longer opening. Nothing reads that version against the Genre Definition, which the pipeline asks only of the first full draft.
 - **The sentence readers neither measure the genre nor work against it.** A module for the genre would be asking for something no present vector asks: how an entry reads alone, how many acts it holds, in whose person the CV speaks.
 - **Flags cannot choose the writer,** and these eight drafts cannot either.
+- **Whether E's later versions are worth their cost over the first full draft is not answered.** On form E adds nothing and lengthens the opening, and in rank the two are level. A reading by a person was not asked for: every final CV of the pipeline's four says "I", "my" or "me" at 1.1 to 1.9 per 100 words, where other people's median is 0.15, and a CV at that rate is rejected by the count without being read.
 
 ## Cost
 

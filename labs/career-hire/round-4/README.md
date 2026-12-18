@@ -23,7 +23,6 @@ The owner closes the round. Until he does, a test on what the round produced is 
 
 ## What the round leaves
 
-- The owner's reading of four pairs, first draft against final CV (step 6, test 6).
 - A reading against the Genre Definition of the version made from the judges' comments. It needs writers, so it belongs to a later round.
 - The share rule of step 2, the proportion test before sealed judges, and the other rows in `../HYPOTHESES.md`.
 - No module has been built from the Genre Definition; what was said of one is in the Genre Definition worklog, "Modules".
