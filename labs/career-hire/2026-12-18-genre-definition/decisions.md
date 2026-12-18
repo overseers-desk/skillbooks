@@ -47,3 +47,16 @@ E runs prose-stethoscope and this folder's grain module on every draft. An instr
 Thirteen items split off. Eight discarded. Five change a sentence the Definition already had (1, 4, 7, 9, 11). None was added as a part of its own.
 
 The Definition was rewritten whole three times. The first rewrite ran to 1,454 words against the 1,218 of the version it replaced, about ten sentences longer for seven items taken in. Two fresh readers, asked whether it read as written in one go or assembled over time, picked out the sentences that had been added to answer one fault each. Those came out, the counts moved from the prose to one table, and the third rewrite is 1,159 words.
+
+## Corrections after the first run under the pipeline
+
+Four CVs were written under the pipeline and this Definition, each writer was asked what set the length of its bullets, and a blind reader compared each CV with one written under the earlier text. Each correction below rests on what they said.
+
+| Where | Correction | What showed it |
+|---|---|---|
+| Definition, the bullet | "How much a bullet tells depends on the level of the post" became "Which acts earn a bullet", closing on "At either level the bullet is one act" | A writer for a hands-on post took "how a thing was built and with what is the substance" as leave to lengthen the line. Its median bullet was 43 words. |
+| Definition, how a CV is read | A line states what holds without qualification; where a claim would need its limits spelled out, a CV makes the smaller claim | Three writers carried the candidate file's limiting clauses into the bullet to satisfy the sources step. One said that a smaller claim would have stayed in range. |
+| Definition, the whole document and the counts | The pages are usually full; the table gives words and bullets in a CV again | CVs written with a Definition average about 820 words against about 1,070 without, on about the same number of bullets. The two rows had been cut in the rewrite. |
+| Definition, the header | Location, and where it bears on the post a line on right to work, relocation and availability | A line on availability stands on 4 of 6 CVs written without a Definition and on 3 of 12 written with one. Writers appear to take the list of parts as complete. |
+| Pipeline, R | The first full draft is read against the Definition, part by part, before E | Eight writers of eight said they had read the Definition and had not checked the CV against it. This is a step of the process and says nothing of what a CV looks like. |
+| Pipeline, R | "Length follows content" is said of a written answer | Two writers read it as leave for a CV to run long. Its case is about a form field with a word allowance. |

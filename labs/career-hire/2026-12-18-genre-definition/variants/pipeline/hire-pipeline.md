@@ -104,7 +104,7 @@ When the candidate does take part in an application, notes given toward a text a
 
 ## R — Reframe
 
-What a CV is as a genre, how it is read and how its parts are ordinarily written, is described in `genre-definition-cv.md`, beside this file. R settles what the document says to this reader; the form it takes is the genre's.
+What a CV is as a genre, how it is read and how its parts are ordinarily written, is described in `genre-definition-cv.md`, beside this file. R settles what the document says to this reader; the form it takes is the genre's, and the first full draft is read against that description, part by part, before it goes to E.
 
 **Start from an empty document.** An earlier document for another post lends no sentences, and another application's folder lends no script, prompt or brief: each was written to answer a different reader, and carries that purpose with it unseen (`cases/a-cv-built-by-editing-one-written-for-another-post.md`).
 
@@ -123,7 +123,7 @@ What a CV is as a genre, how it is read and how its parts are ordinarily written
 
 **After any edit, read the whole document again.** An edit is checked against everything else in the document: what it now repeats, what it now contradicts, and whether the document still speaks of the candidate in one person (`cases/a-repair-checked-only-against-the-remark-it-answered.md`).
 
-**Length follows content.** A word allowance is a ceiling, and the text ends at the last sentence the reader would miss (`cases/length-set-by-the-allowance.md`).
+**In a written answer, length follows content.** A word allowance is a ceiling, and the text ends at the last sentence the reader would miss (`cases/length-set-by-the-allowance.md`).
 
 ## E — Employer's eye
 

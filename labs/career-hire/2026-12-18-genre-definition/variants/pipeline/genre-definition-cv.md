@@ -8,13 +8,13 @@ A CV is read several times, by people with different amounts of time. Screening 
 
 Because the first reader looks in fixed places, CVs are laid out alike, in a plain single column, and a CV laid out otherwise is harder for both software and people to read at that speed.
 
-Because the later readers sample, the same lines serve all of them, and the slower reader reads more out of each. What a line leaves unsaid is taken up in the interview. A CV therefore makes its case through selection and order, by which acts are listed and which come first. Argument in connected sentences is the work of the documents that travel with it, the cover letter and the written answers an application form asks for.
+Because the later readers sample, the same lines serve all of them, and the slower reader reads more out of each. What a line leaves unsaid is taken up in the interview, so a line states only what holds without qualification: where a claim would need its limits spelled out, a CV makes the smaller claim. A CV therefore makes its case through selection and order, by which acts are listed and which come first. Argument in connected sentences is the work of the documents that travel with it, the cover letter and the written answers an application form asks for.
 
 ## The whole document
 
-One page is common for an entry-level candidate and two for an experienced one. The parts are the same from CV to CV, and what changes with level is which of them are present and where they sit.
+One page is common for an entry-level candidate and two for an experienced one, and the pages are usually full: an experienced candidate's CV holds a few dozen bullets. The parts are the same from CV to CV, and what changes with level is which of them are present and where they sit.
 
-**Header.** The name and contact details, sometimes with a headline naming the candidate's profession or level.
+**Header.** The name, contact details and location, sometimes with a headline naming the candidate's profession or level. Where it bears on the post, a line says whether the candidate may work there, will relocate, and from when.
 
 **Summary.** Also called a profile: a few lines of prose, or a few labelled lines, saying what the candidate is professionally and at what scale. Many senior CVs have one, and many go straight from the header to the experience section. On entry-level and career-change CVs its place is often taken by an objective statement, saying what the candidate seeks.
 
@@ -30,7 +30,7 @@ One page is common for an entry-level candidate and two for an experienced one. 
 
 Under each post the unit is the bullet, which recruiters call an accomplishment statement. It gives one act or responsibility, usually in a single sentence of a line or two, with its support: a figure, a scale, a name the reader knows, or one instance. A bullet can be read without the others, and the bullets under a post are ordered by importance, not by time.
 
-How much a bullet tells depends on the level of the post. For a hands-on post, how a thing was built and with what is the substance. For a post that leads others, the substance is what was established and at what scale, and how it was built is detail.
+Which acts earn a bullet depends on the level of the post. For a hands-on post they are what was built and with what. For a post that leads others they are what was established and at what scale, and how it was built is detail. At either level the bullet is one act.
 
 ## Voice
 
@@ -42,13 +42,15 @@ The register is factual. Words that claim a quality, such as "results-driven" or
 
 ## Counts
 
-Where the description says "many", "usually" or "rare" of senior CVs, these are the counts behind the word. The first five come from one set of 92 CVs written for senior technology posts, 50 of which use bullets; the last two name their own source.
+Where the description says "many", "usually" or "rare" of senior CVs, these are the counts behind the word. The first seven come from one set of 92 CVs written for senior technology posts, 50 of which use bullets; the last two name their own source.
 
 | | |
 |---|---|
 | CVs with a summary under its own heading | about half of the 92 |
 | CVs with a skills section | about three in five of the 92 |
-| Words in a bullet | median 17 among the 50; most between 10 and 28 |
+| Words in a CV | median about 1,100 among the 92 |
+| Bullets in a CV | median 27 among the 50 that use them |
+| Words in a bullet | median 17; most between 10 and 28 |
 | Bullets of more than one sentence | about one in seven |
 | CVs with no first-person pronoun in any bullet | about seven in ten of the 50 |
 | A recruiter's first pass | about seven seconds, in an eye-tracking study by the job site Ladders, 2018 |
