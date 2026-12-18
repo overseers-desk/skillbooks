@@ -121,6 +121,18 @@ The present post's room did not fall. In the experience section it rose on all f
 
 The second revision was dropped, and the version stands as set 2 tested it. What this leaves: the room the present post gets is a choice the writers make and give a reason for, and telling them the newest post need not be the longest does not change it on posts about AI. Whether the choice is right for a person reading is a question for the judging. A post that is not about AI was not in this trial, and on set 1's one such post, a CTO post in another industry, both methods' writers opened on the earlier company, and under the version the two posts had about equal room (29% and 27% of the page).
 
+### The redo of 18 December
+
+**Why it was run.** On 18 December the owner wrote: "skill updated, so is candidate.yaml. redo and show me what to read." Since set 2 the method had moved to `pipelines/career-hire/` and changed in several ways: four versions of a CV in place of three, the judges asked what taken off would make the CV better, a provenance file beside the candidate file, held-back conditions on facts, and whom the candidate is taken for decided in each application's brief. The candidate file had been rewritten to that format, with a skills list held back where the CV would show it as a list. Set 2's CVs no longer showed what the method and the file would produce.
+
+**What it held.** Set 2's four posts, two writers each, all eight started together: one under the method at aesop HEAD of 18 December (`methods/a2` in the outside folder), one under the same method with round 4's version laid over it, the revised version set 2 tested and not the dropped second revision (`methods/e2`). The candidate's repository at `0191e57af`. Writers were Opus 5.5 at medium effort, subagents of the directing session. Run records are `t2/runs/<post>-a2-1` and `-e2-1`; the pairs for the owner are `t2/for-owner-18-dec/`, with the key beside it.
+
+**What went wrong in its conditions**, alike in both arms:
+- The disk had 2.3 GB free, so the job listings folder was left out of each room. The posts' advertisements had moved into that folder, and the writers' request still named the old `dossiers/` path, so the rooms started without an advertisement where the request pointed. Each post's advertisement was put back after the writers had started; most writers had already used the posting saved in the application folder or fetched it again from the employer's site.
+- The method's `modules/grain.md` is written in a form the updated prose-stethoscope skill rejects, so every writer ran a corrected copy (`HYPOTHESES.md`, repairs owed).
+
+**What came of it.** The owner read two pairs: "1: both are bad. Both kept saying 'I built'. 2: both are bad." and "It's so hard to read and embarrassing." Counted on all 18 CVs written for these four posts in round 4, under every method and on every date: the summary holds 3 to 9 of "I", "my" and "me"; each CV says "I built", "myself", "my own" or "I wrote" 2 to 7 times; "I" runs at 0.8 to 2.9 per 100 words, where the comparison CVs run at about 0.2. No arm moved it. The voice, which round 4 had set outside its scope, was the fault the owner read first, so the pairs could not show anything about how room is divided. Round 4 was then closed, and the Genre Definition round took the voice and the bullet form; its study of first drafts uses this redo's `a2` CVs as its baseline. Cost: about 88 dollars at API prices.
+
 ## What the round found about its own judging
 
 - **The decision could not be passed.** A second page under the unchanged method, tested against the first, shows learning gone on both control posts. The unchanged method does not pass the decision against itself.
