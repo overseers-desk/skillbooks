@@ -16,7 +16,7 @@ Each version was read alone by a fresh agent on the writer's model, asked whethe
 
 ## What counted
 
-Fixed before any CV was written (`genre-definition-2026-12-18/LINES.md`): the form counts of the earlier study of first drafts, each set beside the comparison CVs' 10th to 90th percentile. No CV was written without the Definition, since the faults had appeared in every earlier test; the existing CVs are the baseline. Each run was four first drafts by a single writer with the judges skipped.
+Fixed before any CV was written (`genre-definition-2026-12-18/LINES.md`): the form counts of the earlier study of first drafts (`round-4/2026-12-18-ai-failure-with-genre.md` in this lab), each set beside the comparison CVs' 10th to 90th percentile. No CV was written without the Definition, since the faults had appeared in every earlier test; the existing CVs are the baseline. Each run was four first drafts by a single writer with the judges skipped.
 
 ## What the runs showed
 
@@ -32,7 +32,7 @@ A star marks a count outside the comparison CVs' range.
 | | research | 17 | 39 * | 29% | 0.67 |
 | Run 2: method, version 2 | leadership | 19 | 36 * | 68% * | 0.89 |
 | | technical | 19 | 32 * | 21% | 0 |
-| No method, no Definition (earlier probes) | leadership, technical | 22, 13 | 38 *, 44 * | 55% *, 69% * | 1.12 *, 1.79 * |
+| No method, no Definition (the `bare-` probes of `i-rate-2026-12-18/log.md` in the outside folder) | leadership, technical | 22, 13 | 38 *, 44 * | 55% *, 69% * | 1.12 *, 1.79 * |
 | Run 2: no method, version 2 | leadership | 24 | 27.5 | 8% | 0 |
 | | technical | 24 | 23.5 | 0% | 0.27 |
 
@@ -106,6 +106,8 @@ Four CVs were written through all four phases, in rooms like round 4's, and set 
 | Sentence flags per 100 words | 1.4 to 5.3 | 1.2 to 2.0 |
 | Blind content readers preferring it | 2 of 4 | 2 of 4 |
 | Mean rank among ten CVs, manager's seat | 1.5, 2.88, 1.25, 1.5 | 1.0, 2.5, 1.12, 1.25 |
+
+Round 4's column is the four CVs of its redo of 18 December, arm `a2` in `round-4/t2/runs` of the outside folder. Every figure in the table was counted by `genre-definition-2026-12-18/count.py` on the CVs as the readers and judges were given them: plain text, with the email and the phone replaced by the words "email" and "phone". That is why round 4's first person reads 1.87 to 2.64 here and 1.92 to 2.86 in the study, which counts the CVs as written; the address held the word "me".
 
 The pipeline's CV ranked better on all four posts, by 0.31 of a rank on average (standard error 0.08), and sentence flags fell on all four. The first person fell on every post and is still just above the comparison CVs' range on three: it sits in the summary and in the line of context under each post, which the Definition does not describe.
 
