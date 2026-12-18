@@ -1,4 +1,4 @@
-# Round 4's tests of its judges and of E: rank barely hears a spoiled form, and the opening grows where the writer answers the judges
+# Round 4's tests of its judges and of E: rank barely hears a spoiled form, and the long opening is written before E and lengthened in it
 
 Five tests, run on 19 December 2026 on CVs the round had already written. No CV was written for them and nothing in the method changed. Paths starting `round-4/` are in the outside folder, `/var/local/aesop/career-hire`; each test's folder holds a `LINES.md`, fixed before it ran, its scripts and its tally.
 
@@ -10,7 +10,7 @@ Round 4 holds that the CV's departure from its genre lies where the series' two 
 
 | Test | Folder | Result |
 |---|---|---|
-| 1. Which step of E changes the form | `round-4/t4` | Under the pipeline E adds almost no first person: two words net over four rooms. It lengthens the opening, by 48 words net over those rooms, and the largest traced source is what the writer does after the judges' comments. |
+| 1. Which step of E changes the form | `round-4/t4` | Under the pipeline E adds almost no first person: two words net over four rooms. It lengthens the opening by 48 words net over those rooms, mostly where the writer answers the judges' comments. Three quarters of the opening's excess over other people's is already in the first full draft. |
 | 2. The sentence readers on other people's CVs | `round-4/t5` | Other people's CVs draw 2.8 flags per 100 words, round 4's 3.0, the pipeline's 1.7. The count of flags does not tell a CV in the genre from one out of it. |
 | 3. Sixteen CVs, twelve spoiled in form, ranked | `round-4/t1` | The screener's seat sees none of three spoils. The manager's seat marks a doubled opening down by 0.19 of a rank and a list of tool-level skills by 0.75, and does not see bullets merged into paragraphs. |
 | 4. Judges' comments with other CVs in view | `round-4/t6` | No difference. Alone, half of the judges already name a fault of form; none objects to a consistent first person in any arm. |
@@ -35,6 +35,8 @@ Round 4 holds that the CV's departure from its genre lies where the series' two 
 - **Under the pipeline the rise in the first-person rate is mostly a shorter CV.** The rate rose on two posts of four while the count of first-person words hardly moved, because E cut 5 to 13 per cent of the CV's other words on three posts. On two of the four the first full draft already stood above the comparison CVs' range, at 1.45 and 1.43 per 100 words, in the opening and in the line under each post.
 - **Before the Definition, E did add the first person,** and most of what it added came where the writer answered a sentence reader's row.
 - **The opening grows in E under both texts,** and the judges' comments are the largest source: 45 per cent of the growth under the pipeline, 78 per cent before it. The openings at the stop are 85 to 162 words under the pipeline, where other people's median is 82.
+- **Most of the opening's excess is written before E.** Under the pipeline the four first full drafts' openings run 84 to 139 words, 148 words over other people's median of 82 between them, and E adds 48: of the excess at the stop, 76 per cent was in the first full draft. Under the method before the Definition the eight first full drafts run 96 to 142, and 82 per cent of the excess at the stop was there.
+- **At the first full draft the opening has as many sentences as other people's, and longer ones.** Medians under the pipeline: 126 words in 4.5 sentences of 28 words at the first full draft, and 138 words in 6.5 sentences of 21 at the stop. Eight of other people's CVs, the ones test 2 set out as Markdown, their openings found by a rough rule and running from 35 to 200 words: 76 words in 4.5 sentences of 23. So E shortens the opening's sentences to other people's length, and the opening ends with two more of them (`round-4/t4/opening-sentences.py`).
 
 **Against the line.** The line fixed beforehand counted new sentences by step, and by that count the sentence readers lead with 38 per cent, in all twelve rooms, with the judges' comments at 19 per cent. That count measures how much each step makes a writer reword. The net counts above were added after the first tally, because they answer the question the test was run for. The record named no step for 13 per cent of the sentences.
 
@@ -111,7 +113,7 @@ No judge is shown to favour its own vendor's writing: the difference the line na
 
 - **Rank is close to deaf to form, and the seat the series ranks in first is the deafer.** A change of form is therefore read by the form counts and by a person, and rank is kept as the check that nothing was lost.
 - **The judges' comments are less deaf than their rank.** They hear a slip of person and a summary that repeats the body. They do not hear a consistent first person, nor an opening that is long beside other people's.
-- **The opening is where the fault now sits, and it is made in the writer's answer to comments.** Judges say the summary repeats the body; the version written from their comments has a longer opening. Nothing reads that version against the Genre Definition, which the pipeline asks only of the first full draft.
+- **The opening is where the fault now sits, and most of it is written before E.** Three quarters of its excess over other people's is in the first full draft, in sentences longer than theirs. E adds the rest, mostly where the writer answers the judges' comments, which themselves say the summary repeats the body. What R asks of an opening is therefore the first place to look for the cause.
 - **The sentence readers neither measure the genre nor work against it.** A module for the genre would be asking for something no present vector asks: how an entry reads alone, how many acts it holds, in whose person the CV speaks.
 - **Flags cannot choose the writer,** and these eight drafts cannot either.
 - **Whether E's later versions are worth their cost over the first full draft is not answered.** On form E adds nothing and lengthens the opening, and in rank the two are level. A reading by a person was not asked for: every final CV of the pipeline's four says "I", "my" or "me" at 1.1 to 1.9 per 100 words, where other people's median is 0.15, and a CV at that rate is rejected by the count without being read.

@@ -13,17 +13,17 @@ The owner closes the round. Until he does, a test on what the round produced is 
 | 3 | The owner reads the CVs | "Both kept saying 'I built'"; "It's so hard to read and embarrassing." | the same worklog, "The redo of 18 December" |
 | 4 | Three AI writers, with and without a good CV as example | None writes the genre's form, and an example does not teach it | `2026-12-18-ai-failure-with-genre.md`, with `2026-12-18-research-genre-pipelines.md` on public sources |
 | 5 | The genre described to the writer as knowledge, and what a CV looks like split off the method | First drafts inside other people's range on every count; the whole run ranks 0.31 better | `../2026-12-18-genre-definition/` |
-| 6 | Five tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening grows where the writer answers the judges | `2026-12-19-where-the-judges-are-deaf.md` |
+| 6 | Five tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening is long from the first full draft, and E adds to it | `2026-12-19-where-the-judges-are-deaf.md` |
 
 ## What stands
 
 - The pipeline and the Genre Definition in `pipelines/career-hire/`. No later test re-measured the counts they rest on.
 - A change of form is read by form counts and by a person. Rank is the check that nothing was lost.
-- The opening is where the fault now sits: 85 to 162 words at the stop where other people's median is 82, grown in E after the judges' comments.
+- The opening is where the fault now sits: 84 to 139 words at the first full draft and 85 to 162 at the stop, where other people's median is 82.
 
 ## What the round leaves
 
-- A reading against the Genre Definition of the version made from the judges' comments. It needs writers, so it belongs to a later round.
+- The cause of the long opening, untested. The first place to look is what the method's phase R asks of an opening, since writers follow the method's rules over the Definition's description.
 - The share rule of step 2, the proportion test before sealed judges, and the other rows in `../HYPOTHESES.md`.
 - No module has been built from the Genre Definition; what was said of one is in the Genre Definition worklog, "Modules".
 
