@@ -122,3 +122,30 @@ One difference between the two arms is not the pipeline. The redo's rooms lacked
 - Thirteen cases cite rules that have left the pipeline.
 - Which sections of the Definition do the work is not known; the tests show it works as a whole.
 - The first person in the summary and in context lines.
+
+### What E did to the form, version by version
+
+Counted by `count.py` on each version a full-HIRE room kept, first full draft to the CV at the stop.
+
+| Post | First person per 100 words | Bullets | Median bullet, words |
+|---|---|---|---|
+| Leadership | 0.89, 0.92, 1.17, 1.17 | 28 to 25 | 23 to 20 |
+| Advisory | 0.62, 1.04, 0.69, 0.70 | 19 to 16 | 32 to 31.5 |
+| Technical | 1.43, 1.53, 1.70, 1.93, 1.94 | 20 to 21 | 27.5 to 25 |
+| Research | 1.45, 1.33, 1.13, 1.13, 1.13 | 23 to 21 | 27 to 26 |
+
+E kept the bullet and did not keep the voice: the first person rose through E on two posts of four, as it had in round 4's redo, and fell on one. Which step raised it was not traced.
+
+### What the blind content readers were asked
+
+Each reader was given a post's advertisement and two unlabelled CVs for it, one from each arm, as plain text with the same contact line. It listed from the advertisement alone what the employer most needs done, said for each need whether each CV shows it, and then said which CV it would put forward, which facts one CV carries and the other has lost, and which sentences read strangely or claim more than the other CV's version. The row in the table counts the first answer. The prompts and replies are in `genre-definition-2026-12-18/final/content/` of the outside folder, with a key to which CV was which.
+
+### Modules: what was said and what was left open
+
+The owner asked at the start whether the CV is a genre of its own or one kind of a wider sort of text read at a glance. The answer given was that it is both, at three levels: a text read at a glance (which sets the size of a unit), a list of entries under headings (which sets the voice, each entry readable alone), and the CV itself (whose counts belong to the candidate's comparison CVs). He then chose to write the Definition whole and build modules after it, from what writers still got wrong, so no module was designed. What was said in passing and not decided:
+
+- A reusable question, for any list of entries: can this entry be taken alone, without the ones before it. It was never written as a module or tried.
+- `grain`, HIRE's one module, was thought general enough to belong to the sentence-reading skill.
+- Vectors that pull against the genre: `construction.agent-demotion`, which asks for the actor to be named where a CV leaves the candidate unstated, and `stance.height`, which flags the wording the old text asked for on open questions. Neither was tested. Under the pipeline agent-demotion flags fell on every post, since bullets now open on the candidate's act.
+- Faults the form counts show and no reader hears: clauses joined by a semicolon or a colon inside one sentence, the number of bullets a CV has, and a line of context under a post written in the first person.
+- Whether a judge reads the Definition before or after the CV was set aside by the owner as a question for later.
