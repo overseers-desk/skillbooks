@@ -116,6 +116,14 @@ No judge is shown to favour its own vendor's writing: the difference the line na
 - **Flags cannot choose the writer,** and these eight drafts cannot either.
 - **Whether E's later versions are worth their cost over the first full draft is not answered.** On form E adds nothing and lengthens the opening, and in rank the two are level. A reading by a person was not asked for: every final CV of the pipeline's four says "I", "my" or "me" at 1.1 to 1.9 per 100 words, where other people's median is 0.15, and a CV at that rate is rejected by the count without being read.
 
+## Measured the same day, for the cost of later runs
+
+Three counts on records the lab already held, by the scripts in `round-4/t9`. None is a test of the round's theme.
+
+- **The judges who choose between a writer's approaches mostly agree.** Of 151 rounds of four judges kept in the rooms of round 4, of the Genre Definition round and of three tests of December, 111 were unanimous, 26 went three to one and 14 two to two; the version read first was chosen 302 times of 604. A rule that asks two judges first, one wording of the brief in one reading order and the other wording in the other, and two more only where those two differ, would have used 360 judges where 604 ran, and gives the four judges' verdict in each of the 137 rounds the four decided. In 31 rooms that judged all three pairs of approaches, 28 had a winner, and the first pair's winner set against the third approach gives that winner in all 28. Both follow from how the rules are built; the counts say how often each case arises.
+- **Two ranking judges of one pile give a CV the same place in 62 to 74 per cent of pairs,** with a standard deviation of about half a place. Round 3's three results, recomputed with one judge a pile drawn at random in place of ten a CV, over eight posts each: a revision from four judges' comments against the final CV, +0.33 for +0.32; first full draft against final CV, +0.02 for +0.02; an edit from one judge's advice against the final CV, +0.48 for +0.49. The standard errors are 0.15, 0.16 and 0.22 for 0.13, 0.12 and 0.20.
+- **Reader agents open what they are given.** Of the 288 reader agents started in the session that ran the Genre Definition round, 286 opened only the file they were launched with and the files it names. The other two were sentence readers sent the next module's prompt in turn, as the reading skill's procedure has it.
+
 ## Cost
 
 About 40 dollars at the lab's unit prices, not measured: some 290 reader agents on Opus, six runner agents on Sonnet, and 64 Codex judgings on a subscription.
