@@ -8,7 +8,7 @@ A change goes straight into `career-hire/` when it is believed to help and can b
 
 Since 28 November 2026 the series works this first way, by the owner's choice between the two: a change is made in `career-hire/`, and every test names the commit of the method and the commit of the candidate's file it ran on, so that a regression is met by going back to a commit. A writer under test is given a copy of the method's folder taken from the commit named.
 
-A version of the method under test is a commit, a branch or a tag of the repository, or a git worktree where two versions must run side by side. Where neither is possible it sits in a directory made for that one experiment. No copy of the method's text is kept in the lab.
+A change came here, in round 1, when it has to stand beside other versions at the same time. That was the case for a test laid out as a matrix, versions by posts by repeat runs. `round-1/variants/` at the tag `hire-lab-variants` and its `make-variants.py` are that round's record, and no version is added to them.
 
 ## Layout
 
@@ -16,11 +16,13 @@ A version of the method under test is a commit, a branch or a tag of the reposit
 
 Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject.
 
+- A version of the method under test is a commit, a branch or a tag of the repository, or a git worktree where two versions run side by side; no copy of the method's text is kept in the lab.
+- `make-variants.py` defines each version as the baseline text with a named set of replacements, and writes the files in `variants/`.
 - The worklog, a dated `…-WORKLOG-sales-improvement-N.md`, says what the round ran and what it found; round 2's is `round-2/2026-12-04-WORKLOG-round-2.md`.
 - `modules/`, where a round has any, holds questions put to a reader about the document, one file each.
 - Data files hold the round's comparisons, with posts named by role.
 
-A round starts from a baseline commit of the method, named at the top of its worklog. When a version has held across more than one post, its replacements go into `career-hire/hire-methodology.md` as an ordinary commit, and the next round starts from there.
+A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `career-hire/hire-methodology.md` as an ordinary commit, and the next round starts from there.
 
 ## A reader's question is a module
 
