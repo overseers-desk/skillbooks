@@ -183,10 +183,8 @@ def main():
         path = module if os.sep in module or module.endswith(".md") else os.path.join(HERE, f"{module}.md")
         name, vectors, body, starts = template(path, starts=True)
         out = unasked.pop(name, set())
-        if out - set(vectors):
-            sys.exit(f"--modules -{name}:{min(out - set(vectors))}: the vectors of {name} are {', '.join(vectors)}")
-        if out >= set(vectors):
-            sys.exit(f"--modules: leaving out every vector of {name} leaves it nothing to ask")
+        if out and not out < set(vectors):
+            sys.exit(f"--modules: {name} asks {', '.join(vectors)}; leave out some of these, not all")
         if out:
             body = unask(path, body, vectors, out)
         for k, v in facts.items():
