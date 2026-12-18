@@ -1,6 +1,6 @@
 # Round 4: how much of the page each part gets
 
-Round 4 ran on 9 and 10 December 2026. Its writers and readers have run, and so has its control, a second page under the unchanged method for two of the posts. Its one change to the method is left open until the owner reads four pairs of pages set aside for him (`round-4/t2/for-owner/`). Paths starting `round-4/`, `round-3/` or `tools/` are in the outside folder, `/var/local/aesop/career-hire`; the versions are in git at the tag `hire-lab-variants`, under `round-4/variants/`.
+Round 4 ran from 9 to 18 December 2026 and is closed, superseded by the Genre Definition round of 18 and 19 December (`2026-12-18-genre-definition/`). It tested one symptom of the CV's departure from its genre, how much of the CV each part gets, where that round went to the cause, a writer who does not know the genre. What round 4 leaves to test is in `HYPOTHESES.md`: whether its rule on dividing the CV adds to the Definition on bullet length, its rules on a skills list and on the candidate's findings, how much room each post held gets, and the judge test of `round-4/t1/`. Its rules of the lab are in `ROADMAP.md`. The CVs written for the owner to read, under the method before the Definition, are not to be read.
 
 Words this log uses in one sense:
 
