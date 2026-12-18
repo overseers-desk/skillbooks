@@ -9,7 +9,7 @@
 **What it missed.**
 - Quotation marks say where the source's words end. Closed early, they turn a qualified first into an unqualified one.
 - A check that finds the quoted words in the note has checked the note against itself. The words that limit the claim lay just past the mark, where no check looked.
-- The note was written as background. When its words became a claim on a page, nobody went back to the sentence it quoted.
+- The note was written as background. When its words became a claim in a CV, nobody went back to the sentence it quoted.
 
 **Instances.**
 - The note's quotation, closed before the qualifier.

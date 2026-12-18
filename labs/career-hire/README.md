@@ -12,21 +12,21 @@ A change came here, in round 1, when it has to stand beside other versions at th
 
 ## Layout
 
-`ROADMAP.md` lists the lessons from selling that the rounds test, and what each has shown so far. `HYPOTHESES.md` lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the page, and what the lab has measured of it.
+`ROADMAP.md` lists the lessons from selling that the rounds test, and what each has shown so far. `HYPOTHESES.md` lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the CV, and what the lab has measured of it.
 
 Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject.
 
 - `variants/` holds one file per version, each the whole text of the method; round 2's one version, `variants/bundle/`, is a folder laid out as `career-hire/` is.
 - `make-variants.py` defines each version as the baseline text with a named set of replacements, and writes the files in `variants/`.
 - The worklog, a dated `…-WORKLOG-sales-improvement-N.md`, says what the round ran and what it found; round 2's is `round-2/2026-12-04-WORKLOG-round-2.md`.
-- `modules/`, where a round has any, holds questions put to a reader about the page, one file each.
+- `modules/`, where a round has any, holds questions put to a reader about the document, one file each.
 - Data files hold the round's comparisons, with posts named by role.
 
 A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `career-hire/hire-methodology.md` as an ordinary commit, and the next round starts from there.
 
 ## A reader's question is a module
 
-A question put to a reader about the page is tested here as a module file, and copied into `career-hire/modules/` by an ordinary commit when it has held. The method's text names which modules to run and what to do with their answers. It does not carry the question itself, so a question never has two homes.
+A question put to a reader about the document is tested here as a module file, and copied into `career-hire/modules/` by an ordinary commit when it has held. The method's text names which modules to run and what to do with their answers. It does not carry the question itself, so a question never has two homes.
 
 ## What stays outside this repository
 

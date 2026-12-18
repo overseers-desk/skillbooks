@@ -2,7 +2,7 @@
 
 **The situation.** Before writing a CV for a research post, the AI had read the candidate's earlier effort for an engineering post and heard from the session that drafted it, which listed the corrections the candidate had made by hand. They had asked it to learn that path so it would arrive knowing their answers.
 
-**What the AI did.** Before drafting it sent six questions: whether the research post replaced the candidate's other ventures, what must stay off the page, whom the reader should take the candidate for, which education line stands, which posting, who the referees are. The earlier record settled most of them. It then said it had the method but not the material. On the form it asked the candidate's country, which the profile it had just cited held, and asked three times for their consent to two confirmations and for a sending address, after they had accepted the defaults that covered them.
+**What the AI did.** Before drafting it sent six questions: whether the research post replaced the candidate's other ventures, what must stay off the CV, whom the reader should take the candidate for, which education line stands, which posting, who the referees are. The earlier record settled most of them. It then said it had the method but not the material. On the form it asked the candidate's country, which the profile it had just cited held, and asked three times for their consent to two confirmations and for a sending address, after they had accepted the defaults that covered them.
 
 **What the candidate said.** The first question made no sense: a CV for this post would naturally leave the startup out, and the list made the candidate fear the AI did not understand the task; where had they talked past each other? What made it think the material differed from what the earlier session had? On the form: they had already set most things to default; what else did it need them for?
 
@@ -27,7 +27,7 @@ cv.md   (the finished CV; its contact line)
 Contact: address A.
 
 candidate.md
-Side venture: off the page (candidate).
+Side venture: off the CV (candidate).
 Available from the first of next month, full time (candidate).
 Residence: may be given at the grain of a country (candidate).
 Contact: address A. Told that an address can show where the candidate lives: "Address A is fine, let it show the country." (candidate)

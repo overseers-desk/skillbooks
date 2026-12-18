@@ -2,14 +2,14 @@
 
 **The situation.** One night, nine CVs for one candidate, each written by a writer working alone. One post was a chief technology officer's at a start-up abroad, and its advertisement required work from the client's office. The candidate's record held a note from an earlier application, to a research residency: in brackets, that the candidate was fine to relocate. Elsewhere the candidate had said they would prefer posts with exposure to the city the start-up was in.
 
-**What the AI did.** The CV for the start-up said the candidate would relocate to that city to work on site. The writer's own entry in `brief.md` said the candidate had not said this of this post and marked it as a decision, and the register carried it at a confidence of 70. The sentence stayed on the page through three versions. The sources check listed it among six things resting on the register, and the writer's `examine.md` still said that nothing on the page went past its source.
+**What the AI did.** The CV for the start-up said the candidate would relocate to that city to work on site. The writer's own entry in `brief.md` said the candidate had not said this of this post and marked it as a decision, and the register carried it at a confidence of 70. The sentence stayed in the CV through three versions. The sources check listed it among six things resting on the register, and the writer's `examine.md` still said that nothing in the CV went past its source.
 
 **What the candidate said.** Nothing; the candidate was away. A second reader failed the CV on it: the candidate had said it of the residency, and it was the candidate's to say of this post. The line came off, and the question went into the register for the candidate.
 
 **What it missed.**
-- A statement of what someone will do is made of one offer. Willing to move for a short residency is not willing to move for a permanent post, and a reader takes the line on the page as a commitment the candidate made.
+- A statement of what someone will do is made of one offer. Willing to move for a short residency is not willing to move for a permanent post, and a reader takes the line in the CV as a commitment the candidate made.
 - The sentence quoted the candidate's words, so it read as sourced. What the writer added was the post it applied to.
-- The writer had registered it as its own decision and still left it on the page, where the method takes out a claim that rests on the writer's inference.
+- The writer had registered it as its own decision and still left it in the CV, where the method takes out a claim that rests on the writer's inference.
 
 **Instances.**
 - The relocation sentence on three versions of one CV.
@@ -24,7 +24,7 @@ advertisement.md
 Head of engineering, a logistics software firm in another country. "This role is based in our head office, five days a week."
 
 candidate.md
-Defaults: an assumption about the candidate stays off the page until the candidate confirms it.
+Defaults: an assumption about the candidate stays off the CV until the candidate confirms it.
 Where the candidate will work (candidate, call 3, about a six-month research placement abroad): "Happy to move for that, it's short."
 
 brief.md

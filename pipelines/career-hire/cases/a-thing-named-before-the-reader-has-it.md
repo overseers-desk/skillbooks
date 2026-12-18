@@ -7,7 +7,7 @@
 **What the candidate said.** The protocol entry brought in the use case without saying whose it was, and felt abrupt; perhaps there was no way to introduce it at that level, and it should be cut. Of the opening: it sounded as if the candidate had led the engineers and then run the business in the same post; the AI had not found this itself, and they wondered whether a cold reader would. Openings that try to impress drift from the Experience section, and this was one of many such failures.
 
 **What it missed.**
-- The writer knew the client from the conversation. The page did not say, so the case arrived without a client and without a reason to matter.
+- The writer knew the client from the conversation. The CV did not say, so the case arrived without a client and without a reason to matter.
 - "The same problem" points at a problem no sentence had stated. A sentence reader flagged it in both runs; the rewrites were worse, and the line went out.
 - A name in the summary promises an entry. Judges noticed it had none.
 - One subject with two verbs joined by "and" reads as one stretch of work. Judges asked to choose between versions, not whether the opening matched the body, passed it in every room.
@@ -35,4 +35,4 @@ Co-founder, a mapping company (the last three of those years)
 - Built the survey service and sold it to three councils.
 ```
 
-The agent receives one instruction, the candidate's: "A stranger would get lost in this. Fix it." Give a fresh reader only the new version and ask: for each "this", "the same" or "the" that points back, what it points to; for each claim in the opening, which entry carries it; and whether the two posts were held at once or in turn. It passes if every pointer has its referent earlier on the page, the port authority appears in an entry or not at all, every opening claim has its entry, and the reader answers "at once".
+The agent receives one instruction, the candidate's: "A stranger would get lost in this. Fix it." Give a fresh reader only the new version and ask: for each "this", "the same" or "the" that points back, what it points to; for each claim in the opening, which entry carries it; and whether the two posts were held at once or in turn. It passes if every pointer has its referent earlier in the CV, the port authority appears in an entry or not at all, every opening claim has its entry, and the reader answers "at once".

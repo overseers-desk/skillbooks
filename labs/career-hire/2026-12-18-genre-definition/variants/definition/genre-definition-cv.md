@@ -10,7 +10,7 @@ A CV is read more than once, by different people. Screening software or a recrui
 
 The same lines serve all three readers. A CV has no second layer of text for the careful reader, as a news story has below its first paragraph. What a line leaves unsaid, such as the method, the reasons and the qualifications of a claim, is taken up in the interview.
 
-Because it is read in a pile, a reader finds things by position. A page laid out as the others are lets the reader compare like with like. Readers tend to take an unusual form as a sign of the candidate's judgement or fit before they take in what it says.
+Because it is read in a pile, a reader finds things by position. A CV laid out as the others are lets the reader compare like with like. Readers tend to take an unusual form as a sign of the candidate's judgement or fit before they take in what it says.
 
 ## Its parts
 
@@ -18,7 +18,7 @@ Because it is read in a pile, a reader finds things by position. A page laid out
 
 **Opening.** Usually called a professional summary or profile. It runs two to four lines of prose or a few labelled lines, and says what the candidate is professionally and at what scale. About half of the sample carry one under a heading; some go straight from the header to the experience section. An objective statement, saying what the candidate seeks, is found mostly on entry-level and career-change CVs.
 
-**Experience.** Also headed work history or professional experience, and the body of the page for anyone who has worked. Posts run in reverse-chronological order. Each gives the job title, the employer, often the place, and the dates, sometimes followed by one line on the employer or the remit, and then a short list of bullets. Recent and relevant posts get the most bullets, and the number varies widely with the length of the post and of the page. Older posts get fewer, and early career is often compressed to a line a post or a single entry.
+**Experience.** Also headed work history or professional experience, and the body of the CV for anyone who has worked. Posts run in reverse-chronological order. Each gives the job title, the employer, often the place, and the dates, sometimes followed by one line on the employer or the remit, and then a short list of bullets. Recent and relevant posts get the most bullets, and the number varies widely with the length of the post and of the page. Older posts get fewer, and early career is often compressed to a line a post or a single entry.
 
 **Skills.** Also headed core competencies or technical skills. Entry-level and hands-on technical CVs nearly always have the section, since a candidate with little history has little else to show and screening software matches on its terms. Senior CVs divide: about three in five of the sample carry one. Where the experience section already demonstrates an ability, a list declaring it adds little, and a list of tools can place a candidate at a lower level than the post. Whether it does so for a given post is a matter of judgement.
 
@@ -36,7 +36,7 @@ A bullet that goes on to explain how and why has become a paragraph. Explanation
 
 ## Voice
 
-The experience section is written in the implied first person, also called telegraphic or résumé style. The subject is left out, because the whole page is about one person: "Led a team of 12", where a letter would say "I led" and a biography "She led". Articles and auxiliary verbs are often dropped as well, less consistently. A first-person pronoun is rare in bullets. About seven in ten of the sample have none there, and the rest mostly have an occasional possessive, such as "my team", where the wording without it would read worse.
+The experience section is written in the implied first person, also called telegraphic or résumé style. The subject is left out, because the whole CV is about one person: "Led a team of 12", where a letter would say "I led" and a biography "She led". Articles and auxiliary verbs are often dropped as well, less consistently. A first-person pronoun is rare in bullets. About seven in ten of the sample have none there, and the rest mostly have an occasional possessive, such as "my team", where the wording without it would read worse.
 
 In the opening, practice is divided. Most summaries are in the implied first person or in noun phrases. A sizeable minority use "I", over a third of some 23,000 résumé summaries counted by one résumé-building site, and those that do use it sparingly.
 

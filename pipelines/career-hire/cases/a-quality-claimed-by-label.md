@@ -8,7 +8,7 @@
 
 **What it missed.**
 - A label asks the reader to take a quality on trust, and readers discount that. A conclusion the reader reaches from facts in the right order is believed.
-- The opening is the dearest space on the page. A generic sentence there files the candidate as ordinary before any fact arrives; the AI later saw its most generic sentence in the best position.
+- The opening is the dearest space on the CV. A generic sentence there files the candidate as ordinary before any fact arrives; the AI later saw its most generic sentence in the best position.
 - It flagged a label in the candidate's draft and went on writing labels in its own.
 
 **Instances.**
