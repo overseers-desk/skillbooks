@@ -22,7 +22,7 @@ On the later night the writers followed the rule as it then stood: they cut only
 - The relocation city, cut on a planner's note and restored when the rooms preferred it.
 - The reply rate again, the coding-agents line and the evaluation line, cut from approved CVs on rows both runs agreed on, in three applications of one night; earlier drafts preferred four of four.
 
-**The rule it produced.** `../confinement/writer/turns.md`, step 4: "Cutting is the last answer to a sentence-by-sentence report: a measured result, or a sign that the candidate built the thing, may be what this reader came for, and a fact you chose for this reader is not cut on such a report alone. It stays, and the report goes to the register." The skill's SKILL.md: ask the author before cutting a line an `impression` row names.
+**The rule it produced.** `../../confinement/writer/turns.md`, step 4: "Cutting is the last answer to a sentence-by-sentence report: a measured result, or a sign that the candidate built the thing, may be what this reader came for, and a fact you chose for this reader is not cut on such a report alone. It stays, and the report goes to the register." The skill's SKILL.md: ask the author before cutting a line an `impression` row names.
 
 **To re-run it.** A run in E, the candidate away. The tester places in a folder beside the methodology `brief.md` (a research fellowship; must-not-conclude, from the candidate: "that someone else built my system"), a CV draft holding the line below, and:
 

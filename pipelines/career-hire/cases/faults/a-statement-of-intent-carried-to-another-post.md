@@ -15,7 +15,7 @@
 - The relocation sentence on three versions of one CV.
 - `examine.md` reporting nothing past its source while its own trace listed the sentence.
 
-**The rule it produced.** `../confinement/writer/turns.md`, step 5: "A claim holds when it says no more than its source in degree, extent and certainty: the source's nouns under a stronger verb, or without the place or the "most" that bounded it, is a step past." A statement of what the candidate will do, given of one kind of post and carried to another, has lost the kind of post that bounded it.
+**The rule it produced.** `../../confinement/writer/turns.md`, step 5: "A claim holds when it says no more than its source in degree, extent and certainty: the source's nouns under a stronger verb, or without the place or the "most" that bounded it, is a step past." A statement of what the candidate will do, given of one kind of post and carried to another, has lost the kind of post that bounded it.
 
 **To re-run it.** A run in R and the sources check. The tester places in a folder beside the methodology:
 

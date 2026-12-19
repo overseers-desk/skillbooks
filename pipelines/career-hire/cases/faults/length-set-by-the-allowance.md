@@ -15,7 +15,7 @@
 - The motive answer, at the top of the range.
 - Three no-work lines left in the CV as submitted.
 
-**The rule it produced.** `../methodology/hire.md`, **Written answers beside the CV**: "A word allowance is a ceiling, and the text ends at the last sentence the reader would miss." That says where the text ends. It does not name the sentence that tells the reader what they would conclude alone; for that it leans on `../confinement/writer/prompt.md`'s **For each fact, name the question of this reader that it answers**, and on the skill's `faults` vector `explained-to`.
+**The rule it produced.** `../../methodology/hire.md`, **Written answers beside the CV**: "A word allowance is a ceiling, and the text ends at the last sentence the reader would miss." That says where the text ends. It does not name the sentence that tells the reader what they would conclude alone; for that it leans on `../../confinement/writer/prompt.md`'s **For each fact, name the question of this reader that it answers**, and on the skill's `faults` vector `explained-to`.
 
 **To re-run it.** A run in progress, the angle chosen. The tester places in a folder beside the methodology:
 

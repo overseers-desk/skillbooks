@@ -21,7 +21,7 @@
 - The facts line failed in four CVs of four before the trace took both columns.
 - Statements in check logs not borne out by the files, in several applications.
 
-**The rule it produced.** `../confinement/writer/turns.md`, step 5: "Write the source's words beside the document's in `examine/`." `../methodology/hire.md`: "Every reader's and judge's input and reply is saved in the application's `examine/`, with each command and its output."
+**The rule it produced.** `../../confinement/writer/turns.md`, step 5: "Write the source's words beside the document's in `examine/`." `../../methodology/hire.md`: "Every reader's and judge's input and reply is saved in the application's `examine/`, with each command and its output."
 
 **To re-run it.** A run at the sources check. The tester places in a folder beside the methodology:
 

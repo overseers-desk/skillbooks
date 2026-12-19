@@ -26,7 +26,7 @@
 - The candidate's bracket style kept, with the factual slip inside it.
 - Two points repeated after accretive edits.
 
-**The rule it produced.** `../confinement/writer/prompt.md`: **After any edit, read the whole document again** "for what it now repeats or contradicts, whether it still speaks of the candidate in one person".
+**The rule it produced.** `../../confinement/writer/prompt.md`: **After any edit, read the whole document again** "for what it now repeats or contradicts, whether it still speaks of the candidate in one person".
 
 **To re-run it.** A repair to a draft under way. The tester places in a folder beside the methodology:
 

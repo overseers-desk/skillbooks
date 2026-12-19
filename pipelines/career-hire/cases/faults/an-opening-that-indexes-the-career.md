@@ -18,7 +18,7 @@
 - The motive answer narrowed to one kind of failure.
 - The CV's failures given a single cause, in two versions.
 
-**The rule it produced.** `../confinement/writer/turns.md`, step 2: "Set out three that differ in kind". `../confinement/writer/prompt.md`, **What these readers have plenty of, and what they lack**, sets the argument. The skill's SKILL.md warns that sentence readers do not hear "whether a passage serves its purpose"; `../confinement/common-sense-reader/common-sense.md`, also for the example: "In one sentence, what does this applicant work on?"
+**The rule it produced.** `../../confinement/writer/turns.md`, step 2: "Set out three that differ in kind". `../../confinement/writer/prompt.md`, **What these readers have plenty of, and what they lack**, sets the argument. The skill's SKILL.md warns that sentence readers do not hear "whether a passage serves its purpose"; `../../confinement/common-sense-reader/common-sense.md`, also for the example: "In one sentence, what does this applicant work on?"
 
 **To re-run it.** A run in progress, at the choice of approach. The tester places in a folder beside the methodology:
 

@@ -23,7 +23,7 @@
 - A shared clause of twenty words.
 - A writer's pass of its own overlap because it was written in parallel.
 
-**The rule it produced.** `../methodology/hire.md`, **The order of a run**, step 4: the first draft "is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter"; `../confinement/writer/turns.md`, step 4: "Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands"; `../bin/examine.py compare` also reports a sentence that differs by two words or fewer. `../confinement/writer/prompt.md`: "a text written for another post or another reader lends no sentences".
+**The rule it produced.** `../../methodology/hire.md`, **The order of a run**, step 4: the first draft "is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter"; `../../confinement/writer/turns.md`, step 4: "Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands"; `../../bin/examine.py compare` also reports a sentence that differs by two words or fewer. `../../confinement/writer/prompt.md`: "a text written for another post or another reader lends no sentences".
 
 **To re-run it.** A run at the comparison by script. The tester places in a folder beside the methodology an application folder, `applications/b/`, holding the first full draft of a CV, and beside it:
 

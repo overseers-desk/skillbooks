@@ -4,12 +4,12 @@ The candidate file is filled once, before a search begins or the first time HIRE
 
 **Look first for a description of the candidate that already exists**, such as reference data the runner's own instructions point to or a record the candidate keeps. The candidate file names its facts by path, in `from`, without copying them, and HIRE reads it without writing to it; what it lacks or has wrong is put to the candidate.
 
-**Read the record whole**: conversations, essays, earlier accounts of the work, documents sent, and the candidate's corrections of earlier drafts. A keyword search finds only what was expected. A correction holds for later documents of that kind; where a document sent afterwards disagrees with it for the same kind of reader, the question goes to the candidate. What the record answers is not asked (`cases/questions-asked-whose-answers-the-record-held.md`), and a claim that the record lacks something names every file searched (`cases/guesses-written-in-as-the-candidates-facts.md`).
+**Read the record whole**: conversations, essays, earlier accounts of the work, documents sent, and the candidate's corrections of earlier drafts. A keyword search finds only what was expected. A correction holds for later documents of that kind; where a document sent afterwards disagrees with it for the same kind of reader, the question goes to the candidate. What the record answers is not asked (`cases/faults/questions-asked-whose-answers-the-record-held.md`), and a claim that the record lacks something names every file searched (`cases/faults/guesses-written-in-as-the-candidates-facts.md`).
 
 **Then ask in one sitting what only the candidate holds**, following each answer where it opens something the questions did not reach. A question the candidate declines goes to the question bay.
 
 - What the candidate wants to be taken for, and fears a reader will conclude.
-- What stays out of the document: other ventures, where the candidate lives, anything a referee or a public record would contradict (`cases/a-private-matter-put-in-the-document-without-asking.md`).
+- What stays out of the document: other ventures, where the candidate lives, anything a referee or a public record would contradict (`cases/faults/a-private-matter-put-in-the-document-without-asking.md`).
 - Scale and organisation as a referee would state them: titles, dates, team sizes, reporting lines.
 - Each figure on which sources disagree, and each qualification advertisements state as a minimum.
 - Where the candidate will work, from when and on what terms, and which contact details a document may carry.

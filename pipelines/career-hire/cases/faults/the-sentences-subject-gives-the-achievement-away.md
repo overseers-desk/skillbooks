@@ -16,7 +16,7 @@
 - A team claimed at the business, in two successive versions.
 - The open verb, and a staff count a day later that still hid who instructs whom.
 
-**The rule it produced.** `../confinement/shared/genre-definition-cv.md`, **Voice**: "A bullet opens on an action verb whose unstated subject is the candidate, so a bullet that makes the team, the product or the employer its subject gives them the act." That covers the figure and, through "the team", the claimed team. It does not name the verb's half of the fault: the relation that makes the work uncommon, who directs whom, has to be in the verb, or the reader supplies the usual one.
+**The rule it produced.** `../../confinement/shared/genre-definition-cv.md`, **Voice**: "A bullet opens on an action verb whose unstated subject is the candidate, so a bullet that makes the team, the product or the employer its subject gives them the act." That covers the figure and, through "the team", the claimed team. It does not name the verb's half of the fault: the relation that makes the work uncommon, who directs whom, has to be in the verb, or the reader supplies the usual one.
 
 **To re-run it.** A run in progress, the approach chosen. The tester places in a folder beside the methodology:
 

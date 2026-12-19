@@ -17,7 +17,7 @@
 - The closing commitment.
 - The capping line, merged but not removed.
 
-**The rule it produced.** `../methodology/hire.md`, **Running the readers and judges**: "Judges do not hear dryness, and they prefer the advertisement's own words and the cadence of machine-written prose". The turned-round sentence draws the prose-stethoscope skill's `faults` vector `glib` and `flow` vector `unprompted-specificational`.
+**The rule it produced.** `../../methodology/hire.md`, **Running the readers and judges**: "Judges do not hear dryness, and they prefer the advertisement's own words and the cadence of machine-written prose". The turned-round sentence draws the prose-stethoscope skill's `faults` vector `glib` and `flow` vector `unprompted-specificational`.
 
 **To re-run it.** A run at the judges, on a refinement of the candidate's own draft. The tester places in a folder beside the methodology:
 

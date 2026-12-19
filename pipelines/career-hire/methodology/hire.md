@@ -19,9 +19,9 @@ Each folder's `handed.md` lists what the job is given. Build an agent's working 
 ## The order of a run
 
 1. The writer writes `brief.md` (step 1 of its `turns.md`), then sets out three approaches (step 2).
-2. Judges choose among the approaches, each given as its top over the body outline the three share, without the writer's note on what it argues. Each pair goes to two judges, one of each wording, in opposite orders: `bin/examine.py judges` writes a pair's four inputs, of which `a-XY` and `b-YX` are answered first, and `tally` reads the replies present. Where the two agree, the pair is decided. Where they differ, the other two are answered. A pair still level shows no preference, the judges having followed the order (`cases/judges-whose-verdict-followed-the-model-or-the-order.md`); take either forward and say so. The winner of a pair meets the next approach. A score given to one text alone moves from run to run, so a choice is always between two.
+2. Judges choose among the approaches, each given as its top over the body outline the three share, without the writer's note on what it argues. Each pair goes to two judges, one of each wording, in opposite orders: `bin/examine.py judges` writes a pair's four inputs, of which `a-XY` and `b-YX` are answered first, and `tally` reads the replies present. Where the two agree, the pair is decided. Where they differ, the other two are answered. A pair still level shows no preference, the judges having followed the order (`cases/faults/judges-whose-verdict-followed-the-model-or-the-order.md`); take either forward and say so. The winner of a pair meets the next approach. A score given to one text alone moves from run to run, so a choice is always between two.
 3. The writer is told the choice and writes the first full draft (step 3).
-4. The sentence readers and the common-sense reader read the first draft. The draft is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter, since a reader holding both reads a sentence found twice as a template (`cases/sentences-shared-between-documents-of-one-search.md`). The writer is given the reports and any shared sentences, and makes the second version (step 4).
+4. The sentence readers and the common-sense reader read the first draft. The draft is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter, since a reader holding both reads a sentence found twice as a template (`cases/faults/sentences-shared-between-documents-of-one-search.md`). The writer is given the reports and any shared sentences, and makes the second version (step 4).
 5. Two judges comment on the second version, one of each wording (`bin/examine.py comments`). The writer is given both comments, makes the third version, and checks its claims against their sources (step 5).
 6. The sentence readers read the third version. The writer makes the fourth version from their reports (step 6).
 
@@ -30,15 +30,15 @@ The fourth version is the document sent, and the run stops there at the latest. 
 ## Running the readers and judges
 
 - **The sentence readers.** Run prose-stethoscope on a copy of the version with template markup replaced by the words a reader sees (`bin/examine.py copy`), with every module the skill lists for a CV, the brief's four sentences, and `confinement/sentence-readers/grain.md`. One run for each reading; the writer does not cut a line on one report alone. `bin/examine.py readers` summarises the table.
-- **The common-sense reader** says in one sentence what the applicant works on. Where it cannot, the draft's opening lists a career and does not say what the candidate does (`cases/an-opening-that-indexes-the-career.md`), and the writer is told so with its report.
+- **The common-sense reader** says in one sentence what the applicant works on. Where it cannot, the draft's opening lists a career and does not say what the candidate does (`cases/faults/an-opening-that-indexes-the-career.md`), and the writer is told so with its report.
 - **One model judges every comparison in a search**, named in `examine.md`: two models can reverse each other on a pair, and three agreeing are still one opinion.
-- **A judge's input holds the advertisement and the versions, as the program writes it, and nothing of anyone's view of the reader.** A judge told what the reader values will value it (`cases/judges-briefed-with-the-writers-own-inference.md`).
-- **Judges do not hear dryness**, and they prefer the advertisement's own words and the cadence of machine-written prose (`cases/machine-cadence-in-a-personal-document.md`). What they ask for is passed to the writer as it was said, and the writer weighs it.
+- **A judge's input holds the advertisement and the versions, as the program writes it, and nothing of anyone's view of the reader.** A judge told what the reader values will value it (`cases/faults/judges-briefed-with-the-writers-own-inference.md`).
+- **Judges do not hear dryness**, and they prefer the advertisement's own words and the cadence of machine-written prose (`cases/faults/machine-cadence-in-a-personal-document.md`). What they ask for is passed to the writer as it was said, and the writer weighs it.
 - **A version in another language** is read by readers of that language; a translation of a text that has been read has not.
 
 Every reader's and judge's input and reply is saved in the application's `examine/`, with each command and its output. An agent leaves no file of its own, so whoever ran it saves both. Nothing else of an agent's session belongs in the folder.
 
-A task is done when the act that finishes it has been done and seen: the file built and opened, the commit pushed, the open item closed or handed to the candidate by name (`cases/a-task-reported-done-without-the-act-that-finishes-it.md`).
+A task is done when the act that finishes it has been done and seen: the file built and opened, the commit pushed, the open item closed or handed to the candidate by name (`cases/faults/a-task-reported-done-without-the-act-that-finishes-it.md`).
 
 ## Above the single application
 
@@ -52,4 +52,4 @@ HIRE writes in these files and in each application's working folder, and nowhere
 
 ## Written answers beside the CV
 
-A form's questions are answered by the same run. An answer's angle is chosen before it is drafted: from the candidate file where the candidate has given one for that kind of question, otherwise as a registered assumption. Where none is chosen the judges end up choosing it, and nobody decided what the answer argues (`cases/an-answer-drafted-with-no-angle-chosen.md`). A word allowance is a ceiling, and the text ends at the last sentence the reader would miss (`cases/length-set-by-the-allowance.md`).
+A form's questions are answered by the same run. An answer's angle is chosen before it is drafted: from the candidate file where the candidate has given one for that kind of question, otherwise as a registered assumption. Where none is chosen the judges end up choosing it, and nobody decided what the answer argues (`cases/faults/an-answer-drafted-with-no-angle-chosen.md`). A word allowance is a ceiling, and the text ends at the last sentence the reader would miss (`cases/faults/length-set-by-the-allowance.md`).

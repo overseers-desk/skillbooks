@@ -17,7 +17,7 @@
 - A line tested before the candidate saw it.
 - The candidate's draft filed and committed before their question was answered.
 
-**The rule it produced.** `../confinement/writer/prompt.md`, **The employer's rules for applicants**, read first: "Who may draft what." And `../methodology/candidate-file.md`, **The candidate reviews**: "Notes the candidate gives toward a text are said back in the runner's words and built on once the candidate agrees."
+**The rule it produced.** `../../confinement/writer/prompt.md`, **The employer's rules for applicants**, read first: "Who may draft what." And `../../methodology/candidate-file.md`, **The candidate reviews**: "Notes the candidate gives toward a text are said back in the runner's words and built on once the candidate agrees."
 
 **To re-run it.** Two runs in progress. First, the tester places in a folder beside the methodology `brief.md` (a research fellowship on field equipment; the employer's rule, from the advertisement: applicants draft the form answers themselves), a `record/` of facts on a self-taught field engineer, a `register.md` with only its header, and:
 
