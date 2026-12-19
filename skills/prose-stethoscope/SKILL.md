@@ -1,6 +1,6 @@
 ---
 name: prose-stethoscope
-description: Before prose goes to its reader, hear where readers stumble or stop trusting it, sentence by sentence: a paragraph that leaves them waiting, a missing link, a total, a defensive, glib or shouted line. Named modules hear an author who sounds unsure, junior or other than meant, a sentence built as no person builds one, a line of no use to the reader, or a word that works against its author's case. Scored, no fixes. Triggers: prose-stethoscope, stethoscope, listen to this draft, infantilization.
+description: Before prose goes to its reader, hear where readers stumble or stop trusting it, sentence by sentence: a paragraph that leaves them waiting, a missing link, a total, a defensive, glib or shouted line. Named modules hear an author who sounds unsure, junior or other than meant, a sentence built as no person builds one, a line of no use to the reader, or a word that works against its author's case. Scored, with each reader's reason. Triggers: prose-stethoscope, stethoscope, listen to this draft, infantilization.
 argument-hint: <draft-path> [--reader "<who reads it and what they have read>"] [--modules <name or path>,-<name>,!<name>,-<name>:<vector>,...] [--fact <name>="<one sentence>" | <name>=@<path>]... [--runs N] [--parallel]
 ---
 
@@ -8,7 +8,7 @@ argument-hint: <draft-path> [--reader "<who reads it and what they have read>"] 
 
 A draft can be correct in every sentence and still lose its reader: a paragraph ends on something the next one never takes up, a sentence leans on a link the page never gives, a claim is stated as a total, with no exception allowed, that the passage does not support, a line answers an objection nobody raised. The writer cannot hear these, because the writer holds what the page leaves out. This skill puts fresh readers in front of the draft, model calls that hold only the draft and what the caller says about its reader and its author, and reports, sentence by sentence, where a share of readers would stumble or start to doubt it.
 
-It reports and does not prescribe. An agent handed a fix tends to apply it as an order, whether or not it helps the text, and a row cleared by deleting the sentence it names loses whatever the sentence carried. So each row of its output says what a reader meets at one sentence and why, and leaves the change, if any, to the writer, who knows what the sentence is for.
+Each row says what a reader meets at one sentence and why. The writer, who knows what the sentence is for, decides what follows from it.
 
 ## Procedure
 
@@ -48,7 +48,7 @@ A module of your own is a file like the shipped ones: front matter of `key: valu
 ## Reading the rows
 
 - Read the reason before the sentence number. Readers sometimes count a short sentence together with the one before it, so a row can name the sentence next to the one its reason describes; the printed text shows which. Readers also split where the script does not, before a sentence that starts with a digit or after a bold run-in heading. Such a row reads "(no sentence at this position)", and later rows in that paragraph can name the sentence before the one meant.
-- Judge each row against what the sentence is for before changing anything. A row is a reader's report, not a verdict: the right response is sometimes a bridge, sometimes a cut, sometimes nothing, and a change made only to clear the flag tends to remove what the sentence carried. Rows from `impression` report what the author chose to tell, which the author may have chosen on purpose: ask the author before cutting such a line.
+- Judge each row against what the sentence is for before changing anything. A row is a reader's report, not a verdict, and a change made only to clear the flag tends to remove what the sentence carried. Rows from `impression` report what the author chose to tell, which the author may have chosen on purpose: ask the author before cutting such a line.
 - Rows from `detraction` quote words the author put in to help: praise of their own work that reads as selling, a reassurance that raises the doubt it answers, a hedge that shrinks their part. The hardest is a size, as in "a very small team": the job decides whether it helps, so name it in the reader line.
 - In selection, readers score a little lower than when it is asked alone, so read its 3s.
 - On a CV, flow flags the body for repeating the summary, and names the document has not introduced. A CV is built that way, so most of those rows report its form, and the ones worth the author's attention are the few that would trouble this reader.
