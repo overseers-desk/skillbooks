@@ -15,3 +15,10 @@ In the candidate's own repository: the candidate file and its provenance file, w
 | `selection.md` | R | Each fact considered: the reader's question it answers, what it says of the candidate beyond itself, and whether it is kept, recast or left out |
 | the document | R | Named by the date and time it was made; earlier versions move to `superseded/` |
 | `examine.md`, with `examine/` | R and E | Each check run, what it raised and what was done; what the candidate said on reading; when the document was sent. In `examine/`, the evidence of each check |
+
+**The four sentences about the reader** close `brief.md`, each under its name:
+
+- **reader line**: who reads, and what they have read before this.
+- **reading-for**: the decision the reader is making.
+- **taken-for**: whom the candidate is to be taken for.
+- **must-not-conclude**: the conclusions the candidate does not want drawn.

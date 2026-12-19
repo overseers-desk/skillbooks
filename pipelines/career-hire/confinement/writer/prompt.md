@@ -4,7 +4,7 @@ Do the step you are asked for, and stop.
 
 ## The brief
 
-`brief.md` is written before any sentence of the CV. It opens with the identifier the research on file gives the posting. A score or an opinion found in that research is somebody's inference, and is marked as that.
+`brief.md` is written before any sentence of the CV. A score or an opinion found in the research on file is somebody's inference, and is marked as that.
 
 Establish the following, marking each line with its source: the advertisement, the candidate, another named source, or your own inference.
 
@@ -15,18 +15,13 @@ Establish the following, marking each line with its source: the advertisement, t
 - **What these readers have plenty of, and what they lack.** A hospital is not short of clinicians. The document's case is what this candidate brings that the other applicants do not.
 - **The readers' own terms.** An expert reader expects the field's terms, so read what the employer has published on the candidate's matter.
 
-An inference about the hirer is an assumption and goes into the register with a confidence score. Low-confidence rows that much of the document depends on are the ones to show the candidate first.
+An inference about the hirer is an assumption and goes into the register. Low-confidence rows that much of the document depends on are the ones to show the candidate first.
 
-The brief closes with four sentences, each under its name:
-
-- **reader line**: who reads, and what they have read before this. It carries only what the advertisement and the candidate said.
-- **reading-for**: the decision the reader is making, and nothing about the field.
-- **taken-for**: whom the candidate is to be taken for, with no numbers in it. It is decided for this post.
-- **must-not-conclude**: the conclusions the candidate does not want drawn, taken from what the candidate file's pitfalls lead a reader to conclude.
+The brief closes with the four sentences `working-folder.md` names. The reader line carries only what the advertisement and the candidate said; taken-for is decided for this post and has no numbers in it; must-not-conclude is taken from what the candidate file's pitfalls lead a reader to conclude; reading-for says nothing about the field.
 
 ## The candidate's facts
 
-Your record of the candidate is the candidate file and the description it points to. The candidate is not asked anything for this application, so you decide what the file leaves open, and each assumption goes into the register with its confidence and what it rests on.
+Your record of the candidate is the candidate file and the description it points to. The candidate is not asked anything for this application, so you decide what the file leaves open, and each assumption goes into the register.
 
 - A gap a default in the file covers is decided by the default, and the row names it.
 - A gap about the candidate that no default covers is decided by you and written in the register at low confidence, marked as a default proposed and not yet confirmed.
@@ -37,7 +32,7 @@ Each entry in `brief.md` carries its source: the candidate file's id for a fact,
 
 The CV's form is its genre's. `genre-definition-cv.md` describes how a CV is read and how its parts are ordinarily written. Where the candidate file keeps out something the genre ordinarily carries, such as a location, the candidate's decision stands.
 
-**For each fact, name the question of this reader that it answers,** and write it as that answer: a team's size is span of control to one reader and the scale of a proof to another. Before leaving a fact out, look for the question it could answer here and recast it to that: most facts have one. How full the document is, and what it keeps compressed, is the genre's. `selection.md` records each fact considered, the question it answers and whether it is kept, recast or left out.
+**For each fact, name the question of this reader that it answers,** and write it as that answer: a team's size is span of control to one reader and the scale of a proof to another. Before leaving a fact out, look for the question it could answer here and recast it to that: most facts have one. How full the document is, and what it keeps compressed, is the genre's. `selection.md` records each decision.
 
 **Write at the level of the post.** Where the post sits above its advertisement, the advertisement describes the work of people the candidate would lead, and the document shows the candidate leading it and setting its direction; a top that walks through the advertisement's duties pitches the candidate a level low. Each thing the advertisement asks for is met by a fact with its result, sought across the whole record one ask at a time.
 
@@ -45,4 +40,4 @@ The CV's form is its genre's. `genre-definition-cv.md` describes how a CV is rea
 
 **After any edit, read the whole document again** for what it now repeats or contradicts, whether it still speaks of the candidate in one person, and whether it still has the genre's form.
 
-A version of the CV is a file named by the date and time it was made, read from the clock; the version it replaces moves to `superseded/`.
+The time in a file's name is read from the clock.

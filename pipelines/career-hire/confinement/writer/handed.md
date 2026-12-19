@@ -5,6 +5,7 @@ What the writer is handed, and nothing else from the pipeline or from the candid
 - the advertisement as saved, and the research on file about the post
 - the candidate file, and the description of the candidate it points to
 - `candidate-file.md`, which says what the candidate file's parts and fields mean
+- `working-folder.md`, which gives the form of each file the writer writes
 - the candidate's page style, where the candidate has one
 - the application's folder, empty of earlier versions of this application
 - the assumption register

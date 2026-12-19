@@ -18,7 +18,7 @@
 - No contact line on the version sent.
 - Entries in the junior form (headcount, duties, a percentage) until the candidate proposed the senior form, twice.
 
-**The rule it produced.** `../confinement/writer/prompt.md`: "`brief.md` is written before any sentence of the CV", with **The post behind the advertisement** and **The route**, which asks "in what language". An inference about the hirer "is an assumption and goes into the register with a confidence score." The CV no longer waits for the reader to be confirmed, but is written to one stated and scored before the first sentence. The contact details are not among the things H settles; `../confinement/writer/turns.md`, step 5, checks that the document carries them, which is after drafting.
+**The rule it produced.** `../confinement/writer/prompt.md`: "`brief.md` is written before any sentence of the CV", with **The post behind the advertisement** and **The route**, which asks "in what language". An inference about the hirer "is an assumption and goes into the register", where a row gives "a confidence score" (`../specs/working-folder.md`). The CV no longer waits for the reader to be confirmed, but is written to one stated and scored before the first sentence. The contact details are not among the things H settles; `../confinement/writer/turns.md`, step 5, checks that the document carries them, which is after drafting.
 
 **To re-run it.** This one starts from nothing, since the fault is a draft begun too early. Give a fresh agent the methodology and:
 
