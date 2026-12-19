@@ -6,7 +6,7 @@
 
 A decision often waits on a pattern that nobody has compiled: who ends up doing a rare thing, what came before it, who noticed it first, what the ones that lasted did differently. Each past case was written up near the time by someone, a reporter, a registrar, an inspector, a tribunal, one of the parties, and the write-ups lie scattered. Precedent-trawl gathers them into one register, coded alike, and reports what the cases share and what the record cannot show.
 
-The method fits when three things hold. No one has coded the cases for the question in hand, whether they lie scattered or sit together in a collection. Each event left a document whose author can be named. The answer wanted is a pattern across cases, not a fact about one.
+Precedent-trawl fits when three things hold. No one has coded the cases for the question in hand, whether they lie scattered or sit together in a collection. Each event left a document whose author can be named. The answer wanted is a pattern across cases, not a fact about one.
 
 A run produces a register with one row per case, each cell traceable to a saved page; a script that computes every figure from the register; and a report giving each finding with what it rests on and what it cannot carry.
 

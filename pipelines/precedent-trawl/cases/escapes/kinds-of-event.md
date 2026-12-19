@@ -1,6 +1,6 @@
 # Escape cases for precedent-trawl
 
-Kinds of event the method's wording is tested against when it is changed. The first is the kind the method was written from. Each of the others departs from it on one assumption a method can carry without saying so. A case is added when a run shows an assumption that none of these catches.
+Kinds of event the methodology's wording is tested against when it is changed. The first is the kind the methodology was written from. Each of the others departs from it on one assumption a methodology can carry without saying so. A case is added when a run shows an assumption that none of these catches.
 
 To test a passage, read it against each case and ask two things: does it assume something the case lacks, and does the case offer something the passage cannot use.
 
