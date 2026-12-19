@@ -1,0 +1,188 @@
+# What is true of the job platforms, whoever runs the campaign. bin/fetch.py loads this file (the `open` command reads it).
+#
+# A site is matched by the host of a row's url. For a row of that site, `open` tries, in order, the routes listed (default
+# all four): skill (a browser skill called through browser-serialiser), interface (the platform's own address for
+# programs), plain (a plain GET of the url) and dump (browser-serialiser --dump of the url). A route that is refused or
+# comes back empty hands the row to the next one.
+#
+# Per site:
+#   hosts       hosts the site answers on; `www.` is ignored
+#   routes      the routes to try, in order, where fewer than all four
+#   pace        seconds between requests to one host, where not the default
+#   skill       the skill, as browser-serialiser takes it (<site>/<skill>)
+#   skill_arg   regex whose first group is what the skill is given in place of the whole url
+#   gone        regex over the skill's fault text: the listing is closed
+#   closed      regexes over the text got (case-insensitive): the listing is closed
+#   interface   see the first one below: match (regex on the url, named groups fill {braces}), url, method, headers,
+#               send (request body), list + pick (the answer is a list; the item whose key equals value), absent
+#               (closed | next: what an answer without the listing means), closed_status, closed_when
+#               ([{path, in | empty | set}]), head (label: path), text ([{path, label, html, unescape} | {path, each: {label, html}}])
+# Paths are dotted; a number picks from a list.
+
+pace: 2.0            # seconds between requests to one host, with a little jitter
+min_chars: 200       # a plain or dumped page with less text than this counts as empty
+stop_after: 2        # failures in a row on one host stop that host for the rest of the run
+
+# The command that queues and paces every call to a browser or a skill, found on PATH. Where it names none or is not found,
+# the skill and dump routes are skipped and a row's note says so.
+overseer_command: browser-serialiser
+
+# Where the overseer says how long it waits between calls to a site. A site entry with `min_interval` is stopped for the rest
+# of the run when the overseer's interval for it is below that many seconds (the overseer's default after a restart can be faster
+# than the site tolerates); a site with none is not checked, its calls wait.
+overseer: http://127.0.0.1:11402/health
+
+# What browser-serialiser says when a skill's breaker holds a site (an exit status, or text in what it printed): the site is stopped at once.
+breaker: {exit: [66, 77], text: "held:"}
+
+# The page a plain GET or a dump brings is cut to the listing: the schema.org object of this type where the page carries it
+# as JSON-LD (head: label -> path, or a list of paths joined with a space; text: the field holding the description), else the
+# page's <main> or <article>, else the whole page.
+schema:
+  type: JobPosting
+  text: description
+  head:
+    Title: title
+    Employer: hiringOrganization.name
+    Location: [jobLocation.address.addressLocality, jobLocation.address.addressRegion, jobLocation.address.addressCountry, applicantLocationRequirements.name, jobLocationType]
+    Pay: [baseSalary.currency, baseSalary.value.minValue, baseSalary.value.maxValue, baseSalary.value.unitText]
+    Posted: datePosted
+    Valid through: validThrough
+    Contract: employmentType
+
+# Phrases that show a page is a challenge or a refusal, not the listing; looked for only in a page of fewer than 1500 characters.
+refused:
+  - just a moment
+  - enable javascript and cookies
+  - attention required
+  - access denied
+  - checking your browser
+  - captcha
+  - unusual traffic
+  - no podemos identificar tu navegador
+  - request blocked
+
+# Phrases (regexes) that show a listing closed, for any site.
+closed:
+  - no longer (?:available|accepting applications|open)
+  - (?:job|position|posting|role|listing|vacancy)[^.<\n]{0,40}(?:has|have) (?:been )?(?:expired|closed|removed|filled)
+  - (?:job|position|posting|role|listing|vacancy) (?:is|has) (?:expired|closed|filled)
+  - this (?:job|position|posting|role|listing) (?:has )?expired
+  - the job you requested was not found
+  - job (?:posting )?not found
+  - we couldn.t find (?:that|this) (?:job|page)
+  - ya no está disponible
+  - esta oferta ya no
+  - oferta (?:finalizada|caducada|cerrada)
+  - cette offre n.est plus disponible
+
+sites:
+  - name: linkedin
+    hosts: [linkedin.com, au.linkedin.com, es.linkedin.com, uk.linkedin.com, ca.linkedin.com, de.linkedin.com, fr.linkedin.com]
+    routes: [skill]          # the skill is the only way in, and its own breaker holds every session's calls after two errors
+    skill: linkedin.com/pub-parse-job
+    min_interval: 35
+    skill_arg: /jobs/view/(?:[^/?]*-)?(\d+)
+    gone: LinkedIn answered HTTP (?:404|410)
+    closed: ['(?m)^closed: true']
+
+  - name: infojobs
+    hosts: [infojobs.net]
+    skill: infojobs.net/pub-parse-job
+    gone: removed|ya no se aceptan
+
+  - name: himalayas
+    hosts: [himalayas.app]
+    skill: himalayas.app/pub-parse-job
+
+  - name: indeed
+    hosts: [indeed.com, es.indeed.com, uk.indeed.com]
+    skill: indeed.com/pub-parse-job
+
+  - name: greenhouse
+    hosts: [job-boards.greenhouse.io, boards.greenhouse.io, job-boards.eu.greenhouse.io, boards.eu.greenhouse.io]
+    interface:
+      match: ^https://[^/]+/(?P<board>[^/?#]+)/jobs/(?P<id>\d+)
+      url: https://boards-api.greenhouse.io/v1/boards/{board}/jobs/{id}
+      closed_status: [404, 410]
+      head: {Title: title, Location: location.name, Posted: first_published, Updated: updated_at, Url: absolute_url}
+      text: [{path: content, html: true, unescape: true}]
+
+  - name: lever
+    hosts: [jobs.lever.co]
+    interface: &lever
+      match: ^https://[^/]+/(?P<site>[^/?#]+)/(?P<id>[0-9a-f-]{36})
+      url: https://api.lever.co/v0/postings/{site}/{id}
+      closed_status: [404, 410]
+      head: {Title: text, Location: categories.location, Team: categories.team, Commitment: categories.commitment, Url: hostedUrl}
+      text:
+        - {path: description, html: true}
+        - {path: descriptionBody, html: true}
+        - {path: lists, each: {label: text, html: content}}
+        - {path: additional, html: true}
+
+  - name: lever-eu
+    hosts: [jobs.eu.lever.co]
+    interface:
+      <<: *lever
+      url: https://api.eu.lever.co/v0/postings/{site}/{id}
+
+  - name: ashby
+    hosts: [jobs.ashbyhq.com]
+    interface:
+      match: ^https://[^/]+/(?P<org>[^/?#]+)/(?P<id>[0-9a-f-]{36})
+      url: https://api.ashbyhq.com/posting-api/job-board/{org}?includeCompensation=true
+      list: jobs
+      pick: {key: id, value: "{id}"}
+      absent: next           # the board lists only the postings that are public; a posting missing from it may still be open
+      closed_status: []
+      head: {Title: title, Location: location, Team: department, Pay: compensation.compensationTierSummary, Posted: publishedAt, Url: jobUrl}
+      text: [{path: descriptionHtml, html: true}]
+
+  - name: welcometothejungle
+    hosts: [welcometothejungle.com]
+    interface:
+      match: /companies/(?P<org>[^/]+)/jobs/(?P<slug>[^/?#]+)
+      url: https://api.welcometothejungle.com/api/v1/organizations/{org}/jobs/{slug}
+      closed_status: [404, 410]
+      closed_when: [{path: job.archived_at, set: true}, {path: job.status, in: [archived, draft, closed, unpublished]}]
+      head:
+        Title: job.name
+        Employer: job.organization.name
+        Location: job.office.city
+        Contract: job.contract_type
+        Remote: job.remote
+        Posted: job.published_at
+        Apply: job.apply_url
+      text:
+        - {path: job.description, html: true}
+        - {path: job.profile, label: Profile, html: true}
+        - {path: job.recruitment_process, label: Recruitment process, html: true}
+        - {path: job.key_missions, label: Key missions, join: list}
+
+  - name: seek
+    hosts: [seek.com.au, au.seek.com, seek.com.nz, nz.seek.com]
+    pace: 2.0
+    interface:
+      match: ^https://[^/]+/job/(?P<id>\d+)
+      url: https://au.seek.com/graphql
+      method: POST
+      headers: {content-type: application/json, seek-request-brand: seek, seek-request-country: AU, origin: "https://au.seek.com", referer: "https://au.seek.com/"}
+      send:
+        operationName: jobDetails
+        query: >-
+          query jobDetails($jobId: ID!, $c: String!, $s: String!) { jobDetails(id: $jobId, tracking:
+          {channel: "WEB", jobDetailsViewedCorrelationId: $c, sessionId: $s}) { job { id title abstract
+          content(platform: WEB) status listedAt { dateTimeUtc } expiresAt { dateTimeUtc }
+          advertiser { name } location { label } workTypes { label } salary { label } } } }
+        variables: {jobId: "{id}", c: 00000000-0000-4000-8000-000000000000, s: 00000000-0000-4000-8000-000000000001}
+      closed_when: [{path: data.jobDetails.job, empty: true}, {path: data.jobDetails.job.status, in: [Expired, Closed, Removed]}]
+      head:
+        Title: data.jobDetails.job.title
+        Employer: data.jobDetails.job.advertiser.name
+        Location: data.jobDetails.job.location.label
+        Pay: data.jobDetails.job.salary.label
+        Posted: data.jobDetails.job.listedAt.dateTimeUtc
+        Expires: data.jobDetails.job.expiresAt.dateTimeUtc
+        Status: data.jobDetails.job.status
+      text: [{path: data.jobDetails.job.content, html: true}]
