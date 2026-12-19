@@ -16,7 +16,7 @@ Before sealed judges in the manager's seat, the difference between two versions 
 
 A gain shown stands two standard errors clear of zero, as a true gain of that size does half the time. A loss ruled out is one that the mean plus 1.645 standard errors stays under, four times in five, when the true difference is zero. The largest loss a change may cost is the owner's decision; the series has held changes to 0.26 and to 0.4. The same 16 CVs ranked 0.14 better on a second night (standard error 0.06), so an arm and its control are ranked the same night.
 
-Dollars are at API prices. A CV under the method as it stands costs about 11 at the median, 8.44 of it the writer. A sealed judge reading ten whole CVs, as the manager's seat does, costs 15 to 20 cents; one shown their tops, 8. An arm of 16 CVs costs about 180 dollars to write and 29 to rank, 42 in both seats, and so does its same-day control under the method as it stands, shared by arms run that day.
+Dollars are at API prices. A CV under the method as it stands costs 7.89 on one post (J11542, run with `bin/examine.py step`): the writer 3.77, the agent that runs HIRE 2.36, judges and readers 1.76 (round 4's step 7 record). A sealed judge reading ten whole CVs, as the manager's seat does, costs 15 to 20 cents; one shown their tops, 8. An arm of 16 CVs costs about 180 dollars to write and 29 to rank, 42 in both seats, and so does its same-day control under the method as it stands, shared by arms run that day.
 
 ## The changes
 
@@ -44,7 +44,7 @@ E, Employer's eye, is the method's fourth phase, where the first full draft is r
 | Change | Evidence | Cost | Waits on | Its result changes |
 |---|---|---|---|---|
 | The writer revises from one judge's comments in place of four. | Round 3, over 16 posts: on 7 December a revision from four judges' comments ranked 0.28 better than the final CV ranked the same night (standard error 0.09); on 6 December a revision from one judge's comments had ranked 0.45 better (0.10). Set side by side, the four-judge CVs are 0.04 behind the one-judge CVs, standard error 0.08: not told apart. | 16 revisions at about 2 dollars; 65 with ranking. | No other result. | Three judges fewer a CV. |
-| E's judges read the CV among nine other people's CVs before they comment on it. | Round 3, 6 December: revisions from the comments of a judge that had read nine other CVs ranked 0.07 better than revisions from a judge that had not, standard error 0.10: not told apart. | Other people's CVs in every consumer's folder. | The owner's decision whether a consumer's folder holds other people's CVs. | Whether a consumer's folder needs other people's CVs. |
+| E's judges read the CV among nine other people's CVs before they comment on it. | Round 3, 6 December: revisions from the comments of a judge that had read nine other CVs ranked 0.07 better than revisions from a judge that had not, standard error 0.10: not told apart. Round 4, 19 December (`round-4/6-judges-and-readers/2026-12-19-where-the-judges-are-deaf.md`, test 4): with the nine CVs of a pile below the CV, E's judges named a fault of form no more often than with the CV alone. | Other people's CVs in every consumer's folder. | The owner's decision whether a consumer's folder holds other people's CVs. | Whether a consumer's folder needs other people's CVs. |
 
 ### How the lab judges CVs
 
