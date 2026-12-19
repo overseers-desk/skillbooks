@@ -35,11 +35,13 @@ Take the listings in the order given, and finish each, its listing file and its 
    ```
 
    The table names every figure, the earlier ones included, in the order the applicant's list gives them.
-8. **The row**, last: `value` with your figures in their places, the earlier figures kept, places separated by commas in the order the applicant's list gives (`0.5,,1`); and, for a listing not judged before, `chance_base`, `chance_tags`, `unmet_requirements` and `notes_fit`. Change the row through the registry's program, `bin/registry.py <campaign directory>`, with one SQL statement on stdin that restates what the row held when you read it, for example:
+8. **The row**, last: `value` with your figures in their places, the earlier figures kept, places separated by commas in the order the applicant's list gives (`0.5,,1`); and, for a listing not judged before, `chance_base`, `chance_tags`, `unmet_requirements` and `notes_fit`. Change the row through the registry's program, `bin/registry.py <campaign directory>`, with one SQL statement on stdin that restates what the row held when you read it, for example, for a listing not judged before:
 
    ```
    UPDATE registry SET value = '…', chance_base = '…', chance_tags = '…', unmet_requirements = '…', notes_fit = '…' WHERE id = '…' AND value = '…' AND chance_base = '' AND removed_by = '' AND alive <> 'no';
    ```
+
+   For a listing judged before, set `value` alone, and restate the `value` and `chance_base` the row held.
 
    The program prints how many rows the statement changed. A 0 means someone else changed the row meanwhile: take your Fit section out of the listing file again, and say so in your result. No value may hold a tab or a newline.
 

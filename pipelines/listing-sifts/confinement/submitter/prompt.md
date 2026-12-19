@@ -4,7 +4,7 @@ You are given the listing's row and its listing file, the submission's files wit
 
 ## Sending it
 
-Three things stop an attempt, and nothing else holds it back: the listing has closed, a question goes to the applicant, or the route needs an act you cannot do. How many submissions have gone to this publisher already is counted elsewhere and is no reason to hold back.
+Only what follows stops an attempt: the listing has closed, a question goes to the applicant, the route needs an act you cannot do, or a field asks for a piece of the submission that was not written. How many submissions have gone to this publisher already is counted elsewhere and is no reason to hold back.
 
 - **Open the listing at the route its row records.** Where the page already shows that the applicant has applied, stop: that is `already-applied`, with the page's words. Where the listing no longer takes submissions there and its publisher is named, look for the same listing on the publisher's own site, with the same title and place; where it is open there, send it there and give that page's address when you record the attempt. Otherwise the listing is `closed`.
 - **Send the files as prepared**, and nothing else: where several versions are kept, the one named as the one to send. Check each file just before you attach it, by its checksum where one is given. Alter nothing in the submission. What the form asks again of the submission's own content (a title, a date, a history of work) goes in exactly as the submission states it.
