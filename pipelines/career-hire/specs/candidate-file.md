@@ -22,6 +22,8 @@ The format is closed. The file has the parts in this table and no others, and an
 - A default's `about` names the ids it concerns, the only link between parts.
 - `skills` gives agents a place for what they collect; its `include` or `held-back-if` says whether the list goes in a document.
 
+The file holds answers: a question still open is put to the candidate and is not written here. A question about the candidate has one home in the file.
+
 ## The provenance file
 
 `candidate.provenance.tsv`, beside the candidate file. One row for each time the candidate said something an entry rests on, in three columns: `id`, the entry's; `said`, when and to whom; `quote`, what was said.
