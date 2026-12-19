@@ -1,15 +1,15 @@
 # What is true of the job platforms, whoever runs the campaign. bin/fetch.py loads this file (the `open` command reads it).
 #
 # A site is matched by the host of a row's url. For a row of that site, `open` tries, in order, the routes listed (default
-# all four): skill (a browser skill called through browser-serialiser), interface (the platform's own address for
-# programs), plain (a plain GET of the url) and dump (browser-serialiser --dump of the url). A route that is refused or
+# all four): skill (a browser skill called through the overseer command), interface (the platform's own address for
+# programs), plain (a plain GET of the url) and dump (the overseer command's --dump of the url). A route that is refused or
 # comes back empty hands the row to the next one.
 #
 # Per site:
 #   hosts       hosts the site answers on; `www.` is ignored
 #   routes      the routes to try, in order, where fewer than all four
 #   pace        seconds between requests to one host, where not the default
-#   skill       the skill, as browser-serialiser takes it (<site>/<skill>)
+#   skill       the skill, as the overseer command takes it (<site>/<skill>)
 #   skill_arg   regex whose first group is what the skill is given in place of the whole url
 #   gone        regex over the skill's fault text: the listing is closed
 #   closed      regexes over the text got (case-insensitive): the listing is closed
@@ -32,7 +32,7 @@ overseer_command: browser-serialiser
 # than the site tolerates); a site with none is not checked, its calls wait.
 overseer: http://127.0.0.1:11402/health
 
-# What browser-serialiser says when a skill's breaker holds a site (an exit status, or text in what it printed): the site is stopped at once.
+# What the overseer command says when the overseer's breaker holds a site (an exit status, or text in what it printed): the site is stopped at once.
 breaker: {exit: [66, 77], text: "held:"}
 
 # The page a plain GET or a dump brings is cut to the listing: the schema.org object of this type where the page carries it
@@ -52,7 +52,7 @@ schema:
 
 # `search:` under a site is how `bin/fetch.py search` makes a source's searches there (specs/searches.md). The source is matched by the
 # `site` key of its entry in campaign.yaml, else by its name. `type` is skill (the skill's own keys are the entry's keys), api (a site's listing API,
-# paged) or boards (one request for each employer). `columns` maps registry columns to a result's fields: a dotted path,
+# paged) or boards (one request for each board). `columns` maps registry columns to a result's fields: a dotted path,
 # a `{template}`, `$parameter` of the entry, `=literal`, or a list of these, the first that gives something.
 
 # Phrases that show a page is a challenge or a refusal, not the listing; looked for only in a page of fewer than 1500 characters.
@@ -95,9 +95,9 @@ sites:
       retry_wait: 300
       key: "linkedin:{job_id}"
       columns: {title: title, source_name: company, on_behalf_of: company, location: location, url: url, date_posted: posted_date}
-    routes: [skill]          # the skill is the only way in, and its own breaker holds every session's calls after two errors
+    routes: [skill]          # the skill is the only way in, and the overseer's breaker holds every session's calls after two errors
     skill: linkedin.com/pub-parse-job
-    min_interval: 35
+    min_interval: 35         # the pace the overseer was set to hold for LinkedIn in the sweep of 12 December
     skill_arg: /jobs/view/(?:[^/?]*-)?(\d+)
     gone: LinkedIn answered HTTP (?:404|410)
     closed: ['(?m)^closed: true']
@@ -165,11 +165,11 @@ sites:
   - name: greenhouse
     hosts: [job-boards.greenhouse.io, boards.greenhouse.io, job-boards.eu.greenhouse.io, boards.eu.greenhouse.io]
     search:
-      type: boards            # the entry names an `employer` (a board token) or a list of `employers`
-      url: https://boards-api.greenhouse.io/v1/boards/{employer}/jobs?content=true
+      type: boards            # the entry names a `board` (its token) or a list of `boards`
+      url: https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true
       list: jobs
       key: "greenhouse:{id}"
-      columns: {title: title, source_name: [company_name, $employer], on_behalf_of: [company_name, $employer], location: location.name, url: absolute_url, date_posted: first_published}
+      columns: {title: title, source_name: [company_name, $board], on_behalf_of: [company_name, $board], location: location.name, url: absolute_url, date_posted: first_published}
       text: {path: content, html: true, unescape: true}
     interface:
       match: ^https://[^/]+/(?P<board>[^/?#]+)/jobs/(?P<id>\d+)
@@ -182,9 +182,9 @@ sites:
     hosts: [jobs.lever.co]
     search:
       type: boards
-      url: https://api.lever.co/v0/postings/{employer}?mode=json
+      url: https://api.lever.co/v0/postings/{board}?mode=json
       key: "lever:{id}"
-      columns: {title: text, source_name: $employer, on_behalf_of: $employer, location: categories.location, url: hostedUrl, date_posted: createdAt}
+      columns: {title: text, source_name: $board, on_behalf_of: $board, location: categories.location, url: hostedUrl, date_posted: createdAt}
     interface: &lever
       match: ^https://[^/]+/(?P<site>[^/?#]+)/(?P<id>[0-9a-f-]{36})
       url: https://api.lever.co/v0/postings/{site}/{id}
@@ -206,10 +206,10 @@ sites:
     hosts: [jobs.ashbyhq.com]
     search:
       type: boards
-      url: https://api.ashbyhq.com/posting-api/job-board/{employer}?includeCompensation=true
+      url: https://api.ashbyhq.com/posting-api/job-board/{board}?includeCompensation=true
       list: jobs
       key: "ashby:{id}"
-      columns: {title: title, source_name: $employer, on_behalf_of: $employer, location: location, url: jobUrl, date_posted: publishedAt, comp_estimate: compensation.compensationTierSummary}
+      columns: {title: title, source_name: $board, on_behalf_of: $board, location: location, url: jobUrl, date_posted: publishedAt, comp_estimate: compensation.compensationTierSummary}
       text: {path: descriptionHtml, html: true}
     interface:
       match: ^https://[^/]+/(?P<org>[^/?#]+)/(?P<id>[0-9a-f-]{36})

@@ -6,13 +6,14 @@ Usage: enter.py <campaign-directory> match <searches file>
 `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
 rule: the url, then the posting id the url carries on a site resources/fetch/<kind>.yaml knows, then publisher with title and
 place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
-new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the condition checker. Printed: the counts, then a
+new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the condition checker, and the count of new finds of each search
+goes into the run's report file as its `new` column (specs/searches.md). Printed: the counts, then a
 line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
 `enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
 with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
 A find with no line is not entered.
 """
-import re, subprocess, sys, time, unicodedata
+import fcntl, re, subprocess, sys, time, unicodedata
 import urllib.parse
 from pathlib import Path
 
@@ -127,6 +128,29 @@ def republishers(cfg):
 
 # ---- match
 
+def report_new(path, counts):
+    """The `new` column of the searches file's report, by column name, under the file's lock; None where the report is not there."""
+    report = Path(path).with_name(Path(path).stem + ".report.tsv")
+    if not report.exists():
+        return None
+    with open(report, "r+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        lines = f.read().split("\n")
+        head = lines[0].split("\t")
+        if "new" not in head:
+            head.append("new")
+        out = ["\t".join(head)]
+        for l in lines[1:]:
+            if l.strip():
+                row = dict(zip(head, l.split("\t")))
+                row["new"] = str(counts.get(row.get("search", ""), 0))
+                out.append("\t".join(row.get(c, "") for c in head))
+        f.seek(0)
+        f.truncate()
+        f.write("\n".join(out) + "\n")
+    return report
+
+
 def match(directory, path):
     d, cfg, header, rows = load(directory)
     held = {r["id"]: r for r in rows}
@@ -164,6 +188,11 @@ def match(directory, path):
     out = d / "data" / "finds" / f"{stamp}.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join("\t".join(r) for r in [fh] + [[f[c] for c in fh] for f in new]) + "\n")
+    counts = {}
+    for f in new:
+        counts[f.get("search", "")] = counts.get(f.get("search", ""), 0) + 1
+    if not report_new(path, counts):
+        print(f"no report file beside {path}: the `new` column is not written")
     changed = sum(s == "1 rows changed" for s in said)
     print(f"returned {len(finds)}, held {len(plans)}, new {len(new)}, unsettled {len(unsettled)}"
           + (f"; {repeats} lines repeat a find above" if repeats else "") + f"; {changed} held rows gained a source or value"

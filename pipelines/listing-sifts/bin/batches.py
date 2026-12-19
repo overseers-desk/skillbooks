@@ -18,6 +18,9 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 PIPE = HERE.parent
+MAX_LISTINGS = 50    # a batch of the condition checker or the reader: the reading batches of 7 December held 50 posts
+MAX_CHARS = 260000   # a default for the same batch; nothing measured sets it
+SIZE = 5             # a researcher's or scorer's batch, where the runner names none; a default
 sys.path.insert(0, str(HERE))
 import registry as reg
 
@@ -389,7 +392,7 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit):
 
 def prepare(c, a):
     job, (sweep, kind) = a.job, c.sweep_columns()
-    max_n, max_c = a.max_listings or 50, a.max_chars or 260000
+    max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or MAX_CHARS
     cols = sweep + ["removed_by"]
     if job == "condition-checker":
         if sum([bool(a.finds), a.opened, bool(a.again)]) != 1:
@@ -441,7 +444,7 @@ def prepare(c, a):
             paths = "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
             pre = [section("What the applicant weighs", yml(weighs)), section("The chance tags", yml(tags)), section("Other choices of the configuration", yml(other)),
                    section("Applicant profile", paths + ("\n\n" + "\n\n".join(prof) if prof else "")), tools]
-        emit(c, job, "sonnet", pre, items, None, a.size or 5, 10 ** 9, a.batches)
+        emit(c, job, "sonnet", pre, items, None, a.size or SIZE, 10 ** 9, a.batches)
 
 
 def fill_needed(c, r):

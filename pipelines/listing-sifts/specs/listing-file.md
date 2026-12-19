@@ -10,7 +10,7 @@ source_account: {the publisher's page or account on the platform hosting the lis
 title: {listing title}
 url: {primary URL}
 fetched: {ISO date the page was saved: the page's `fetched:`}
-fetch_method: results | skill | interface | plain | dump
+fetch_method: skill | interface | plain | dump | page | results
 scored_by: {model that scored, once Fit has}
 ---
 
@@ -53,6 +53,6 @@ scored_by: {model that scored, once Fit has}
  a judgement rests on, with its basis.)
 ```
 
-`bin/fetch.py` writes into the head of each page it saves the date (`fetched:`) and the route that opened it (`fetched_by:`, one of `skill`, `interface`, `plain`, `dump`, or `results` where the source's results carried the listing's whole text), and the listing file carries them as `fetched` and `fetch_method`. A condition settled by a program on a value the registry records gets no closing line: the row holds both the condition and the value.
+`bin/fetch.py` writes into the head of each page it saves the date (`fetched:`) and the route that opened it (`fetched_by:`, one of `skill`, `interface`, `plain` or `dump` for the route that opened it, `results` where a find's text from a search was saved by `bin/enter.py`; the search's own page files say `skill`, `interface` or `page`, by how the search read the site), and the listing file carries them as `fetched` and `fetch_method`. A condition settled by a program on a value the registry records gets no closing line: the row holds both the condition and the value.
 
 The Fit table names each figure, so that a `value` list put out of order is put right from the listing files.

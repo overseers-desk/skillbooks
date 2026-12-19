@@ -215,7 +215,7 @@ def main():
             sys.exit(f"registry.tsv has no column `{need}`")
 
     caps, sent = read_caps(directory), {}
-    candidates, answered = [], set()
+    candidates, submitted = [], set()
     for line in lines[1:]:
         if not line:
             continue
@@ -224,7 +224,7 @@ def main():
         values = tuple(row[c] for c in group_by)
         key = values if group_by and all(values) else ("row", row["id"])
         if row["attempt"].startswith("submitted"):
-            answered.add(key)
+            submitted.add(key)
             sent.setdefault(row["on_behalf_of"].strip().lower(), []).append(sent_at(row.get("attempted_at", "")))
         if row["alive"] == "no" or row["removed_by"] or not row["chance_base"].strip():
             continue
@@ -254,7 +254,7 @@ def main():
     best = {}
     for item in candidates:
         stars, chance, row, key = item
-        if key in answered and not row["attempt"].startswith("submitted"):
+        if key in submitted and not row["attempt"].startswith("submitted"):
             continue
         if key not in best or (stars, chance) > best[key][:2]:
             best[key] = item

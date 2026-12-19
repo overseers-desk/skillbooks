@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Open the listings a SIFTS campaign has found and not yet read, saving each one's text.
+"""Open the listings a SIFTS campaign has found and not yet read, and make the searches its sources list.
 
-Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--limit N] [--dry-run]
+Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--refresh] [--limit N] [--dry-run]
+       fetch.py <campaign-directory> search [--source NAME] [--search N] [--dry-run]
 `open` takes the rows waiting to be read (no listings/{id}.md, an empty removed_by, alive other than no), or the rows whose ids
---ids lists, one per line, optionally only those whose first source is NAME. Each row is tried by the routes of its site in
-resources/fetch/<kind>.yaml (kind is the campaign configuration's `kind`), in order, until one returns the listing's text: the
-site's skill through the overseer command the yaml names, the platform's own interface for programs, a plain GET of the url, the
-overseer command's --dump of the url. Of a fetched page it saves the schema.org object the yaml names where the page carries one,
-else its <main> or <article>, else all of it. A route that is refused
-or comes back empty hands the row to the next. The text is saved to <campaign>/data/pages/{id}.md (a skill's answer, as it came,
-to {id}.json); a row with a page saved there is skipped. A listing a route shows closed gets alive = no; one no route opened gets
-a line in notes_sweep. Both go through registry.py. Progress goes to stderr and a count per host to stdout at the end.
+--ids lists, one per line, optionally only those whose first source is NAME; --refresh, with --ids, fetches the listings again
+where a page is saved and replaces it. Each row is tried by the routes of its site in resources/fetch/<kind>.yaml (kind is the
+campaign configuration's `kind`), in order, until one returns the listing's text: the site's skill through the overseer command
+(the yaml's `overseer_command`), the platform's own interface for programs, a plain GET of the url, the overseer command's --dump
+of the url. Of a fetched page it saves the schema.org object the yaml names where the page carries one, else its <main> or
+<article>, else all of it. A route that is refused or comes back empty hands the row to the next. The text is saved to
+<campaign>/data/pages/{id}.md (a skill's answer, as it came, to {id}.json); a row with a page saved there is skipped. A listing a
+route shows closed gets alive = no; one no route opened gets a line in notes_sweep. Both go through registry.py. Progress goes to
+stderr and a count per host to stdout at the end.
+`search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry; --source
+takes one source, and --search N one search of its list, so that a source searched as a visitor would is taken search by search.
+--dry-run lists the searches and makes none.
+A person or a session that wants a long run of either command to stop before its next call writes a file named HOLD in
+<campaign>/data/pages/; the run stops and exits 9.
 """
 import argparse, html as html_lib, json, random, re, shutil, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -22,8 +29,8 @@ HERE = Path(__file__).resolve().parent
 FETCH = HERE.parent / "resources" / "fetch"
 ROUTES = ("skill", "interface", "plain", "dump")
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
-THREADS = 8
-WRITE_EVERY = 50
+THREADS = 8            # hosts opened side by side, one thread each; a default, no measurement sets it
+WRITE_EVERY = 50       # registry.py rewrites the whole registry for each call, so row changes go to it in groups; a default
 
 
 def log(*a):
@@ -156,7 +163,7 @@ class Refused(Exception):
 
 
 class SiteStop(Exception):
-    """A site must not be called again in this run: the overseer slows it, or the skill's breaker holds it."""
+    """A site must not be called again in this run: the overseer's pace for it is below the safe interval, or the overseer's breaker holds it."""
 
 
 class Hold(Exception):
@@ -212,10 +219,10 @@ class Opener:
         self.pace = Pace(cfg.get("pace", 2.0))
         self.command = cfg.get("overseer_command")
         self.have_serialiser = bool(self.command) and shutil.which(self.command) is not None
-        self.queues = {}   # a lock per site for the serialiser, which paces the calls itself
+        self.queues = {}   # a lock per site for the overseer, which paces the calls itself
         self.guard = threading.Lock()
         self.hold = None
-        self.board = {}    # the last list an interface answered with, by address
+        self.last_list = {}    # the last list an interface answered with, by address
 
     def gap(self, site):
         return (site or {}).get("pace", self.cfg.get("pace", 2.0))
@@ -265,7 +272,7 @@ class Opener:
                 return None, f"timed out after {timeout} s"
         br = self.cfg.get("breaker", {})
         if p.returncode in br.get("exit", []) or (br.get("text") and br["text"] in p.stdout.decode(errors="replace") + p.stderr.decode(errors="replace")):
-            raise SiteStop(f"the skill's breaker holds {gate} (exit {p.returncode})")
+            raise SiteStop(f"the overseer's breaker holds {gate} (exit {p.returncode})")
         return p, None
 
     def skill(self, row, site):
@@ -275,7 +282,7 @@ class Opener:
             if not m:
                 return "fail", "no id in the url for the skill"
             arg = m.group(1)
-        for attempt in range(3):   # no envelope means the serialiser or its browser failed, not the site: wait and ask again
+        for attempt in range(3):   # no envelope means the overseer or its browser failed, not the site: wait and ask again
             p, why = self.serialiser(site, [site["skill"], arg], 2400, row["url"])
             if p is None:
                 return "fail", why
@@ -315,7 +322,7 @@ class Opener:
         addr = fill(spec["url"], groups)
         data = json.dumps(fill(spec["send"], m.groupdict())).encode() if "send" in spec else None
         headers = dict(spec.get("headers") or {})
-        cached = self.board.get(addr) if spec.get("list") else None
+        cached = self.last_list.get(addr) if spec.get("list") else None
         if cached is not None:
             code, body = 200, cached
         else:
@@ -329,11 +336,11 @@ class Opener:
         except ValueError:
             return "fail", "answer is not JSON"
         if spec.get("list"):
-            self.board = {addr: body}
+            self.last_list = {addr: body}
             key, want = spec["pick"]["key"], fill(spec["pick"]["value"], m.groupdict())
             doc = next((j for j in dig(doc, spec["list"]) or [] if str(j.get(key)) == want), None)
             if doc is None:
-                return ("closed", "not in the board's list") if spec.get("absent") == "closed" else ("fail", "not in the board's list")
+                return ("closed", "not in the interface's list") if spec.get("absent") == "closed" else ("fail", "not in the interface's list")
         if isinstance(doc, dict) and doc.get("errors"):
             return "fail", "errors: " + one(doc["errors"])[:100]
         for c in spec.get("closed_when", []):
@@ -515,13 +522,16 @@ class Search:
         self.out = open(self.dir / f"{self.base}.tsv", "w")
         self.rep = open(self.dir / f"{self.base}.report.tsv", "w")
         self.out.write("\t".join(self.cols) + "\n")
-        self.rep.write("search\treturned\tpages\tstopped\n")
-        self.seen = set()
+        self.rep.write("search\treturned\tpages\tstopped\tearlier\n")
+        self.seen = {}      # key -> the search that returned it first
+        self.earlier = {}   # search -> how many of its results an earlier search had returned
 
     def add(self, n, key, row, text=None, by="skill"):
         if key in self.seen:
+            if self.seen[key] < n:
+                self.earlier[n] = self.earlier.get(n, 0) + 1
             return
-        self.seen.add(key)
+        self.seen[key] = n
         page = ""
         if text:
             safe = re.sub(r"[^A-Za-z0-9._-]+", "_", key)[:150]
@@ -534,7 +544,7 @@ class Search:
         self.out.flush()
 
     def report(self, n, returned, pages, stopped):
-        self.rep.write(f"{n}\t{returned}\t{pages}\t{stopped}\n")
+        self.rep.write(f"{n}\t{returned}\t{pages}\t{stopped}\t{self.earlier.get(n, 0)}\n")
         self.rep.flush()
 
 
@@ -659,24 +669,24 @@ def search_api(op, site, spec, n, entry, out, source):
 
 
 def search_boards(op, site, spec, n, entry, out, source):
-    """Each employer's board, one request each: every listing the board holds."""
-    employers = entry.get("employers") or [entry.get("employer")]
+    """Each board of the platform, one request each: every listing the board holds."""
+    boards = entry.get("boards") or [entry.get("board")]
     returned = pages = 0
     failed = False
-    for e in employers:
+    for e in boards:
         op.check()
         code = doc = None
         try:
-            code, doc = get_json(op, fill(spec["url"], {"employer": urllib.parse.quote(str(e), safe="")}), op.gap(site))
+            code, doc = get_json(op, fill(spec["url"], {"board": urllib.parse.quote(str(e), safe="")}), op.gap(site))
         except Exception as ex:
             log(f"search {n}: {e}: {one(ex)[:100]}")
         pages += 1
         if doc is None:
-            failed = failed or code != 404   # an employer with no board there is nothing to read, not a failure
-            log(f"search {n}: {e}: no board (HTTP {code})")
+            failed = failed or code != 404   # a board the platform does not have is nothing to read, not a failure
+            log(f"search {n}: {e}: no such board (HTTP {code})")
             continue
         for item in (dig(doc, spec["list"]) if spec.get("list") else doc) or []:
-            m = made(item, spec, {**entry, "employer": e}, source)
+            m = made(item, spec, {**entry, "board": e}, source)
             if m:
                 out.add(n, m[0], m[1], m[2], "interface")
                 returned += 1
@@ -707,7 +717,7 @@ def field(chunk, spec):
 
 
 def fetch_page(op, site, spec, url):
-    """(the page's text, or None; why not). A plain GET; where that is refused or is a challenge, the overseer's render if the spec allows it."""
+    """(the page's text, or None; why not). A plain GET; where that is refused or is a challenge, the overseer command's render if the spec allows it."""
     why = ""
     try:
         code, body, _ = request(url, op.pace, op.gap(site))
@@ -814,6 +824,8 @@ def cmd_search(campaign, args):
             sys.exit(f"{name}: the yaml's columns {bad} are not columns of the registry")
         if args.dry_run:
             for n, e in enumerate(searches, 1):
+                if args.search and n != args.search:
+                    continue
                 print(f"{name}\t{n}\t{spec['type']}\t{json.dumps(e, ensure_ascii=False)}")
             continue
         if spec["type"] == "skill" and not op.have_serialiser:
@@ -821,6 +833,8 @@ def cmd_search(campaign, args):
         out = Search(campaign, name, [c for c in regcols if c in spec["columns"] or c == "source"])
         log(f"{name}: {len(searches)} searches into {out.base}")
         for n, e in enumerate(searches, 1):
+            if args.search and n != args.search:
+                continue
             if held:
                 out.report(n, 0, 0, "held")
                 continue
@@ -959,6 +973,7 @@ def main():
     o.add_argument("--dry-run", action="store_true", help="say which route each row tries first; write nothing")
     q = sub.add_parser("search", help="make the searches the campaign's sources list")
     q.add_argument("--source", help="only this source")
+    q.add_argument("--search", type=int, help="only this search of the source's list, counted from 1")
     q.add_argument("--dry-run", action="store_true", help="list the searches; make none")
     args = ap.parse_args()
     COMMANDS[args.command](args.campaign, args)
