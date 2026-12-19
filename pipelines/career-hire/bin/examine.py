@@ -488,11 +488,11 @@ def step(args):
                 "after it (send), or give it again to the agent that answered it (again). In each case the agent's whole message is: "
                 "Read the file <the prompt> and write your whole answer to the file <the prompt with .reply in place of .prompt>."]
         out += [f"{v}: {p}" + (f" @{time.time():.0f}" if v == "again" else f" (after {after})" if after else "") for v, p, after in due["now"]]
-        out += [f"Then, in the same message, run: {cmd} --wait"]
+        out += [f"Then, in the same message, run this in the foreground, where it returns within two minutes with what is due: {cmd} --wait"]
     elif not done:
         out += ["Awaiting the replies to:"] + [f"  {p}" for _, p, _ in due["awaited"]]
         out += ["An agent that has finished without writing its reply file is given the same message again."]
-        out += [f"Run: {cmd} --wait"]
+        out += [f"Run this in the foreground, where it returns within two minutes with what is due: {cmd} --wait"]
     else:
         head, message = done
         nxt = {2: 4, 4: 5, 5: 6}.get(n)
