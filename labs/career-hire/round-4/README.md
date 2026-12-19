@@ -53,5 +53,5 @@ Records written before 19 December name folders as they then were.
 - The cause of the long opening, untested. The first place to look is what the method's phase R asks of an opening, since writers follow the method's rules over the Definition's description.
 - The share rule of step 2, the proportion test before sealed judges, and the other rows in `../HYPOTHESES.md`.
 - No module has been built from the Genre Definition; what was said of one is in the Genre Definition worklog, "Modules".
-- Step 7's rewritten method, on branch `hire-round-4-cleanup`, unmerged: the cause of its "I" openings is not established, and four first drafts would test the suspect.
+- Step 7's rewritten method, on branch `hire-round-4-cleanup`, unmerged: the cause of its "I" openings is not established; the wording of what an approach is was tested on first drafts and is not it.
 - The redesign of the judges, for round 5: one judge with several turns, the agency as a second role, the common-sense reader's question given to the judge. The counts it starts from are in step 7's record.
