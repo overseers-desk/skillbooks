@@ -1,0 +1,15 @@
+# HIRE
+
+HIRE writes a CV, and the written answers that travel with it, for one candidate and one post already judged worth answering. Whoever runs it starts the agents that write, read and judge, one step at a time. The candidate's facts, and every file a run writes, stay in the candidate's own repository.
+
+## Requirements
+
+| Needs | Kind | Used by | Level |
+|---|---|---|---|
+| `python3` | program | the pipeline's program, in every run | depends |
+| a command-line YAML tool | program | whoever writes the candidate file | depends |
+| prose-stethoscope | skill | the sentence readers | depends |
+
+## Starting a run
+
+Whoever runs HIRE reads `methodology/hire.md`, which gives the jobs and their order.
