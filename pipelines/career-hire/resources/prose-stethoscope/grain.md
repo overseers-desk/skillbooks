@@ -1,5 +1,5 @@
 ---
-columns: grain
+vectors: grain
 ---
 {reader}
 

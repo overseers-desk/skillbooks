@@ -18,7 +18,7 @@ build writes <folder>/<YYYY-MM-DD-HHMM>-<name>.md, the time read from the clock:
 page style, then this document's own header), then the parts in order, the first paragraph wrapped in a block of the given id where --lead names one.
 copy joins the parts in order and replaces template markup by the words the reader sees, by the renderings
 file's lines (a Python regular expression, matched line by line unless it opens with (?s), a tab, its replacement). judges, comments and common-sense write briefs from the
-wordings kept under briefs/ beside this program; agents answer them, each into the brief's name with .reply.
+wordings kept in resources/examine/; agents answer them, each into the brief's name with .reply.
 tally reads the replies present, names those missing, and exits. readers summarises prose-stethoscope's table.
 compare sets each sentence of the document against every sentence of each held document named; a shared run found
 in a --stands file (a named source, or the record whose wording stands) is left out. Nothing here starts an agent or waits for one.
@@ -27,7 +27,7 @@ import difflib, html, json, re, sys
 from datetime import datetime
 from pathlib import Path
 
-BRIEFS = Path(__file__).resolve().parent / "briefs"
+BRIEFS = Path(__file__).resolve().parent.parent / "resources" / "examine"
 RUN, NEAR = 7, 2
 
 
