@@ -107,10 +107,9 @@ def comments(round_dir, advert, document):
     jd, text = Path(advert).read_text(), Path(document).read_text()
     for w in "ab":
         brief = (BRIEFS / f"comments-{w}.md").read_text().strip()
-        for k in "12":
-            p = d / f"comments-{w}-{k}.prompt"
-            p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== THE DOCUMENT ===\n\n{text}\n")
-            print(p)
+        p = d / f"comments-{w}.prompt"
+        p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== THE DOCUMENT ===\n\n{text}\n")
+        print(p)
 
 
 def tally(round_dir):
