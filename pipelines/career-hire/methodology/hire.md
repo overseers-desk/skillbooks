@@ -14,7 +14,7 @@ The name gives the four things a run settles. H, the hirer: who reads the docume
 | The common-sense reader | `confinement/common-sense-reader/` | what the employer needs, and where the draft shows it |
 | The sentence readers, through the prose-stethoscope skill | `confinement/sentence-readers/` | a score for each sentence on each question |
 
-Each folder's `handed.md` lists what the job is given. Build an agent's working place from that list, so that the agent can reach what is on it and nothing else of the pipeline or of the candidate's repository. Judges and readers are fresh agents each time: start the kind of agent that is handed a file to read and a place to answer. `bin/examine.py` writes their inputs and tallies their replies; it starts no agent.
+Each folder's `handed.md` lists what the job is given. Build an agent's working place from that list, so that the agent can reach what is on it and nothing else of the pipeline or of the candidate's repository. Judges and readers are fresh agents each time: start the kind of agent that is handed a file to read and a place to answer. `bin/examine.py step <n>` does each step's work outside the writer: it writes the agents' inputs, names each agent due to be started or sent its next input, tallies their replies, saves each command and its output, and once every reply is in prints the writer's next step with its brackets filled; run it again as it says. It starts no agent.
 
 ## The order of a run
 
