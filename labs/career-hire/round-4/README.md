@@ -16,7 +16,7 @@ Each step has a folder of the same name here and in the outside folder, `/var/lo
 | 4 | Three AI writers, with and without a good CV as example | None writes the genre's form, and an example does not teach it | `4-ai-writers-and-genre/`: the study, and a companion on public sources | `4-ai-writers-and-genre/`: the writers with and without an example, and the first person by writer and situation |
 | 5 | The genre described to the writer as knowledge, and what a CV looks like split off the method | First drafts inside other people's range on every count; the whole run ranks 0.31 better | `5-genre-definition/`: the worklog, and the decision on each statement split off | `5-genre-definition/`: rooms, final CVs, the counter and its ranges, the ranking, and the pairs typeset for the owner |
 | 6 | Five tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening is long from the first full draft, and E adds to it | `6-judges-and-readers/` | `6-judges-and-readers/`: one folder a test, named by its number and question in the record, and the counts made for the cost of later runs |
-| 7 | The method cleaned up: the pipelines' layout, the text written anew and shorter, judges cut where a repeat adds no cover | under test | `7-cleanup/` | `7-cleanup/`: the counts of the judges, the checks before writers, the test, and the scripts that ordered these folders |
+| 7 | The method cleaned up: the pipelines' layout, the text written anew and shorter, judges cut where a repeat adds no cover | Rank and sentence flags hold with seven judges a CV where seventeen ran; the rewritten text writes every opening as sentences beginning "I", so it is not merged | `7-cleanup/` | `7-cleanup/`: the counts of the judges, the checks before writers, the test, and the scripts that ordered these folders |
 
 The posts, piles and advertisements every step reads are at the top of the outside folder's `round-4/` (`posts.tsv`, `inputs/`, `room.sh`). `plot/` there builds the page on what follows the round.
 
@@ -53,3 +53,5 @@ Records written before 19 December name folders as they then were.
 - The cause of the long opening, untested. The first place to look is what the method's phase R asks of an opening, since writers follow the method's rules over the Definition's description.
 - The share rule of step 2, the proportion test before sealed judges, and the other rows in `../HYPOTHESES.md`.
 - No module has been built from the Genre Definition; what was said of one is in the Genre Definition worklog, "Modules".
+- Step 7's rewritten method, on branch `hire-round-4-cleanup`, unmerged: the cause of its "I" openings is not established, and four first drafts would test the suspect.
+- The redesign of the judges, for round 5: one judge with several turns, the agency as a second role, the common-sense reader's question given to the judge. The counts it starts from are in step 7's record.
