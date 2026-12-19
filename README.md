@@ -236,7 +236,7 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Model allocation:** R and the reading of E's rows are Opus-tier or above. The readers E calls choose their own models.
 
-**Procedure documents:** `pipelines/career-hire/methodology/hire.md`, with the faults its rules came from in `pipelines/career-hire/cases/`.
+**Procedure documents:** `pipelines/career-hire/methodology/hire.md`, with the faults its rules came from in `pipelines/career-hire/cases/faults/`.
 
 ### Precedent-trawl — Gathering the Scattered Past Cases of a Rare Event and Reading What They Share
 
@@ -244,7 +244,7 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Direction:** Outward, on events that happened to others. A decision waits on a pattern nobody has compiled: who ends up doing a rare thing, what came before it, who noticed first. Each past case was written up near the time, and the write-ups lie scattered. The method gathers them into one register, coded alike, and reports what the cases share and what the record cannot show. A share among found cases is not a rate; only a closed list of the population gives one.
 
-**Procedure documents:** `pipelines/precedent-trawl/trawl-methodology.md`, `pipelines/precedent-trawl/INVARIANTS.md`, and `pipelines/precedent-trawl/escape-cases.md`, the kinds of event the wording is tested against.
+**Procedure documents:** `pipelines/precedent-trawl/methodology/trawl.md`, `pipelines/precedent-trawl/INVARIANTS.md`, and `pipelines/precedent-trawl/cases/escapes/kinds-of-event.md`, the kinds of event the wording is tested against.
 
 #### Precedent-trawl use cases
 

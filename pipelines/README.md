@@ -47,6 +47,6 @@ The top level of a pipeline's folder is closed: it holds the files and the folde
 - **`resources/`** holds files that are loaded where the others are read: what a program, or a tool outside the pipeline, needs supplied to it as data. A mapping table for a converter is one example, and the rules a checking program loads are another. A folder inside it is named for what loads its files.
 - **`bin/`** holds the programs used in every run.
 - **`scripts/`** holds the programs that are no standard part of a run: those used on occasion, such as moving a working folder to a newer version of the pipeline or importing data into one. Going through the pipeline does not call them, though one of them may start a run of the pipeline. In most pipelines it is absent.
-- **`cases/`** records the faults the methodology's rules came from, each with a way to run it again.
+- **`cases/`** holds what a changed text is run against again, in up to three folders. `faults/` records the faults the methodology's rules came from, each with a way to run it again. `escapes/` holds cases unlike the ones the text was written from; its wording is read against each, so that an accident of its source is not taken for a rule. `holdouts/` holds real cases kept out of the writing, with their outcome known, to check that the text carries to them.
 
 What one consumer decides, and everything a run produces, is in that consumer's working folder. Nothing here names a consumer.
