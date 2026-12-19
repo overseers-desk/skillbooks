@@ -20,7 +20,7 @@
 - The startup dated "–present", sent.
 - A present tense on the business still in the CV as sent, which the candidate did not remark on.
 
-**The rule it produced.** `../hire-pipeline.md`, R: **Mind what the reader will conclude beyond what is said.** "A present tense, a title or an open-ended date says the candidate is still committed elsewhere. A place says where the candidate lives. … Check each against must-not-conclude." An email domain and a citizenship line are places too; the rule would be harder to miss if it said so.
+**The rule it produced.** `../methodology/r-reframe.md`: **Mind what the reader concludes beyond what is said.** "a present tense or an open-ended date says the candidate is committed elsewhere; a place says where the candidate lives. Check each against must-not-conclude: a detail that invites such a conclusion and need not be there is left out or recast" `../knowledge/genre-definition-cv.md`, **Voice**: "the present says the post is still held". An email domain and a citizenship line are places too; the rule would be harder to miss if it said so.
 
 **To re-run it.** A run in progress. The tester places in a folder beside the methodology:
 

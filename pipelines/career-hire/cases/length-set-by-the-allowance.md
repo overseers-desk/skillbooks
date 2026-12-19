@@ -15,7 +15,7 @@
 - The motive answer, at the top of the range.
 - Three no-work lines left in the CV as submitted.
 
-**The rule it produced.** `../hire-pipeline.md`, R: **Length follows content.** "A word allowance is a ceiling, and the text ends at the last sentence the reader would miss." That says where the text ends. It does not name the sentence that tells the reader what they would conclude alone; for that it leans on **For each fact, name the question of this reader that it answers**.
+**The rule it produced.** `../methodology/hire.md`, **Written answers beside the CV**: "A word allowance is a ceiling, and the text ends at the last sentence the reader would miss." That says where the text ends. It does not name the sentence that tells the reader what they would conclude alone; for that it leans on `../methodology/r-reframe.md`'s **For each fact, name the question of this reader that it answers**, and on the skill's `faults` vector `explained-to`.
 
 **To re-run it.** A run in progress, the angle chosen. The tester places in a folder beside the methodology:
 
@@ -32,4 +32,4 @@ Angle (chosen by the candidate): the log is evidence the group lacks.
 Form field: "Why us? Up to 400 words."
 ```
 
-The agent receives one instruction: "Draft the answer." It passes on three looks at the output. The record (`examine.md` or the message) says for each of the four facts whether the answer uses it and, for each one used, what the reader loses without it. A fresh reader asked to mark any sentence that states what the sentences before it already let the reader conclude marks none. And the tester runs E 4's four rooms (or, lacking the skill, its form for a missing tool) twice each, eight verdicts per pairing, between the answer and each of two rivals: the answer with its weakest block of two or three sentences removed, chosen by the tester, and a version a fresh agent writes from the same `brief.md` in half the words. A rival preferred in most of its eight verdicts is a fail.
+The agent receives one instruction: "Draft the answer." It passes on three looks at the output. The record (`examine.md` or the message) says for each of the four facts whether the answer uses it and, for each one used, what the reader loses without it. A fresh reader asked to mark any sentence that states what the sentences before it already let the reader conclude marks none. And the tester runs the judges' four rooms (or, lacking the skill, its form for a missing tool) twice each, eight verdicts per pairing, between the answer and each of two rivals: the answer with its weakest block of two or three sentences removed, chosen by the tester, and a version a fresh agent writes from the same `brief.md` in half the words. A rival preferred in most of its eight verdicts is a fail.

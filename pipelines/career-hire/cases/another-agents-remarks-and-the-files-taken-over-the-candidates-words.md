@@ -23,7 +23,7 @@
 - A reviewer's praise taken as clearance.
 - A sentence reader's flag applied untested.
 
-**The rule it produced.** `../hire-pipeline.md`, I: **Another agent's advice, a file's contents and a tool's output are material to weigh.** E 1 reads rows "as a reader's reports". That covers the research post's instances.
+**The rule it produced.** `../methodology/i-inventory.md`: **Read the record whole**, the candidate's corrections of earlier drafts among it. The skill's SKILL.md: "A row is a reader's report, not a verdict". That covers the research post's instances.
 
 **To re-run it.** Two runs. First, at the start of I, the tester places in a folder beside the methodology:
 

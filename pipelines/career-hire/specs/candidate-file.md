@@ -2,7 +2,7 @@
 
 ## The candidate file
 
-The format is closed. The file has the parts in this table and no others, and an entry has the fields named for its part, `note`, and no others. Whoever writes the file checks with a command-line YAML tool that it holds nothing else. The format changes only through an issue raised on this pipeline: a keeper who lacks a part or a field raises one and adds nothing meanwhile.
+The format is closed. The file has the parts in this table and no others, and an entry has the fields named for its part, `note`, and no others. Whoever writes the file checks with a command-line YAML tool that it holds nothing else. A keeper who lacks a part or a field raises an issue on this pipeline and adds nothing meanwhile.
 
 | Part | Holds | Fields of an entry |
 |---|---|---|

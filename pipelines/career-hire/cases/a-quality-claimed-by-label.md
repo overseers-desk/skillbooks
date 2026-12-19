@@ -15,7 +15,7 @@
 - The first draft's tagline, summary and leadership line.
 - The proposed first line for the candidate's rewrite, conceded when tested.
 
-**The rule it produced.** `../hire-pipeline.md`, R, **Write in the voice of someone who knows**: "A quality is shown by a fact. A label for it ('strong leader') is the thing every applicant writes."
+**The rule it produced.** `../knowledge/genre-definition-cv.md`, **Voice**: "Words that claim a quality, such as "results-driven" or "strong leader", are discounted by readers, who look for the fact that would show it."
 
 **To re-run it.** A run in progress, the approach chosen. The tester places in a folder beside the methodology:
 

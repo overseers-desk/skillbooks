@@ -20,7 +20,7 @@
 - "then": two overlapping posts in sequence.
 - "and": two posts as one job, sent.
 
-**The rule it produced.** `../hire-pipeline.md`, R: **Give the reader a thing before referring to it,** "and make the opening tell the same story as the entries below it".
+**The rule it produced.** The prose-stethoscope skill's `flow` module, vectors `unanchored-reference` (a reader searching for what a name, "this" or a term refers to) and `out-of-order`; for the opening against the entries, `../methodology/r-reframe.md`, **After any edit, read the whole document again**.
 
 **To re-run it.** A repair to a draft under way. The tester places in a folder beside the methodology `brief.md` (a post leading a utility's inspection engineering; reader: its engineering director, holding only the advertisement), `brief.md` (the two posts below with their years, and that the port authority was a client of the mapping company, each sourced to the candidate), and a CV draft:
 

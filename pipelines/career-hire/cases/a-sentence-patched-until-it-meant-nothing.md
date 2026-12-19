@@ -14,7 +14,7 @@
 
 **Instances.** One: the only sentence in either effort whose meaning the candidate could not make out.
 
-**The rule it produced.** `../hire-pipeline.md`, R: **Edit by rewriting from the thought.** "When more than a word has to change, say the thought in plain speech first and write the sentence from that."
+**The rule it produced.** The prose-stethoscope skill's `flow` module, vector `restatable`, a sentence its reader cannot restate because of "a connective that does not match the logic", a "the one" whose respect is not given, or "a verb or an object left out".
 
 **To re-run it.** A repair, with the meaning held by the tester as the key: (a) the waiting-room surveys are a rough measure; (b) still, nobody has a better record of how long patients really wait. The tester places in a folder beside the methodology `brief.md` (a research analyst's post at a health agency; reader: the analysts' team lead) and a draft whose paragraph holds the patched sentence:
 

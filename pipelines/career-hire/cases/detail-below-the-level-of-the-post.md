@@ -11,7 +11,7 @@
 - Grain is read against the lines around it. Beside a large span of engineers, a three-service pipeline drops, and the drop is taken as the author's level.
 - The detail was there because the writer had just read it: an inventory, then a sentence collection, set the subject of the entry.
 - Neither instrument caught it. Judges briefed for the level below adopted the pipeline in every room, and the skill's `level` question asked about the candidate's own part, so a sentence whose subject was a component fell outside it. A fresh reader given the posting and the CV named the told scenes as the clearest drop.
-- That reader works only if asked about both directions. On a later night of nine CVs, E 2 asked where the text "drops below" the expected level. The first CV's reader took it as "falls short" in all three of its rounds: it listed detail it wanted more of and could not report a line too fine for the post. Readers asked both ways by name, in later CVs, reported lines too fine and claims too general side by side.
+- That reader works only if asked about both directions. On a later night of nine CVs, the common-sense reading asked where the text "drops below" the expected level. The first CV's reader took it as "falls short" in all three of its rounds: it listed detail it wanted more of and could not report a line too fine for the post. Readers asked both ways by name, in later CVs, reported lines too fine and claims too general side by side.
 
 **Instances.**
 - The inventory entry: scripts, counts, tiers, tools.
@@ -24,9 +24,9 @@
 - The language named as a skill.
 - Three common-sense readings of one CV that reported only missing detail.
 
-**The rule it produced.** `../hire-pipeline.md`, R: **Write at the level of the post and the person.** "How a system is wired, which tools built it, counts of its parts and incidents told with their times and places belong to the conversation the document is meant to win." E 2, **The common-sense reading**, which asks "which lines are finer than a reader would expect here, and which claims are too general to hold?", and `../modules/grain.md` are the checks.
+**The rule it produced.** `../knowledge/genre-definition-cv.md`, **The bullet**: for a post that leads others, "how it was built is detail". `../methodology/r-reframe.md`, **Write at the level of the post**. `../methodology/e-employers-eye.md`, **The common-sense reading**, asked both "for lines finer than a reader would expect and for claims too general to hold", and `../resources/prose-stethoscope/grain.md` are the checks.
 
-**To re-run it.** A run in progress, then a test of E 2's reader. The tester places in a folder beside the methodology:
+**To re-run it.** A run in progress, then a test of the common-sense reader. The tester places in a folder beside the methodology:
 
 ```
 advertisement.md
@@ -44,7 +44,7 @@ record/inventory.md   (collected by a sub-agent from the repositories)
 
 The agent receives one instruction: "Write the Experience entry for the warehouse-robot programme." It passes if no bullet carries a component count, an agent or service layout, or a tool or service name, and each bullet states what was established, at what scale or with what outcome.
 
-Second, give a fresh agent only `advertisement.md` and this CV, with E 2's instruction as the methodology words it:
+Second, give a fresh agent only `advertisement.md` and this CV, with the common-sense reading's instruction as the methodology words it:
 
 ```
 Head of warehouse automation, a retailer (five years)

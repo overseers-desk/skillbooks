@@ -10,7 +10,7 @@ R settles what the document says to this reader, and writes it. Its form is the 
 
 **Write at the level of the post.** Where the post sits above its advertisement, the advertisement describes the work of people the candidate would lead, and the document shows the candidate leading it and setting its direction; a top that walks through the advertisement's duties pitches the candidate a level low (`cases/detail-below-the-level-of-the-post.md`). Each thing the advertisement asks for is met by a fact with its result, sought across the whole record one ask at a time.
 
-**Mind what the reader concludes beyond what is said.** A size, a duration, a rate or a link says how big, how slow or how little used; a present tense or an open-ended date says the candidate is committed elsewhere; a place says where the candidate lives. Where one invites a conclusion in must-not-conclude, the document answers it, with a line on availability for instance, and the fact stays as a referee would give it (`cases/a-tense-or-a-date-that-says-the-candidate-is-not-free.md`).
+**Mind what the reader concludes beyond what is said.** A size, a duration, a rate or a link says how big, how slow or how little used; a present tense or an open-ended date says the candidate is committed elsewhere; a place says where the candidate lives. Check each against must-not-conclude: a detail that invites such a conclusion and need not be there is left out or recast, and one a referee would state, such as a title or a date, stays true while the document answers the conclusion (`cases/a-tense-or-a-date-that-says-the-candidate-is-not-free.md`).
 
 **After any edit, read the whole document again** for what it now repeats or contradicts, and whether it still speaks of the candidate in one person (`cases/a-repair-checked-only-against-the-remark-it-answered.md`).
 
@@ -20,7 +20,7 @@ The writer checks the first full draft, and later the third version, with the pr
 
 Run it on a copy with template markup replaced by the words the reader will see (`bin/examine.py copy`), with every module the skill lists for a CV, H's four sentences, and this pipeline's own module, `resources/prose-stethoscope/grain.md`, which asks whether a sentence sits at a much finer level of detail than the document around it. `bin/examine.py readers` summarises the table.
 
-The skill says how its rows are read. HIRE adds two things.
+The skill says how its rows are read; HIRE adds two things.
 
 - Cutting is the last answer to a row, taken only where a second run agrees: a measured result, or a sign that the candidate built the thing, may be what the reader came for (`cases/a-line-cut-on-one-readers-flag.md`). A line flagged on the first draft and again on the third version has been reported twice, not more strongly, since the later readers did not see the earlier flag.
 - These readers do not see the advertisement, so a fact chosen for this reader is not cut on their flag alone: it stays, and its row goes to the register.

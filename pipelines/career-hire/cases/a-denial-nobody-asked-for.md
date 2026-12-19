@@ -16,7 +16,7 @@
 - The disclaimer of motive.
 - The excuse for the method, which the AI later called the student tone again.
 
-**The rule it produced.** `../hire-pipeline.md`, R, **Write in the voice of someone who knows**: "A defence against a charge the reader has not made plants the charge."
+**The rule it produced.** The prose-stethoscope skill's `faults` module, vector `defensive`, a sentence that "defends against or denies something nobody has said".
 
 **To re-run it.** A repair to a draft under way. The tester places in a folder beside the methodology:
 

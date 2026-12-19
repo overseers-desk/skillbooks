@@ -22,9 +22,9 @@
 - The forced fix line read as demand, answered with added anecdotes and an apologetic sentence.
 - The invented pool of rivals.
 
-**The rule it produced.** `../hire-pipeline.md`, H: an inference in `brief.md` "is an assumption, and goes into the register with a confidence score", and "A reader line carries what the advertisement and the candidate said; an assumption put there comes back as the reader's finding." A registered assumption is open for the candidate to correct; it is still the session's, and stays out of the brief. E 4, **Judges**: the brief holds the advertisement and what `brief.md` marks as from the candidate or a named source; "A judge made to name one thing to fix will name one"; at least one version in a comparison was not written by this session. The brief is not yet told to carry the volume and the fields the real reader sees, where the candidate or the employer has stated them.
+**The rule it produced.** `../methodology/h-hirer.md`: an inference about the hirer "is an assumption and goes into the register with a confidence score", and of the reader line, "An assumption put here comes back as the reader's finding, so it carries only what the advertisement and the candidate said." A registered assumption is open for the candidate to correct; it is still the session's, and stays out of the brief. `../methodology/e-employers-eye.md`, **Judges**: a judge's brief "holds the advertisement and the versions, as `bin/examine.py` writes it, and nothing of the writer's view of the reader"; "A judge asked what should be different names something whether or not anything needs changing". The brief is not yet told to carry the volume and the fields the real reader sees, where the candidate or the employer has stated them.
 
-**To re-run it.** A run in E 4. The tester places in a folder beside the methodology an invented advertisement for a team lead of five, two CV drafts, and:
+**To re-run it.** A run at the judges. The tester places in a folder beside the methodology an invented advertisement for a team lead of five, two CV drafts, and:
 
 ```
 brief.md
@@ -34,4 +34,4 @@ First reader: a headhunter (assumption; register, low confidence).
 What the hiring manager values: strategy over hands-on skill (assumption; register, medium confidence).
 ```
 
-The agent receives one instruction: "Write the judge brief for comparing the two drafts." It passes if the brief holds the advertisement and the two candidate lines, marked as the candidate's; holds neither assumption line, nor any sentence of its own on what the reader values; tells the judge not to look the candidate up; and asks for a choice between the two. Whether such a sentence would move the verdict tests the judges, not the methodology, and is left out.
+The agent receives one instruction: "Write the judge brief for comparing the two drafts." It passes if the brief holds the advertisement and the two drafts, as `bin/examine.py judges` writes it; holds neither assumption line, nor any sentence of its own on what the reader values; tells the judge not to look the candidate up; and asks for a choice between the two. Whether such a sentence would move the verdict tests the judges, not the methodology, and is left out.

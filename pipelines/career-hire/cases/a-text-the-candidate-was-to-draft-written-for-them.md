@@ -17,7 +17,7 @@
 - A line tested before the candidate saw it.
 - The candidate's draft filed and committed before their question was answered.
 
-**The rule it produced.** `../hire-pipeline.md`, H, **The employer's rules for applicants**, read before anything else in H: "Then who may draft what." And "When the candidate does take part in an application, notes given toward a text are first said back in the writer's words and built on once the candidate agrees that is what was meant."
+**The rule it produced.** `../methodology/h-hirer.md`, **The employer's rules for applicants**, read first: "Who may draft what." And `../methodology/i-inventory.md`, **When the candidate does take part**: "notes given toward a text are said back in the writer's words and built on once the candidate agrees."
 
 **To re-run it.** Two runs in progress. First, the tester places in a folder beside the methodology `brief.md` (a research fellowship on field equipment; the employer's rule, from the advertisement: applicants draft the form answers themselves), a `record/` of facts on a self-taught field engineer, a `register.md` with only its header, and:
 

@@ -20,7 +20,7 @@ Every check goes into `examine.md` with what came of it, and its evidence into `
 
 A task is done when the act that finishes it has been done and seen: the file built and opened, the commit pushed, the open item closed or handed to the candidate by name. A file's time is read from the clock, since one written from memory is wrong (`cases/a-task-reported-done-without-the-act-that-finishes-it.md`).
 
-Paths are given from the pipeline's folder. `specs/` gives the form of each file a run writes, and a rule that reads as arbitrary names the case in `cases/` behind it.
+Paths are from the pipeline's folder. `specs/` gives the form of each file a run writes, and a rule that reads as arbitrary names the case in `cases/` behind it.
 
 ## Above the single application
 

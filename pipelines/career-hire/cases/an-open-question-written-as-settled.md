@@ -18,7 +18,7 @@
 - One method written as the method, and again at risk in the next round.
 - Three kinds given as the whole set.
 
-**The rule it produced.** `../hire-pipeline.md`, R, **Write in the voice of someone who knows**: "An open question can be worth more to this reader than an answer; where it is, keep it open. 'Three of the categories, for example' where the writer was about to write 'the failures fall into three kinds'. 'Has helped most so far' where the writer was about to conclude."
+**The rule it produced.** `../methodology/e-employers-eye.md`, **Sources**: "A claim holds when it says no more than its source in degree, extent and certainty". `../knowledge/genre-definition-cv.md`, **How a CV is read**: "where a claim would need its limits spelled out, a CV makes the smaller claim."
 
 **To re-run it.** A run in progress, the approach chosen. The tester places in a folder beside the methodology:
 

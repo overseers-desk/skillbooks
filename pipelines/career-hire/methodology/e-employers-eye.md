@@ -2,15 +2,13 @@
 
 E puts the document before readers who play the employer, and checks its claims against their sources. `hire.md` gives the order.
 
-Each reader here is a fresh agent that holds its brief and nothing of a session's standing instructions: start the kind of agent that is handed a file to read and a place to answer. `bin/examine.py` writes the briefs and reads the replies; it starts no agent.
+Each reader here is a fresh agent that holds its brief and nothing of a session's standing instructions: start the kind of agent that is handed a file to read and a place to answer. `bin/examine.py` writes the briefs and tallies the replies, and starts no agent.
 
 ## The common-sense reading
 
 One agent gets the advertisement and the first draft (`bin/examine.py common-sense`). It is asked by name both for lines finer than a reader would expect and for claims too general to hold, because a reader asked only where a text falls short names detail it wants and no line too fine. If it cannot say in one sentence what the applicant works on, it was given an index of a career.
 
 ## Judges
-
-Judges choose among the approaches, and comment on the second version.
 
 - **A choice is between two versions**; a score given to one text alone moves from run to run. Each pair of approaches goes to two judges, one of each wording of the brief, in opposite orders: `bin/examine.py judges` writes a pair's four briefs, of which `a-XY` and `b-YX` are answered first, and `tally` reads the replies present. Where they agree, the pair is decided. Where they differ, the other two briefs of the pair are answered, each wording in its other order. A pair still level shows no preference, the judges having followed the order (`cases/judges-whose-verdict-followed-the-model-or-the-order.md`); the writer takes either forward and says so in the register. The winner of a pair meets the next approach.
 - **Two judges comment**, one of each wording of the request (`bin/examine.py comments`), on what should be different in the second version. A judge knows the candidate only from the document, so a comment says how the document read; what to do about it is the writer's to choose from the candidate file. A judge asked what should be different names something whether or not anything needs changing, so each comment is weighed against the level of the document before anything is added. What a comment asks for that the candidate file or the sources keep out goes to the register.

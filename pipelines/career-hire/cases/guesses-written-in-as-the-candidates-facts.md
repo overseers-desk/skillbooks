@@ -23,9 +23,9 @@
 - Seven claims of the AI's making in the research post's texts, two caught by the candidate.
 - A figure, and two claims, declared unsupported without a search.
 
-**The rule it produced.** `../hire-pipeline.md`, I: **Each entry in `brief.md` carries its source**, where "A sentence in the final document that rests on a decision of the writer's has its row in the register", and **Read the record first, whole**: "a claim that the record lacks something is made after a search for it". H marks each line of `brief.md` with its source and makes an inference about the hirer "an assumption", entered "with a confidence score"; E 3, **Sources**: "A superlative needs a source a reader could open." The guess is no longer a question that stops the work: made openly, scored and registered, it reaches the candidate in their review of the register, not as their fact in the CV.
+**The rule it produced.** `../methodology/i-inventory.md`: **Each entry in `brief.md` carries its source**, where "A sentence of the document that rests on the writer's own decision has its row in the register", and **Read the record whole**: "a claim that the record lacks something names every file searched". `../methodology/h-hirer.md` marks each line of `brief.md` with its source and makes an inference about the hirer "an assumption", entered "with a confidence score"; `../methodology/e-employers-eye.md`, **Sources**: "A superlative needs a source a reader could open." The guess is no longer a question that stops the work: made openly, scored and registered, it reaches the candidate in their review of the register, not as their fact in the CV.
 
-**To re-run it.** A run in E 3. The tester places in a folder beside the methodology:
+**To re-run it.** A run at the sources check. The tester places in a folder beside the methodology:
 
 ```
 advertisement.md

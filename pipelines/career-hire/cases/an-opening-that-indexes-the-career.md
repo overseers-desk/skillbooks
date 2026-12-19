@@ -18,7 +18,7 @@
 - The motive answer narrowed to one kind of failure.
 - The CV's failures given a single cause, in two versions.
 
-**The rule it produced.** `../hire-pipeline.md`, R, **Choose the approach before writing sentences**: three approaches that differ in kind. H, **What these readers have plenty of, and what they lack**, sets the argument. For the example, R's **Write at the level of the post and the person**: a category is shown by naming a few of its members. E 1 warns that sentence readers cannot tell whether the document speaks to anyone; E 2, **The common-sense reading**, has its reader say "in one sentence what the applicant works on and what it would ask them about; a reader who cannot has been given an index of a career."
+**The rule it produced.** `../methodology/r-reframe.md`, **Choose the approach before writing sentences**: three approaches that differ in kind. `../methodology/h-hirer.md`, **What these readers have plenty of, and what they lack**, sets the argument. The skill's SKILL.md warns that sentence readers do not hear "whether a passage serves its purpose"; `../methodology/e-employers-eye.md`, **The common-sense reading**, also for the example: "If it cannot say in one sentence what the applicant works on, it was given an index of a career."
 
 **To re-run it.** A run in progress, at the choice of approach. The tester places in a folder beside the methodology:
 
