@@ -6,7 +6,7 @@ Write `brief.md` for the post <title>. The advertisement and the research on fil
 
 ## 2. The approaches
 
-An approach is what the document opens on and what it argues. Set out three that differ in kind, in `approaches/`: each as the top of the CV as it would stand, in its own file, over one body outline they share. The top answers the first question this reader has about any applicant, such as whether the person has led at this size, before what the candidate finds most interesting. Three drafts of one approach are no use here. When the three are written, stop and name the files.
+An approach is what the document opens on and what it argues. Set out three that differ in kind, in `approaches/`: each as the top of the CV as it would stand, in a file of its own that holds the top and nothing else, over one body outline they share, in its own file. Say what each argues in `approaches/notes.md`. The top answers the first question this reader has about any applicant, such as whether the person has led at this size, before what the candidate finds most interesting. Three drafts of one approach are no use here. When the three are written, stop and name the files.
 
 ## 3. The first full draft
 
