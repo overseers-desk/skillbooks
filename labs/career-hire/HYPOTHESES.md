@@ -1,6 +1,6 @@
 # What the HIRE series could test next
 
-This file lists changes the HIRE series could test next and what is known of each. A round takes up a row as `ROADMAP.md` says a round names a dimension. A row leaves the list when a round settles it.
+This file lists changes the HIRE series could test next and what is known of each. A round takes up a row. A row leaves the list when a round settles it.
 
 ## How large a test has to be
 
