@@ -1,6 +1,6 @@
 # The lab for HIRE
 
-Versions of `career-hire/hire-pipeline.md` that are being compared with each other, and what the comparisons found. A consumer follows the method in `career-hire/`. Nothing in this folder is the method.
+Versions of HIRE, `pipelines/career-hire/`, that are being compared with each other, and what the comparisons found. A consumer runs the methodology in `pipelines/career-hire/methodology/`. Nothing in this folder is the method.
 
 ## When a change comes here, and when it goes straight into the method
 
@@ -22,11 +22,11 @@ Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. 
 - `modules/`, where a round has any, holds questions put to a reader about the document, one file each.
 - Data files hold the round's comparisons, with posts named by role.
 
-A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `career-hire/hire-pipeline.md` as an ordinary commit, and the next round starts from there.
+A round starts from a baseline commit of the method, named at the top of its worklog and of its `make-variants.py`. When a version has held across more than one post, its replacements go into `pipelines/career-hire/` as an ordinary commit, and the next round starts from there.
 
 ## A reader's question is a module
 
-A question put to a reader about the document is tested here as a module file, and copied into `career-hire/modules/` by an ordinary commit when it has held. The method's text names which modules to run and what to do with their answers. It does not carry the question itself, so a question never has two homes.
+A question put to a reader about the document is tested here as a module file, and copied into `pipelines/career-hire/confinement/sentence-readers/` by an ordinary commit when it has held. The method's text names which modules to run and what to do with their answers. It does not carry the question itself, so a question never has two homes.
 
 ## What stays outside this repository
 
