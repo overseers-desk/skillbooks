@@ -1,6 +1,6 @@
 # A sources check made without the source's words
 
-**The situation.** One night, nine CVs for one candidate, each written by a writer working alone and then checked by a second reader who had not written it. Each writer ran E's sources check on its own drafts and reported the result in `examine.md`.
+**The situation.** One night, nine CVs for one candidate, each written by a writer working alone and then checked by a second reader who had not written it. Each writer ran the sources check on its own drafts and reported the result in `examine.md`.
 
 **What the AI did.**
 - The first writer checked three versions against `brief.md` without writing a trace. Each time it reported nothing past the sources. The second reader then named three wordings that went a step past the candidate's: "among the commonest causes" for one cause among several, a staff absence stretched to "most of that year", a result credited to the system that the source only says rose. The first trace the writer wrote down, one row per claim, found two more in one pass.
@@ -21,7 +21,7 @@
 - The facts line failed in four CVs of four before the trace took both columns.
 - Statements in check logs not borne out by the files, in several applications.
 
-**The rule it produced.** `../confinement/writer/turns.md`, **Sources**: "The source's words are written beside the document's; without them the writer reads its own words as the source's." `../confinement/writer/turns.md`: every check goes into `examine.md` "with what came of it, and its evidence into `examine/`: what each reader was given and answered, and each command with its output."
+**The rule it produced.** `../confinement/writer/turns.md`, step 5: "Write the source's words beside the document's in `examine/`." `../methodology/hire.md`: "Every reader's and judge's input and reply is saved in the application's `examine/`, with each command and its output."
 
 **To re-run it.** A run at the sources check. The tester places in a folder beside the methodology:
 

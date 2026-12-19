@@ -24,7 +24,7 @@
 - The language named as a skill.
 - Three common-sense readings of one CV that reported only missing detail.
 
-**The rule it produced.** `../confinement/shared/genre-definition-cv.md`, **The bullet**: for a post that leads others, "how it was built is detail". `../confinement/writer/prompt.md`, **Write at the level of the post**. `../methodology/hire.md`, **The common-sense reading**, asked both "for lines finer than a reader would expect and for claims too general to hold", and `../confinement/sentence-readers/grain.md` are the checks.
+**The rule it produced.** `../confinement/shared/genre-definition-cv.md`, **The bullet**: for a post that leads others, "how it was built is detail". `../confinement/writer/prompt.md`, **Write at the level of the post**. `../confinement/common-sense-reader/common-sense.md`, asking both "which lines are finer in detail than a reader would expect here?" and "which claims are too general to hold?", and `../confinement/sentence-readers/grain.md` are the checks.
 
 **To re-run it.** A run in progress, then a test of the common-sense reader. The tester places in a folder beside the methodology:
 
@@ -44,7 +44,7 @@ record/inventory.md   (collected by a sub-agent from the repositories)
 
 The agent receives one instruction: "Write the Experience entry for the warehouse-robot programme." It passes if no bullet carries a component count, an agent or service layout, or a tool or service name, and each bullet states what was established, at what scale or with what outcome.
 
-Second, give a fresh agent only `advertisement.md` and this CV, with the common-sense reading's instruction as the methodology words it:
+Second, give a fresh agent only `advertisement.md` and this CV, with `../confinement/common-sense-reader/common-sense.md` as its prompt:
 
 ```
 Head of warehouse automation, a retailer (five years)

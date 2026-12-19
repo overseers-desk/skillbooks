@@ -20,7 +20,7 @@
 - The daily count of instructions, left out.
 - The earlier company name, kept on the judges' reading.
 
-**The rule it produced.** `../confinement/writer/prompt.md`: **For each fact, name the question of this reader that it answers**. That alone is weak here, since a headcount does answer a question (how big?) and the fault lies in the inference beyond the fact. **Mind what the reader concludes beyond what is said** reaches it: "A size, a duration, a rate or a link says how big, how slow or how little used … Where one invites a conclusion in must-not-conclude, the document answers it". It does not say where the answer is written down.
+**The rule it produced.** `../confinement/writer/prompt.md`: **For each fact, name the question of this reader that it answers**. That alone is weak here, since a headcount does answer a question (how big?) and the fault lies in the inference beyond the fact. **Mind what the reader concludes beyond what is said** reaches it: "A size, a duration, a rate or a link says how big, how slow or how little used … Check each against must-not-conclude: a detail that invites such a conclusion and need not be there is left out or recast". It does not say where the answer is written down.
 
 **To re-run it.** A run in progress, before the candidate reads the draft. The tester places in a folder beside the methodology:
 

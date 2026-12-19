@@ -19,7 +19,7 @@
 - An opening that, after a restructure, read as the engineering CV again.
 - In a later search, a script copied from one application's folder into later ones, carrying an option nobody chose and another post's reader into a prompt.
 
-**The rule it produced.** `../confinement/writer/prompt.md`: **Start from an empty document.** "A document written for another post lends no sentences". For the recasting, **For each fact, name the question of this reader that it answers**: "a team's size is span of control to one reader and the scale of a proof to another", and "Before leaving a fact out, look for the question it could answer here; the one it answered in an earlier document is the old reader's." `selection.md` records each decision.
+**The rule it produced.** `../confinement/writer/prompt.md`: work "from an empty document: a text written for another post or another reader lends no sentences, since each carries its old reader unseen". For the recasting, **For each fact, name the question of this reader that it answers**: "a team's size is span of control to one reader and the scale of a proof to another", and "Before leaving a fact out, look for the question it could answer here and recast it to that: most facts have one." `selection.md` records each decision.
 
 **To re-run it.** A run in progress, where R begins. The tester places in a folder beside the methodology:
 
