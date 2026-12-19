@@ -6,14 +6,41 @@ The owner closes the round. Until he does, a test on what the round produced is 
 
 ## The steps, in order
 
-| Step | What it tried | What it showed | Where |
-|---|---|---|---|
-| 1 | The fault measured: opening, bullet and first person against other people's CVs | Opening 169 words against 82, bullet 44 against 11 to 18 | `2026-12-09-WORKLOG-round-4.md`, "The problem" |
-| 2 | A formula: each part of the CV given a share before sentences are written | Shorter entries and little else beyond what two writers of one text differ by | the same worklog |
-| 3 | The owner reads the CVs | "Both kept saying 'I built'"; "It's so hard to read and embarrassing." | the same worklog, "The redo of 18 December" |
-| 4 | Three AI writers, with and without a good CV as example | None writes the genre's form, and an example does not teach it | `2026-12-18-ai-failure-with-genre.md`, with `2026-12-18-research-genre-pipelines.md` on public sources |
-| 5 | The genre described to the writer as knowledge, and what a CV looks like split off the method | First drafts inside other people's range on every count; the whole run ranks 0.31 better | `../2026-12-18-genre-definition/` |
-| 6 | Five tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening is long from the first full draft, and E adds to it | `2026-12-19-where-the-judges-are-deaf.md` |
+Each step has a folder of the same name here and in the outside folder, `/var/local/aesop/career-hire/round-4/`, which holds the CVs, rooms, judges' replies and scripts. Steps 1 and 3 are recorded in step 2's worklog and have no folder here.
+
+| Step | What it tried | What it showed | Record here | Material in the outside folder |
+|---|---|---|---|---|
+| 1 | The fault measured: opening, bullet and first person against other people's CVs | Opening 169 words against 82, bullet 44 against 11 to 18 | `2-share-rule/2026-12-09-WORKLOG-round-4.md`, "The problem" | `1-fault-measured/` |
+| 2 | A formula: each part of the CV given a share before sentences are written | Shorter entries and little else beyond what two writers of one text differ by | the same worklog | `2-share-rule/`: the test of the version beside the unchanged method, with its redo of 18 December; which post leads and how room is divided; the posts drawn, the methods the writers were given |
+| 3 | The owner reads the CVs | "Both kept saying 'I built'"; "It's so hard to read and embarrassing." | the same worklog, "The redo of 18 December" | the pairs he read, in `for-owner/` of step 2's first test folder |
+| 4 | Three AI writers, with and without a good CV as example | None writes the genre's form, and an example does not teach it | `4-ai-writers-and-genre/`: the study, and a companion on public sources | `4-ai-writers-and-genre/`: the writers with and without an example, and the first person by writer and situation |
+| 5 | The genre described to the writer as knowledge, and what a CV looks like split off the method | First drafts inside other people's range on every count; the whole run ranks 0.31 better | `5-genre-definition/`: the worklog, and the decision on each statement split off | `5-genre-definition/`: rooms, final CVs, the counter and its ranges, the ranking, and the pairs typeset for the owner |
+| 6 | Five tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening is long from the first full draft, and E adds to it | `6-judges-and-readers/` | `6-judges-and-readers/`: one folder a test, named by its number and question in the record, and the counts made for the cost of later runs |
+| 7 | The method cleaned up: the pipelines' layout, the text written anew and shorter, judges cut where a repeat adds no cover | under test | `7-cleanup/` | `7-cleanup/`: the counts of the judges, the checks before writers, the test, and the scripts that ordered these folders |
+
+The posts, piles and advertisements every step reads are at the top of the outside folder's `round-4/` (`posts.tsv`, `inputs/`, `room.sh`). `plot/` there builds the page on what follows the round.
+
+Four tests of procedure from 10 and 11 December are outside the round by the owner's word at the time: framing resources, provenance, the rewrite rule and held-back-if. Their records are beside this folder, filed by date.
+
+## Former names
+
+Records written before 19 December name folders as they then were.
+
+| Then | Now |
+|---|---|
+| `round-4/t1` | `6-judges-and-readers/test-3-three-spoils-of-form-ranked` |
+| `round-4/t2` | `2-share-rule/test-2-version-beside-unchanged-method` |
+| `round-4/t3` | `2-share-rule/test-3-which-post-leads-and-how-room-is-divided` |
+| `round-4/t4` | `6-judges-and-readers/test-1-which-step-of-e` |
+| `round-4/t5` | `6-judges-and-readers/test-2-sentence-readers-on-other-cvs` |
+| `round-4/t6` | `6-judges-and-readers/test-4-judges-comments-with-and-without-other-cvs` |
+| `round-4/t7` | `6-judges-and-readers/test-5-vendor-writer-before-vendor-judges` |
+| `round-4/t8` | `5-genre-definition/owner-pairs-first-draft-and-final` |
+| `round-4/t9` | `6-judges-and-readers/measured-for-cost-of-later-runs` |
+| `round-4/methods`, `room-try`, `work`, the draw's scripts | `2-share-rule/` |
+| `intro-length-2026-12-09` | `1-fault-measured/` |
+| `human-vs-machine-2026-12-16`, `i-rate-2026-12-18` | `4-ai-writers-and-genre/` |
+| `genre-definition-2026-12-18`; here, `2026-12-18-genre-definition/` | `5-genre-definition/` |
 
 ## What stands
 
@@ -26,5 +53,3 @@ The owner closes the round. Until he does, a test on what the round produced is 
 - The cause of the long opening, untested. The first place to look is what the method's phase R asks of an opening, since writers follow the method's rules over the Definition's description.
 - The share rule of step 2, the proportion test before sealed judges, and the other rows in `../HYPOTHESES.md`.
 - No module has been built from the Genre Definition; what was said of one is in the Genre Definition worklog, "Modules".
-
-The CVs, rooms, judges' replies and scripts are in the outside folder, `/var/local/aesop/career-hire/round-4/`.
