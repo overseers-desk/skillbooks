@@ -1,0 +1,85 @@
+# Batches
+
+`bin/batches.py` prepares the input of the condition checker, the reader, the researcher and the scorer, and writes back what the condition checker and the reader return; the researcher and the scorer write with their own tools. This file gives the form of each input file and of the two result files, so that the jobs' prompts and the program agree. When the runner calls the program is in the methodology.
+
+## Where batches are kept
+
+A batch's input file is `data/batches/{job}-{stamp}.md` in the campaign directory, where `{stamp}` is the date and time it was prepared and its number among the batches prepared then, and its result file is the same name ending `.tsv`, written by the agent. Nothing records a batch: a row's state is read from its registry row and its listing file alone, so a batch whose results never come back leaves its rows where they were, to be drawn again.
+
+## Which rows a batch takes
+
+`prepare <job>` draws the rows waiting for the job in random order from all that wait, so that two runs preparing at once seldom draw the same row, and fills one batch after another.
+
+| Job and argument | What it takes |
+|---|---|
+| `condition-checker --finds FILE` | the new finds `bin/enter.py match` left in FILE, each by the key that file gives it; these are not rows yet |
+| `condition-checker --opened` | rows in the state Found with a page saved under `data/pages/` |
+| `condition-checker --again ID[,ID…]` | every row removed by one of the named conditions, and every row neither removed nor closed: each with its listing description, or with its columns where it has no listing file |
+| `reader` | rows in the state Found with a page saved; where `score.pre_reading` names a model, only those a first reading's result file, `--after FILE`, left standing, so that a row whose first reading did not come back is read first again |
+| `researcher` | rows in the state Read |
+| `scorer` | rows in the state Researched; with `--fill`, also the judged rows Fit goes back to (the methodology, Fit) |
+
+A batch of the condition checker or the reader ends at 50 listings or about 260,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`.
+
+## The `read` conditions
+
+Before an opened page goes into any batch, `prepare` settles the campaign's `read` conditions on it, as the methodology says their words are matched. A page that fails one goes into no batch: its row gets the condition's `id` in `removed_by`, then its listing file, with the whole page as its listing description and a closing line naming the condition and the words it lacked. `--again` naming a `read` condition settles it the same way on the listing descriptions, and hands a row it no longer removes to the condition checker with the `score` conditions reading settles.
+
+## The input file
+
+1. The job's `prompt.md`, without its last line.
+2. The items its `handed.md` lists, each under a heading `## ` naming it, as they stand: a part of the configuration as its YAML; the applicant profile's entries a condition or a choice names, as the profile holds them; a file of the pipeline, such as the kind's knowledge file, whole. A file the agent reads with its own tools is given by its path.
+3. `## The listings`, and under it, for each listing, a heading `### {key}`, a line saying which text follows (`Text: result line`, `Text: opened listing` or `Text: listing description`; a row removed unopened is given as a result line), then:
+   - for a find: the values the source's results showed, a `column: value` line each;
+   - for a row: its filled columns, a `column: value` line each, then, for an opened listing, the page with each line prefixed by its number and `| ` (`12| text`), a page saved as JSON being first written out as text, each field under its name, and numbered as written; and for a listing description, the listing file's "Listing description" section;
+   - for the researcher and the scorer: the row's id and the path of its listing file, in the order drawn;
+   - for a listing whose first source copies (the configuration's `republishes`), a line `Copy: found at a source that republishes listings published elsewhere`.
+4. For the condition checker and the reader, `## Your result file`, and under it the result file's header line.
+5. The prompt's last line, with `{RESULT}` replaced by the result file's path.
+
+## The result files
+
+A result file is tab-separated, in UTF-8: the header line as the input file gives it, then one line for each listing of the batch, in any order, keyed by `key`. No value holds a tab, a carriage return or a newline; an empty value is empty. A key the batch did not hold is ignored, and a listing with no line is left as it was.
+
+### The condition checker's
+
+| Column | Holds |
+|---|---|
+| `key` | the listing's key as the batch gives it: the registry `id`, or the key of a find |
+| `removed_by` | the `id` of the first condition handed that the listing fails; empty where it fails none |
+| `words` | for a removal, the text's own words it rests on, quoted, then the reason in a few words |
+| `lines` | for an opened listing it removes, the numbers of the page's lines that are the listing's own text, as ranges (`12-87`), separated by commas |
+| `note` | anything a person should check, in one short line |
+
+### The reader's
+
+| Column | Holds |
+|---|---|
+| `key` | the registry `id` |
+| `page` | `listing`, `closed`, `not a listing` or `not the listing` |
+| `lines` | for a listing, the page's lines that are the listing's own text, as the condition checker gives them |
+| `title`, `source_name`, `on_behalf_of`, `date_posted`, `location`, `submission_route`, `submission_notes` | as `registry.md` and the kind's spec define them, from the page |
+| the kind's columns its spec marks as written by Sweep, in the spec's order | as the spec defines them |
+| `limit` | a limit the listing states on submissions from one applicant: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`) |
+| `removed_by` | the `id` of the first condition reading settles that the listing fails; empty where it fails none |
+| `words` | for a removal, the page's own words it rests on and the reason; for any `page` other than `listing`, what shows it |
+| `estimated` | for each value estimated to settle a condition, the column, `: ` and the basis in one sentence, several separated by ` ; ` |
+| `note` | anything a person should check, in one short line |
+
+## What `apply` writes
+
+`apply <job> <result file>` reads the result file and the input file beside it. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. Where the change reaches the row, its listing file is written after it, since the listing file puts the row in its next state, and none is written over one that exists. A row of the limits file goes through Miller by column name, under the file's lock. `apply` prints a count for each outcome and the keys it left alone.
+
+The listing file it writes has its front matter from the row and the page (`fetched` and `fetch_method` from the `fetched:` and `fetched_by:` lines `bin/fetch.py` wrote into the page's head), the page's named lines as its listing description (the whole page where `lines` is empty), and its closing lines as `specs/listing-file.md` gives them: `Removed by {id}: {words}`, `Estimated {column} {value}: {basis}`, `Reader's note: {note}`, and for a copy `Read as a copy at {url}; its original has not yet been looked for.`
+
+| Job | Result | What `apply` writes |
+|---|---|---|
+| condition checker, `--opened` | removed | `removed_by`, then the listing file |
+| | stands | nothing; `prepare reader --after` takes it from the result file |
+| condition checker, `--again` | removed | `removed_by`, where the row had none or one of the conditions handed; the listing file's closing line for it |
+| | stands | `removed_by` cleared where it named one of the conditions handed; that closing line taken out |
+| condition checker, `--finds` | | nothing: `bin/enter.py enter` reads the result file and enters each find with the `removed_by` its line gives |
+| reader | `listing` | the values given, `alive` `yes` (`unverified` for a copy), `removed_by` where given, a limit as a row of the limits file, then the listing file |
+| | `closed` | `alive` `no` |
+| | `not a listing` | the row taken out of the registry, and its saved page deleted |
+| | `not the listing` | the saved page deleted and the words added to `notes_sweep`; the row waits to be opened again |

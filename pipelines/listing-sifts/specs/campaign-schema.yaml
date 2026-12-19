@@ -5,7 +5,7 @@
 # directory that holds what the campaign chose: the applicant's choices, and any
 # a phase had to make while the applicant could not be asked. What holds for
 # every listing is in methodology/sifts.md. What holds for every listing of one
-# kind is in that kind's domain document under knowledge/. Neither is repeated in
+# kind is in that kind's files under knowledge/ and specs/. Neither is repeated in
 # a campaign's file.
 #
 # Every phase starts by reading the campaign's file. A phase that needs a choice
@@ -19,8 +19,9 @@
 # IDENTITY — what is being evaluated, and for whom
 # ---------------------------------------------------------------------------
 
-kind: ...                    # the kind of listing, named as its domain document is (`jobs` for
-                             # knowledge/jobs.md); the applicant's own word where the kind has none
+kind: ...                    # the kind of listing, named as its files under knowledge/ and specs/ are
+                             # (`jobs` for knowledge/jobs.md and specs/jobs.md); the applicant's own
+                             # word where the kind has none
 
 applicant_profile:            # where the description of the applicant is kept, as paths from the
   - ...                      # campaign directory; SIFTS reads these files and writes to none
@@ -38,9 +39,10 @@ sources:
   - place: ...               # a site, a board, a register, a mailbox, a person
     name: ...                # the short name the registry's `source` column uses for it
     # search: ...            # what to look for there, where the place carries more than is wanted
-    # searches:              # the searches Sweep makes there (the methodology, Sweep step 2):
-    #   in: [...]            # each `for` in each of these places; left out where the place has none
-    #   for: [...]           # each the whole query of one search, written as the place takes it
+    # searches:              # the searches every sweep makes there (the methodology, Sweep), each
+    #   - ...: ...           # the parameters the place's search takes, by the names the program or
+    #                        # skill that searches it gives them: a term, a place, a kind of workplace,
+    #                        # a window of posting dates, whatever that search accepts
     # republishes: true      # the place copies listings published elsewhere
 
 # ---------------------------------------------------------------------------
@@ -94,8 +96,9 @@ value:
 #                            # words or phrases; the methodology says how they are matched
 
 # score:
-#   # pre_reading: ...       # a model that reads each opened listing before Sweep's reader
-#                            # (the methodology, "Reading a listing"); `none`, or no key, for none
+#   # pre_reading: ...       # the model of the condition checker's first reading of each opened
+#                            # listing, before the reader (the methodology, Sweep); `none`, or no
+#                            # key, for none
 #   conditions:
 #     - id: ...
 #       removes: ...
@@ -137,11 +140,11 @@ chance:
 # ---------------------------------------------------------------------------
 
 # values:                    # the values a column may take, where the registry format or the
-#   {column}:                # domain document leaves the list to the campaign
+#   {column}:                # kind's spec leaves the list to the campaign
 #     ...: ...               # the value, and what it means; a plain list where the values
 #                            # explain themselves
 
-# columns:                   # for a kind with no domain document: the kind's columns, appended
+# columns:                   # for a kind with no spec of its own: the kind's columns, appended
 #   - name: ...              # after the core ones
 #     type: ...
 #     written_by: ...        # the phase that fills it
@@ -177,16 +180,25 @@ chance:
 #   opinions: ...            # what becomes of a question asking what the applicant thinks, wants
 #                            # or is willing to do: `derived` (Submit answers it) or `asked` (it
 #                            # goes to the applicant)
-#   forced_answers: ...      # the level of forced answer accepted on a question of fact the record
-#                            # is silent on: `none`, `inconsequential` or `correctable` (the
-#                            # methodology, Submit, "Questions the form asks")
+#   forced_answers: ...      # how far a question of fact the record is silent on is answered with
+#                            # the submitter's best estimate rather than put to the applicant, each
+#                            # level including the one before: `none`, never; `inconsequential`,
+#                            # where a wrong answer would change neither how the submission is
+#                            # judged nor anything outside it; `correctable`, also where a wrong
+#                            # answer can be put right at a later stage of the publisher's process,
+#                            # or worded so that it can
 #   questions: ...           # anything more on how an answer the form asks for is composed
+#   records: ...             # the folder, in the applicant's own files and outside the campaign's
+#                            # data/, where the submitter writes its account of each submission
+#                            # (what the form showed, the answers given, the publisher's
+#                            # confirmation), a folder {id}/ for each listing; without it,
+#                            # submissions/ in the campaign directory
 #   {name}: ...              # the choice, in a sentence or two
 
 # ---------------------------------------------------------------------------
 # OTHER CHOICES — whatever else the campaign had to decide
 #
-# A step of SIFTS or of a domain document sometimes turns on a choice
+# A step of SIFTS or of a kind's files sometimes turns on a choice
 # of the applicant's that no key above holds: how a value is read or estimated,
 # what a requirement counts for. It is written here under a name of its own, so
 # that the next run reads the same answer. A choice that removes listings is a
@@ -200,7 +212,8 @@ chance:
 # UNCONFIRMED — what the applicant has not yet agreed to
 #
 # The keys of this file the applicant has not yet agreed to: a top-level key, a
-# name under `value.weighs` or `other`, or a condition's `id`. A key is here because a phase
+# name under `value.weighs` or `other`, a source's searches as
+# `sources.{name}.searches`, or a condition's `id`. A key is here because a phase
 # set its value while the applicant could not be asked, or because the applicant
 # is still settling it. The applicant takes a key off this list on agreeing with
 # its value or correcting it.

@@ -39,17 +39,17 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Phases:** Sweep, Investigate, Fit, Target, Submit
 
-**Direction:** Inbound-reactive. An external party has published a listing (job posting, grant call, CFP, tender) and the applicant must decide which to pursue and how to submit.
+**Direction:** Inbound-reactive. An external party has published a listing (job posting, grant call, call for papers, tender) and the applicant must decide which to pursue and how to submit.
 
 **What each phase does:**
 
-- **Sweep** discovers listings from campaign-defined sources (job boards, grant databases, company career pages). Casts wide without filtering. Every listing gets a registry row.
-- **Investigate** fetches each listing, archives the full description as a permanent listing file, and researches the publisher. The listing file ensures that scores remain auditable even after the listing goes offline.
+- **Sweep** discovers listings from campaign-defined sources (job boards, grant databases, company career pages), gives every listing a registry row, and reads each one no condition has removed into a permanent listing file, so that scores remain auditable after the listing goes offline.
+- **Investigate** researches the publisher of each listing still standing, and finds the original of a republished copy.
 - **Fit** scores each listing on two axes: value-to-us (stars, computed from the campaign's dimensions) and likelihood-of-success (percentage, computed from requirement matching against the applicant profile, raised by the campaign's tags for circumstances in the applicant's favour).
-- **Target** computes the shortlist from the registry and the campaign's formula and rulings, and hands each listing on it to what prepares its submission.
+- **Target** computes the shortlist from the registry and the campaign's formula and conditions, and hands each listing on it to what prepares its submission.
 - **Submit** sends each prepared submission by the route the listing gives and records the attempt.
 
-**Model allocation:** Sweep and Investigate are Sonnet-tier. Fit is Sonnet-tier (rubric application). Target is a program. Submit is Sonnet-tier.
+**Model allocation:** Sweep and Investigate are Sonnet-tier, with Opus for the conditions settled before a listing is opened. Fit is Sonnet-tier (rubric application). Target is a program. Submit is Sonnet-tier.
 
 **Procedure documents:** `pipelines/listing-sifts/`.
 

@@ -1,0 +1,1 @@
+../shared/settling-conditions.md

@@ -1,6 +1,6 @@
 # SIFTS Registry Format
 
-**Applies to:** all SIFTS campaigns. The columns of one kind of listing are in that kind's domain document, and a campaign's own are in its configuration. Both are appended after the core set.
+**Applies to:** all SIFTS campaigns. The columns of one kind of listing are in that kind's spec (`specs/{kind}.md`), and a campaign's own are in its configuration. Both are appended after the core set.
 
 ## File format
 
@@ -10,7 +10,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Delimiter and line-break conventions:** Tab (`\t`) separates fields; newline (`\n`) separates rows. Neither may appear inside a field value. When a field needs to represent a line break within its content (e.g. a multi-sentence note), use carriage return (`\r`) instead of newline. Standard tools (LibreOffice, Python `csv` with `delimiter='\t'`, pandas) read `\r` inside a field without treating it as a row boundary.
 
-**Programmatic access:** Read and change the registry through `bin/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused. Any other TSV an agent writes or changes for a campaign, such as a reader's output, goes through Miller (`mlr`) by column name, not by joining fields by hand, so a missing value stays empty in its own column and does not shift the rest.
+**Programmatic access:** Read and change the registry through `bin/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused. Any other TSV an agent writes or changes for a campaign, such as a batch's result file or the limits file, goes through Miller (`mlr`) by column name, not by joining fields by hand, so a missing value stays empty in its own column and does not shift the rest; one that others may write at the same time is changed under a lock on it (`flock`).
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a condition or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
@@ -62,17 +62,17 @@ Columns 12–23 are empty when Sweep writes a row and filled as the listing move
 
 ## The kind's columns
 
-After column 23 come the columns of the campaign's kind of listing, as its domain document lists them, so that every campaign of one kind has a registry of the same shape. A kind with no domain document defines its columns in the campaign configuration. Examples for such kinds:
+After column 23 come the columns of the campaign's kind of listing, as its spec lists them, so that every campaign of one kind has a registry of the same shape. A kind with no spec of its own defines its columns in the campaign configuration. Examples for such kinds:
 
 **Grant campaigns** might add: `programme`, `amount`, `deadline`, `eligibility_region`.
 
-**CFP campaigns** might add: `track`, `deadline`, `acceptance_rate`, `audience_size`.
+**Call-for-papers campaigns** might add: `track`, `deadline`, `acceptance_rate`, `audience_size`.
 
 What a campaign weighs adds no column: it is a place in `value`. A column must not repeat a core column under another name.
 
 ## The limits file
 
-Where the kind's domain document names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many submissions it accepts in the period; `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here.
+Where the kind's spec names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many submissions it accepts in the period; `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here.
 
 ## Phase notes vs full artefacts
 
@@ -86,7 +86,7 @@ Where the kind's domain document names one, a TSV beside the registry, one row p
 
 ## Quality checklist
 
-These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the domain document lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
+These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.
