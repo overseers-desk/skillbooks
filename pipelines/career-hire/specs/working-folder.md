@@ -1,10 +1,8 @@
 # The working folder
 
-A run's files are in the candidate's own repository.
-
 ## Above the single application
 
-The candidate file and its provenance file, whose form `candidate-file.md` gives, and the assumption register.
+In the candidate's own repository: the candidate file and its provenance file, whose form `candidate-file.md` gives, and the assumption register.
 
 **The assumption register** is one table for the whole search. A row gives the application, by the posting's identifier; the assumption; a confidence score; what it rests on; what in the document depends on it; and the candidate's mark, agreed or not.
 
