@@ -1,11 +1,10 @@
 # HIRE — notes for AI sessions
 
-The four-stage pipeline for writing a candidacy (Hirer, Inventory, Reframe, Employer's eye). A run's working files live in the candidate's own repository.
+The pipeline for writing a candidacy (Hirer, Inventory, Reframe, Employer's eye). A run's working files live in the candidate's own repository.
 
-- `methodology/` is the procedure an agent follows. `hire.md` is read first: it gives the order of a run and names the file of each stage.
+- `methodology/` is for whoever runs HIRE: `hire.md` gives the jobs and the order of a run, `candidate-file.md` how the candidate's facts are taken and kept. No agent doing a job in a run is told to read it.
+- `confinement/` holds, a folder a job, the prompt an agent doing that job is given and `handed.md`, the list of what else it is given: the writer, a judge choosing, a judge commenting, the common-sense reader, the sentence readers. `shared/` holds a text more than one job is handed, linked into each such job's folder. A judge's prompt asks for a last line that `bin/examine.py`'s tally reads ("CHOICE: 1"), so the two change together.
 - `specs/` gives the form of the files a run writes.
-- `knowledge/` describes the CV as a genre.
-- `resources/` holds what is loaded where the rest is read: `prose-stethoscope/`, a question sheet handed to that skill by path, and `examine/`, the briefs `bin/examine.py` fills for the judges and the common-sense reader. A judge's brief asks for a last line that the program's tally reads ("CHOICE: 1"), so the two change together.
 - `bin/examine.py` does what a run computes.
 - `cases/` holds the faults the rules came from, each with a way to run it again.
 

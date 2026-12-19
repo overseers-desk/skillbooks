@@ -21,7 +21,7 @@
 - The facts line failed in four CVs of four before the trace took both columns.
 - Statements in check logs not borne out by the files, in several applications.
 
-**The rule it produced.** `../methodology/e-employers-eye.md`, **Sources**: "The source's words are written beside the document's; without them the writer reads its own words as the source's." `../methodology/hire.md`: every check goes into `examine.md` "with what came of it, and its evidence into `examine/`: what each reader was given and answered, and each command with its output."
+**The rule it produced.** `../confinement/writer/turns.md`, **Sources**: "The source's words are written beside the document's; without them the writer reads its own words as the source's." `../confinement/writer/turns.md`: every check goes into `examine.md` "with what came of it, and its evidence into `examine/`: what each reader was given and answered, and each command with its output."
 
 **To re-run it.** A run at the sources check. The tester places in a folder beside the methodology:
 

@@ -18,7 +18,7 @@ build writes <folder>/<YYYY-MM-DD-HHMM>-<name>.md, the time read from the clock:
 page style, then this document's own header), then the parts in order, the first paragraph wrapped in a block of the given id where --lead names one.
 copy joins the parts in order and replaces template markup by the words the reader sees, by the renderings
 file's lines (a Python regular expression, matched line by line unless it opens with (?s), a tab, its replacement). judges, comments and common-sense write briefs from the
-wordings kept in resources/examine/; agents answer them, each into the brief's name with .reply.
+wordings kept in confinement/, a folder a job; agents answer them, each into the brief's name with .reply.
 tally reads the replies present, names those missing, and exits. readers summarises prose-stethoscope's table.
 compare sets each sentence of the document against every sentence of each held document named; a shared run found
 in a --stands file (a named source, or the record whose wording stands) is left out. Nothing here starts an agent or waits for one.
@@ -27,7 +27,7 @@ import difflib, html, json, re, sys
 from datetime import datetime
 from pathlib import Path
 
-BRIEFS = Path(__file__).resolve().parent.parent / "resources" / "examine"
+BRIEFS = Path(__file__).resolve().parent.parent / "confinement"
 RUN, NEAR = 7, 2
 
 
@@ -84,7 +84,7 @@ def judges(round_dir, advert, party, x, y):
     (d / "pair.txt").write_text(f"X = {x.name}\nY = {y.name}\n")
     jd = Path(advert).read_text()
     for w in "ab":
-        brief = (BRIEFS / f"judges-{w}.md").read_text().replace("{party}", party).strip()
+        brief = (BRIEFS / "judge-choice" / f"judges-{w}.md").read_text().replace("{party}", party).strip()
         for order, (one, two) in {"XY": (x, y), "YX": (y, x)}.items():
             p = d / f"{w}-{order}.prompt"
             p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== VERSION 1 ===\n\n{one.read_text()}\n\n"
@@ -96,7 +96,7 @@ def common_sense(out_dir, advert, copy_):
     d = Path(out_dir)
     d.mkdir(parents=True, exist_ok=True)
     p = d / "common-sense.prompt"
-    p.write_text((BRIEFS / "common-sense.md").read_text().strip() + "\n\n=== THE ADVERTISEMENT ===\n\n"
+    p.write_text((BRIEFS / "common-sense-reader" / "common-sense.md").read_text().strip() + "\n\n=== THE ADVERTISEMENT ===\n\n"
                  + Path(advert).read_text() + "\n\n=== THE DOCUMENT ===\n\n" + Path(copy_).read_text())
     print(p)
 
@@ -106,7 +106,7 @@ def comments(round_dir, advert, document):
     d.mkdir(parents=True, exist_ok=True)
     jd, text = Path(advert).read_text(), Path(document).read_text()
     for w in "ab":
-        brief = (BRIEFS / f"comments-{w}.md").read_text().strip()
+        brief = (BRIEFS / "judge-comments" / f"comments-{w}.md").read_text().strip()
         p = d / f"comments-{w}.prompt"
         p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== THE DOCUMENT ===\n\n{text}\n")
         print(p)

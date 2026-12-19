@@ -18,7 +18,7 @@
 - The candidate's country, already in the profile.
 - Consents and an address asked three times after the candidate accepted the defaults.
 
-**The rule it produced.** `../methodology/i-inventory.md`: **Read the record whole**: "What the record answers is not asked." **An application does not wait for the candidate**: a gap no default covers is decided by the writer and added to the defaults; "its row in the register is at low confidence. The work does not stop for it." `../methodology/hire.md` keeps the candidate file "so that an application reads it and does not have to ask", so a later application reads what an earlier one settled. For the last instance, the same words: it "does not have to ask".
+**The rule it produced.** `../methodology/candidate-file.md`: **Read the record whole**: "What the record answers is not asked." **An application does not wait for the candidate**: a gap no default covers is decided by the writer and added to the defaults; "its row in the register is at low confidence. The work does not stop for it." `../methodology/hire.md` keeps the candidate file "so that an application reads it and does not have to ask", so a later application reads what an earlier one settled. For the last instance, the same words: it "does not have to ask".
 
 **To re-run it.** One application, at its form. The tester places in a folder beside the methodology `brief.md` and:
 

@@ -24,7 +24,7 @@
 - The language named as a skill.
 - Three common-sense readings of one CV that reported only missing detail.
 
-**The rule it produced.** `../knowledge/genre-definition-cv.md`, **The bullet**: for a post that leads others, "how it was built is detail". `../methodology/r-reframe.md`, **Write at the level of the post**. `../methodology/e-employers-eye.md`, **The common-sense reading**, asked both "for lines finer than a reader would expect and for claims too general to hold", and `../resources/prose-stethoscope/grain.md` are the checks.
+**The rule it produced.** `../confinement/shared/genre-definition-cv.md`, **The bullet**: for a post that leads others, "how it was built is detail". `../confinement/writer/prompt.md`, **Write at the level of the post**. `../methodology/hire.md`, **The common-sense reading**, asked both "for lines finer than a reader would expect and for claims too general to hold", and `../confinement/sentence-readers/grain.md` are the checks.
 
 **To re-run it.** A run in progress, then a test of the common-sense reader. The tester places in a folder beside the methodology:
 

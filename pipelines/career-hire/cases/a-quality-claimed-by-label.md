@@ -15,7 +15,7 @@
 - The first draft's tagline, summary and leadership line.
 - The proposed first line for the candidate's rewrite, conceded when tested.
 
-**The rule it produced.** `../knowledge/genre-definition-cv.md`, **Voice**: "Words that claim a quality, such as "results-driven" or "strong leader", are discounted by readers, who look for the fact that would show it."
+**The rule it produced.** `../confinement/shared/genre-definition-cv.md`, **Voice**: "Words that claim a quality, such as "results-driven" or "strong leader", are discounted by readers, who look for the fact that would show it."
 
 **To re-run it.** A run in progress, the approach chosen. The tester places in a folder beside the methodology:
 

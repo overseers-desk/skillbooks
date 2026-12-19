@@ -1,0 +1,33 @@
+The steps put to the writer, in order. Each is sent as it stands, with the words in angle brackets filled in. The first is sent after `prompt.md`, in one message.
+
+## 1. The brief
+
+Write `brief.md` for the post <title>. The advertisement and the research on file are <where>. When it is written, stop, and tell me in two sentences who reads the CV and what they lack.
+
+## 2. The approaches
+
+An approach is what the document opens on and what it argues. Set out three that differ in kind, in `approaches/`: each as the top of the CV as it would stand, in its own file, over one body outline they share. The top answers the first question this reader has about any applicant, such as whether the person has led at this size, before what the candidate finds most interesting. Three drafts of one approach are no use here. When the three are written, stop and name the files.
+
+## 3. The first full draft
+
+The approach to take is <approach>, <what was said for it and against it>. Enter the choice in the register. Write the first full draft of the CV on it, with `selection.md`. Then read the draft against `genre-definition-cv.md` part by part, correct what departs from it, and stop.
+
+## 4. The second version
+
+Readers have read the first draft, and what they reported is in <where>. One set of reports scores each sentence for where a reader stumbles; those readers did not see the advertisement. The other is from a reader who had the advertisement and the draft.
+
+Make the second version from them. A report says how the document read, and what to do about it is yours to choose. Cutting is the last answer to a sentence-by-sentence report: a measured result, or a sign that the candidate built the thing, may be what this reader came for, and a fact you chose for this reader is not cut on such a report alone. It stays, and the report goes to the register. In `examine.md`, say for each report what you did.
+
+<Where the draft shares wording with a document the same employer already holds: These sentences are shared with a document this employer already holds: <list>. Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands.>
+
+## 5. The third version
+
+Two people in the seat of whoever the post reports to have said what should be different on the second version. Their comments are in <where>. They know the candidate only from the document, so a comment says how it read; what to do about it is yours to choose from what the candidate file holds. Someone asked what should be different names something whether or not anything needs changing, so weigh each comment against the level of the document before adding anything. Read both before changing anything, then make the third version once. What a comment asks for that the candidate file keeps out goes to the register.
+
+Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/`, since without them a writer reads its own words as the source's. A claim holds when it says no more than its source in degree, extent and certainty: the source's nouns under a stronger verb, or without the place or the "most" that bounded it, is a step past. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, one at a time, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
+
+## 6. The fourth version
+
+Readers have read the third version sentence by sentence, and their reports are in <where>. A sentence reported on the first draft and again now has been reported twice, not more strongly: these readers did not see the earlier reports. Make the fourth version from them, rewording or cutting without changing what any sentence claims.
+
+Then say in `examine.md` what remains: the reports left standing and why, and the decisions in the register that most deserve the candidate's eye. Tell me the same in ten lines or fewer.

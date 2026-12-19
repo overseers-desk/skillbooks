@@ -1,37 +1,54 @@
 # HIRE — writing a candidacy
 
-HIRE is a pipeline of four stages by which an AI agent writes the document that puts one candidate forward for one post: a CV, and the written answers that travel with it. It starts from a post already judged worth answering.
+HIRE is a pipeline that writes the document putting one candidate forward for one post: a CV, and the written answers that travel with it. It starts from a post already judged worth answering. This text is for whoever runs it. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else. Paths are from the pipeline's folder.
 
-An agent given a candidate's record writes a CV that is correct, complete and addressed to nobody, and cannot see it, because it checks its sentences against the thought it already holds. HIRE therefore fixes the reader before any sentence is written, and puts the draft before readers who are not the writer.
+The name gives the four things a run settles. H, the hirer: who reads the document and what they lack. I, the inventory: what is true of the candidate and may be said. R, the reframing: each fact written as the answer to a question this reader has. E, the employer's eye: how readers who are not the writer take the document. The writer does the first three; the runner puts the document before the readers of the fourth.
+
+## The jobs
+
+| Job | Input | Hands back |
+|---|---|---|
+| The writer, one agent kept through the run and given a step at a time | `confinement/writer/` | `brief.md`, the approaches, `selection.md`, each version of the document, its entries in `examine.md` and the register |
+| A judge choosing between two versions | `confinement/judge-choice/` | a choice, and what the loser does better |
+| A judge commenting on a version | `confinement/judge-comments/` | what should be different on it |
+| The common-sense reader | `confinement/common-sense-reader/` | what the employer needs, and where the draft shows it |
+| The sentence readers, through the prose-stethoscope skill | `confinement/sentence-readers/` | a score for each sentence on each question |
+
+Each folder's `handed.md` lists what the job is given. Build an agent's working place from that list, so that the agent can reach what is on it and nothing else of the pipeline or of the candidate's repository. Judges and readers are fresh agents each time: start the kind of agent that is handed a file to read and a place to answer. `bin/examine.py` writes their inputs and tallies their replies; it starts no agent.
 
 ## The order of a run
 
-1. H, Hirer (`h-hirer.md`), writes `brief.md`.
-2. I, Inventory (`i-inventory.md`), supplies what the application takes from the candidate file, and decides what the file is silent on.
-3. R, Reframe (`r-reframe.md`), sets out the approaches, has judges choose among them, selects the facts and writes the first full draft, which the writer reads against the description of the genre.
-4. The sentence readers and the common-sense reader of E, Employer's eye (`e-employers-eye.md`), read the first draft, which is also compared by script with what the candidate has already sent the same employer. The writer makes the second version from their reports.
-5. Two judges comment on the second version. The writer reads both comments before changing anything, and makes the third version once.
-6. The third version gets the sources check and the writer's own reading of the whole document, and takes their corrections.
-7. The sentence readers read it again, and the writer makes the fourth version from their rows, rewording or cutting without changing what any sentence claims.
+1. The writer writes `brief.md` (step 1 of its `turns.md`), then sets out three approaches (step 2).
+2. Judges choose among the approaches. Each pair goes to two judges, one of each wording, in opposite orders: `bin/examine.py judges` writes a pair's four inputs, of which `a-XY` and `b-YX` are answered first, and `tally` reads the replies present. Where the two agree, the pair is decided. Where they differ, the other two are answered. A pair still level shows no preference, the judges having followed the order (`cases/judges-whose-verdict-followed-the-model-or-the-order.md`); take either forward and say so. The winner of a pair meets the next approach. A score given to one text alone moves from run to run, so a choice is always between two.
+3. The writer is told the choice and writes the first full draft (step 3).
+4. The sentence readers and the common-sense reader read the first draft. The draft is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter, since a reader holding both reads a sentence found twice as a template (`cases/sentences-shared-between-documents-of-one-search.md`). The writer is given the reports and any shared sentences, and makes the second version (step 4).
+5. Two judges comment on the second version, one of each wording (`bin/examine.py comments`). The writer is given both comments, makes the third version, and checks its claims against their sources (step 5).
+6. The sentence readers read the third version. The writer makes the fourth version from their reports (step 6).
 
-The fourth version is the document sent, and the run stops there at the latest. A document that has stopped is not thereby right, so `examine.md` then says what remains: the rows left standing and why, any check that could not be run, and the decisions in the register that most deserve the candidate's eye. Whoever asked for the document gets that account in ten lines or fewer.
+The fourth version is the document sent, and the run stops there at the latest. A document that has stopped is not thereby right: the writer's last entry in `examine.md` says what remains, and whoever asked for the document is given that account in ten lines or fewer.
 
-Every check goes into `examine.md` with what came of it, and its evidence into `examine/`: what each reader was given and answered, and each command with its output. A reader run as a skill or an agent leaves no file of its own, so whoever ran it saves both. Nothing else of a reader's session belongs in the folder.
+## Running the readers and judges
 
-A task is done when the act that finishes it has been done and seen: the file built and opened, the commit pushed, the open item closed or handed to the candidate by name. A file's time is read from the clock, since one written from memory is wrong (`cases/a-task-reported-done-without-the-act-that-finishes-it.md`).
+- **The sentence readers.** Run prose-stethoscope on a copy of the version with template markup replaced by the words a reader sees (`bin/examine.py copy`), with every module the skill lists for a CV, the brief's four sentences, and `confinement/sentence-readers/grain.md`. One run; a second before the writer cuts a line on a report. `bin/examine.py readers` summarises the table. Where the skill is not installed, its question goes to a fresh agent that holds only the document and the reader line, and `examine.md` says the check ran in that form.
+- **One model judges every comparison in a search**, named in `examine.md`: two models can reverse each other on a pair, and three agreeing are still one opinion.
+- **A judge's input holds the advertisement and the versions, as the program writes it, and nothing of anyone's view of the reader.** A judge told what the reader values will value it (`cases/judges-briefed-with-the-writers-own-inference.md`).
+- **Judges do not hear dryness**, and they prefer the advertisement's own words and the cadence of machine-written prose (`cases/machine-cadence-in-a-personal-document.md`). What they ask for is passed to the writer as it was said, and the writer weighs it.
+- **A version in another language** is read by readers of that language; a translation of a text that has been read has not.
 
-Paths are from the pipeline's folder. `specs/` gives the form of each file a run writes, and a rule that reads as arbitrary names the case in `cases/` behind it.
+Every reader's and judge's input and reply is saved in the application's `examine/`, with each command and its output. An agent leaves no file of its own, so whoever ran it saves both. Nothing else of an agent's session belongs in the folder.
+
+A task is done when the act that finishes it has been done and seen: the file built and opened, the commit pushed, the open item closed or handed to the candidate by name (`cases/a-task-reported-done-without-the-act-that-finishes-it.md`).
 
 ## Above the single application
 
-A candidate applies to a hundred posts or more in one search and does not sit with each, so three files live above the application, in the candidate's own repository.
+A candidate applies to a hundred posts or more in one search and does not sit with each, so three files live above the application, in the candidate's own repository. `specs/` gives their form, and `candidate-file.md` beside this file says how the first is filled.
 
-- **The candidate file** holds what is true of the candidate and what the candidate allows to be said, with defaults for where the record is silent, so that an application reads it and does not have to ask. It does not say how a document is to be worded or ordered, which R and E settle for each reader.
+- **The candidate file** holds what is true of the candidate and what the candidate allows to be said, with defaults for where the record is silent, so that an application does not have to ask. It does not say how a document is to be worded or ordered.
 - **The provenance file** records each time the candidate said something an entry rests on, because an agent writing up what a candidate said hardens it: "I don't drink tea" becomes "never buy tea". Whoever writes or changes an entry adds its rows, and checks the entry's degree, extent and certainty against the quote. Nothing else reads it.
-- **The assumption register** has a row for each assumption made in any application, about the hirer or, where the candidate file was silent, about the candidate. The candidate reads down it across applications and marks rows agreed or not. A row marked wrong corrects the candidate file, or becomes a standing assumption about that kind of hirer.
+- **The assumption register** has a row for each assumption made in any application, about the hirer or, where the candidate file was silent, about the candidate. The candidate reads down it across applications and marks rows agreed or not. A row marked wrong corrects the candidate file, or becomes a standing assumption about that kind of hirer. A default the writer proposed goes into the candidate file's defaults as not yet confirmed, so that the next application makes the same choice.
 
 HIRE writes in these files and in each application's working folder, and nowhere else.
 
 ## Written answers beside the CV
 
-A form's questions are answered by the same four stages. An answer's angle is chosen before it is drafted: from the candidate file where the candidate has given one for that kind of question, otherwise as a registered assumption. Where none is chosen the judges end up choosing it, and nobody decided what the answer argues (`cases/an-answer-drafted-with-no-angle-chosen.md`). A word allowance is a ceiling, and the text ends at the last sentence the reader would miss (`cases/length-set-by-the-allowance.md`).
+A form's questions are answered by the same run. An answer's angle is chosen before it is drafted: from the candidate file where the candidate has given one for that kind of question, otherwise as a registered assumption. Where none is chosen the judges end up choosing it, and nobody decided what the answer argues (`cases/an-answer-drafted-with-no-angle-chosen.md`). A word allowance is a ceiling, and the text ends at the last sentence the reader would miss (`cases/length-set-by-the-allowance.md`).
