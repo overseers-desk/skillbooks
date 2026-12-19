@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
-from gates import STAGES, conditions
+from conditions import STAGES, conditions
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
         "value chance_base chance_tags unmet_requirements notes_fit removed_by submission_route submission_notes "

@@ -2,7 +2,7 @@
 
 **Applies to:** setting up a new SIFTS campaign for an applicant
 
-**Prerequisite reading:** `sifts-methodology.md`, `sifts-registry-format.md`, `campaign-schema.yaml`, and the domain document for the campaign's kind of listing, where one exists (`domains/`)
+**Prerequisite reading:** `methodology/sifts.md`, `specs/registry.md`, `campaign-schema.yaml`, and the domain document for the campaign's kind of listing, where one exists (`knowledge/`)
 
 ## Layout
 
@@ -31,11 +31,11 @@ Campaign directories are named `{name}.sifts`, where `{name}` is the applicant's
 
 ## Campaign configuration
 
-`campaign.yaml` holds this campaign's choices: the applicant's, and any a phase had to make. Its keys are defined in `campaign-schema.yaml`, kept with the methodology. It says what kind of listing the campaign evaluates and for whom, where Sweep looks, the conditions a listing has to meet at each stage, what the applicant weighs in a listing, on what scales and by what formula, and how the shortlist is computed. What is true of every campaign of its kind is in the kind's domain document under `domains/` and is not repeated in `campaign.yaml`. Nor is what the applicant profile holds. A choice whose condition or reason is a fact of the applicant, or a decision of the applicant's about its own circumstances (where it will work, what it will disclose), names the profile's entry for it, by the file as `applicant_profile` lists it and the entry's identifier there, and states nothing the entry holds, in whole or in part. How a form is filled is a choice about sending, under `sending`: what is declined, ticked, accepted or handed to someone, though the answer given be a fact the profile holds. A choice about listings that turns on no particular entry (where to search, what a score is worth, a floor) names none, and neither does Fit's reading of the applicant's record as a whole against a listing's requirements. Whoever reads the configuration, a phase or anyone else, reads the entries it names as part of it.
+`campaign.yaml` holds this campaign's choices: the applicant's, and any a phase had to make. Its keys are defined in `campaign-schema.yaml`, kept with the methodology. It says what kind of listing the campaign evaluates and for whom, where Sweep looks, the conditions a listing has to meet at each stage, what the applicant weighs in a listing, on what scales and by what formula, and how the shortlist is computed. What is true of every campaign of its kind is in the kind's domain document under `knowledge/` and is not repeated in `campaign.yaml`. Nor is what the applicant profile holds. A choice whose condition or reason is a fact of the applicant, or a decision of the applicant's about its own circumstances (where it will work, what it will disclose), names the profile's entry for it, by the file as `applicant_profile` lists it and the entry's identifier there, and states nothing the entry holds, in whole or in part. How a form is filled is a choice about sending, under `sending`: what is declined, ticked, accepted or handed to someone, though the answer given be a fact the profile holds. A choice about listings that turns on no particular entry (where to search, what a score is worth, a floor) names none, and neither does Fit's reading of the applicant's record as a whole against a listing's requirements. Whoever reads the configuration, a phase or anyone else, reads the entries it names as part of it.
 
 A choice a phase needed and did not find in the configuration is written into it and named under its `unconfirmed` key, for the applicant to agree with or correct. Until the applicant does, every phase acts on it as on any other choice.
 
-The methodology's programs are kept under `tools/`, each run on Python with PyYAML with the campaign directory as its argument. `registry.py` reads and changes the registry, and is the one way it is written. `shortlist.py` prints the shortlist. `gates.py` settles, from the values the registry records, the conditions the configuration gives a field for, other than those under `shortlist`, and writes or clears `removed_by`; run it whenever a phase has recorded values or a condition has changed. `registry-check.py` checks the registry against the configuration and the registry format; run it after a phase has written to the registry.
+The methodology's programs are kept under `bin/`, each run on Python with PyYAML with the campaign directory as its argument. `registry.py` reads and changes the registry, and is the one way it is written. `shortlist.py` prints the shortlist. `gates.py` settles, from the values the registry records, the conditions the configuration gives a field for, other than those under `shortlist`, and writes or clears `removed_by`; run it whenever a phase has recorded values or a condition has changed. `registry-check.py` checks the registry against the configuration and the registry format; run it after a phase has written to the registry.
 
 ## Applicant profile
 
@@ -48,7 +48,7 @@ A campaign directory may sit beside the files of a method that prepares response
 - **The applicant profile.** One file may serve as SIFTS's applicant profile and as another method's record of the applicant. SIFTS reads from it what the applicant has done and what the applicant is looking for, leaves the rest alone, and does not write to it.
 - **The listing file.** `listings/{id}.md` may be read from outside. Its listing description and source background are what was published and what research found. Its Fit section is SIFTS's own judgement of the listing against the applicant, and is not a source on the publisher. Only SIFTS writes the listing file.
 - **The listing's id.** The id is how anything outside the campaign directory refers to a listing.
-- **The shortlist.** Which listings are to be answered is computed from the registry by `tools/shortlist.py`; anything outside the directory that needs to know runs it, and takes a listing from it as Target's step 2 says.
+- **The shortlist.** Which listings are to be answered is computed from the registry by `bin/shortlist.py`; anything outside the directory that needs to know runs it, and takes a listing from it as Target's step 2 says.
 - **Progress.** The registry row is the one record of a listing's progress. Submit records each attempt, and later progress, in that row.
 
 ## Listings directory

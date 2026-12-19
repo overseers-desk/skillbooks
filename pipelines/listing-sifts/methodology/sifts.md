@@ -14,7 +14,7 @@ A "listing" in SIFTS is a published statement of need: someone has declared that
 
 The methodology applies to any domain where the universe of published listings exceeds the applicant's capacity to pursue all of them, and where each listing has both variable desirability and variable probability of success.
 
-This document holds what is true of every listing. What is true of every listing of one kind (the columns a job posting or a grant call needs, where such listings are found, how the response is prepared) is in that kind's domain document under `domains/`. What one applicant chose (the conditions, what the campaign weighs, the sources, the tags) is in the campaign configuration, in the campaign directory in the applicant's own files. A kind of listing with no domain document defines its columns in the campaign configuration too.
+This document holds what is true of every listing. What is true of every listing of one kind (the columns a job posting or a grant call needs, where such listings are found, how the response is prepared) is in that kind's domain document under `knowledge/`. What one applicant chose (the conditions, what the campaign weighs, the sources, the tags) is in the campaign configuration, in the campaign directory in the applicant's own files. A kind of listing with no domain document defines its columns in the campaign configuration too.
 
 ## The problem SIFTS solves
 
@@ -109,7 +109,7 @@ A listing is one published need, wherever it is seen. It is known by its publish
 
 ## Campaign directory
 
-SIFTS works from a campaign directory in the applicant's own files: the configuration, the registry and the listing files. `sifts-campaign-directory.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
+SIFTS works from a campaign directory in the applicant's own files: the configuration, the registry and the listing files. `specs/working-folder.md` gives its layout and what the configuration holds. Every phase starts by reading the configuration.
 
 Where there is no campaign directory yet, the first act is to set one up, and the applicant is asked for the choices the configuration holds. A choice that could not be put to the applicant, because the applicant is away or because it only came up in a later phase, is made by the phase that needs it and written into the configuration, marked as not yet confirmed by the applicant.
 
@@ -126,9 +126,9 @@ The registry is a TSV file that accumulates data left-to-right as listings move 
 | Researched | a listing file with source background, and an empty `chance_base` | Fit |
 | Judged | `chance_base` | the shortlist, then Target and Submit |
 
-Removed and Closed are looked for first. What puts a row in its next state (the listing description, the source background, `chance_base`) is written last, so no row shows a state whose work is unfinished. Whoever works a phase takes waiting rows in random order, so that two seldom meet on one row, and looks at a row's state again just before starting on it. Every change to the registry is made by its program (`sifts-registry-format.md`, "Programmatic access"), with the state the row had to be in as part of the statement: a change that reaches no row means someone else has done the work, and what was prepared for that row is dropped.
+Removed and Closed are looked for first. What puts a row in its next state (the listing description, the source background, `chance_base`) is written last, so no row shows a state whose work is unfinished. Whoever works a phase takes waiting rows in random order, so that two seldom meet on one row, and looks at a row's state again just before starting on it. Every change to the registry is made by its program (`specs/registry.md`, "Programmatic access"), with the state the row had to be in as part of the statement: a change that reaches no row means someone else has done the work, and what was prepared for that row is dropped.
 
-The registry has core columns (present in every campaign), then the columns of the campaign's kind of listing, so that every campaign of a kind has a registry of the same shape. The core schema is defined in `sifts-registry-format.md` and a kind's columns in its domain document; a kind with no domain document defines its columns in the configuration.
+The registry has core columns (present in every campaign), then the columns of the campaign's kind of listing, so that every campaign of a kind has a registry of the same shape. The core schema is defined in `specs/registry.md` and a kind's columns in its domain document; a kind with no domain document defines its columns in the configuration.
 
 ## Applicant profile
 
@@ -212,7 +212,7 @@ Steps 2 to 7 are taken for each source. Where a source is searched the way a vis
 3. For each listing found that the registry does not hold (Listings and their identity, above), write one row: an empty `id`, which is numbered in the campaign's format as the row is written, and every column for which the source's results show a value. `alive` takes what the source shows, and `unverified` where it shows nothing.
 4. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came.
 5. Where the same listing appears on several sources, keep the publisher's own address as `url` and record in `source` every source that found it.
-6. Settle what the results already settle (Conditions and the rule of work, above). Run the program that settles `score` conditions from recorded values (`tools/`), then take those that reading settles, on what the results state of each new row. A row a condition removes here has the condition's `id` in `removed_by` and is not opened; its columns are the record.
+6. Settle what the results already settle (Conditions and the rule of work, above). Run the program that settles `score` conditions from recorded values (`bin/`), then take those that reading settles, on what the results state of each new row. A row a condition removes here has the condition's `id` in `removed_by` and is not opened; its columns are the record.
 7. Read every row in the state Found (Reading a listing, below).
 8. Output: the registry with its new rows, each one removed by a named condition, found closed, or read and still standing with its listing description. Sweep tells the applicant, for each source, how many searches it made and how many of their finds an earlier search of the same sweep had already brought, how many listings it found, how many of those the registry already held, how many a condition removed unopened, how many a `read` condition removed unread, how many were read, and how many of those still stand. A source few of whose listings stand after reading is being searched for the wrong thing, and Sweep says so, with what its listings fell on. A later sweep that finds several times as many listings as the registry held shows that the search has changed or that listings already held are going unrecognised; Sweep finds out which, and tells the applicant, before it reads what it found. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture)
 
@@ -306,7 +306,7 @@ Compute the shortlist and hand each listing on it to the preparing of its respon
 
 ### Process
 
-1. Compute the shortlist (Shortlist, above) with `tools/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
+1. Compute the shortlist (Shortlist, above) with `bin/shortlist.py`, which reads the registry and the configuration. The shortlist is what the applicant reads.
 2. A listing is handed on when its response is to be begun, not before, and is opened at its `url` then. One found closed gets `alive` = `no`, and the shortlist, computed again, gives its place to the next. For each listing on it with no response yet, the response is prepared by the method the campaign configuration names, where it names one. The listing's id, its row and its listing file are what SIFTS offers that method. Where no method is named, note in `notes_target` what to emphasise from the applicant profile for this listing, and which of the applicant's existing response materials to start from (a proposal template for a grant call, an abstract variant for a CFP) where the configuration says, under `other`, where they are kept.
 
 ### Output
@@ -379,7 +379,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 | Listing files | Sweep (description); Investigate (background for listings that stand); Fit (scoring section) | Fit, the response method, human review | `listings/{id}.md` |
 | Applicant profile | Pre-campaign (by the applicant) | Sweep (conditions on who may apply), Fit (scoring against requirements), Submit (what a form asks of the applicant) | Where the campaign configuration says |
 | Campaign configuration | Set up with the applicant before the campaign; later gaps filled by the phase that meets them, marked unconfirmed | Sweep (sources, `read`, `score`), Fit (what is weighed, tags), Target (formula, factor, `shortlist`, response method), Submit (`sending`) | `campaign.yaml` in the campaign directory |
-| Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over), Submit (routes, stages of progress) | `domains/` |
+| Domain document | Kept with this methodology; not made per campaign | Sweep (columns, kinds of source), Target (hand-over), Submit (routes, stages of progress) | `knowledge/` |
 
 ## Model assignment
 
@@ -396,7 +396,7 @@ For each response taken: a row whose `attempt` says what happened, with the publ
 
 SIFTS applies to any domain where an external party publishes a need and invites responses. The following are the domains where the structure holds cleanly — where the listing is a genuine published want, the applicant evaluates fit against a profile, and the response requires preparation.
 
-**Job listings.** The publisher is an employer. The listing is a job posting. The applicant profile is the record of a person's career and what they are looking for. The response is a candidacy. The sources, columns and hand-over for this kind are in `domains/jobs.md`.
+**Job listings.** The publisher is an employer. The listing is a job posting. The applicant profile is the record of a person's career and what they are looking for. The response is a candidacy. The sources, columns and hand-over for this kind are in `knowledge/jobs.md`.
 
 **Grant and funding calls.** The publisher is a funding body (government agency, foundation, research council). The listing is a call for proposals or expressions of interest. The applicant profile is an organisation capability statement or researcher CV. The response is a grant proposal. What is weighed might be research alignment, funding amount, institutional prestige, and reporting burden.
 

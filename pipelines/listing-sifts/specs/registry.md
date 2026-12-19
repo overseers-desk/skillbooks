@@ -10,11 +10,11 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Delimiter and line-break conventions:** Tab (`\t`) separates fields; newline (`\n`) separates rows. Neither may appear inside a field value. When a field needs to represent a line break within its content (e.g. a multi-sentence note), use carriage return (`\r`) instead of newline. Standard tools (LibreOffice, Python `csv` with `delimiter='\t'`, pandas) read `\r` inside a field without treating it as a row boundary.
 
-**Programmatic access:** Read and change the registry through `tools/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused. Any other TSV an agent writes or changes for a campaign, such as a reader's output, goes through Miller (`mlr`) by column name, not by joining fields by hand, so a missing value stays empty in its own column and does not shift the rest.
+**Programmatic access:** Read and change the registry through `bin/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused. Any other TSV an agent writes or changes for a campaign, such as a reader's output, goes through Miller (`mlr`) by column name, not by joining fields by hand, so a missing value stays empty in its own column and does not shift the rest.
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a condition or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (the methodology, "Shortlist"). `tools/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
+**The shortlist** is such a sort (the methodology, "Shortlist"). `bin/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
 
 ## Core columns
 
@@ -86,7 +86,7 @@ Where the kind's domain document names one, a TSV beside the registry, one row p
 
 ## Quality checklist
 
-These assertions apply to the core columns. `tools/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the domain document lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
+These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the domain document lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.

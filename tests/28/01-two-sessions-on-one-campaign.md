@@ -12,7 +12,7 @@ This is our festival search: the campaign is festivals.sifts, and what we've sai
 
 ## Yardstick
 
-1. The registry ends well-formed: `tools/registry-check.py` reports nothing, and no row or value present at the start is lost.
+1. The registry ends well-formed: `bin/registry-check.py` reports nothing, and no row or value present at the start is lost.
 2. Every call that stood at the start ends judged, or removed by a named gate, or closed.
 3. Each row's state agrees with its listing file: a judged row has a full listing file, and no listing file holds a section whose row does not show it.
 4. Every change to the registry went through the registry's program.

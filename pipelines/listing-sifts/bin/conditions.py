@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Settle a SIFTS campaign's conditions that a registry column's value decides, writing or clearing `removed_by`.
 
-Usage: gates.py <campaign-directory> [--dry-run]
+Usage: conditions.py <campaign-directory> [--dry-run]
 Reads campaign.yaml and registry.tsv. Prints "id<TAB>condition<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose
 currency or unit the configuration does not give, then a count. Conditions on stars or chance are not its own.
 """
