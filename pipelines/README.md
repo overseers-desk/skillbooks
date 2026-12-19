@@ -13,10 +13,11 @@ A skill is something an agent picks up to do one task and puts down again. A pip
 
 ## Layout
 
-The top level of a pipeline's folder is closed: it holds the two files and the folders below, and nothing else. A pipeline with nothing to put in a folder does not have that folder. What git ignores, such as a session's local settings, is outside this rule.
+The top level of a pipeline's folder is closed: it holds the files and the folders below, and nothing else. A pipeline with nothing to put in a folder does not have that folder. What git ignores, such as a session's local settings, is outside this rule.
 
 ```
 <pipeline>/
+├── README.md
 ├── CLAUDE.md
 ├── INVARIANTS.md
 ├── methodology/
@@ -29,6 +30,14 @@ The top level of a pipeline's folder is closed: it holds the two files and the f
 └── cases/
 ```
 
+- **`README.md`** tells someone deciding whether to use the pipeline what it does for them, what has to be installed, and where a run starts. What has to be installed is a table headed Requirements, and the pipeline says it nowhere else:
+
+  | Needs | Kind | Used by | Level |
+  |---|---|---|---|
+  | `<a command>` | program | `<the job or step that calls it>` | depends |
+  | /serialised-browsing | skill | `<the job that reads web pages>` | recommends |
+
+  A row names the thing as its user installs it, a program by its command and a skill by its name, with no path, and with a version only where a real minimum exists. The level is one of the three Debian gives a package's dependencies: depends, where no run goes without it; recommends, where the methodology says what is done in its absence; suggests, for an optional addition. A kind is a program, a skill, or an account or a service where the pipeline needs one.
 - **`CLAUDE.md`** tells a session working on the pipeline what each part is, and imports `INVARIANTS.md`.
 - **`INVARIANTS.md`** holds the rules for changing the pipeline. Someone running the pipeline does not read it.
 - **`methodology/`** is the methodology's text: the order of work, what each stage receives and hands on, and what to do when something happens. Its files sit directly in it, with no folders inside. A methodology that divides cleanly by stage has a file for each stage beside a file for what holds across stages; one that does not is a single file.
