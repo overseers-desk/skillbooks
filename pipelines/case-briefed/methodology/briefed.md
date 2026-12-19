@@ -12,7 +12,7 @@
 
 A person is about to put their case, live, to someone with discretion over it: an officer who can agree terms, a tribunal that will rule, a panel that will choose. The person may speak for themselves or for an organisation, and may be asking or defending. A third party may oppose. The conversation is short, the decider holds rules or a policy the person does not, and what is said in it is hard to take back.
 
-The method names three roles. The owner carries the consequence and agrees the position. The speaker talks. The preparer runs this method. One person may hold any two of them, or all three.
+The methodology names three roles. The owner carries the consequence and agrees the position. The speaker talks. The preparer runs case-briefed. One person may hold any two of them, or all three.
 
 Case-briefed prepares the speaker. It produces a register of the facts the case rests on, a page the speaker holds during the conversation, a rehearsal, a plan for securing the outcome, and a record afterwards that the next round starts from.
 
@@ -24,11 +24,11 @@ It fits when the decision on the speaker's case is reached in a live conversatio
 
 Not a written application or a form, where the decider reads and nobody speaks. Not a conversation where nobody decides on the speaker's case, such as a press interview.
 
-The method prepares the speaker's own facts and words, and the speaker says only what is true. A witness gives their own account: showing a witness what they will be asked and what the other side holds on them is in scope, and writing their answers is not. Where the decider tests the speaker's own knowledge or judgement, the page carries the facts and examples the speaker draws on, not lines.
+Case-briefed prepares the speaker's own facts and words, and the speaker says only what is true. A witness gives their own account: showing a witness what they will be asked and what the other side holds on them is in scope, and writing their answers is not. Where the decider tests the speaker's own knowledge or judgement, the page carries the facts and examples the speaker draws on, not lines.
 
 ## Runs and the methodology
 
-A run is one conversation, or one series with the same decider on the same matter. It lives in a folder the preparer keeps, outside the methodology's folder: the brief, the source register, the decider profile, the speaker's page, the rehearsal and the debrief.
+A run is one conversation, or one series with the same decider on the same matter. It lives in a folder the preparer keeps, outside the pipeline's folder: the brief, the source register, the decider profile, the speaker's page, the rehearsal and the debrief.
 
 The brief carries everything one run decides: who holds each role; the goal in the owner's words; the decider and any opponent; the deadline and any third party waiting on the outcome; the language the speaker reads and the language the conversation is held in; where and on what the page will be read; whether the preparer is present during the conversation, and by what channel; and the choices the owner has made. A choice the owner has not made stays off the page until they make it. Where the owner's instruction conflicts with the model built in Read the decider, the instruction is followed and the conflict is written in the brief.
 
