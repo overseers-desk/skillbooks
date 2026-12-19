@@ -6,7 +6,7 @@ Each reader here is a fresh agent that holds its brief and nothing of a session'
 
 ## The common-sense reading
 
-One agent gets the advertisement and the first draft (`bin/examine.py common-sense`). It lists from the advertisement alone what the employer most needs done, then reads the document against that. It is asked by name both for lines finer than a reader would expect and for claims too general to hold, because a reader asked only where a text falls short names detail it wants and no line too fine. If it cannot say in one sentence what the applicant works on, it was given an index of a career.
+One agent gets the advertisement and the first draft (`bin/examine.py common-sense`). It is asked by name both for lines finer than a reader would expect and for claims too general to hold, because a reader asked only where a text falls short names detail it wants and no line too fine. If it cannot say in one sentence what the applicant works on, it was given an index of a career.
 
 ## Judges
 

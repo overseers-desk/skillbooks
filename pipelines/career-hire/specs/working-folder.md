@@ -12,7 +12,7 @@ The candidate file and its provenance file, whose form `candidate-file.md` gives
 
 | File | Written in | Holds |
 |---|---|---|
-| `brief.md` | H and I | A first line, "Posting" and the posting's identifier. The post, what the employer needs done, the route, the readers, what they lack, and the four sentences about the reader; what was taken from the candidate file for this application, each item with its source; and each decision made where the record was silent |
+| `brief.md` | H and I | A first line, "Posting" and the posting's identifier; what H established, and the four sentences about the reader; what was taken from the candidate file, each item with its source; each decision made where the record was silent |
 | `approaches/` | R | The competing tops of the document with their outlines, and how one was chosen |
 | `selection.md` | R | Each fact considered: the reader's question it answers, what it says of the candidate beyond itself, and whether it is kept, recast or left out |
 | the document | R | Named by the date and time it was made; earlier versions move to `superseded/` |
