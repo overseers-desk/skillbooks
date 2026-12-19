@@ -9,12 +9,12 @@ An agent given a candidate's record writes a CV that is correct, complete and ad
 1. H, Hirer (`h-hirer.md`), writes `brief.md`.
 2. I, Inventory (`i-inventory.md`), supplies what the application takes from the candidate file, and decides what the file is silent on.
 3. R, Reframe (`r-reframe.md`), sets out the approaches, has judges choose among them, selects the facts and writes the first full draft, which the writer reads against the description of the genre.
-4. The sentence readers, who are the writer's own check, and the common-sense reader of E, Employer's eye (`e-employers-eye.md`), read the first draft, which is also compared by script with what the candidate has already sent the same employer. The writer makes the second version from their reports.
+4. The sentence readers and the common-sense reader of E, Employer's eye (`e-employers-eye.md`), read the first draft, which is also compared by script with what the candidate has already sent the same employer. The writer makes the second version from their reports.
 5. Two judges comment on the second version. The writer reads both comments before changing anything, and makes the third version once.
 6. The third version gets the sources check and the writer's own reading of the whole document, and takes their corrections.
 7. The sentence readers read it again, and the writer makes the fourth version from their rows, rewording or cutting without changing what any sentence claims.
 
-The fourth version is the document sent, and the run stops there at the latest. A document that has stopped is not thereby right, so `examine.md` then says what remains: the rows left standing and why, any check that could not be run, and the decisions in the register that most deserve the candidate's eye. Whoever asked for the document gets that account in ten lines or fewer, unless they allow more.
+The fourth version is the document sent, and the run stops there at the latest. A document that has stopped is not thereby right, so `examine.md` then says what remains: the rows left standing and why, any check that could not be run, and the decisions in the register that most deserve the candidate's eye. Whoever asked for the document gets that account in ten lines or fewer.
 
 Every check goes into `examine.md` with what came of it, and its evidence into `examine/`: what each reader was given and answered, and each command with its output. A reader run as a skill or an agent leaves no file of its own, so whoever ran it saves both. Nothing else of a reader's session belongs in the folder.
 

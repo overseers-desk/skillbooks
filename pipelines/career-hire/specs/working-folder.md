@@ -14,4 +14,4 @@ In the candidate's own repository: the candidate file and its provenance file, w
 | `approaches/` | R | The competing tops of the document with their outlines, and how one was chosen |
 | `selection.md` | R | Each fact considered: the reader's question it answers, what it says of the candidate beyond itself, and whether it is kept, recast or left out |
 | the document | R | Named by the date and time it was made; earlier versions move to `superseded/` |
-| `examine.md`, with `examine/` | R and E | Each check run, what it raised and what was done; what the candidate said on reading; when the document was sent. In `examine/`, the evidence of each check, the judges' rounds included |
+| `examine.md`, with `examine/` | R and E | Each check run, what it raised and what was done; what the candidate said on reading; when the document was sent. In `examine/`, the evidence of each check |
