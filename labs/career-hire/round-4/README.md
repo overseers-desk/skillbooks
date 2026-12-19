@@ -2,7 +2,7 @@
 
 Rounds 1 to 3 improved the CV by competition between versions and by judges' review, and both had flattened. Round 4 holds that what remains is a fault neither can reach: the CV breaks the form other people's CVs share, and the judges do not hear it, down to "I" used several times as often as on anyone else's CV. The round asks whether giving the CV that form improves the outcome, and where exactly the judges and the readers are deaf.
 
-The round closed on 19 December 2026 when its seventh step passed the test the owner had set for it; the tag `hire-improve-round-4` marks the pipeline as the round leaves it.
+The round closed on 20 December 2026: its seventh step passed the test the owner had set for it, and a command for each step of a run brought down what it costs to run HIRE for a CV (skillbooks issue 306). The tag `hire-improve-round-4` marks the pipeline as the round leaves it.
 
 ## The steps, in order
 
@@ -16,7 +16,7 @@ Each step has a folder of the same name here and in the outside folder, `/var/lo
 | 4 | Three AI writers, with and without a good CV as example | None writes the genre's form, and an example does not teach it | `4-ai-writers-and-genre/`: the study, and a companion on public sources | `4-ai-writers-and-genre/`: the writers with and without an example, and the first person by writer and situation |
 | 5 | The genre described to the writer as knowledge, and what a CV looks like split off the method | First drafts inside other people's range on every count; the whole run ranks 0.31 better | `5-genre-definition/`: the worklog, and the decision on each statement split off | `5-genre-definition/`: rooms, final CVs, the counter and its ranges, the ranking, and the pairs typeset for the owner |
 | 6 | Five tests of the judges, the readers and E on the CVs already written | Rank barely hears form; comments hear a slip of person; the opening is long from the first full draft, and E adds to it | `6-judges-and-readers/` | `6-judges-and-readers/`: one folder a test, named by its number and question in the record, and the counts made for the cost of later runs |
-| 7 | The method cleaned up: the pipelines' layout, the text written anew and shorter, judges cut where a repeat adds no cover; then every prompt put under `confinement/` and the writer given a prompt of its own | With the writer reading the whole method, every opening came out as sentences beginning "I", traced to the sent CVs it could open. With the writer confined to its own prompt and list, no "I" in four CVs, rank level in both seats, seven judges a CV where seventeen ran | `7-cleanup/` | `7-cleanup/`: the counts of the judges, the checks before writers, the test, and the scripts that ordered these folders |
+| 7 | The method cleaned up: the pipelines' layout, the text written anew and shorter, judges cut where a repeat adds no cover; then every prompt put under `confinement/` and the writer given a prompt of its own | With the writer reading the whole method, every opening came out as sentences beginning "I", traced to the sent CVs it could open. With the writer confined to its own prompt and list, no "I" in four CVs, rank level in both seats, seven judges a CV where seventeen ran. Then `bin/examine.py step` did each step's work outside the writer: on one post the CV cost 7.89 dollars against 11.19, with no "I" | `7-cleanup/` | `7-cleanup/`: the counts of the judges, the checks before writers, the test, and the scripts that ordered these folders; `7-cleanup/step-command/`: the two runs of the step command |
 
 The posts, piles and advertisements every step reads are at the top of the outside folder's `round-4/` (`posts.tsv`, `inputs/`, `room.sh`). `plot/` there builds the page on what follows the round.
 
@@ -54,4 +54,5 @@ Records written before 19 December name folders as they then were.
 - The share rule of step 2, the proportion test before sealed judges, and the other rows in `../HYPOTHESES.md`.
 - No module has been built from the Genre Definition; what was said of one is in the Genre Definition worklog, "Modules".
 - From step 7: a working place built from a list does not stop a writer using its other tools; and on three posts of four one pair of approaches ended level, every judge choosing the version it read second.
+- Whether the part of a run that hands the writer its steps runs on Sonnet, which shortens the summary of the approach judges that reaches the writer: skillbooks issue 307.
 - The redesign of the judges, for round 5: one judge with several turns, the agency as a second role, the common-sense reader's question given to the judge. The counts it starts from are in step 7's record.
