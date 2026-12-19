@@ -30,12 +30,12 @@ The top level of a pipeline's folder is closed: it holds the two files and the f
 
 - **`CLAUDE.md`** tells a session working on the pipeline what each part is, and imports `INVARIANTS.md`.
 - **`INVARIANTS.md`** holds the rules for changing the pipeline. Someone running the pipeline does not read it.
-- **`methodology/`** is the method's text: the order of work, what each stage receives and hands on, and what to do when something happens. Its files sit directly in it, with no folders inside. A method that divides cleanly by stage has a file for each stage beside a file for what holds across stages; one that does not is a single file.
+- **`methodology/`** is the methodology's text: the order of work, what each stage receives and hands on, and what to do when something happens. Its files sit directly in it, with no folders inside. A methodology that divides cleanly by stage has a file for each stage beside a file for what holds across stages; one that does not is a single file.
 - **`specs/`** defines the form of what the pipeline writes: the files one stage hands the next, and the layout of the working folder. A statement of the form in prose is enough; where a program checks a form, the spec may be a file that program reads. Why a file is kept, and when it is written, is said in the methodology.
 - **`knowledge/`** describes the subject the pipeline works on, as it is whether or not the pipeline exists: how a kind of document is read, how a platform behaves, what an instrument can and cannot see. It describes and does not instruct. It changes when the world does.
 - **`resources/`** holds files that are loaded where the others are read: what a program, or a tool outside the pipeline, needs supplied to it. Question sheets for a skill the pipeline calls are one example, and a mapping table for a converter is another. A folder inside it is named for what loads its files.
 - **`bin/`** holds the programs used in every run.
 - **`scripts/`** holds the programs that are no standard part of a run: those used on occasion, such as moving a working folder to a newer version of the pipeline or importing data into one. Going through the pipeline does not call them, though one of them may start a run of the pipeline. In most pipelines it is absent.
-- **`cases/`** records the faults the method's rules came from, each with a way to run it again.
+- **`cases/`** records the faults the methodology's rules came from, each with a way to run it again.
 
 What one consumer decides, and everything a run produces, is in that consumer's working folder. Nothing here names a consumer.
