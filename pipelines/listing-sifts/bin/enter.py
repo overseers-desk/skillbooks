@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Match what a source's searches returned against a SIFTS campaign's registry, and enter the new finds.
+
+Usage: enter.py <campaign-directory> match <searches file>
+       enter.py <campaign-directory> enter <finds file> <condition-checker result file>
+`match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
+rule: the url, then the posting id the url carries on a site resources/fetch/<kind>.yaml knows, then publisher with title and
+place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
+new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the condition checker. Printed: the counts, then a
+line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
+`enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
+with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
+A find with no line is not entered.
+"""
+import re, subprocess, sys, time, unicodedata
+import urllib.parse
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import registry as reg
+
+SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
+NOT_FILLED = ("id", "url", "source", "date_found", "alive", "removed_by")
+SUFFIX = {"inc", "incorporated", "ltd", "limited", "llc", "gmbh", "corp", "corporation", "co", "company", "sl", "sa", "plc", "pty", "ag", "bv", "srl", "the"}
+TRACKING = re.compile(r"(utm_|ref|trk|tracking|fbclid|gclid|gh_src|src$|source$|lever-|mc_)", re.I)
+
+
+def sql(directory, text):
+    p = subprocess.run([sys.executable, str(HERE / "registry.py"), str(directory)], input=text.encode(), capture_output=True)
+    if p.returncode:
+        sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")
+    return p.stdout.decode().split("\n")[:-1]
+
+
+def lit(s):
+    return " || char(13) || ".join("'" + part.replace("'", "''") + "'" for part in s.split("\r"))
+
+
+def tsv(path):
+    """(header, rows as dicts), by column name; a short line is padded."""
+    lines = Path(path).read_text().split("\n")
+    header = lines[0].rstrip("\r").split("\t")
+    return header, [dict(zip(header, l.rstrip("\r").split("\t") + [""] * len(header))) for l in lines[1:] if l.strip()]
+
+
+# ---- identity
+
+def words(s):
+    s = "".join(c for c in unicodedata.normalize("NFKD", s).casefold() if not unicodedata.combining(c))
+    return re.findall(r"[^\W_]+", s)
+
+
+def url_key(u):
+    p = urllib.parse.urlsplit(u.strip())
+    q = sorted((k, v) for k, v in urllib.parse.parse_qsl(p.query) if not TRACKING.match(k))
+    return (p.hostname or "").lower().removeprefix("www.") + p.path.rstrip("/") + ("?" + urllib.parse.urlencode(q) if q else "")
+
+
+class Identity:
+    """The registry's rows (and the finds taken in since) indexed by each way a listing is known."""
+
+    def __init__(self, cfg, rows):
+        yml = HERE.parent / "resources" / "fetch" / f"{cfg.get('kind')}.yaml"
+        self.sites = (yaml.safe_load(yml.read_text()) or {}).get("sites", []) if yml.exists() else []
+        self.by_url, self.by_post, self.by_name = {}, {}, {}
+        for r in rows:
+            self.add(r["id"], r)
+
+    def post_id(self, url):
+        """`<site>:<id>` where the url's site gives its postings an id in the url (the form a searches file's `key` takes)."""
+        host = (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
+        for s in sorted(self.sites, key=lambda s: -max((len(h) for h in s["hosts"]), default=0)):
+            if any(host == h or host.endswith("." + h) for h in s["hosts"]):
+                m = re.search((s.get("interface") or {}).get("match", "(?!)"), url)
+                if m:
+                    g = m.groupdict()
+                    return f"{s['name']}:{g.get('id') or '/'.join(g.values())}"
+                m = re.search(s.get("skill_arg", "(?!)"), url)
+                return f"{s['name']}:{m.group(1)}" if m else None
+        return None
+
+    def names(self, r):
+        """(publisher, title) keys of a row or find, one for each of its two publisher names."""
+        t = tuple(sorted(words(r.get("title", ""))))
+        return [(tuple(sorted(set(words(r.get(c, ""))) - SUFFIX)), t) for c in ("source_name", "on_behalf_of") if r.get(c, "").strip()]
+
+    def add(self, rid, r):
+        if r.get("url"):
+            self.by_url.setdefault(url_key(r["url"]), []).append(rid)
+            if self.post_id(r["url"]):
+                self.by_post.setdefault(self.post_id(r["url"]), []).append(rid)
+        for n in self.names(r):
+            self.by_name.setdefault(n, []).append((rid, r.get("location", "")))
+
+    def find(self, f):
+        """(row id, how) where the registry holds the find; (None, '') where it does not; (None, reason) where a pair is unsettled."""
+        if f.get("url") and url_key(f["url"]) in self.by_url:
+            return self.by_url[url_key(f["url"])][0], "url"
+        for t in (f.get("url") and self.post_id(f["url"]), f.get("key")):
+            if t in self.by_post:
+                return self.by_post[t][0], "posting id"
+        doubt = ""
+        mine = set(words(f.get("location", "")))
+        for n in self.names(f):
+            for rid, place in self.by_name.get(n, []):
+                theirs = set(words(place))
+                if mine and theirs and (mine <= theirs or theirs <= mine):
+                    return rid, "publisher, title and place"
+                if not mine or not theirs:
+                    doubt = f"{rid} has the publisher and title; its place or the find's is empty"
+        return None, doubt
+
+
+def load(directory):
+    d = Path(directory).resolve()
+    cfg = yaml.safe_load((d / "campaign.yaml").read_text()) or {}
+    header, cells, _ = reg.read(d / "registry.tsv")
+    return d, cfg, header, [dict(zip(header, c)) for c in cells]
+
+
+def republishers(cfg):
+    return {s["name"] for s in cfg.get("sources") or [] if s.get("republishes")}
+
+
+# ---- match
+
+def match(directory, path):
+    d, cfg, header, rows = load(directory)
+    held = {r["id"]: r for r in rows}
+    ident, copies = Identity(cfg, rows), republishers(cfg)
+    fh, finds = tsv(path)
+    new, plans, unsettled, repeats = [], {}, [], 0
+    for f in finds:
+        if not f.get("url", "").strip():
+            unsettled.append((f["key"], "", "no url: not entered"))
+            continue
+        rid, how = ident.find(f)
+        if rid is None:
+            if how:
+                unsettled.append((f["key"], how.split()[0], how))
+            new.append(f)
+            ident.add("find:" + f["key"], f)
+        elif rid.startswith("find:"):
+            repeats += 1
+        else:
+            row = held[rid]
+            p, src = plans.setdefault(rid, {"source": row["source"]}), f.get("source", "").strip()
+            if src and src not in [x.strip() for x in p["source"].split(",")]:
+                p["source"] = ",".join(x for x in (p["source"], src) if x)
+            if not (src in copies and row["source"].split(",")[0].strip() not in copies):  # a copy's values are the copier's
+                for c, v in f.items():
+                    if c not in SIDE + NOT_FILLED and v.strip() and c in header and not row[c].strip():
+                        p.setdefault(c, v)
+    stmts = []
+    for rid, sets in plans.items():
+        if sets != {"source": held[rid]["source"]}:
+            stmts.append("UPDATE registry SET " + ", ".join(f"{k} = {lit(v)}" for k, v in sets.items())
+                         + f" WHERE id = {lit(rid)} AND source = {lit(held[rid]['source'])}" + "".join(f" AND {k} = ''" for k in sets if k != "source") + ";")
+    said = sql(d, "\n".join(stmts)) if stmts else []
+    stamp = Path(path).stem
+    out = d / "data" / "finds" / f"{stamp}.tsv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join("\t".join(r) for r in [fh] + [[f[c] for c in fh] for f in new]) + "\n")
+    changed = sum(s == "1 rows changed" for s in said)
+    print(f"returned {len(finds)}, held {len(plans)}, new {len(new)}, unsettled {len(unsettled)}"
+          + (f"; {repeats} lines repeat a find above" if repeats else "") + f"; {changed} held rows gained a source or value"
+          + (f", {len(said) - changed} changed meanwhile and were left" if len(said) > changed else ""))
+    for k, row, why in unsettled:
+        print(f"unsettled\t{k}\t{row}\t{why}")
+    print("finds file:", out)
+
+
+# ---- enter
+
+def enter(directory, finds_path, result_path):
+    d, cfg, header, rows = load(directory)
+    fh, finds = tsv(finds_path)
+    rh, lines = tsv(result_path)
+    result = {l["key"]: l for l in lines}
+    known = {c["id"] for s in ("read", "score") for c in (cfg.get(s) or {}).get("conditions") or [] if c and c.get("id")}
+    if bad := [c for c in fh if c not in SIDE and c not in header]:
+        sys.exit(f"the finds file has columns the registry lacks: {', '.join(bad)}")
+    ident, today = Identity(cfg, rows), time.strftime("%Y-%m-%d")
+    stmts, entered, skipped = [], [], {"no line": 0, "now held": 0, "unknown condition": 0}
+    for f in finds:
+        r = result.get(f["key"])
+        if r is None:
+            skipped["no line"] += 1
+        elif ident.find(f)[0]:
+            skipped["now held"] += 1
+            print(f"{f['key']}: the registry now holds it as {ident.find(f)[0]}; not entered, the next match adds its source")
+        elif r.get("removed_by", "").strip() and r["removed_by"].strip() not in known:
+            skipped["unknown condition"] += 1
+            print(f"{f['key']}: removed_by {r['removed_by']!r} is no condition of the configuration; not entered")
+        else:
+            row = {c: f[c].strip() for c in fh if c not in SIDE and f[c].strip()}
+            row.setdefault("date_found", today)
+            row.setdefault("alive", "unverified")
+            if r.get("removed_by", "").strip():
+                row["removed_by"] = r["removed_by"].strip()
+                why = f"{today} removed by {row['removed_by']}: {r.get('words', '').strip()}"
+                row["notes_sweep"] = "; ".join(x for x in (row.get("notes_sweep"), why) if x)
+            row = {c: re.sub(r"[\t\r\n]+", " ", v) for c, v in row.items()}
+            stmts.append("INSERT INTO registry (id, " + ", ".join(row) + ") VALUES ('', " + ", ".join(lit(v) for v in row.values()) + ");")
+            entered.append((f, row))
+            ident.add("find:" + f["key"], f)
+    if stmts:
+        sql(d, "\n".join(stmts))
+    after = {r["id"]: r for r in load(directory)[3]}
+    before = {r["id"] for r in rows}
+    ids = {}
+    for r in after.values():
+        if r["id"] not in before:
+            ids.setdefault(r["url"], r["id"])
+    saved = 0
+    for f, row in entered:
+        rid = ids.get(row["url"])
+        if rid is None:
+            print(f"{f['key']}: no new row with its url after the write")
+        elif f.get("page", "").strip() and (d / "data" / f["page"]).exists():
+            body = [l for l in (d / "data" / f["page"]).read_text().split("\n")]
+            date = next((l[8:].strip() for l in body if l.startswith("fetched: ")), today)
+            body = [l for l in body if not re.match(r"fetched(_by)?: ", l)]
+            (d / "data" / "pages").mkdir(parents=True, exist_ok=True)
+            try:
+                with open(d / "data" / "pages" / f"{rid}.md", "x") as out:
+                    out.write(f"fetched: {date}\nfetched_by: results\n" + "\n".join(body))
+                saved += 1
+            except FileExistsError:
+                print(f"{rid}: a page is already saved; the find's text is not written over it")
+    removed = sum(1 for _, r in entered if r.get("removed_by"))
+    left = ", ".join(f"{n} {k}" for k, n in skipped.items() if n) or "none"
+    print(f"entered {len(entered)} ({removed} removed by the checker's line, {saved} pages saved); not entered: {left}")
+
+
+def main():
+    a = sys.argv[1:]
+    if len(a) == 3 and a[1] == "match":
+        match(a[0], a[2])
+    elif len(a) == 4 and a[1] == "enter":
+        enter(a[0], a[2], a[3])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

@@ -6,6 +6,10 @@
 
 A batch's input file is `data/batches/{job}-{stamp}.md` in the campaign directory, where `{stamp}` is the date and time it was prepared and its number among the batches prepared then, and its result file is the same name ending `.tsv`, written by the agent. Nothing records a batch: a row's state is read from its registry row and its listing file alone, so a batch whose results never come back leaves its rows where they were, to be drawn again.
 
+## The finds file
+
+`bin/enter.py match` writes the new finds to `data/finds/{name}.tsv`, where `{name}` is the searches file's name (`specs/searches.md`). It has the searches file's header and one line for each find the registry did not hold, the line as the searches file gave it; `key` is the find's key in the batch, and the condition checker's result file names it. A find with no `url` is left out of the file and listed to the runner.
+
 ## Which rows a batch takes
 
 `prepare <job>` draws the rows waiting for the job in random order from all that wait, so that two runs preparing at once seldom draw the same row, and fills one batch after another.
