@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIRE After Round 4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one column. Running text is held to a narrower measure; figures and tables take the column's full width and scroll inside themselves when narrow. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #17202b; --ink-2: #4d5a69; --rule: #d5dbe3;
+  --accent: #0d5f66; --accent-wash: #e2f0f1; --s1: #257de0; --s2: #f47230;
+  --font-text: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-head: "IBM Plex Sans Condensed", "Arial Narrow", "IBM Plex Sans", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #111418; --surface: #191919; --ink: #e8ecf1; --ink-2: #a2adba; --rule: #2d343d; --accent: #73c5cb; --accent-wash: #16302f; --s1: #338ced; --s2: #e76624; color-scheme: dark }
+}
+:root[data-theme="dark"] { --bg: #111418; --surface: #191919; --ink: #e8ecf1; --ink-2: #a2adba; --rule: #2d343d; --accent: #73c5cb; --accent-wash: #16302f; --s1: #338ced; --s2: #e76624; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2.5rem 4rem; }
+.page { max-width: 46rem; margin-inline: auto; display: flex; flex-direction: column; gap: 2.75rem; }
+section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.2rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; padding-top: 0.25rem; }
+h3 { font-size: 1.12rem; }
+p, ul, ol, dl, figure, table { margin: 0; }
+section > p, section > ul { max-width: 40rem; }
+ul, ol { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem; }
+a { color: var(--accent); }
+code, .num { font-family: var(--font-data); font-size: 0.88em; }
+code { overflow-wrap: anywhere; }
+.num { font-variant-numeric: tabular-nums; }
+.dek { font-size: 1.12rem; }
+.meta { font-family: var(--font-head); font-weight: 500; font-size: 0.86rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.terms { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-block: 1rem; display: grid; grid-template-columns: minmax(7rem, 10rem) 1fr; gap: 0.6rem 1.25rem; font-size: 0.94rem; }
+.terms dt { font-family: var(--font-head); font-weight: 600; }
+.terms dd { margin: 0; color: var(--ink-2); min-width: 0; }
+@media (max-width: 34rem) { .terms { grid-template-columns: 1fr; gap: 0.15rem; } .terms dd { margin-bottom: 0.6rem; } }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-head); font-weight: 600; font-size: 0.82rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
+td.n, th.n { text-align: right; font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0.9rem; }
+
+.qs { display: flex; flex-direction: column; }
+.q { display: flex; flex-direction: column; gap: 0.5rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
+.q:last-child { border-bottom: 1px solid var(--rule); }
+.q .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.75rem; }
+.q dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.35rem 1rem; font-size: 0.95rem; }
+.q dt { font-family: var(--font-head); font-weight: 600; color: var(--ink-2); }
+.q dd { margin: 0; min-width: 0; }
+@media (max-width: 34rem) { .q dl { grid-template-columns: 1fr; gap: 0.1rem; } .q dd { margin-bottom: 0.4rem; } }
+.state { display: inline-block; font-family: var(--font-head); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.05rem 0.5rem; border: 1.5px solid var(--ink-2); color: var(--ink); white-space: nowrap; }
+.state.settled { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.state.new { border-color: var(--accent); background: var(--accent-wash); }
+.state.undecided { border-style: dashed; }
+
+figure { display: flex; flex-direction: column; gap: 0.6rem; background: var(--surface); border: 1px solid var(--rule); padding: 1rem; min-width: 0; }
+figure svg { display: block; width: 100%; height: auto; }
+figure .wide { min-width: 43rem; }
+figure .chart { min-width: 34rem; }
+figcaption { font-size: 0.9rem; color: var(--ink-2); }
+.fig-title { font-family: var(--font-head); font-weight: 600; font-size: 1.02rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; font-size: 0.88rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sw { width: 1.4rem; height: 0; border-top: 3px solid var(--s1); }
+.sw.b { border-color: var(--s2); }
+.sw.ref { border-top: 1.5px solid var(--ink-2); }
+details { font-size: 0.9rem; }
+summary { cursor: pointer; color: var(--accent); font-family: var(--font-head); font-weight: 500; }
+summary:focus-visible, [tabindex]:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* chart */
+.ch-grid { stroke: var(--rule); stroke-width: 1; }
+.ch-ref { stroke: var(--ink-2); stroke-width: 1.5; }
+.ch-t { fill: var(--ink-2); font-family: var(--font-data); font-size: 12px; }
+.ch-l { fill: var(--ink); font-family: var(--font-text); font-size: 12.5px; }
+.ch-h { fill: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: 13px; }
+.ln { fill: none; stroke-width: 2; stroke-linecap: round; }
+.ln.a { stroke: var(--s1); } .ln.b { stroke: var(--s2); }
+.dot.a { fill: var(--s1); } .dot.b { fill: var(--s2); }
+.ring { fill: var(--surface); }
+.hit { stroke: transparent; stroke-width: 16; fill: none; }
+.hit:hover + .ln, .hit:focus + .ln { stroke-width: 3.5; }
+#tip { position: fixed; z-index: 5; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.82rem; line-height: 1.35; padding: 0.4rem 0.6rem; max-width: 16rem; }
+
+/* route diagram */
+.rt { color: var(--ink); }
+.rt .box { fill: var(--surface); stroke: currentColor; stroke-width: 1.5; }
+.rt .next { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 2.5; }
+.rt .dash { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.rt .arr { stroke: currentColor; stroke-width: 1.5; fill: none; }
+.rt .hd { fill: currentColor; }
+.rt .lane { stroke: var(--rule); stroke-width: 1; }
+.rt .t1 { fill: currentColor; font-family: var(--font-head); font-weight: 600; font-size: 14.5px; }
+.rt .t2 { fill: currentColor; font-family: var(--font-text); font-size: 13px; }
+.rt .t3 { fill: var(--ink-2); font-family: var(--font-text); font-size: 12.5px; }
+.rt .t4 { fill: var(--ink-2); font-family: var(--font-head); font-weight: 600; font-size: 12.5px; letter-spacing: 0.06em; }
+
+.steps { display: flex; flex-direction: column; gap: 1.75rem; }
+.step { display: flex; flex-direction: column; gap: 0.6rem; border-top: 2px solid var(--ink); padding-top: 0.8rem; }
+.step.next { border-top-color: var(--accent); }
+.step .when { font-family: var(--font-head); font-weight: 500; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.facts { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr; gap: 0.5rem 1rem; font-size: 0.95rem; }
+.facts dt { font-family: var(--font-head); font-weight: 600; color: var(--ink-2); }
+.facts dd { margin: 0; min-width: 0; }
+@media (max-width: 34rem) { .facts { grid-template-columns: 1fr; gap: 0.1rem; } .facts dd { margin-bottom: 0.55rem; } }
+.todo { display: flex; flex-direction: column; gap: 1rem; padding-left: 1.4rem; }
+.todo li { padding-left: 0.2rem; }
+.todo li > strong { font-family: var(--font-head); font-size: 1.02rem; }
+.todo p { font-size: 0.95rem; margin-top: 0.25rem; }
+.note { border-left: 3px solid var(--accent); padding: 0.1rem 0 0.1rem 0.9rem; color: var(--ink-2); font-size: 0.95rem; }
+</style>
+
+<style>body { margin: 0 } [hidden] { display: none !important }</style>
+</head>
+<body>
+<div class="page">
+
+<section>
+  <p class="meta">Lab note · 20 December 2026</p>
+  <h1>Where HIRE stands after round 4</h1>
+  <p class="dek">Round 4 asked whether giving the CV its genre's form improves the outcome, and where the method's judges and readers fail to hear a departure from that form. It closed on 20 December 2026. The tag <code>hire-improve-round-4</code>, at aesop commit <code>8e14481a</code>, marks the pipeline as the round leaves it. Under that pipeline the writer works from a prompt of its own, about seven judges read a CV where seventeen did, and four CVs written through a whole run carry no "I" and rank level with the CVs before them. The opening is still long. This page says where the method stands, what round 4's tests settled, and what comes next.</p>
+  <p>It is written for whoever takes the next round with the aesop repository in hand and no part in round 4. The last section says what each record holds. Paths into the repository are given from its root. A path given as "in the outside folder" is under <code>/var/local/aesop/career-hire/</code>, where the lab keeps what names real people.</p>
+  <dl class="terms">
+    <dt>HIRE</dt><dd>The pipeline in <code>pipelines/career-hire/</code> by which an AI writer makes a CV for one candidate and one post. Its name gives the four things a run settles. H, the hirer, is who reads the CV and what they lack. I, the inventory, is what is true of the candidate and may be said. R, the reframing, writes each fact as the answer to a question this reader has. E, the employer's eye, is how readers who are not the writer take the CV. The writer does the first three and makes every version of the CV, in six steps put to it one at a time, and readers and judges who are not the writer do the fourth. A run makes four versions: the first full draft; a second from the sentence readers' and the common-sense reader's reports; a third from two judges' comments, after which the writer checks every claim against its source; and a fourth from the sentence readers' reports on the third. A run stops at the fourth version at the latest. This page calls that version the end of E.</dd>
+    <dt>The agent that runs HIRE</dt><dd>Whoever runs HIRE reads <code>methodology/hire.md</code>, hands the writer its steps and starts the judges and readers. In the lab this is an agent. <code>bin/examine.py step</code> does each step's mechanical work for it: it writes the agents' inputs, names each agent due, saves each command with its output, and prints the writer's next step with its brackets filled. It starts no agent.</dd>
+    <dt>The Definition</dt><dd>The Genre Definition, <code>pipelines/career-hire/confinement/shared/genre-definition-cv.md</code>, linked into the writer's folder. It describes how CVs are ordinarily written and is given to the writer as knowledge, with counts from 92 CVs other people wrote for senior technology posts.</dd>
+    <dt>Three texts</dt><dd>Round 4 compares three texts of HIRE. The method before the Definition is HIRE as it stood on 18 December, before what a CV looks like was split off into the Definition. The method of step 5 is HIRE with the Definition split off, as round 4's fifth step left it on 18 December; its four final CVs are the baseline of step 7's tests. The pipeline as round 4 leaves it is the tagged one.</dd>
+    <dt>Opening</dt><dd>The part of a CV between the name and contact lines and the first post held, usually a summary. It is a different thing from an approach, which is "what the document opens on and what it argues" in the words of the writer's second step. The writer sets out three approaches, each as the top of the CV over one body outline they share, and judges choose one.</dd>
+    <dt>Judges</dt><dd>AI agents that play the person hiring. Inside the pipeline, judges choose between the writer's approaches two at a time, two judges comment on the second version, and the common-sense reader says what the applicant works on. In the lab, other judges rank a finished CV.</dd>
+    <dt>Rank</dt><dd>Where a lab judge places a CV among ten: the CV under test and nine other people's CVs for the same post. Such a set of nine is a pile, and each post has four, so a CV is ranked on each of the four. A rank of 1 is the top, and a difference of 1 is one place among the ten. A judge reads in one of two seats. In the screener's seat it is the recruiter who sees applications first, and is shown the first 17 non-blank lines of each CV. In the manager's seat it is the person the post reports to, and is shown each CV whole.</dd>
+    <dt>Sealed judges</dt><dd>The lab's ranking judges as they ordinarily run: each a fresh session in a sealed room, signed in on an account that is not the office's, so that a judge cannot learn whose CV it reads. That account has a weekly limit. Where reader agents on the working account ranked in its place, their ranks are not set beside sealed ranks.</dd>
+    <dt>Sentence readers</dt><dd>The prose-stethoscope skill, which a run applies to the first full draft and to the third version. Fresh AI readers, who do not see the advertisement, score each sentence from 0 to 9 on named faults, roughly how many intended readers in ten would meet the fault there. Each named fault is a vector, such as <code>construction.long-winding</code>, and vectors come in modules. A sentence the skill marks on a vector is a flag.</dd>
+    <dt>The word "I"</dt><dd>The fault round 4 began with, counted by itself. The lab also counts five words together, "I", "my", "me", "myself" and "mine", per 100 words, and this page calls that the five-word count. A verb whose subject is left out scores nothing in either count.</dd>
+    <dt>Room</dt><dd>One writer's working folder for one CV in the lab. A room keeps every version the writer made and, in <code>examine.md</code>, the writer's record of each check and what it changed.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>Where the method stands</h2>
+  <ul>
+    <li><strong>Each agent in a run works from its own input.</strong> The pipeline holds a methodology for whoever runs HIRE, in <code>methodology/</code>, and under <code>confinement/</code> a folder for each job: the writer, a judge choosing, a judge commenting, the common-sense reader and the sentence readers. Each folder holds the prompt its agent works from and <code>handed.md</code>, the list of what else the agent is given. The writer is handed its prompt and six steps, the Definition, the advertisement and the research on file, the candidate file and what it points to, the candidate's page style, an empty application folder, the assumption register, and from step 4 on the reports on its own versions. It is not handed documents the candidate has already sent, other applications' folders, the methodology, the cases or the other jobs' prompts. Its prompt and steps run to 1,800 words, where the single text a writer read before ran to 5,774.</li>
+    <li><strong>A CV written through a whole run carries no "I".</strong> In step 7's test, four CVs on round 4's four posts (leadership, advisory, technical, research) carried no "I", where the baseline's four carried 14. The five-word count was 0.19 per 100 words against the baseline's 1.15. No bullet held more than one sentence, against 5 per cent in the baseline. The median bullet was 23 words and a CV held 21 bullets; other people's median bullet is 17 words.</li>
+    <li><strong>Rank held.</strong> Those four CVs ranked 1.53 in the manager's seat and 1.22 in the screener's, level with the baseline in both, from sealed judges who ranked both sets the same night. Sentence flags ran at 1.91 per 100 words against 2.04.</li>
+    <li><strong>The opening is still long.</strong> Those four CVs open on 105 to 132 words, where the median of other people's is 82.</li>
+    <li><strong>About seven judges read a CV, where seventeen did.</strong> A pair of approaches goes to two judges, one of each wording of the brief, in opposite orders. Two more read it only where those two differ, and the winner of a pair meets the next approach. Two judges comment on the second version, one of each wording. The common-sense reader reads the first full draft.</li>
+    <li><strong>A command does each step's mechanical work.</strong> With <code>bin/examine.py step</code>, its wait run in the foreground, one CV for the research post cost 7.89 dollars at API prices against 11.19 for the same post without the command. The agent that ran HIRE cost 2.36 dollars of that in 44 requests. That CV carries no "I" and every form count inside the comparison CVs' range. This is one post: three runs of it span 638 to 778 words.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What round 4's tests settled</h2>
+  <p>Round 4 holds that what remains wrong with the CV is a fault that competition between versions and review by judges cannot reach: the CV breaks the form other people's CVs share, and the judges do not hear it. Its first four steps measured the fault, tried a formula that gives each part of the CV a share of its words, put CVs before the owner, and set three AI writers to the task; none of those writers wrote the genre's form. The questions below are the ones its later steps answered: step 5 on 18 December, step 6's five tests on 19 December on CVs already written, and step 7 on 19 and 20 December.</p>
+  <div class="qs">
+    <div class="q">
+      <div class="head"><span class="state settled">Settled</span><h3>Does a description of the genre give the CV its form?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>For the bullets, yes. Under the method of step 5, first drafts came inside other people's range on every count. Four CVs through the whole method ranked 0.31 of a place better than four written under the method before the Definition for the same four posts (standard error 0.08), in the manager's seat. Both sets were ranked the same night by reader agents on the working account, so the figure is not to be set beside sealed ranks. The five-word count fell on every post and stayed just above the comparison CVs' range on three. Writers follow the method's rules over the Definition's description where the two pull apart.</dd>
+        <dt>Follows</dt><dd>The owner decided that HIRE is a pipeline about process, and that what a CV looks like belongs to the Definition.</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state settled">Settled</span><h3>Does rank notice a fault of form?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>Only in the manager's seat, and not for every fault. The lab took four final CVs and spoiled each in three ways: the opening made twice as long with repeats, each post's bullets merged into one paragraph, a list of tools added as a skills section. The screener's seat ranked none of the three kinds lower. The manager's seat ranked the doubled opening 0.19 of a place lower and the list of tools 0.75 lower, and did not rank merged bullets lower. One judge ranked each pile, and the judges were reader agents on the working account.</dd>
+        <dt>Follows</dt><dd>A change of form is read by counting and by a person. Rank stays as the check that a change lost nothing.</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state settled">Settled</span><h3>Do the sentence readers work against the genre?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>No. Run on eight of other people's CVs, they raise 2.8 flags per 100 words. That is about what they raise on HIRE's CVs from before the Definition (3.0) and more than on those of the method of step 5 (1.7), so the number of flags does not follow the genre. One vector, <code>construction.agent-demotion</code>, asks whether a thing stands where the person who acted should, and it could push a writer to say "I". It raised seven flags among 178 bullets, each on a thing put in the doer's place, and none on a bullet that leaves its subject unstated.</dd>
+        <dt>Follows</dt><dd>The number of flags is not used to judge form. No present vector hears how often a CV says "I", how long its opening is, or how many bullets it has.</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state settled">Settled</span><h3>Would E's judges comment on form if they could see other people's CVs?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>No difference. Three groups of sixteen judges commented on the same four second versions: 48 judges, twelve a CV. Given the CV and the advertisement only, as the method runs them, 8 of 16 named a fault of form: a slip of person, or an opening that is long or repeats the bullets. Given the nine CVs of a pile as well, 8 of 16. Told they had read a hundred applications this year, 7 of 16. Every remark on the person the CV speaks in came on one CV, which slips from an unstated subject into "my own" and "I designed": ten of its twelve judges pointed at the slip. On the technical post, whose opening says "I built" throughout, no judge objected. On the opening, the judges say the summary repeats the bullets, and none says it is long beside other people's.</dd>
+        <dt>Follows</dt><dd>An arm with writers is not called for on this result. <code>HYPOTHESES.md</code> still lists the change, with round 3's evidence.</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state new">Open</span><h3>Which part of a run makes the opening long?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>Mostly the writing of the first full draft, before E. Three quarters of the opening's excess over other people's is there at the first full draft, and E adds the rest. The next section has the figures.</dd>
+        <dt>Follows</dt><dd>The cause is untested. The first place to look is what the writer is asked of an opening, under "What comes next".</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state undecided">Undecided</span><h3>Which model should write?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>Nothing shown. The method's writer has been Anthropic's Claude; OpenAI's Codex has written first drafts under it. Eight first drafts by the two, ranked by judges of both vendors, all stood between first and third of ten, so the test had little room to separate them. Neither vendor's judges ranked their own vendor's drafts higher.</dd>
+        <dt>Follows</dt><dd>A post where the candidate's CV ranks near the middle of the ten would show more.</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state settled">Settled</span><h3>Can a run use fewer judges without losing rank?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>Yes. Of 122 distinct recorded rounds of four judges choosing between approaches, 93 were unanimous, 23 went three to one and 6 two to two, and each wording of the brief chose the version read first 151 times of 302. Asking two judges first and two more only where they differ takes 2.3 judges a pair on average and decides every round the four decided the same way. Of 88 changes writers made from comments in 11 rooms, all four commenting judges had asked for 55 and one judge alone for 12, so two judges would have carried 91 to 94 per cent of them. With about seven judges a CV, rank held in both seats in both sets of four CVs step 7 tested, and sentence flags fell.</dd>
+        <dt>Follows</dt><dd>The pipeline runs the judges described under "Where the method stands". The common-sense reader asks a different question from the others and stays until round 5.</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state settled">Settled</span><h3>Where does the "I" in the opening come from?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>From documents the candidate had already sent, which the writer could open. Step 7 first wrote the method's text anew, with the writer still reading the whole of it. Under that text every opening on the four posts was a paragraph of sentences beginning "I", in two sets of four CVs, where two of the baseline's four openings leave the subject out. Four first drafts with the wording of what an approach is restored still carried "I", so that wording is not the cause. A control first draft written the same day under the text before opened without "I". Two writers asked what had led them to "I" both named the CVs the candidate had already sent, which lay in their folder and open that way. The text before had said that what the candidate file was filled from, "documents already sent among it, is not read again"; the rewrite had cut the second half of that sentence. With the writer confined to its own prompt and handed list, four CVs through a whole run carried no "I" and ranked level in both seats.</dd>
+        <dt>Follows</dt><dd>No agent given a job in a run is told to read the methodology. Each works from an input written for its job, as the repository's <code>INVARIANTS.md</code> requires, and the writer is not handed documents already sent.</dd>
+      </dl>
+    </div>
+    <div class="q">
+      <div class="head"><span class="state">One post</span><h3>What does the agent that runs HIRE cost?</h3></div>
+      <dl>
+        <dt>Found</dt><dd>Before the step command, a CV under the confined pipeline cost 13.08 dollars at API prices, where it cost 9.04 on 18 December. The writer cost less (5.04 against 5.89), and the judges and readers together cost 2.39 against 3.15. The agent that ran HIRE, which the earlier design did not have, cost 5.65 on Opus and is the whole of the rise; most of its requests were spent waiting for agents, listing files and composing commands. With <code>bin/examine.py step</code> on the research post, that agent cost 3.53 dollars in 98 requests when it ran most of its step commands in the background and 2.36 in 44 when it ran them in the foreground. The CV cost 9.35 and 7.89, against 11.19 for the same post before the command.</dd>
+        <dt>Follows</dt><dd>The command asks for its wait to be run in the foreground. The price of a CV under the command is measured on this one post only.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The opening is long from the first full draft, and E adds to it</h2>
+  <p>Twelve rooms on 18 December kept every version of a full run on round 4's four posts: four under the method of step 5, and eight under the method before the Definition. Four of those eight also carried the share rule, step 2's formula, which has the writer give each part of the CV a share of its words before writing. In every room the opening was above other people's median at the first full draft, and in nine of the twelve it grew again before the end of E.</p>
+  <figure>
+    <div class="fig-title">Words in the CV's opening, at the first full draft and at the end of E</div>
+    <div class="legend">
+      <span><i class="sw"></i>Method of step 5, 4 rooms</span>
+      <span><i class="sw b"></i>Method before the Definition, 8 rooms</span>
+      <span><i class="sw ref"></i>Other people's median, 82 words</span>
+    </div>
+    <div class="scroll"><div class="chart"><svg viewBox="0 0 640 360" role="img" aria-label="Slope chart of the opening's length in words at the first full draft and at the end of E, 12 rooms. 9 rise, 3 fall, all end above other people's median of 82.">
+<line class="ch-grid" x1="70" x2="600" y1="316.0" y2="316.0"/><text class="ch-t" x="62" y="320.0" text-anchor="end">60</text>
+<line class="ch-grid" x1="70" x2="600" y1="270.7" y2="270.7"/><text class="ch-t" x="62" y="274.7" text-anchor="end">80</text>
+<line class="ch-grid" x1="70" x2="600" y1="225.3" y2="225.3"/><text class="ch-t" x="62" y="229.3" text-anchor="end">100</text>
+<line class="ch-grid" x1="70" x2="600" y1="180.0" y2="180.0"/><text class="ch-t" x="62" y="184.0" text-anchor="end">120</text>
+<line class="ch-grid" x1="70" x2="600" y1="134.7" y2="134.7"/><text class="ch-t" x="62" y="138.7" text-anchor="end">140</text>
+<line class="ch-grid" x1="70" x2="600" y1="89.3" y2="89.3"/><text class="ch-t" x="62" y="93.3" text-anchor="end">160</text>
+<line class="ch-grid" x1="70" x2="600" y1="44.0" y2="44.0"/><text class="ch-t" x="62" y="48.0" text-anchor="end">180</text>
+<line class="ch-ref" x1="70" x2="600" y1="266.1" y2="266.1"/><text class="ch-l" x="600" y="283.1" text-anchor="end">other people's median, 82</text>
+<text class="ch-h" x="190" y="24" text-anchor="middle">First full draft</text><text class="ch-h" x="450" y="24" text-anchor="middle">End of E</text><text class="ch-t" x="70" y="352">words in the opening</text>
+<g><line class="hit" tabindex="0" data-tip="Advisory post, method before the Definition: 116 words at the first full draft, 149 at the end of E (+33)" aria-label="Advisory post, method before the Definition: 116 words at the first full draft, 149 at the end of E (+33)" x1="190" y1="189.1" x2="450" y2="114.3"/><line class="ln b" x1="190" y1="189.1" x2="450" y2="114.3"/><circle class="ring" cx="190" cy="189.1" r="6"/><circle class="dot b" cx="190" cy="189.1" r="4"/><circle class="ring" cx="450" cy="114.3" r="6"/><circle class="dot b" cx="450" cy="114.3" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Advisory post, method before the Definition, with the share rule: 142 words at the first full draft, 149 at the end of E (+7)" aria-label="Advisory post, method before the Definition, with the share rule: 142 words at the first full draft, 149 at the end of E (+7)" x1="190" y1="130.1" x2="450" y2="114.3"/><line class="ln b" x1="190" y1="130.1" x2="450" y2="114.3"/><circle class="ring" cx="190" cy="130.1" r="6"/><circle class="dot b" cx="190" cy="130.1" r="4"/><circle class="ring" cx="450" cy="114.3" r="6"/><circle class="dot b" cx="450" cy="114.3" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Leadership post, method before the Definition: 105 words at the first full draft, 101 at the end of E (-4)" aria-label="Leadership post, method before the Definition: 105 words at the first full draft, 101 at the end of E (-4)" x1="190" y1="214.0" x2="450" y2="223.1"/><line class="ln b" x1="190" y1="214.0" x2="450" y2="223.1"/><circle class="ring" cx="190" cy="214.0" r="6"/><circle class="dot b" cx="190" cy="214.0" r="4"/><circle class="ring" cx="450" cy="223.1" r="6"/><circle class="dot b" cx="450" cy="223.1" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Leadership post, method before the Definition, with the share rule: 125 words at the first full draft, 106 at the end of E (-19)" aria-label="Leadership post, method before the Definition, with the share rule: 125 words at the first full draft, 106 at the end of E (-19)" x1="190" y1="168.7" x2="450" y2="211.7"/><line class="ln b" x1="190" y1="168.7" x2="450" y2="211.7"/><circle class="ring" cx="190" cy="168.7" r="6"/><circle class="dot b" cx="190" cy="168.7" r="4"/><circle class="ring" cx="450" cy="211.7" r="6"/><circle class="dot b" cx="450" cy="211.7" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Research post, method before the Definition: 128 words at the first full draft, 131 at the end of E (+3)" aria-label="Research post, method before the Definition: 128 words at the first full draft, 131 at the end of E (+3)" x1="190" y1="161.9" x2="450" y2="155.1"/><line class="ln b" x1="190" y1="161.9" x2="450" y2="155.1"/><circle class="ring" cx="190" cy="161.9" r="6"/><circle class="dot b" cx="190" cy="161.9" r="4"/><circle class="ring" cx="450" cy="155.1" r="6"/><circle class="dot b" cx="450" cy="155.1" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Research post, method before the Definition, with the share rule: 100 words at the first full draft, 120 at the end of E (+20)" aria-label="Research post, method before the Definition, with the share rule: 100 words at the first full draft, 120 at the end of E (+20)" x1="190" y1="225.3" x2="450" y2="180.0"/><line class="ln b" x1="190" y1="225.3" x2="450" y2="180.0"/><circle class="ring" cx="190" cy="225.3" r="6"/><circle class="dot b" cx="190" cy="225.3" r="4"/><circle class="ring" cx="450" cy="180.0" r="6"/><circle class="dot b" cx="450" cy="180.0" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Technical post, method before the Definition: 110 words at the first full draft, 121 at the end of E (+11)" aria-label="Technical post, method before the Definition: 110 words at the first full draft, 121 at the end of E (+11)" x1="190" y1="202.7" x2="450" y2="177.7"/><line class="ln b" x1="190" y1="202.7" x2="450" y2="177.7"/><circle class="ring" cx="190" cy="202.7" r="6"/><circle class="dot b" cx="190" cy="202.7" r="4"/><circle class="ring" cx="450" cy="177.7" r="6"/><circle class="dot b" cx="450" cy="177.7" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Technical post, method before the Definition, with the share rule: 96 words at the first full draft, 102 at the end of E (+6)" aria-label="Technical post, method before the Definition, with the share rule: 96 words at the first full draft, 102 at the end of E (+6)" x1="190" y1="234.4" x2="450" y2="220.8"/><line class="ln b" x1="190" y1="234.4" x2="450" y2="220.8"/><circle class="ring" cx="190" cy="234.4" r="6"/><circle class="dot b" cx="190" cy="234.4" r="4"/><circle class="ring" cx="450" cy="220.8" r="6"/><circle class="dot b" cx="450" cy="220.8" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Advisory post, method of step 5: 126 words at the first full draft, 120 at the end of E (-6)" aria-label="Advisory post, method of step 5: 126 words at the first full draft, 120 at the end of E (-6)" x1="190" y1="166.4" x2="450" y2="180.0"/><line class="ln a" x1="190" y1="166.4" x2="450" y2="180.0"/><circle class="ring" cx="190" cy="166.4" r="6"/><circle class="dot a" cx="190" cy="166.4" r="4"/><circle class="ring" cx="450" cy="180.0" r="6"/><circle class="dot a" cx="450" cy="180.0" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Leadership post, method of step 5: 84 words at the first full draft, 85 at the end of E (+1)" aria-label="Leadership post, method of step 5: 84 words at the first full draft, 85 at the end of E (+1)" x1="190" y1="261.6" x2="450" y2="259.3"/><line class="ln a" x1="190" y1="261.6" x2="450" y2="259.3"/><circle class="ring" cx="190" cy="261.6" r="6"/><circle class="dot a" cx="190" cy="261.6" r="4"/><circle class="ring" cx="450" cy="259.3" r="6"/><circle class="dot a" cx="450" cy="259.3" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Research post, method of step 5: 139 words at the first full draft, 157 at the end of E (+18)" aria-label="Research post, method of step 5: 139 words at the first full draft, 157 at the end of E (+18)" x1="190" y1="136.9" x2="450" y2="96.1"/><line class="ln a" x1="190" y1="136.9" x2="450" y2="96.1"/><circle class="ring" cx="190" cy="136.9" r="6"/><circle class="dot a" cx="190" cy="136.9" r="4"/><circle class="ring" cx="450" cy="96.1" r="6"/><circle class="dot a" cx="450" cy="96.1" r="4"/></g>
+<g><line class="hit" tabindex="0" data-tip="Technical post, method of step 5: 127 words at the first full draft, 162 at the end of E (+35)" aria-label="Technical post, method of step 5: 127 words at the first full draft, 162 at the end of E (+35)" x1="190" y1="164.1" x2="450" y2="84.8"/><line class="ln a" x1="190" y1="164.1" x2="450" y2="84.8"/><circle class="ring" cx="190" cy="164.1" r="6"/><circle class="dot a" cx="190" cy="164.1" r="4"/><circle class="ring" cx="450" cy="84.8" r="6"/><circle class="dot a" cx="450" cy="84.8" r="4"/></g>
+<text class="ch-l" x="462" y="184.0">advisory, 126 to 120</text>
+<text class="ch-l" x="462" y="263.3">leadership, 84 to 85</text>
+<text class="ch-l" x="462" y="108.1">research, 139 to 157</text>
+<text class="ch-l" x="462" y="79.8">technical, 127 to 162</text>
+</svg></div></div>
+    <figcaption>Each line is one room. Every line starts above other people's median. Net growth in E is 48 words over the four rooms of the method of step 5 and 57 over the eight under the method before the Definition. Hover or focus a line for its post and figures.</figcaption>
+    <details><summary>The twelve rooms as a table</summary>
+      <div class="scroll"><table><thead><tr><th>Post</th><th>Method</th><th class="n">First full draft</th><th class="n">End of E</th><th class="n">Change</th></tr></thead><tbody>
+<tr><td>Advisory post</td><td>Method of step 5</td><td class="n">126</td><td class="n">120</td><td class="n">-6</td></tr>
+<tr><td>Leadership post</td><td>Method of step 5</td><td class="n">84</td><td class="n">85</td><td class="n">+1</td></tr>
+<tr><td>Research post</td><td>Method of step 5</td><td class="n">139</td><td class="n">157</td><td class="n">+18</td></tr>
+<tr><td>Technical post</td><td>Method of step 5</td><td class="n">127</td><td class="n">162</td><td class="n">+35</td></tr>
+<tr><td>Advisory post</td><td>Method before the Definition</td><td class="n">116</td><td class="n">149</td><td class="n">+33</td></tr>
+<tr><td>Advisory post</td><td>Method before the Definition, with the share rule</td><td class="n">142</td><td class="n">149</td><td class="n">+7</td></tr>
+<tr><td>Leadership post</td><td>Method before the Definition</td><td class="n">105</td><td class="n">101</td><td class="n">-4</td></tr>
+<tr><td>Leadership post</td><td>Method before the Definition, with the share rule</td><td class="n">125</td><td class="n">106</td><td class="n">-19</td></tr>
+<tr><td>Research post</td><td>Method before the Definition</td><td class="n">128</td><td class="n">131</td><td class="n">+3</td></tr>
+<tr><td>Research post</td><td>Method before the Definition, with the share rule</td><td class="n">100</td><td class="n">120</td><td class="n">+20</td></tr>
+<tr><td>Technical post</td><td>Method before the Definition</td><td class="n">110</td><td class="n">121</td><td class="n">+11</td></tr>
+<tr><td>Technical post</td><td>Method before the Definition, with the share rule</td><td class="n">96</td><td class="n">102</td><td class="n">+6</td></tr>
+</tbody></table></div>
+    </details>
+  </figure>
+  <p><strong>Three quarters of the excess is written before E.</strong> Under the method of step 5 the four first full drafts' openings run 84 to 139 words, which is 148 words over other people's median between them. E adds 48. Of the excess at the end of E, 76 per cent was already in the first full draft. Under the method before the Definition the share is 82 per cent.</p>
+  <p><strong>At the first full draft the opening has as many sentences as other people's, and longer ones.</strong> E's sentence readers bring the sentences down to other people's length, and the opening still ends longer, because it gains two sentences.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Opening, medians</th><th class="n">Words</th><th class="n">Sentences</th><th class="n">Words a sentence</th></tr></thead>
+    <tbody>
+      <tr><td>Method of step 5, first full draft</td><td class="n">126</td><td class="n">4.5</td><td class="n">28</td></tr>
+      <tr><td>Method of step 5, end of E</td><td class="n">138</td><td class="n">6.5</td><td class="n">21</td></tr>
+      <tr><td>Other people's, eight CVs</td><td class="n">76</td><td class="n">4.5</td><td class="n">23</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The last row is a small and rough measure, and the only one that counts sentences: eight of other people's CVs, their openings found by rule, running from 35 to 200 words. The median of 82 words comes from the lab's larger pool of 84 other people's CVs that have both an opening and an experience section.</p>
+  <p><strong>What E adds was traced to its steps.</strong> For every sentence new to a version, an agent found what the room's <code>examine.md</code> says prompted it. Of the 48 words E added under the method of step 5, 22 trace to the third version, the one made from the judges' comments; 11 to the comparison of shared wording, where a sentence the CV shares with another application the same employer holds is said again in new words; 9 to the writer's own reading of the whole CV; and 6 to the check of claims against their sources. The sentence readers account for none. The judges' comments say the summary repeats the bullets, and none asks for a longer opening; the opening grows where the writer answers them.</p>
+  <p><strong>Under the pipeline as round 4 leaves it, the opening is shorter and still long.</strong> Step 7's four CVs open on 105 to 132 words. The two CVs written with the step command for the research post open on 125 and 129.</p>
+  <p class="note">The word "I" came from another place. In the four rooms of the method of step 5, E added two of the five words net, and on two posts the first full draft already stood above the comparison CVs' range, at 1.45 and 1.43 per 100 words. Step 7 traced the "I" to the documents already sent that the writer could open, and with the writer confined to its own input none of four CVs says "I".</p>
+</section>
+
+<section>
+  <h2>What comes next</h2>
+  <p>Round 5 is the redesign of the judges, as round 4's index and issue 300 of the skillbooks repository name it. The records list other work beside it, and no record sets an order among that work or between it and round 5. A next round is the owner's to start. No record prices round 5. The unit prices that stand are a CV at 7.89 dollars on the one post run with the step command, and a sealed judge at 15 to 20 cents for ten whole CVs or 8 cents for their tops. <code>HYPOTHESES.md</code> still gives a CV as about 11 dollars at the median.</p>
+  <figure>
+    <div class="fig-title">What follows round 4</div>
+    <div class="scroll">
+    <svg class="rt wide" viewBox="0 0 700 466" role="img" aria-label="What follows round 4. Round 5, the redesign of the judges, is named next, with the issues on the judges that issue 300 tracks. Six pieces of work are listed with no order among them: the writer's input, the long opening, a module for the genre, the working place, the changes HYPOTHESES.md lists, and the repairs owed. Undecided: which model writes.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker></defs>
+      <text class="t4" x="0" y="18">ROUND 5</text><text class="t3" x="78" y="18">named in round 4's index and issue 300</text>
+      <rect class="next" x="1" y="32" width="400" height="104"/>
+      <text class="t1" x="201" y="60" text-anchor="middle">Round 5: the judges redesigned</text>
+      <text class="t2" x="201" y="83" text-anchor="middle">one judge with several turns</text>
+      <text class="t2" x="201" y="101" text-anchor="middle">the agency as a second role</text>
+      <text class="t2" x="201" y="119" text-anchor="middle">the common-sense reader's question put to the judge</text>
+      <rect class="box" x="470" y="32" width="229" height="104"/>
+      <text class="t1" x="584.5" y="60" text-anchor="middle">Issues on the judges</text>
+      <text class="t2" x="584.5" y="83" text-anchor="middle">267, 301, 302, 307</text>
+      <text class="t2" x="584.5" y="101" text-anchor="middle">pairs the reading order decided</text>
+      <text class="t3" x="584.5" y="121" text-anchor="middle">tracked in issue 300</text>
+      <line class="arr" x1="470" y1="84" x2="404" y2="84" marker-end="url(#ah)"/>
+
+      <line class="lane" x1="0" y1="160" x2="700" y2="160"/>
+      <text class="t4" x="0" y="184">LISTED, ORDER NOT SETTLED</text><text class="t3" x="236" y="184">no record orders them</text>
+      <rect class="box" x="1" y="198" width="214" height="64"/>
+      <text class="t1" x="108" y="224" text-anchor="middle">The writer's input</text>
+      <text class="t2" x="108" y="245" text-anchor="middle">issues 303, 304 and 305</text>
+      <rect class="box" x="243" y="198" width="214" height="64"/>
+      <text class="t1" x="350" y="224" text-anchor="middle">The long opening</text>
+      <text class="t2" x="350" y="245" text-anchor="middle">its cause untested</text>
+      <rect class="box" x="485" y="198" width="214" height="64"/>
+      <text class="t1" x="592" y="224" text-anchor="middle">A module for the genre</text>
+      <text class="t2" x="592" y="245" text-anchor="middle">none built from the Definition</text>
+      <rect class="box" x="1" y="278" width="214" height="64"/>
+      <text class="t1" x="108" y="304" text-anchor="middle">The working place</text>
+      <text class="t2" x="108" y="325" text-anchor="middle">does not stop other tools</text>
+      <rect class="box" x="243" y="278" width="214" height="64"/>
+      <text class="t1" x="350" y="304" text-anchor="middle">HYPOTHESES.md</text>
+      <text class="t2" x="350" y="325" text-anchor="middle">the changes it lists</text>
+      <rect class="box" x="485" y="278" width="214" height="64"/>
+      <text class="t1" x="592" y="304" text-anchor="middle">Repairs owed</text>
+      <text class="t2" x="592" y="325" text-anchor="middle">cases and examine.py advert</text>
+
+      <line class="lane" x1="0" y1="366" x2="700" y2="366"/>
+      <text class="t4" x="0" y="390">UNDECIDED</text>
+      <rect class="dash" x="1" y="404" width="360" height="54"/>
+      <text class="t1" x="181" y="428" text-anchor="middle">Which model writes</text>
+      <text class="t2" x="181" y="447" text-anchor="middle">Claude or Codex: no result separates them</text>
+    </svg>
+    </div>
+    <figcaption>The outlined round is the one the records name next. The six boxes in the middle band are listed in the records, and no record sets an order among them or between them and round 5.</figcaption>
+  </figure>
+
+  <div class="steps">
+    <div class="step next">
+      <span class="when">Round 5 · named in round 4's index and issue 300</span>
+      <h3>The judges redesigned</h3>
+      <dl class="facts">
+        <dt>The work</dt><dd>Three changes, as round 4's index words them. One judge with several turns takes the place of several judges with one turn each. The agency, a recruiter reading for a client, becomes a second role beside the hiring manager, which is the only role the judges play now. The question the common-sense reader is asked is put to the judge instead. What each means in practice is open (issue 300).</dd>
+        <dt>Starts from</dt><dd>The counts in step 7's record, given above under "Can a run use fewer judges without losing rank?", and the pipeline's three judging jobs: <code>confinement/judge-choice/</code>, <code>confinement/judge-comments/</code> and <code>confinement/common-sense-reader/</code>.</dd>
+        <dt>Also tracked</dt><dd>
+          <ul>
+            <li>Issue 267: AI judges prefer a claim told as the candidate's finding ("Found that…") over the same claim stated as known. How a human screener reads the difference is unknown.</li>
+            <li>Issue 301: asked what should come off a CV, every judge names something, most often the investor's name, which the candidate holds to be in their favour.</li>
+            <li>Issue 302: whether one commenting judge would do where two run, and what the dropped comments were worth, is untested.</li>
+            <li>On three posts of four in step 7, one pair of approaches ended level with every judge choosing the version it read second, so the order of reading decided those pairs.</li>
+            <li>Issue 307: at step 3 the writer is told which approach won and "what was said for it and against it", a summary written by the agent that runs HIRE. On Sonnet that summary ran to 109 words against 431 on Opus, both faithful to the judges, with Opus passing on more of what the losing approaches did better. The saving from running that part on Sonnet is at most about 1.5 dollars a CV. The writer could instead be pointed at the judges' replies.</li>
+          </ul></dd>
+        <dt>How it is read</dt><dd>A change to the judging is tested like any other change. What would count as better judging is stated first, and the changed judging is shown against the judging it replaces on that count (<code>ROADMAP.md</code>).</dd>
+        <dt>Outside it</dt><dd>What the writer itself is handed belongs to a master issue of its own for the writer's input, which is not yet filed (issue 300).</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <span class="when">Listed · order not settled</span>
+      <h3>The writer's input</h3>
+      <dl class="facts">
+        <dt>Problem</dt><dd>The writer is not told what the candidate file's fields mean. Three of step 7's four CVs carry a line on visa eligibility in the header, which the candidate file gives only when an employer asks or a post says it does not sponsor, and none of the four advertisements says so (issue 303). Whether the line helps or hurts is not known. The form of the files the writer writes is stated in <code>specs/working-folder.md</code> and again in the writer's prompt, and the two differ on the brief's first line (issue 305). The specs leave five forms open: the brief's first line, the form of its four closing sentences, a version's file name, the assumption register's scale, path and mark for a proposed default, and the layout of <code>selection.md</code> (issue 304).</dd>
+        <dt>A branch</dt><dd><code>305-post-round-4-hire-writer-one-home</code> links both spec files into the writer's folder and takes the files' form out of the prompt. Its four CVs carry no visa line and 2 "I", and rank 1.50 in the manager's seat against the baseline's 1.53. They draw more sentence flags: 2.95 and 2.67 per 100 words on two readings side by side, against 2.04 and 1.42 for the baseline and 1.91 and 1.56 for the tagged pipeline, mostly sentences that repeat another or could be said more shortly.</dd>
+        <dt>Not known</dt><dd>The cause of the extra flags. Three things changed together: both specs handed, the form taken out of the prompt, and the methodology going from letting the sentence readers run twice to once.</dd>
+        <dt>To do</dt><dd>Separate the three, cheapest first: ask the four writers what reports they were handed and what they did with them, and count the reader runs each run made; then one run that changes only the suspect. The branch is merged when its flags are level with the baseline on two readings side by side (issue 305).</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <span class="when">Listed · order not settled</span>
+      <h3>The cause of the long opening</h3>
+      <dl class="facts">
+        <dt>Problem</dt><dd>Step 7's four CVs open on 105 to 132 words, where other people's median is 82. Under the method of step 5, three quarters of the excess at the end of E was already in the first full draft.</dd>
+        <dt>Where to look</dt><dd>Round 4's index names what the method asks of an opening, since writers follow the method's rules over the Definition's description. The writer's second step defines an approach as "what the document opens on and what it argues" and asks for each "as the top of the CV as it would stand". The Definition describes a summary as "a few lines of prose, or a few labelled lines", and says that "argument in connected sentences is the work of the documents that travel with it".</dd>
+        <dt>State</dt><dd>Untested.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <span class="when">Listed · order not settled</span>
+      <h3>A module for the genre</h3>
+      <dl class="facts">
+        <dt>Problem</dt><dd>What the Definition describes is checked after writing by the writer alone. The writer reads its first full draft against the Definition part by part, and reads the whole CV again after any edit for whether it still has the genre's form. The sentence readers are handed the skill's question sheets for a CV and HIRE's <code>grain.md</code>, and step 6 found no vector that hears how often a CV says "I", how long its opening is, or how many bullets it has.</dd>
+        <dt>State</dt><dd>No module has been built from the Definition. The owner chose to write the Definition whole and build modules after it, from what writers still get wrong.</dd>
+        <dt>What was said</dt><dd>
+          <ul>
+            <li>A question for any list of entries, whether an entry can be taken alone without the ones before it, was never written as a module or tried.</li>
+            <li><code>grain</code>, HIRE's one module, was thought general enough to belong to the sentence-reading skill.</li>
+            <li>Two vectors may pull against the genre, <code>construction.agent-demotion</code> and <code>stance.height</code>. Neither was tested; step 6 found agent-demotion silent on bullets that leave their subject unstated.</li>
+            <li>The form counts show faults no reader hears: clauses joined by a semicolon or a colon inside one sentence, and the number of bullets a CV has.</li>
+            <li>A module for the genre would ask what no present vector asks: how an entry reads alone, how many acts it holds, in whose person the CV speaks. One present vector, <code>construction.long-winding</code>, flags the final CVs of the method of step 5 at 0.56 per 100 words and other people's at 0.20.</li>
+          </ul></dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <span class="when">Listed · order not settled</span>
+      <h3>The working place</h3>
+      <dl class="facts">
+        <dt>Problem</dt><dd>The methodology has whoever runs HIRE build each agent's working place from its <code>handed.md</code>, so that the agent can reach what is on the list and nothing else. A working place built from a list does not stop an agent using its other tools. In step 7 one writer read the employer's application form on the web. In the first run with the step command the judges and readers had open file access, and in the second the agent that ran HIRE built no working place for them.</dd>
+        <dt>Measured</dt><dd>Of the 288 reader agents started in the session that ran step 5, 286 opened only the file they were launched with and the files it names. The other two were sentence readers sent the next module's prompt in turn, as the skill's procedure has it.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <span class="when">Listed · order not settled</span>
+      <h3>The changes <code>HYPOTHESES.md</code> lists</h3>
+      <dl class="facts">
+        <dt>Named by the index</dt><dd>The share rule of step 2, tried beside the Definition on four posts with a second CV each for spread, sixteen CVs. The proportion test before sealed judges: sixteen CVs, twelve of them spoiled in form, ranked in both seats by 320 judges for about 40 dollars, with its lines fixed in the outside folder at <code>round-4/6-judges-and-readers/test-3-three-spoils-of-form-ranked/LINES.md</code>.</dd>
+        <dt>Among the rest</dt><dd>An arm in which the writer starts no sentence reader and no common-sense reader, the first full draft going straight to the judges: the final CV ranks where the first full draft ranked, +0.01 over 16 posts (standard error 0.09). Each application written twice, with the method keeping one CV. Three arms on the top of the CV. The writer on Sonnet, with GPT through Codex as a third arm, and the sentence readers on Sonnet. A person who screens applications ranking piles, and a person choosing within pairs.</dd>
+        <dt>Not known</dt><dd>Among others: whether E's sources check corrects claims that were not wrong. The checks' records in each application's <code>examine.md</code> can answer it without new CVs.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <span class="when">Listed · order not settled</span>
+      <h3>Repairs owed</h3>
+      <dl class="facts">
+        <dt>Listed</dt><dd>
+          <ul>
+            <li>The case <code>judges-whose-verdict-followed-the-model-or-the-order</code>, and any other whose re-run has judges choose between two versions of a CV, re-runs a step the method no longer has.</li>
+            <li>The cases <code>a-private-matter-put-in-the-document-without-asking</code>, <code>a-true-detail-kept-because-it-was-known</code> and <code>an-open-question-written-as-settled</code> quote wording the method has moved past, which a writer takes as the rule.</li>
+            <li><code>bin/examine.py advert</code> gives readers an advertisement with no title line where the posting's own text has none.</li>
+          </ul></dd>
+        <dt>Mended when</dt><dd>Each case, brought to the method as it stands, re-runs a step the method has and passes, and the advertisement for such a posting opens on the post's title (<code>HYPOTHESES.md</code>).</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <span class="when">Undecided</span>
+      <h3>Which model writes</h3>
+      <dl class="facts">
+        <dt>State</dt><dd>No result separates Claude from Codex. Step 6's test on eight first drafts would show more on a post where the candidate's CV ranks near the middle of the ten. Giving the candidate file to another company's model waits on the owner's decision, and whether Codex can carry the method's checks, which call Claude Code skills, is not known (<code>HYPOTHESES.md</code>).</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How a change is read</h2>
+  <ul>
+    <li><strong>A round names each change before it is tested.</strong> It states what would count as an improvement and how that will be seen, and fixes both before the result is read. It carries the change through a whole run with no hand in it, sets the outcome beside the outcome of the unchanged text under the same conditions, and counts an improvement only where the methodology carries it (<code>ROADMAP.md</code>, "What a round is"). Step 7 fixed its lines before any change: rank in each seat no more than 0.3 of a place behind the baseline, and each form count's mean over the four posts no more than 15 per cent worse.</li>
+    <li><strong>Form is read by its counts and by a person.</strong> Rank is the check that nothing was lost.</li>
+    <li><strong>The word "I" is counted by itself.</strong> A CV whose count runs at many times other people's median of 0.15 per 100 words is rejected by the count without being read.</li>
+    <li><strong>Sentence flags are read twice, side by side.</strong> One reading moves by a third, so a line of 15 per cent on one reading is too fine.</li>
+    <li><strong>An arm and its control are ranked the same night, by one kind of judge.</strong> The same 16 CVs ranked 0.14 better on a second night (standard error 0.06). Ranks from reader agents on the working account are not set beside sealed ranks.</li>
+    <li><strong>A test is sized beforehand.</strong> <code>HYPOTHESES.md</code> gives the gain each seat can show, and the loss it can rule out, over 8 and over 16 posts.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Set aside</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Idea</th><th>Why it is not pursued</th></tr></thead>
+    <tbody>
+      <tr><td>Read a change of form by rank</td><td>Rank barely hears form. The screener's seat saw none of three spoils of form, and the manager's seat missed bullets merged into paragraphs.</td></tr>
+      <tr><td>Choose the writer by the number of sentence flags</td><td>The vectors built from faults in CVs Claude wrote under HIRE, such as a thing put in the doer's place or a missing link between sentences, are nearly silent on other people's CVs. They hear what a Claude writer does, and a writer who does otherwise draws fewer flags without being shown the better writer.</td></tr>
+      <tr><td>Give E's judges other people's CVs</td><td>No signal in their comments on 19 December. In round 3, a revision from the advice of a judge who had read nine other CVs ranked level with one from a judge who had read none: 0.07 of a place apart, standard error 0.10. <code>HYPOTHESES.md</code> keeps the row, waiting on the owner's decision whether a consumer's folder holds other people's CVs.</td></tr>
+      <tr><td>Have the writer read the whole methodology</td><td>Under a text the writer read whole, every opening on four posts came out as sentences beginning "I", traced to the documents already sent that it could open. The repository's invariants have an agent given a job work from an input written for that job.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Where the record is</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>File, from the repository's root</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>labs/career-hire/round-4/README.md</code></td><td>Round 4's index: its question, its seven steps in order, what stands and what the round leaves, and the former names of its outside folders</td></tr>
+      <tr><td><code>labs/career-hire/round-4/7-cleanup/2026-12-19-cleanup.md</code></td><td>Step 7: the judges cut and why, the test and its lines, the writer confined, the branch for issue 305, the price of a CV and the step command</td></tr>
+      <tr><td><code>labs/career-hire/round-4/6-judges-and-readers/2026-12-19-where-the-judges-are-deaf.md</code></td><td>The five tests of 19 December with their conditions and limits; the opening by version and its trace through E; the counts made for the cost of later runs</td></tr>
+      <tr><td><code>labs/career-hire/round-4/5-genre-definition/</code></td><td>The Definition's worklog and the decision on each statement split off: first drafts inside the range, the 0.31 of a place, what the writers said, and what was said of a module</td></tr>
+      <tr><td><code>labs/career-hire/round-4/2-share-rule/2026-12-09-WORKLOG-round-4.md</code></td><td>The fault measured, the opening's median of 82 in the pool of 84, the share rule, and the owner's reading of the CVs</td></tr>
+      <tr><td><code>labs/career-hire/round-4/4-ai-writers-and-genre/</code></td><td>Three AI writers before the Definition, with and without an example CV, and a companion on public sources</td></tr>
+      <tr><td><code>labs/career-hire/HYPOTHESES.md</code>, <code>ROADMAP.md</code></td><td>Changes that could be tested, the size a test has to be, unit prices, the repairs owed, and what makes a piece of work a round</td></tr>
+      <tr><td><code>pipelines/career-hire/</code></td><td>The pipeline as round 4 leaves it, tag <code>hire-improve-round-4</code>: <code>methodology/hire.md</code> for whoever runs it, <code>confinement/</code> with each job's prompt and <code>handed.md</code> and the Definition in <code>shared/</code>, <code>specs/</code>, <code>bin/examine.py</code> and <code>cases/</code></td></tr>
+      <tr><td>Issues 267, 300 to 305 and 307 of the skillbooks repository</td><td>The judges' master issue for round 5 (300) and the work on the writer's input and the part of a run that hands the writer its steps</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The CVs, rooms, judges' replies and scripts name real people and are kept outside the repository, in <code>/var/local/aesop/career-hire/round-4/</code>, one folder a step under the names the index gives. <code>6-judges-and-readers/</code> holds a folder for each of the five tests, among them <code>test-1-which-step-of-e/</code> with the opening by version (<code>by-version.tsv</code>) and its trace (<code>net.out</code>), and <code>measured-for-cost-of-later-runs/</code>. <code>7-cleanup/</code> holds the judges' counts in <code>judge-voices/</code>, the test and its runs <code>w2</code> and <code>w4</code> in <code>test/</code>, and the two runs of the step command with their cost in <code>step-command/</code>.</p>
+</section>
+
+</div>
+<div id="tip" hidden></div>
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  function show(e) {
+    var t = e.currentTarget.getAttribute('data-tip'); if (!t) return;
+    tip.textContent = t; tip.hidden = false;
+    var r = e.currentTarget.getBoundingClientRect();
+    var x = (e.clientX || r.left + r.width / 2) + 12, y = (e.clientY || r.top) + 12;
+    tip.style.left = Math.max(8, Math.min(x, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, Math.min(y, window.innerHeight - tip.offsetHeight - 8)) + 'px';
+  }
+  function hide() { tip.hidden = true; }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('mousemove', show); el.addEventListener('focus', show);
+    el.addEventListener('mouseleave', hide); el.addEventListener('blur', hide);
+  });
+})();
+</script>
+</body>
+</html>
