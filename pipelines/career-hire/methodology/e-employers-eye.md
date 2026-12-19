@@ -18,7 +18,7 @@ One agent gets the advertisement and the first draft (`bin/examine.py common-sen
 
 ## Sources
 
-The check is made whole on the third version, since one made only on what changed misses a claim re-worded in between. The source's words are written beside the document's; without them the writer reads its own words as the source's (`cases/a-sources-check-made-without-the-sources-words.md`). A claim holds when it says no more than its source in degree, extent and certainty: the source's nouns under a stronger verb, or without the place or the "most" that bounded it, is a step past (`cases/a-statement-of-intent-carried-to-another-post.md`). A superlative needs a source a reader could open, and a title or a date is given as a referee would give it.
+The check is made whole on the third version, since one made only on what changed misses a claim re-worded in between. The source's words are written beside the document's; without them the writer reads its own words as the source's (`cases/a-sources-check-made-without-the-sources-words.md`). A claim holds when it says no more than its source in degree, extent and certainty: the source's nouns under a stronger verb, or without the place or the "most" that bounded it, is a step past (`cases/a-statement-of-intent-carried-to-another-post.md`). A superlative needs a source a reader could open.
 
 The document is then read against each held-back fact, pitfall and default in the candidate file, one at a time. Whether a low-confidence assumption about the candidate may go in the document is one of the candidate file's defaults; one about the hirer may shape the document. The document carries the candidate's contact details from the candidate file, or `examine.md` says it does not.
 

@@ -30,7 +30,7 @@ A candidate applies to a hundred posts or more in one search and does not sit wi
 - **The provenance file** records each time the candidate said something an entry rests on, because an agent writing up what a candidate said hardens it: "I don't drink tea" becomes "never buy tea". Whoever writes or changes an entry adds its rows, and checks the entry's degree, extent and certainty against the quote. Nothing else reads it.
 - **The assumption register** has a row for each assumption made in any application, about the hirer or, where the candidate file was silent, about the candidate. The candidate reads down it across applications and marks rows agreed or not. A row marked wrong corrects the candidate file, or becomes a standing assumption about that kind of hirer.
 
-Each application has a working folder of its own. HIRE writes in these places and nowhere else.
+HIRE writes in these files and in each application's working folder, and nowhere else.
 
 ## Written answers beside the CV
 

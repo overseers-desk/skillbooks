@@ -11,6 +11,7 @@ Establish the following, marking each line with its source: the advertisement, t
 - **What the employer needs done**: what goes wrong while the post stays empty, said as things to be done and not as topics. Some of it shows only between the lines, as when an advertisement asking for a conference speaker comes from an employer that wants to be seen leading its field.
 - **The route.** Who reads first, who decides, in what language, and in what form the document reaches each. A forwarded PDF travels alone, so what a later reader will not otherwise see has to be in the document.
 - **What these readers have plenty of, and what they lack.** A hospital is not short of clinicians. The document's case is what this candidate brings that the other applicants do not.
+- **The readers' own terms.** An expert reader expects the field's terms, so read what the employer has published on the candidate's matter (`cases/terms-of-art-paraphrased-for-an-expert-reader.md`).
 
 An inference about the hirer is an assumption and goes into the register with a confidence score. Low-confidence rows that much of the document depends on are the ones to show the candidate first.
 

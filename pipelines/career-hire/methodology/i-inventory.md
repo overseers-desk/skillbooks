@@ -21,7 +21,7 @@ I supplies what only the candidate holds. It is taken once for the whole search 
 **An application does not wait for the candidate.** Its record of the candidate is the candidate file and the description it points to. It decides the rest, and each assumption goes into the register with its confidence and basis.
 
 - A gap a default covers is decided by the default, and the row names it.
-- A gap about the candidate that no default covers is decided by the writer and added to the defaults as not yet confirmed, so that the next application makes the same choice; its row in the register is at low confidence. The work does not stop for it.
+- A gap about the candidate that no default covers is decided by the writer and added to the defaults as not yet confirmed, so that the next application makes the same choice; its row in the register is at low confidence.
 - Whom the candidate should be taken for is decided for each post, in `brief.md`, and is no default: the next employer needs a different answer.
 
 **Each entry in `brief.md` carries its source**: the candidate file's id for a fact, a path for a document's words. Either is quoted to the end of its sentence, since a quotation closed early drops the words that limit the claim (`cases/a-quotation-closed-before-the-words-that-limit-it.md`). A sentence of the document that rests on the writer's own decision has its row in the register.
