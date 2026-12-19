@@ -5,10 +5,10 @@ What holds for every SIFTS campaign whose listings are jobs. `methodology/sifts.
 ## Terms
 
 - **Post.** The position a listing offers. A page that invites people to register interest with no post behind it, such as a talent community, offers none and is not a listing; Sweep does not enter it, and a row already entered for one is removed with its listing file, since the registry holds one row per listing. Where such a page is worth watching for posts, it is a source.
-- **Employer.** The organisation the post is with. Where the employer publishes its own listing, it is the listing's publisher and its name is `source_name`. Where a recruiter or an agency publishes for an employer, the methodology's step on researching the source applies to that publisher, and what the listing says of the employer stays in the listing file.
+- **Employer.** The organisation the post is with. Where the employer publishes its own listing, it is the listing's publisher and its name is `source_name`. Where a recruiter or an agency publishes for an employer, that recruiter or agency is the listing's publisher, and what the listing says of the employer stays in the listing file.
 - **Sector.** The industry the post belongs to.
 - **Applicant.** The person looking for a post.
-- **Response.** A candidacy: a CV and the written answers that travel with it.
+- **Submission.** A CV and the written answers that travel with it.
 
 ## What the campaign configuration sets
 
@@ -43,11 +43,11 @@ A recruiter or an agency engaged to fill a post acts for the employer, so its ow
 
 ## One post, and several
 
-An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. Posts the employer gives separate identifiers are separate listings, though their text be the same; whether they are alternatives for one candidacy is the configuration's `group_by` to say. An employer's limit on how many of its posts one applicant may apply for within a period is recorded in the campaign's limits file, `employer-limits.tsv`.
+An employer's requisition number, or the address of the post on its tracking board, is the publisher's identifier for the listing. One requisition open in several cities is one listing whose `location` names them all. Posts the employer gives separate identifiers are separate listings, though their text be the same; whether they are alternatives for one submission is the configuration's `group_by` to say. An employer's limit on how many of its posts one applicant may apply for within a period is recorded in the campaign's limits file, `employer-limits.tsv`.
 
 ## Core columns in a job campaign
 
-`on_behalf_of` is the employer: the same name as `source_name` where the employer publishes its own post, and the employer's where a recruiter or an agency does. `submission_route` is `platform` (the job board's own form), `employer-site` (the employer's or recruiter's site or tracking system) or `contact` (an email or message to a named person). `status` runs `responded`, `screening`, `advanced`, `final`, `accepted`, `declined` (the employer turned the candidacy down), `closed`, `withdrawn`.
+`on_behalf_of` is the employer: the same name as `source_name` where the employer publishes its own post, and the employer's where a recruiter or an agency does. `submission_route` is `platform` (the job board's own form), `employer-site` (the employer's or recruiter's site or tracking system) or `contact` (an email or message to a named person). `status` runs `responded`, `screening`, `advanced`, `final`, `accepted`, `declined` (the employer turned the submission down), `closed`, `withdrawn`.
 
 ## Columns
 

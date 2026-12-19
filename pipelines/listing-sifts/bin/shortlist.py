@@ -5,7 +5,7 @@ Usage: shortlist.py <campaign-directory> [--all]
 Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
 "id<TAB>title<TAB>stars<TAB>chance" followed by the `shortlist.group_by` columns, best first. Without
 --all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
-A party's unsent listings beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
+A party's listings not yet submitted to beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
 """
 import re, sys
 from datetime import datetime, timezone
@@ -260,7 +260,7 @@ def main():
             best[key] = item
     chosen = sorted(best.values(), key=lambda t: (-t[0], -t[1], t[2]["id"]))
     now = datetime.now(timezone.utc)
-    # A sent response with no time read is counted as within every period.
+    # A sent submission with no time read is counted as within every period.
     room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)
             for p, rules in caps.items()}
     kept = []

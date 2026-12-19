@@ -27,8 +27,8 @@ applicant_profile:            # where the description of the applicant is kept, 
 
 id_format: ...               # one example id: a prefix and a zero-padded number (J001, G001)
 
-# response_method: ...       # the name of the method that prepares responses, where the applicant
-                             # uses one
+# submission_prepared_by: ...  # the name of what prepares the submissions, where the applicant
+                             # uses something for it
 
 # ---------------------------------------------------------------------------
 # SOURCES — where Sweep looks
@@ -113,7 +113,7 @@ shortlist:
   # size: ...                # how many listings the shortlist holds; without it, every listing
                              # the conditions keep
   # group_by: [...]          # the columns whose shared values make listings alternatives for one
-                             # response; the shortlist takes the highest-ranked of each group
+                             # submission; the shortlist takes the highest-ranked of each group
   # conditions:
   #   - id: ...
   #     removes: ...
@@ -165,12 +165,12 @@ chance:
 #   #   ...: ...             # the figure for each of that column's values
 
 # ---------------------------------------------------------------------------
-# SENDING — how the applicant's responses are sent
+# SENDING — how the applicant's submissions are sent
 #
-# (the methodology, SOP 5). What a form asks beyond the response itself and
+# (the methodology, Submit). What a form asks beyond the submission itself and
 # the applicant profile does not answer: terms and notices, optional boxes, who
 # acts where a form needs something the sender cannot do, and what is done with
-# a listing whose response cannot be sent.
+# a listing whose submission cannot be sent.
 # ---------------------------------------------------------------------------
 
 # sending:
@@ -179,14 +179,14 @@ chance:
 #                            # goes to the applicant)
 #   forced_answers: ...      # the level of forced answer accepted on a question of fact the record
 #                            # is silent on: `none`, `inconsequential` or `correctable` (the
-#                            # methodology, SOP 5, "Questions the form asks")
+#                            # methodology, Submit, "Questions the form asks")
 #   questions: ...           # anything more on how an answer the form asks for is composed
 #   {name}: ...              # the choice, in a sentence or two
 
 # ---------------------------------------------------------------------------
 # OTHER CHOICES — whatever else the campaign had to decide
 #
-# A step of the methodology or of a domain document sometimes turns on a choice
+# A step of SIFTS or of a domain document sometimes turns on a choice
 # of the applicant's that no key above holds: how a value is read or estimated,
 # what a requirement counts for. It is written here under a name of its own, so
 # that the next run reads the same answer. A choice that removes listings is a
@@ -207,7 +207,7 @@ chance:
 #
 # Fit judges a listing on an unconfirmed thing like any other, and does not go
 # back over listings already judged until it is agreed
-# (the methodology, SOP 3).
+# (the methodology, Fit).
 # ---------------------------------------------------------------------------
 
 # unconfirmed:

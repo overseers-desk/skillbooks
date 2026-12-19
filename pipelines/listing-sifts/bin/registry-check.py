@@ -124,7 +124,7 @@ def check_registry(cfg, header, rows):
         if not row.get("url"):
             find("url", rid, "empty url")
         elif row.get("alive") != "no" and live_urls[row["url"]] > 1:
-            find("url", rid, "url is shared with another row that is not dead")
+            find("url", rid, "url is shared with another row that is not closed")
 
         value, base = row.get("value", ""), row.get("chance_base", "")
         if bool(value) != bool(base):

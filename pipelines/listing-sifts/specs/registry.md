@@ -18,7 +18,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 ## Core columns
 
-Columns are ordered left-to-right by pipeline phase: discovery, judgement, then what removed the listing or followed its response. A human scanning a row reads the listing's identity first, then progressively later-stage information.
+Columns are ordered left-to-right by pipeline phase: discovery, judgement, then what removed the listing or followed its submission. A human scanning a row reads the listing's identity first, then progressively later-stage information.
 
 ### Discovery (Sweep)
 
@@ -46,17 +46,17 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 15 | unmet_requirements | text | Fit | Human review | Requirements the listing states as required that the applicant does not meet, separated by semicolons. Empty if none. |
 | 16 | notes_fit | text | Fit | Human review | Free-text rationale for the judgements |
 
-### Removal and response
+### Removal and submission
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
 | 17 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
-| 18 | submission_route | text | Sweep | Submit | Where a response is submitted, by the kind's or the campaign's list of values where one is given |
+| 18 | submission_route | text | Sweep | Submit | Where a submission is sent, by the kind's or the campaign's list of values where one is given |
 | 19 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
 | 20 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
 | 21 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
-| 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first response on, by the kind's list of stages. Empty before it |
-| 23 | notes_target | text | Target, Submit | Human review | Free-text notes on response preparation and progress |
+| 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first submission on, by the kind's list of stages. Empty before it |
+| 23 | notes_target | text | Target, Submit | Human review | Free-text notes on submission preparation and progress |
 
 Columns 12–23 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
 
@@ -72,7 +72,7 @@ What a campaign weighs adds no column: it is a place in `value`. A column must n
 
 ## The limits file
 
-Where the kind's domain document names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many responses it accepts in the period; `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here.
+Where the kind's domain document names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many submissions it accepts in the period; `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here.
 
 ## Phase notes vs full artefacts
 
@@ -81,8 +81,8 @@ Where the kind's domain document names one, a TSV beside the registry, one row p
 | Sweep | Registry row; the listing description in the listing file, for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `removed_by` |
 | Investigate | The source background in the listing file | The columns research corrects, and `removed_by` |
 | Fit | The listing file's Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
-| Target | The response, in the files of the method that prepares it | notes_target: response preparation |
-| Submit | The response as sent, with the publisher's confirmation | `attempted_at`, `attempt`, `status`; notes_target: a question that stopped an attempt, earlier attempts |
+| Target | The submission, in the files of what prepares it | notes_target: submission preparation |
+| Submit | The submission as sent, with the publisher's confirmation | `attempted_at`, `attempt`, `status`; notes_target: a question that stopped an attempt, earlier attempts |
 
 ## Quality checklist
 
@@ -91,6 +91,6 @@ These assertions apply to the core columns. `bin/registry-check.py` runs them on
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.
 3. Every row has the expected number of tab-separated fields.
-4. No two rows that are not dead share the same `url`.
+4. No two rows that are not closed share the same `url`.
 5. Every row with a `value` also has a `chance_base` (both are Fit's; one should not exist without the other).
 6. Every row with an `attempt` has an `attempted_at`, and its `attempt` begins with `submitted`, `retry` or `failed`.

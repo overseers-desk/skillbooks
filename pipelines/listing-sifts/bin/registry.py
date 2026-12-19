@@ -3,7 +3,7 @@
 
 Usage: registry.py <campaign-directory> < statements.sql
 The table is `registry` and every column is text. A SELECT prints its rows tab-separated. Any other statement prints how
-many rows it changed, so a write that restates its row's condition prints 0 where the condition no longer held.
+many rows it changed, so a write that restates its row's state prints 0 where the state no longer held.
 A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
 """
 import fcntl, os, re, sqlite3, sys
