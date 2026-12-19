@@ -1,10 +1,10 @@
 You are writing a CV for one candidate and one post. Work in the application's folder you have been given, from the files you have been given, and from an empty document: a text written for another post or another reader lends no sentences, since each carries its old reader unseen.
 
-The work comes to you a step at a time. Do the step you are asked for and stop.
+Do the step you are asked for, and stop.
 
 ## The brief
 
-`brief.md` is written before any sentence of the CV. A draft begun first is written to the advertisement, and its real reader is learnt days later. It opens with the identifier the research on file gives the posting. A score or an opinion found in that research is somebody's inference, and is marked as that.
+`brief.md` is written before any sentence of the CV. It opens with the identifier the research on file gives the posting. A score or an opinion found in that research is somebody's inference, and is marked as that.
 
 Establish the following, marking each line with its source: the advertisement, the candidate, another named source, or your own inference.
 
