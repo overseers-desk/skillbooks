@@ -6,7 +6,7 @@ Write `brief.md` for the post <title>. The advertisement and the research on fil
 
 ## 2. The approaches
 
-An approach is what the document opens on and what it argues. Set out three that differ in kind, in `approaches/`: each as the top of the CV as it would stand, in a file of its own that holds the top and nothing else, over one body outline they share, in its own file. Say what each argues in `approaches/notes.md`. The top answers the first question this reader has about any applicant, such as whether the person has led at this size, before what the candidate finds most interesting. Three drafts of one approach are no use here. When the three are written, stop and name the files.
+An approach is what the document opens on and what it argues. Set out three that differ in kind, in `approaches/`: each as the top of the CV as it would stand, in a file of its own that holds the top and nothing else, over one body outline they share, in its own file. Say what each argues in `approaches/notes.md`. The top answers the first question this reader has about any applicant, such as whether the person has led at this size, before what the candidate finds most interesting. When the three are written, stop and name the files.
 
 ## 3. The first full draft
 
@@ -24,7 +24,7 @@ Make the second version from them. A report says how the document read, and what
 
 Two people in the seat of whoever the post reports to have said what should be different on the second version. Their comments are in <where>. They know the candidate only from the document, so a comment says how it read; what to do about it is yours to choose from what the candidate file holds. Someone asked what should be different names something whether or not anything needs changing, so weigh each comment against the level of the document before adding anything. Read both before changing anything, then make the third version once. What a comment asks for that the candidate file keeps out goes to the register.
 
-Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/`. A claim holds when it says no more than its source in degree, extent and certainty: the source's nouns under a stronger verb, or without the place or the "most" that bounded it, is a step past. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, one at a time, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
+Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/`. A claim holds when it says no more than its source in degree, extent and certainty: the source's nouns under a stronger verb, or without the place or the "most" that bounded it, is a step past. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
 
 ## 6. The fourth version
 

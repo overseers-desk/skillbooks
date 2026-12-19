@@ -21,7 +21,7 @@ The brief closes with four sentences, each under its name:
 
 - **reader line**: who reads, and what they have read before this. It carries only what the advertisement and the candidate said.
 - **reading-for**: the decision the reader is making, and nothing about the field.
-- **taken-for**: whom the candidate is to be taken for, with no numbers in it. It is decided for this post.
+- **taken-for**: whom the candidate is to be taken for, with no numbers in it.
 - **must-not-conclude**: the conclusions the candidate does not want drawn, taken from what the candidate file's pitfalls lead a reader to conclude.
 
 ## The candidate's facts
