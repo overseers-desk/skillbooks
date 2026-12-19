@@ -52,7 +52,7 @@ schema:
 
 # `search:` under a site is how `bin/fetch.py search` makes a source's searches there (specs/searches.md). The source is matched by the
 # `site` key of its entry in campaign.yaml, else by its name. `type` is skill (the skill's own keys are the entry's keys), api (a site's listing API,
-# paged; no site has one now) or boards (one request for each employer). `columns` maps registry columns to a result's fields: a dotted path,
+# paged) or boards (one request for each employer). `columns` maps registry columns to a result's fields: a dotted path,
 # a `{template}`, `$parameter` of the entry, `=literal`, or a list of these, the first that gives something.
 
 # Phrases that show a page is a challenge or a refusal, not the listing; looked for only in a page of fewer than 1500 characters.
