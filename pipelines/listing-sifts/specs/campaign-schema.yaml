@@ -38,6 +38,8 @@ id_format: ...               # one example id: a prefix and a zero-padded number
 sources:
   - place: ...               # a site, a board, a register, a mailbox, a person
     name: ...                # the short name the registry's `source` column uses for it
+    # site: ...              # the site entry of the kind's fetch yaml (resources/fetch/{kind}.yaml) that
+    #                        # serves it, where its name is not that entry's
     # search: ...            # what to look for there, where the place carries more than is wanted
     # searches:              # the searches every sweep makes there (the methodology, Sweep), each
     #   - ...: ...           # the parameters the place's search takes, by the names the program or

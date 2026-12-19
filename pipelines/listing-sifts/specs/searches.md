@@ -1,0 +1,36 @@
+# What `bin/fetch.py search` writes
+
+**Applies to:** a source's searches in a Sweep: `bin/fetch.py <campaign-dir> search`, and what reads its files (`bin/enter.py match`).
+
+A run of `search` makes the searches of each source in `campaign.yaml` and writes two files for that source into `data/searches/`, with one stamp for the run (`YYYYMMDD-HHMMSS`, local time of its start):
+
+```
+data/searches/{source}-{stamp}.tsv          the listings the source's searches returned
+data/searches/{source}-{stamp}.report.tsv   one line per search
+data/searches/{source}-{stamp}.pages/       the whole texts the results carried, where they carried any
+```
+
+`{source}` is the source's `name`. Both files are tab-separated with a header line, written and read by column name; nothing is quoted, and a tab, a newline or a carriage return in a value is written as a space. `search` writes nothing to the registry, and a search that fails leaves the lines it had written.
+
+## `{source}-{stamp}.tsv`
+
+One line per listing a search returned, in the order the searches returned them. Columns, in this order:
+
+| Column | Holds |
+|---|---|
+| `search` | The search's place in the source's `searches` list, counted from 1 |
+| `key` | A stable name for the listing at its site (the site's own id, with the site's name before it); unique in the file. A listing a later search returns again gets no second line |
+| `page` | Where the result carried the listing's whole text: its path under `data/` (`searches/{source}-{stamp}.pages/{key}.md`); else empty |
+| the registry's columns | Every column of the registry that the source's results can show, under the registry's own names and in the registry's order: `date_posted`, `source_name`, `on_behalf_of`, `title`, `location`, `url`, `source`, then the kind's columns (`work_mode`, `comp_estimate` and so on). A column the result does not show is empty |
+
+`source` is the source's `name`. A value is as the source shows it: `date_posted` as `YYYY-MM-DD`, any other value in the source's words, to be put in the registry's notation by whoever enters it. A page is Markdown headed `fetched: YYYY-MM-DD`, `fetched_by: skill` or `interface`, then `Title:` and `Url:` lines, then `---` and the text.
+
+## `{source}-{stamp}.report.tsv`
+
+One line per search, in the order of the list: `search` (as above), `returned`, `pages`, `stopped`.
+
+- `returned` is the number of results the search returned, a listing an earlier search of the run had brought included, so it can exceed the lines the file holds for the search.
+- `pages` is the number of pages or board requests the search read.
+- `stopped` is one of: `end` (the list ran out), `page budget`, `older than the window`, `no new rows on a page`, `fetch failed`, `ceiling (truncated)` (the platform's ceiling; the list may hold more), `held` (a HOLD file, the overseer's breaker, or an overseer interval below the safe one stopped the run; the search is incomplete and so are all after it, which also get a line).
+
+A search whose parameters the program cannot make (a source with no search defined in the kind's yaml, an entry without what it needs) gets no line and a message on stderr.

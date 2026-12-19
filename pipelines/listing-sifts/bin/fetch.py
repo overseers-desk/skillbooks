@@ -303,7 +303,7 @@ class Opener:
         if why:
             return "closed", why
         if isinstance(env, dict):
-            env["fetched"] = time.strftime("%Y-%m-%d")
+            env["fetched"], env["fetched_by"] = time.strftime("%Y-%m-%d"), "skill"
         return "ok", json.dumps(env, ensure_ascii=False), "json"
 
     def interface(self, row, site):
@@ -470,12 +470,378 @@ class Opener:
 
 # ---- the command
 
-def cmd_open(campaign, args):
-    kind = str((yaml.safe_load((campaign / "campaign.yaml").read_text()) or {}).get("kind") or "")
+def load_kind(campaign):
+    """(the campaign's configuration, the yaml of its kind of listing)."""
+    camp = yaml.safe_load((campaign / "campaign.yaml").read_text()) or {}
+    kind = str(camp.get("kind") or "")
     path = FETCH / f"{kind}.yaml"
     if not re.fullmatch(r"[\w-]+", kind) or not path.exists():
         sys.exit(f"{campaign / 'campaign.yaml'} has kind {kind!r}, and {path} does not exist: write that file to fetch this kind of listing")
-    cfg = yaml.safe_load(path.read_text())
+    return camp, yaml.safe_load(path.read_text())
+
+
+# ---- search
+
+def clean(v):
+    return re.sub(r"[\t\r\n]+", " ", "" if v is None else str(v)).strip()
+
+
+def value(item, spec, params):
+    """What a column's spec makes of a result: a path, `{path}` pieces in a template, `$name` an entry's parameter,
+    `=text` the text itself, or a list of those, the first that gives something."""
+    if isinstance(spec, list):
+        return next((v for v in (value(item, x, params) for x in spec) if v), "")
+    if spec.startswith("="):
+        return spec[1:]
+    if spec.startswith("$"):
+        return clean(params.get(spec[1:]))
+    if "{" in spec:
+        parts = [clean(dig(item, m) if dig(item, m) is not None else params.get(m)) for m in re.findall(r"\{([^}]+)\}", spec)]
+        return "" if not all(parts) else re.sub(r"\{([^}]+)\}", lambda m: parts.pop(0), spec)
+    v = dig(item, spec)
+    if isinstance(v, list):
+        v = ", ".join(clean(x) for x in v if isinstance(x, (str, int, float)))
+    return clean(v) if not isinstance(v, dict) else ""
+
+
+class Search:
+    """One source's run: its two files and the pages its results carried."""
+
+    def __init__(self, campaign, source, header):
+        self.dir = campaign / "data" / "searches"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.base = f"{source}-{time.strftime('%Y%m%d-%H%M%S')}"
+        self.cols = ["search", "key", "page", *header]
+        self.out = open(self.dir / f"{self.base}.tsv", "w")
+        self.rep = open(self.dir / f"{self.base}.report.tsv", "w")
+        self.out.write("\t".join(self.cols) + "\n")
+        self.rep.write("search\treturned\tpages\tstopped\n")
+        self.seen = set()
+
+    def add(self, n, key, row, text=None, by="skill"):
+        if key in self.seen:
+            return
+        self.seen.add(key)
+        page = ""
+        if text:
+            safe = re.sub(r"[^A-Za-z0-9._-]+", "_", key)[:150]
+            d = self.dir / f"{self.base}.pages"
+            d.mkdir(exist_ok=True)
+            (d / f"{safe}.md").write_text(f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {by}\nTitle: {row.get('title', '')}\nUrl: {row.get('url', '')}\n---\n\n{text}\n")
+            page = f"searches/{self.base}.pages/{safe}.md"
+        row = {**row, "search": str(n), "key": key, "page": page}
+        self.out.write("\t".join(clean(row.get(c)) for c in self.cols) + "\n")
+        self.out.flush()
+
+    def report(self, n, returned, pages, stopped):
+        self.rep.write(f"{n}\t{returned}\t{pages}\t{stopped}\n")
+        self.rep.flush()
+
+
+def made(item, spec, params, source):
+    """(key, row, text) for one result by the search's spec of columns, key and text; None where the result is left out."""
+    for d in spec.get("drop", []):
+        if dig(item, d["path"]) == d["is"]:
+            return None
+    row = {c: value(item, v, params) for c, v in spec["columns"].items()}
+    row["source"] = source
+    if re.fullmatch(r"\d{12,13}", row.get("date_posted", "")):   # a Unix time in milliseconds
+        row["date_posted"] = time.strftime("%Y-%m-%d", time.gmtime(int(row["date_posted"]) / 1000))
+    if row.get("date_posted"):
+        row["date_posted"] = row["date_posted"][:10] if re.match(r"\d{4}-\d\d-\d\d", row["date_posted"]) else ""
+    key = value(item, spec["key"], params) or row.get("url", "")
+    text = ""
+    if spec.get("text"):
+        t = dig(item, spec["text"]["path"])
+        if isinstance(t, str) and t.strip():
+            t = html_lib.unescape(t) if spec["text"].get("unescape") else t
+            text = markdown(t) if spec["text"].get("html") else t.strip()
+    return key, row, text
+
+
+STOPS = {"end": "end", "maxPages": "page budget", "since": "older than the window"}
+
+
+def search_skill(op, site, spec, n, entry, out, source):
+    """A skill's search, read call by call from the cursor, up to the entry's page budget. Returns (returned, pages, stopped)."""
+    budget = int(entry.get(spec["budget"]) or spec.get("default_budget", 10))
+    args = {k: v for k, v in entry.items() if k != spec["budget"]}
+    used = returned = fails = 0
+    cursor = None
+    while True:
+        a = dict(args)
+        a[spec["budget"]] = min(spec.get("call_pages", budget), budget - used)
+        if cursor:
+            a[spec["cursor"]] = cursor
+        p, why = op.serialiser(site, [spec["skill"], json.dumps(a, ensure_ascii=False)], 2400, "")
+        env = None
+        if p is not None:
+            try:
+                env = json.loads(p.stdout)
+            except ValueError:
+                pass
+        fault = env.get("fault") if env else (why or p.stderr.decode(errors="replace").strip()[-200:] or "no envelope")
+        res = (env or {}).get("result") or {}
+        if fault:
+            log(f"search {n}: fault {one(fault)[:150]}")
+            if "nav got no page" in one(fault) and cursor and not res.get("results"):
+                return returned, used, "end"   # past the end of what the site serves for one search
+            fails += 1
+            if fails >= op.cfg.get("stop_after", 2):
+                return returned, used, "fetch failed"
+            time.sleep(spec.get("retry_wait", 300))
+            continue
+        fails = 0
+        got = res.get("results") or []
+        for item in got:
+            m = made(item, spec, entry, source)
+            if m:
+                out.add(n, m[0], m[1], m[2], "skill")
+        returned += len(got)
+        used += int(res.get("pages") or spec.get("call_pages", 1))
+        more = env.get("hasMore", res.get("hasMore"))
+        cursor = env.get("cursor") or res.get("cursor")
+        log(f"search {n}: {len(got)} results, {used} of {budget} pages, {'more' if more else 'end'}")
+        if not more or not cursor:
+            return returned, used, STOPS.get(res.get("stopped_by"), "end")
+        if spec.get("ceiling") and int(cursor) >= spec["ceiling"]:
+            return returned, used, "ceiling (truncated)"
+        if used >= budget:
+            return returned, used, "page budget"
+        op.check()
+
+
+def get_json(op, url, gap):
+    code, body, _ = request(url, op.pace, gap, headers={"Accept": "application/json"})
+    return code, json.loads(body) if code == 200 else None
+
+
+def search_api(op, site, spec, n, entry, out, source):
+    """A site's own listing API, page by page. The entry's parameters fill the address; `since` bounds a newest-first list."""
+    params = {**spec.get("defaults", {}), **entry}
+    budget = int(params.pop(spec.get("budget", "maxPages"), 0) or spec.get("default_budget", 5))
+    since = str(params.get("since") or "")
+    quoted = {k: urllib.parse.quote_plus(str(v)) for k, v in params.items()}
+    returned = 0
+    for page in range(1, budget + 1):
+        op.check()
+        try:
+            code, doc = get_json(op, fill(spec["url"], {**quoted, "page": str(page)}), op.gap(site))
+        except Exception as e:
+            log(f"search {n}: page {page}: {one(e)[:100]}")
+            return returned, page - 1, "fetch failed"
+        if doc is None:
+            log(f"search {n}: page {page}: HTTP {code}")
+            return returned, page - 1, "fetch failed"
+        items = dig(doc, spec["list"]) or []
+        if not items:
+            return returned, page, "end"
+        new = old = 0
+        for item in items:
+            m = made(item, spec, entry, source)
+            if not m:
+                continue
+            if since and m[1].get("date_posted") and m[1]["date_posted"] < since:
+                old += 1
+                continue
+            new += m[0] not in out.seen
+            out.add(n, m[0], m[1], m[2], "interface")
+            returned += 1
+        total = dig(doc, spec["total"]) if spec.get("total") else None
+        log(f"search {n}: page {page}, {len(items)} results of {total}")
+        if since and old == len(items):
+            return returned, page, "older than the window"
+        if total is not None and page * int(spec.get("page_size", len(items))) >= int(total):
+            return returned, page, "end"
+        if not new:
+            return returned, page, "no new rows on a page"
+    return returned, budget, "page budget"
+
+
+def search_boards(op, site, spec, n, entry, out, source):
+    """Each employer's board, one request each: every listing the board holds."""
+    employers = entry.get("employers") or [entry.get("employer")]
+    returned = pages = 0
+    failed = False
+    for e in employers:
+        op.check()
+        code = doc = None
+        try:
+            code, doc = get_json(op, fill(spec["url"], {"employer": urllib.parse.quote(str(e), safe="")}), op.gap(site))
+        except Exception as ex:
+            log(f"search {n}: {e}: {one(ex)[:100]}")
+        pages += 1
+        if doc is None:
+            failed = failed or code != 404   # an employer with no board there is nothing to read, not a failure
+            log(f"search {n}: {e}: no board (HTTP {code})")
+            continue
+        for item in (dig(doc, spec["list"]) if spec.get("list") else doc) or []:
+            m = made(item, spec, {**entry, "employer": e}, source)
+            if m:
+                out.add(n, m[0], m[1], m[2], "interface")
+                returned += 1
+    return returned, pages, "fetch failed" if failed else "end"
+
+
+AGO = (("hour", 0), ("hora", 0), ("day", 1), ("dia", 1), ("día", 1), ("week", 7), ("semana", 7), ("month", 30), ("mes", 30))
+
+
+def ago(text):
+    """The date a relative age ("3 Days Ago", "hace 1 día") implies, today less the age; '' where the text gives none."""
+    m = re.search(r"(\d+)\s*([a-zíé]+)", text.lower())
+    days = next((d for w, d in AGO if m and m.group(2).startswith(w)), None)
+    if days is None:
+        return ""
+    return time.strftime("%Y-%m-%d", time.localtime(time.time() - days * 86400 * int(m.group(1))))
+
+
+def field(chunk, spec):
+    """A text of the page by a regex (its first group, or the `as` expansion), tags dropped, entities read, spaces cut."""
+    spec = {"re": spec} if isinstance(spec, str) else spec
+    m = re.search(spec["re"], chunk, re.S)
+    if not m:
+        return ""
+    v = m.expand(spec["as"]) if spec.get("as") else m.group(1)
+    v = clean(re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", v))))
+    return ago(v) if spec.get("ago") else v
+
+
+def fetch_page(op, site, spec, url):
+    """(the page's text, or None; why not). A plain GET; where that is refused or is a challenge, the overseer's render if the spec allows it."""
+    why = ""
+    try:
+        code, body, _ = request(url, op.pace, op.gap(site))
+        text = body.decode("utf-8", "replace")
+        if code == 200 and not op.refused_phrase(re.sub(r"<[^>]+>", " ", text)[:1500]) and "Just a moment" not in text[:2000]:
+            return text, ""
+        why = f"HTTP {code}"
+    except Refused as e:
+        why = str(e)
+    except Exception as e:
+        return None, one(e)[:100]
+    if spec.get("render") == "fallback":
+        p, w = op.serialiser(site, ["--dump", "-t", "40", url], 300, url)
+        text = p.stdout.decode("utf-8", "replace") if p is not None else ""
+        if text.strip() and "Just a moment" not in text[:2000]:
+            return text, ""
+        why += "; render " + (w or "gave a challenge page")
+    return None, why
+
+
+def search_page(op, site, spec, n, entry, out, source):
+    """A search page a visitor would use, read page by page. The spec's patterns cut each page into results (`cards`: a regex the page is
+    split at, or `embedded`: JSON the page carries) and each result into fields; `columns` and `key` then read the fields."""
+    params = {**spec.get("defaults", {}), **entry}
+    budget = int(params.get(spec.get("budget", "maxPages")) or spec.get("default_budget", 5))
+    since = str(params.get("since") or "")
+    quoted = {k: urllib.parse.quote_plus(str(v)) for k, v in params.items()}
+    seen_page, returned, today = set(), 0, time.strftime("%Y-%m-%d")
+    for page in range(1, budget + 1):
+        op.check()
+        url = fill(spec["url"] + (spec.get("next", "") if page > 1 else ""), {**quoted, "page": str(page)})
+        text, why = fetch_page(op, site, spec, url)
+        if text is None:
+            log(f"search {n}: page {page}: {why}")
+            return returned, page - 1, "fetch failed"
+        if spec.get("end_when") and re.search(spec["end_when"], text[:1500]):
+            return returned, page, "end"
+        total = pages = None
+        if "embedded" in spec:
+            m = re.search(spec["embedded"]["re"], text, re.S)
+            try:
+                doc = json.loads(m.group(1)) if m else None
+            except ValueError:
+                doc = None
+            if doc is None:
+                log(f"search {n}: page {page}: no data in the page")
+                return returned, page - 1, "fetch failed"
+            items = dig(doc, spec["embedded"]["list"]) or []
+            total, pages = dig(doc, spec["embedded"].get("total", "_")), dig(doc, spec["embedded"].get("pages", "_"))
+        else:
+            chunks = re.split(spec["cards"], text)[1:]
+            items = [{k: field(c, f) for k, f in spec["fields"].items()} for c in chunks]
+            t = re.search(spec["total"], text) if spec.get("total") else None
+            total = int(re.sub(r"\D", "", t.group(1))) if t else None
+        if not items:
+            return returned, page, "end"
+        new = old = 0
+        for item in items:
+            m = made(item, spec, entry, source)
+            if not m or m[0] in seen_page:
+                continue
+            seen_page.add(m[0])
+            if since and m[1].get("date_posted") and m[1]["date_posted"] < since:
+                old += 1
+                continue
+            new += m[0] not in out.seen
+            out.add(n, m[0], m[1], m[2], "page")
+            returned += 1
+        log(f"search {n}: page {page}, {len(items)} results" + (f" of {total}" if total else ""))
+        if since and spec.get("newest_first") and old == len(items):
+            return returned, page, "older than the window"
+        if (pages and page >= int(pages)) or (total and spec.get("page_size") and page * int(spec["page_size"]) >= int(total)):
+            return returned, page, "end"
+        if not new:
+            return returned, page, "no new rows on a page"
+    return returned, budget, "page budget"
+
+
+KINDS = {"skill": search_skill, "api": search_api, "boards": search_boards, "page": search_page}
+
+
+def cmd_search(campaign, args):
+    camp, cfg = load_kind(campaign)
+    op = Opener(cfg)
+    op.hold = campaign / "data" / "pages" / "HOLD"
+    if not op.have_serialiser:
+        log(f"{op.command or 'no overseer command'} is not on PATH: the skill searches are skipped")
+    regcols = (campaign / "registry.tsv").open().readline().rstrip("\n").split("\t")
+    held = None
+    for src in camp.get("sources") or []:
+        name, searches = src.get("name"), src.get("searches")
+        if not searches or (args.source and name != args.source):
+            continue
+        site = next((s for s in cfg["sites"] if s.get("search") and s["name"] == (src.get("site") or name)), None)
+        if not site:
+            log(f"{name}: the kind's yaml defines no search for this source; skipped")
+            continue
+        spec = site["search"]
+        if not isinstance(searches, list):
+            log(f"{name}: `searches` is not a list of entries; skipped")
+            continue
+        bad = [c for c in spec["columns"] if c not in regcols]
+        if bad:
+            sys.exit(f"{name}: the yaml's columns {bad} are not columns of the registry")
+        if args.dry_run:
+            for n, e in enumerate(searches, 1):
+                print(f"{name}\t{n}\t{spec['type']}\t{json.dumps(e, ensure_ascii=False)}")
+            continue
+        if spec["type"] == "skill" and not op.have_serialiser:
+            continue
+        out = Search(campaign, name, [c for c in regcols if c in spec["columns"] or c == "source"])
+        log(f"{name}: {len(searches)} searches into {out.base}")
+        for n, e in enumerate(searches, 1):
+            if held:
+                out.report(n, 0, 0, "held")
+                continue
+            try:
+                op.check()
+                r, pg, why = KINDS[spec["type"]](op, site, spec, n, e, out, name)
+            except (SiteStop, Hold) as ex:
+                held = str(ex) or f"HOLD: {op.hold} exists"
+                log(f"{name}: search {n} stopped: {held}")
+                r, pg, why = 0, 0, "held"
+            out.report(n, r, pg, why)
+            log(f"{name}: search {n}: {r} returned, {pg} pages, {why}")
+    if held:
+        print("STOP", held)
+        sys.exit(9 if held.startswith("HOLD") else 8 if "safe interval" in held else 3)
+
+
+def cmd_open(campaign, args):
+    if args.refresh and not args.ids:
+        sys.exit("--refresh needs --ids: it fetches the listings named, whether or not a page is saved")
+    _, cfg = load_kind(campaign)
     rows = load_rows(campaign, args)
     pages = campaign / "data" / "pages"
     op = Opener(cfg)
@@ -497,7 +863,7 @@ def cmd_open(campaign, args):
     if args.dry_run:
         for g, items in sorted(groups.items()):
             for r, site in items:
-                done = any((pages / f"{r['id']}.{e}").exists() for e in ("md", "json"))
+                done = not args.refresh and any((pages / f"{r['id']}.{e}").exists() for e in ("md", "json"))
                 first = (op.routes(r, site) or ["none"])[0]
                 print(f"{r['id']}\t{g}\t{'already saved' if done else first}")
         return
@@ -514,7 +880,7 @@ def cmd_open(campaign, args):
             if stop.is_set():
                 return
             i = r["id"]
-            if any((pages / f"{i}.{e}").exists() for e in ("md", "json")):
+            if not args.refresh and any((pages / f"{i}.{e}").exists() for e in ("md", "json")):
                 count(g, "already saved")
                 continue
             if failures >= (site or cfg).get("stop_after", cfg.get("stop_after", 2)):
@@ -537,7 +903,8 @@ def cmd_open(campaign, args):
             if kind == "ok":
                 text, ext = res[2], res[3]
                 tmp = pages / f".{i}.{ext}.part"
-                tmp.write_text(text if ext == "json" else f"fetched: {time.strftime('%Y-%m-%d')}\n{text}")
+                tmp.write_text(text if ext == "json" else f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {route}\n{text}")
+                (pages / f"{i}.{'json' if ext == 'md' else 'md'}").unlink(missing_ok=True)   # a refreshed page replaces the old one whichever form it had
                 tmp.replace(pages / f"{i}.{ext}")
                 failures = 0
                 count(g, f"opened by {route}")
@@ -577,7 +944,7 @@ def cmd_open(campaign, args):
         sys.exit(9 if any(w.startswith("HOLD") for w in reasons) else 8 if any("overseer" in w for w in reasons) else 3)
 
 
-COMMANDS = {"open": cmd_open}
+COMMANDS = {"open": cmd_open, "search": cmd_search}
 
 
 def main():
@@ -587,8 +954,12 @@ def main():
     o = sub.add_parser("open", help="open the listings waiting to be read")
     o.add_argument("--source", help="only rows whose first source is this")
     o.add_argument("--ids", help="a file of ids, one per line, in place of the waiting rows")
+    o.add_argument("--refresh", action="store_true", help="with --ids: fetch again where a page is saved, replacing it")
     o.add_argument("--limit", type=int, help="at most this many rows")
     o.add_argument("--dry-run", action="store_true", help="say which route each row tries first; write nothing")
+    q = sub.add_parser("search", help="make the searches the campaign's sources list")
+    q.add_argument("--source", help="only this source")
+    q.add_argument("--dry-run", action="store_true", help="list the searches; make none")
     args = ap.parse_args()
     COMMANDS[args.command](args.campaign, args)
 

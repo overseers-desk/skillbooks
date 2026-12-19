@@ -50,6 +50,11 @@ schema:
     Valid through: validThrough
     Contract: employmentType
 
+# `search:` under a site is how `bin/fetch.py search` makes a source's searches there (specs/searches.md). The source is matched by the
+# `site` key of its entry in campaign.yaml, else by its name. `type` is skill (the skill's own keys are the entry's keys), api (a site's listing API,
+# paged; no site has one now) or boards (one request for each employer). `columns` maps registry columns to a result's fields: a dotted path,
+# a `{template}`, `$parameter` of the entry, `=literal`, or a list of these, the first that gives something.
+
 # Phrases that show a page is a challenge or a refusal, not the listing; looked for only in a page of fewer than 1500 characters.
 refused:
   - just a moment
@@ -79,6 +84,17 @@ closed:
 sites:
   - name: linkedin
     hosts: [linkedin.com, au.linkedin.com, es.linkedin.com, uk.linkedin.com, ca.linkedin.com, de.linkedin.com, fr.linkedin.com]
+    search:
+      type: skill
+      skill: linkedin.com/pub-search-jobs
+      budget: maxPages          # the entry's page budget, in the skill's own key
+      default_budget: 200       # about the ceiling's worth; a search with no maxPages reads to the end of the list
+      call_pages: 10            # pages a call reads; the search resumes from the cursor until the budget is spent
+      cursor: start
+      ceiling: 2000             # LinkedIn serves about this many results to one search
+      retry_wait: 300
+      key: "linkedin:{job_id}"
+      columns: {title: title, source_name: company, on_behalf_of: company, location: location, url: url, date_posted: posted_date}
     routes: [skill]          # the skill is the only way in, and its own breaker holds every session's calls after two errors
     skill: linkedin.com/pub-parse-job
     min_interval: 35
@@ -88,19 +104,73 @@ sites:
 
   - name: infojobs
     hosts: [infojobs.net]
+    search:
+      type: skill
+      skill: infojobs.net/pub-search-jobs
+      budget: maxPages
+      default_budget: 5
+      call_pages: 5
+      cursor: start
+      retry_wait: 60
+      key: "infojobs:{job_id}"
+      columns: {title: title, source_name: company, on_behalf_of: company, location: city, url: url, date_posted: posted_date, comp_estimate: salary}
+      text: {path: description}
     skill: infojobs.net/pub-parse-job
     gone: removed|ya no se aceptan
 
   - name: himalayas
     hosts: [himalayas.app]
+    search:
+      type: skill
+      skill: himalayas.app/pub-search-jobs
+      budget: maxPages
+      default_budget: 5
+      call_pages: 5
+      cursor: start
+      key: "himalayas:{url}"
+      columns:
+        title: title
+        source_name: company
+        on_behalf_of: company
+        location: [location_restrictions, "=worldwide"]
+        url: url
+        date_posted: updated_date
+        work_mode: =remote
+        comp_estimate: "{salary.currency} {salary.min}-{salary.max}"
+      text: {path: description}
     skill: himalayas.app/pub-parse-job
 
   - name: indeed
     hosts: [indeed.com, es.indeed.com, uk.indeed.com]
+    search:
+      type: skill
+      skill: indeed.com/pub-search-jobs
+      budget: maxPages
+      default_budget: 1
+      call_pages: 1
+      cursor: start
+      key: "indeed:{job_id}"
+      drop: [{path: in_query, is: false}]    # a card Indeed adds outside the query is not this search's return
+      columns:
+        title: title
+        source_name: company
+        on_behalf_of: company
+        location: location
+        url: "https://{country}.indeed.com/viewjob?jk={job_id}"
+        date_posted: posted_date
+        comp_estimate: salary
+        work_mode: workplace
     skill: indeed.com/pub-parse-job
 
   - name: greenhouse
     hosts: [job-boards.greenhouse.io, boards.greenhouse.io, job-boards.eu.greenhouse.io, boards.eu.greenhouse.io]
+    search:
+      type: boards            # the entry names an `employer` (a board token) or a list of `employers`
+      url: https://boards-api.greenhouse.io/v1/boards/{employer}/jobs?content=true
+      list: jobs
+      key: "greenhouse:{id}"
+      columns: {title: title, source_name: [company_name, $employer], on_behalf_of: [company_name, $employer], location: location.name, url: absolute_url, date_posted: first_published}
+      text: {path: content, html: true, unescape: true}
     interface:
       match: ^https://[^/]+/(?P<board>[^/?#]+)/jobs/(?P<id>\d+)
       url: https://boards-api.greenhouse.io/v1/boards/{board}/jobs/{id}
@@ -110,6 +180,11 @@ sites:
 
   - name: lever
     hosts: [jobs.lever.co]
+    search:
+      type: boards
+      url: https://api.lever.co/v0/postings/{employer}?mode=json
+      key: "lever:{id}"
+      columns: {title: text, source_name: $employer, on_behalf_of: $employer, location: categories.location, url: hostedUrl, date_posted: createdAt}
     interface: &lever
       match: ^https://[^/]+/(?P<site>[^/?#]+)/(?P<id>[0-9a-f-]{36})
       url: https://api.lever.co/v0/postings/{site}/{id}
@@ -129,6 +204,13 @@ sites:
 
   - name: ashby
     hosts: [jobs.ashbyhq.com]
+    search:
+      type: boards
+      url: https://api.ashbyhq.com/posting-api/job-board/{employer}?includeCompensation=true
+      list: jobs
+      key: "ashby:{id}"
+      columns: {title: title, source_name: $employer, on_behalf_of: $employer, location: location, url: jobUrl, date_posted: publishedAt, comp_estimate: compensation.compensationTierSummary}
+      text: {path: descriptionHtml, html: true}
     interface:
       match: ^https://[^/]+/(?P<org>[^/?#]+)/(?P<id>[0-9a-f-]{36})
       url: https://api.ashbyhq.com/posting-api/job-board/{org}?includeCompensation=true
@@ -162,7 +244,6 @@ sites:
 
   - name: seek
     hosts: [seek.com.au, au.seek.com, seek.com.nz, nz.seek.com]
-    pace: 2.0
     interface:
       match: ^https://[^/]+/job/(?P<id>\d+)
       url: https://au.seek.com/graphql
@@ -186,3 +267,93 @@ sites:
         Expires: data.jobDetails.job.expiresAt.dateTimeUtc
         Status: data.jobDetails.job.status
       text: [{path: data.jobDetails.job.content, html: true}]
+
+  # Searches of pages a visitor would use (type: page). `cards` is a regex the page is split at (each part after the first is a result)
+  # or `embedded` JSON the page carries; `fields` are regexes that read each result's text (first group, or `as`; `ago: true` turns
+  # "3 Days Ago" into a date); `columns` and `key` read the fields as they read an interface's answer. `url` is filled from the entry's
+  # parameters, `next` is added to it from the second page on, `end_when` is a regex that shows a page past the end.
+  - name: tecnoempleo
+    hosts: [tecnoempleo.com]
+    search:
+      type: page
+      url: https://www.tecnoempleo.com/ofertas-trabajo/?te={keywords}
+      next: "&pagina={page}"
+      cards: '<a name="rf-'
+      total: '<h1[^>]*>\s*(\d+)\s+Ofertas'
+      page_size: 30
+      fields:
+        id: '^([0-9a-f]+)'
+        href: '<h3[^>]*>\s*<a href="([^"]+)"'
+        title: '<h3[^>]*>\s*<a href="[^"]+"[^>]*title="([^"]*)"'
+        company: 'title="Ofertas de Empleo ([^"]*)"'
+        place: {re: '<b>([^<]*)</b>\s*(?:\(([^)]*)\))?\s*-\s*(\d\d)/(\d\d)/(\d{4})', as: '\1'}
+        mode: {re: '<b>([^<]*)</b>\s*\(([^)]*)\)\s*-\s*\d\d/\d\d/\d{4}', as: '\2'}
+        date: {re: '<b>([^<]*)</b>\s*(?:\(([^)]*)\))?\s*-\s*(\d\d)/(\d\d)/(\d{4})', as: '\5-\4-\3'}
+        pay: '<b>[^<]*</b>[^<]*?\d\d/\d\d/\d{4}\s*<br>\s*([^<]*)'
+      key: "tecnoempleo:{id}"
+      columns: {title: title, source_name: company, on_behalf_of: company, location: place, url: href, date_posted: date, comp_estimate: pay, work_mode: mode}
+
+  - name: jobfluent
+    hosts: [jobfluent.com]
+    search:
+      type: page
+      url: https://www.jobfluent.com/es/empleos-{loc}?sort=reciente
+      next: "&page={page}"
+      newest_first: true
+      cards: '<div[^>]*data-url='
+      fields:
+        id: '^"/es/empleos/[^"?]*-([0-9a-f]+)[?"]'
+        href: '^"(/es/empleos/[^"?]+)'
+        title: '<a class="text-dark text-no-decor"[^>]*>\s*([^<]*) en [^<]*?\s*</a>'
+        company: '<a class="text-dark text-no-decor"[^>]*>\s*[^<]* en ([^<]*?)\s*</a>'
+        pay: '<span class="salary">(.*?)</span>\s*</span>'
+        date: {re: 'published-date[^>]*>(.*?)</span>\s*</div>', ago: true}
+      key: "jobfluent:{id}"
+      columns: {title: title, source_name: company, on_behalf_of: company, location: $loc, url: "https://www.jobfluent.com{href}", date_posted: date, comp_estimate: pay}
+
+  - name: web3.career
+    hosts: [web3.career]
+    search:
+      type: page
+      url: https://web3.career/{slug}
+      next: "?page={page}"
+      end_when: '<title>404'
+      cards: '<tr data-jobid='
+      fields:
+        id: '^(\d+)'
+        href: "tableTurboRowClick\\(event, '([^']+)'"
+        title: '<h2[^>]*>(.*?)</h2>'
+        company: '<h3[^>]*>(.*?)</h3>'
+        place: 'job-location-mobile>\s*(?:📍)?(.*?)</span>\s*</div>'
+        date: '<time datetime="([^"]+)"'
+        pay: 'class="ps-0 mb-0 text-salary"[^>]*>(.*?)</p>'
+      key: "web3.career:{id}"
+      columns: {title: title, source_name: company, on_behalf_of: company, location: place, url: "https://web3.career{href}", date_posted: date, comp_estimate: pay}
+
+  - name: cryptojobslist
+    hosts: [cryptojobslist.com]
+    search:
+      type: page
+      url: https://cryptojobslist.com/{slug}
+      next: "?page={page}"
+      embedded: {re: '<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', list: props.pageProps.jobs, total: props.pageProps.meta.totalCount, pages: props.pageProps.meta.totalPages}
+      key: "cryptojobslist:{id}"
+      columns: {title: jobTitle, source_name: companyName, on_behalf_of: companyName, location: jobLocation, url: "https://cryptojobslist.com/jobs/{seoSlug}", date_posted: publishedAt, comp_estimate: salaryString}
+
+  - name: builtin
+    hosts: [builtin.com]
+    search:
+      type: page
+      url: https://builtin.com/jobs?search={keywords}
+      next: "&page={page}"
+      cards: 'data-id="job-card"'
+      fields:
+        id: '/job/[^"/]+/(\d+)'
+        href: 'href="(/job/[^"]+)"'
+        title: 'data-id="job-card-title"[^>]*>(.*?)</a>'
+        company: 'data-id="company-title"[^>]*><span>(.*?)</span>'
+        mode: 'fa-house-building[^>]*></i>\s*</div>\s*<span[^>]*>(.*?)</span>'
+        place: 'fa-location-dot[^>]*></i>\s*</div>\s*<div><span[^>]*>(.*?)</span>'
+        date: {re: '(\d+\s*(?:Hours?|Days?|Weeks?|Months?) Ago)', ago: true}
+      key: "builtin:{id}"
+      columns: {title: title, source_name: company, on_behalf_of: company, location: place, url: "https://builtin.com{href}", date_posted: date, work_mode: mode}
