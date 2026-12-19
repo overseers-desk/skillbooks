@@ -2,7 +2,7 @@
 
 Rounds 1 to 3 improved the CV by competition between versions and by judges' review, and both had flattened. Round 4 holds that what remains is a fault neither can reach: the CV breaks the form other people's CVs share, and the judges do not hear it, down to "I" used several times as often as on anyone else's CV. The round asks whether giving the CV that form improves the outcome, and where exactly the judges and the readers are deaf.
 
-The owner closes the round. Until he does, a test on what the round produced is written here.
+The round closed on 19 December 2026 when its seventh step passed the test the owner had set for it; the tag `hire-improve-round-4` marks the pipeline as the round leaves it.
 
 ## The steps, in order
 
@@ -44,14 +44,14 @@ Records written before 19 December name folders as they then were.
 
 ## What stands
 
-- The pipeline and the Genre Definition in `pipelines/career-hire/`. No later test re-measured the counts they rest on.
+- The pipeline in `pipelines/career-hire/`: a methodology for whoever runs it, and under `confinement/` the prompt each agent works from, the Genre Definition among what the writer is handed.
 - A change of form is read by form counts and by a person. Rank is the check that nothing was lost.
-- The opening is where the fault now sits: 84 to 139 words at the first full draft and 85 to 162 at the stop, where other people's median is 82.
+- With the writer confined to its own prompt and list, four CVs carry no "I" and open on 105 to 132 words, where other people's median is 82.
 
 ## What the round leaves
 
 - The cause of the long opening, untested. The first place to look is what the method's phase R asks of an opening, since writers follow the method's rules over the Definition's description.
 - The share rule of step 2, the proportion test before sealed judges, and the other rows in `../HYPOTHESES.md`.
 - No module has been built from the Genre Definition; what was said of one is in the Genre Definition worklog, "Modules".
-- Step 7's rewritten method, on branch `hire-round-4-cleanup`, unmerged: the cause of its "I" openings is not established; the wording of what an approach is was tested on first drafts and is not it.
+- From step 7: a working place built from a list does not stop a writer using its other tools; and on three posts of four one pair of approaches ended level, every judge choosing the version it read second.
 - The redesign of the judges, for round 5: one judge with several turns, the agency as a second role, the common-sense reader's question given to the judge. The counts it starts from are in step 7's record.
