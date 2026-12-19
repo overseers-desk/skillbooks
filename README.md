@@ -6,6 +6,33 @@ SOPs written for AI agents to follow autonomously. These are not documentation f
 
 ## Methodologies
 
+**In use.** These are run and still being changed.
+
+| Name | What it does | Path |
+|---|---|---|
+| SPAR | Finds people who might want what the operator offers, researches each one, and drafts a message written for that person | `outreach-spar/` |
+| SIFTS | Finds published listings (job postings, grant calls, calls for papers, tenders), judges which are worth answering, and submits to the best | `pipelines/listing-sifts/` |
+| HIRE | Writes a CV, and the written answers that travel with it, for one candidate and one post | `pipelines/career-hire/` |
+| SAGE | Decides what product to build in a market that already exists, from the market's evidence | `pmf-sage/` |
+| Precedent-trawl | Gathers the scattered past cases of a rare event into one coded register and reports what they share | `pipelines/precedent-trawl/` |
+| Case-briefed | Prepares one person to put their case, live, to someone who will decide on it | `pipelines/case-briefed/` |
+| Travel | Plans a journey and keeps its itinerary and its folder in order | `travel/` |
+
+**Draft stage.** These are written, and some have been run, but they are little used so far.
+
+| Name | What it does | Path |
+|---|---|---|
+| TEND | Classifies incoming email after reading the whole thread, and decides what the director sees and when | `correspondence-tend/` |
+| SCOPE | Finds the concepts a codebase decides in more places than an architect would expect | `scatter-scope/` |
+| LAMP | Measures whether the market can find one product, and what being found is worth | `seo-lamp/` |
+| PLACE | States the market position of a product already built, in a form a stranger can check | `market-place/` |
+| MIND | Measures how the market holds one trading name, against a year earlier and against comparable businesses | `brandreview-mind/` |
+| MOVE | Chooses, over a date range, which plan of places and events to follow | `presence-move/` |
+| CART | Organises the material of a dispute into one thing to read at a hearing | `matter-cart/` |
+| Almanac | Discovers and rates events for a year or a season | `almanac/` |
+
+Those under `pipelines/` follow the layout in `pipelines/README.md`. The sections below describe each in turn.
+
 Each methodology covers one direction of information flow as a four-phase pipeline executed by AI agents, with domain-specific content (segments, taxonomies, scoring rubrics) supplied by a campaign configuration rather than by the methodology itself.
 
 ### SPAR — Outreach Discovery and Engagement
