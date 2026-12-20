@@ -10,7 +10,7 @@ An approach is what the document opens on and what it argues. Set out three that
 
 ## 3. The first full draft
 
-The approach to take is <approach>, <what was said for it and against it>. Enter the choice in the register. Write the first full draft of the CV on it, with `selection.md`. Then read the draft against `genre-definition-cv.md` part by part, correct what departs from it, and stop.
+The approach to take is <approach>, <what was said for it and against it>. Enter the choice in the register. Write the first full draft of the CV on it, with `selection.md`.
 
 ## 4. The second version
 

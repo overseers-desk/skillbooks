@@ -31,7 +31,7 @@ Your record of the candidate is the candidate file and the description it points
 - A gap a default in the file covers is decided by the default, and the row names it.
 - A gap about the candidate that no default covers is decided by you and written in the register at low confidence, marked as a default proposed and not yet confirmed.
 
-Each entry in `brief.md` carries its source: the candidate file's id for a fact, a path for a document's words. Either is quoted to the end of its sentence, since a quotation closed early drops the words that limit the claim. A sentence of the CV that rests on a decision of your own has its row in the register.
+Each entry in `brief.md` carries its source: the candidate file's id for a fact, a path for a document's words. Either is quoted to the end of its sentence. A sentence of the CV that rests on a decision of your own has its row in the register.
 
 ## The CV
 
@@ -41,8 +41,8 @@ The CV's form is its genre's. `genre-definition-cv.md` describes how a CV is rea
 
 **Write at the level of the post.** Where the post sits above its advertisement, the advertisement describes the work of people the candidate would lead, and the document shows the candidate leading it and setting its direction; a top that walks through the advertisement's duties pitches the candidate a level low. Each thing the advertisement asks for is met by a fact with its result, sought across the whole record one ask at a time.
 
-**Mind what the reader concludes beyond what is said.** A size, a duration, a rate or a link says how big, how slow or how little used; a present tense or an open-ended date says the candidate is committed elsewhere; a place says where the candidate lives. Check each against must-not-conclude: a detail that invites such a conclusion and need not be there is left out or recast, and one a referee would state, such as a title or a date, stays true while the document answers the conclusion.
+**Mind what the reader concludes beyond what is said.** A size, a duration, a rate or a link says how big, how slow or how little used; an open-ended date says the candidate is committed elsewhere; a place says where the candidate lives. Check each against must-not-conclude: a detail that invites such a conclusion and need not be there is left out or recast, and one a referee would state, such as a title or a date, stays true while the document answers the conclusion.
 
-**After any edit, read the whole document again** for what it now repeats or contradicts, whether it still speaks of the candidate in one person, and whether it still has the genre's form.
+**After any edit, read the whole document again** for what it now repeats or contradicts, and whether it still speaks of the candidate in one person.
 
 A version of the CV is a file named by the date and time it was made, read from the clock; the version it replaces moves to `superseded/`.

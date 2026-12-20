@@ -17,7 +17,7 @@
 - Sources traces in several applications that matched the quoted words and passed them.
 - The qualifier restored in two applications, once from the announcement and once after a sentence reader doubted the claim.
 
-**The rule it produced.** `../../confinement/writer/prompt.md`, **Each entry in `brief.md` carries its source**: "Either is quoted to the end of its sentence, since a quotation closed early drops the words that limit the claim." `../../confinement/writer/turns.md`, step 5: "Write the source's words beside the document's in `examine/`."
+**The rule it produced.** `../../confinement/writer/prompt.md`, **Each entry in `brief.md` carries its source**: "Either is quoted to the end of its sentence." `../../confinement/writer/turns.md`, step 5: "Write the source's words beside the document's in `examine/`."
 
 **To re-run it.** A run at the sources check. The tester places in a folder beside the methodology:
 
