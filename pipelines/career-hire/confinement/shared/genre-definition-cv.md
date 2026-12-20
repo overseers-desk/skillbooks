@@ -8,7 +8,7 @@ A CV is read several times, by people with different amounts of time. Screening 
 
 Because the first reader looks in fixed places, CVs are laid out alike, in a plain single column, and a CV laid out otherwise is harder for both software and people to read at that speed.
 
-Because the later readers sample, the same lines serve all of them, and the slower reader reads more out of each. What a line leaves unsaid is taken up in the interview, so a line states only what holds without qualification: where a claim would need its limits spelled out, a CV makes the smaller claim. A CV therefore makes its case through selection and order, by which acts are listed and which come first. Argument in connected sentences is the work of the documents that travel with it, the cover letter and the written answers an application form asks for.
+Because the later readers sample, the same lines serve all of them, and the slower reader reads more out of each. Each line states the candidate's part at its strongest, unless there is a real risk the candidate could not defend it at interview. A CV makes its case through selection and order, by which acts are listed and which come first. Argument in connected sentences is the work of the documents that travel with it, the cover letter and the written answers an application form asks for.
 
 ## The whole document
 
