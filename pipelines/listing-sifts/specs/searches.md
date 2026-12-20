@@ -27,12 +27,15 @@ One line per listing a search returned, in the order the searches returned them.
 
 ## `{source}-{stamp}.report.tsv`
 
-One line per search, in the order of the list: `search` (as above), `returned`, `pages`, `stopped`, `earlier`, and, once `bin/enter.py match` has read the searches file, `new`.
+One line per search, in the order of the list: `search` (as above), `returned`, `total`, `pages`, `stopped`, `earlier`, and, once `bin/enter.py match` has read the searches file, `new`.
 
 - `returned` is the number of results the search returned, a listing an earlier search of the run had brought included, so it can exceed the lines the file holds for the search.
+- `total` is the site's own count of the listings the search matches, where the result gave one; else empty. A search that stopped at its `page budget` with `returned` below `total` is reported as `page budget (truncated)`.
 - `pages` is the number of pages or board requests the search read.
 - `earlier` is how many of the search's results an earlier search of the run had already returned; the file holds them under that earlier search.
 - `new` is how many of the lines the file holds for the search the registry did not hold when `bin/enter.py match` read the file; `match` writes it into this file by column name, under its lock, and writes nothing where the report is missing.
-- `stopped` is one of: `end` (the list ran out), `page budget`, `older than the window`, `no new rows on a page`, `fetch failed`, `ceiling (truncated)` (the platform's ceiling; the list may hold more), `held` (a HOLD file, the overseer's breaker, or an overseer interval below the safe one stopped the run; the search is incomplete and so are all after it, which also get a line).
+- `stopped` is one of: `end` (the list ran out), `page budget` (or `page budget (truncated)`), `older than the window`, `no new rows on a page`, `fetch failed`, `ceiling (truncated)` (the platform's ceiling; the list may hold more), `held` (a HOLD file, the overseer's breaker, or an overseer interval below the safe one stopped the run; the search is incomplete and so are all after it, which also get a line).
+
+A search entry may give its window of posting dates as `within_days: N`, counted back from the day the search runs. `search` turns it into what the site's search takes, from the `window` of the site's entry in the kind's fetch yaml: the parameter it is passed in (`since`, a date, where the entry names none) and, where the site takes periods instead, the smallest period that holds N days, or a date where none does. An entry with a fixed `since` or `posted` is passed as written.
 
 A search whose parameters the program cannot make (a source with no search defined in the kind's yaml, an entry without what it needs) gets no line and a message on stderr.

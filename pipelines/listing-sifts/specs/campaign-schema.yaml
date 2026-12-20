@@ -45,6 +45,9 @@ sources:
     #   - ...: ...           # the parameters the place's search takes, by the names the program or
     #                        # skill that searches it gives them: a term, a place, a kind of workplace,
     #                        # a window of posting dates, whatever that search accepts
+    #                        # `within_days: N` gives the window relative to the day the search runs;
+    #                        # `fetch.py search` turns it into the date or period the site's search
+    #                        # takes, so a plan does not go stale; use it in place of a fixed date
     # republishes: true      # the place copies listings published elsewhere
 
 # ---------------------------------------------------------------------------

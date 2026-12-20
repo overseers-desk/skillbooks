@@ -4,7 +4,7 @@
 
 ## Where batches are kept
 
-A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign directory, where `{stamp}` is the date and time it was prepared and `{n}` its number among the batches prepared then, and its result file is the same name ending `.tsv`, written by the agent. Nothing records a batch: a row's state is read from its registry row and its listing file alone, so a batch whose results never come back leaves its rows where they were, to be drawn again.
+A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign directory, where `{stamp}` is the date and time it was prepared and `{n}` its number among the batches prepared then, and its result file is the same name ending `.jsonl`, written by the agent. Nothing records a batch: a row's state is read from its registry row and its listing file alone, so a batch whose results never come back leaves its rows where they were, to be drawn again.
 
 ## The finds file
 
@@ -38,12 +38,12 @@ Before an opened page goes into any batch, `prepare` settles the campaign's `rea
    - for a row: its filled columns, a `column: value` line each, then, for an opened listing, the page with each line prefixed by its number and `| ` (`12| text`), a page saved as JSON being first written out as text, each field under its name, and numbered as written; and for a listing description, the listing file's "Listing description" section;
    - for the researcher and the scorer: the row's id and the path of its listing file, in the order drawn;
    - for a listing whose first source copies (the configuration's `republishes`), a line `Copy: found at a source that republishes listings published elsewhere`.
-4. For the condition checker and the reader, `## Your result file`, and under it the result file's header line.
+4. For the condition checker and the reader, `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below.
 5. The prompt's last line, with `{RESULT}` replaced by the result file's path.
 
 ## The result files
 
-A result file is tab-separated, in UTF-8: the header line as the input file gives it, then one line for each listing of the batch, in any order, keyed by `key`. No value holds a tab, a carriage return or a newline; an empty value is empty. A key the batch did not hold is ignored, and a listing with no line is left as it was.
+A result file is JSON Lines, in UTF-8: one JSON object on each line, one line for each listing of the batch, in any order, its keys the column names below, every value a string. `key` is the one every line has; a key with no value may be left out, and means the same as an empty one. `apply` and `bin/enter.py enter` read a line by its keys, so no value can stand in another column. A line that is not valid JSON, or has no `key`, is reported and its listing left as it was; a key the batch did not hold is ignored, and a listing with no line is left as it was. `apply` names the listings of the input that the file left out.
 
 ### The condition checker's
 
@@ -72,7 +72,7 @@ A result file is tab-separated, in UTF-8: the header line as the input file give
 
 ## What `apply` writes
 
-`apply <job> <result file>` reads the result file and the input file beside it. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. Where the change reaches the row, its listing file is written after it, since the listing file puts the row in its next state, and none is written over one that exists. A row of the limits file goes through Miller by column name, under the file's lock. `apply` prints a count for each outcome and the keys it left alone.
+`apply <job> <result file>` reads the result file and the input file beside it. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. Where the change reaches the row, its listing file is written after it, since the listing file puts the row in its next state, and none is written over one that exists. A row of the limits file goes through Miller by column name, under the file's lock. `apply` prints a count for each outcome, the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
 
 The listing file it writes has its front matter from the row and the page (`fetched` and `fetch_method` from the `fetched:` and `fetched_by:` lines `bin/fetch.py` wrote into the page's head), the page's named lines as its listing description (the whole page where `lines` is empty), and its closing lines as `specs/listing-file.md` gives them: `Removed by {id}: {words}`, `Estimated {column} {value}: {basis}`, `Reader's note: {note}`, and for a copy `Read as a copy at {url}; its original has not yet been looked for.`
 

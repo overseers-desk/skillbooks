@@ -292,7 +292,7 @@ def settle_read(c, rows):
 # ---- the input file
 
 def entries(c, texts):
-    """The configuration's `other` entries and the applicant profile's entries (mappings with an `id`) that the texts name, as YAML."""
+    """The configuration's `other` entries and the applicant profile's entries that the texts name: from a YAML profile the mappings with an `id`, as YAML; from a Markdown one the sections whose heading the texts name."""
     word = lambda n, t: re.search(rf"(?<!\w){re.escape(str(n))}(?!\w)", t)
     other = {k: v for k, v in (c.cfg.get("other") or {}).items() if word(k, texts)}
     texts += yaml.safe_dump(other, allow_unicode=True)
@@ -311,7 +311,22 @@ def entries(c, texts):
         p = (c.d / rel)
         if p.suffix in (".yaml", ".yml") and p.exists():
             walk(yaml.safe_load(p.read_text()), rel)
+        elif p.suffix == ".md" and p.exists():
+            out += [f"### {rel}: {h}\n\n{body}" for h, body in md_sections(p.read_text(), lambda h: word(h, texts))]
     return other, out
+
+
+def md_sections(text, named):
+    """(heading, text) of each section of a Markdown profile whose heading `named` accepts, from its heading to the next heading of the
+    same or a higher level; a section inside one already taken is not taken again."""
+    lines, out, end, fence = text.split("\n"), [], -1, False
+    for n, l in enumerate(lines):
+        fence ^= l.startswith("```")
+        m = None if fence else re.match(r"(#+)\s+(.*?)\s*#*$", l)
+        if m and n >= end and named(m[2]):
+            end = next((k for k in range(n + 1, len(lines)) if (h := re.match(r"(#+)\s", lines[k])) and len(h[1]) <= len(m[1])), len(lines))
+            out.append((m[2], "\n".join(lines[n:end]).rstrip()))
+    return out
 
 
 def yml(x):
@@ -378,10 +393,10 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit):
                 break
             except FileExistsError:
                 n += 1
-        result = path.with_suffix(".tsv")
+        result = path.with_suffix(".jsonl")
         text = "\n".join(prompt[:-1]).rstrip() + "\n\n" + "\n".join(preface) + "\n## The listings\n\n" + "\n\n".join(t for _, t in g) + "\n"
         if header:
-            text += f"\n## Your result file\n\n{chr(9).join(header)}\n"
+            text += f"\n## Your result file\n\n{", ".join(header)}\n"
         path.write_text(text + "\n" + prompt[-1].replace("{RESULT}", str(result)) + "\n")
         print(f"{path}\t{model}\t{len(g)} listings")
         made += 1
@@ -416,7 +431,7 @@ def prepare(c, a):
             sys.exit(f"score.pre_reading names {c.pre}: give the first reading's result file with --after FILE")
         rows = found_with_page(c)
         if a.after:
-            stood = {l["key"] for f in a.after for l in read_tsv(f)[1] if not l.get("removed_by", "").strip()}
+            stood = {l["key"] for f in a.after for l in reg.read_jsonl(f)[0] if not l.get("removed_by", "").strip()}
             rows = [r for r in rows if r["id"] in stood]
         rows = settle_read(c, rows)
         header = ["key", "page", "lines", *SEVEN, *[x for x in kind if x in sweep], "limit", "removed_by", "words", "estimated", "note"]
@@ -443,6 +458,7 @@ def prepare(c, a):
             prof = entries(c, yaml.safe_dump([weighs, tags, other], allow_unicode=True))[1]
             paths = "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
             pre = [section("What the applicant weighs", yml(weighs)), section("The chance tags", yml(tags)), section("Other choices of the configuration", yml(other)),
+                   section("Currency, rates and units", yml({k: c.cfg[k] for k in ("currency", "rates", "units") if k in c.cfg})),
                    section("Applicant profile", paths + ("\n\n" + "\n\n".join(prof) if prof else "")), tools]
         emit(c, job, "sonnet", pre, items, None, a.size or SIZE, 10 ** 9, a.batches)
 
@@ -532,7 +548,7 @@ def apply(c, a):
     inp = Path(a.result).with_suffix(".md")
     if a.job not in ("condition-checker", "reader") or not inp.exists():
         sys.exit("apply takes the condition checker's or the reader's result file, with its input file beside it; the researcher and the scorer write with their own tools")
-    blocks, (_, got) = parse_input(inp), read_tsv(a.result)
+    blocks, (got, bad) = parse_input(inp), reg.read_jsonl(a.result)
     sweep, kind = c.sweep_columns()
     fill = SEVEN + [x for x in kind if x in sweep]
     ids, count, left, notes, stmts, after = {r["id"] for r in c.rows}, {}, [], [], [], {}
@@ -569,8 +585,10 @@ def apply(c, a):
         else:
             count[label] -= 1
             left.append(f"{key}: the row changed meanwhile; what was prepared for it is dropped")
-    if n := len(blocks) - len({l["key"] for l in got} & set(blocks)):
-        count["no line: left as it was"] = n
+    if missing := [k for k in blocks if k not in {l["key"] for l in got}]:
+        count["no line: left as it was"] = len(missing)
+        left.append("no line in the result file for: " + ", ".join(missing))
+    left += bad
     for k, v in sorted(count.items()):
         print(f"{v}\t{k}")
     for kind_, items in (("left", left), ("note", notes)):

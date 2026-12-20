@@ -6,7 +6,7 @@ The table is `registry` and every column is text. A SELECT prints its rows tab-s
 many rows it changed, so a write that restates its row's state prints 0 where the state no longer held.
 A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
 """
-import fcntl, os, re, sqlite3, sys
+import fcntl, json, os, re, sqlite3, sys
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -31,6 +31,24 @@ def read(path):
         if len(row) != len(header):
             sys.exit(f"{path.name} line {n} has {len(row)} fields and the header {len(header)}")
     return header, rows, ends
+
+
+def read_jsonl(path):
+    """(lines, problems) of a result file (specs/batches.md): `lines` the objects that hold a `key`, `problems` a message for each other non-empty line."""
+    lines, problems = [], []
+    for n, text in enumerate(Path(path).read_text().split("\n"), 1):
+        if not text.strip():
+            continue
+        try:
+            obj = json.loads(text)
+        except ValueError as e:
+            problems.append(f"line {n} of {Path(path).name} is not valid JSON ({e}); its listing is left as it was")
+            continue
+        if not isinstance(obj, dict) or not isinstance(obj.get("key"), str) or not obj["key"].strip():
+            problems.append(f"line {n} of {Path(path).name} has no key; its listing is left as it was")
+            continue
+        lines.append({k: "" if v is None else v if isinstance(v, str) else json.dumps(v) for k, v in obj.items()})
+    return lines, problems
 
 
 def write(path, header, rows, ends):

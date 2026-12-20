@@ -92,6 +92,7 @@ sites:
       call_pages: 10            # pages a call reads; the search resumes from the cursor until the budget is spent
       cursor: start
       ceiling: 2000             # LinkedIn serves about this many results to one search
+      window: {param: posted, periods: {day: 1, week: 7, month: 30}}   # a `within_days` entry becomes the period, or a date past a month
       retry_wait: 300
       key: "linkedin:{job_id}"
       columns: {title: title, source_name: company, on_behalf_of: company, location: location, url: url, date_posted: posted_date}

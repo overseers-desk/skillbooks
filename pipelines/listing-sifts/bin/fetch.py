@@ -522,7 +522,8 @@ class Search:
         self.out = open(self.dir / f"{self.base}.tsv", "w")
         self.rep = open(self.dir / f"{self.base}.report.tsv", "w")
         self.out.write("\t".join(self.cols) + "\n")
-        self.rep.write("search\treturned\tpages\tstopped\tearlier\n")
+        self.rep.write("search\treturned\ttotal\tpages\tstopped\tearlier\n")
+        self.totals = {}    # search -> the site's own count of matches, where its result gave one
         self.seen = {}      # key -> the search that returned it first
         self.earlier = {}   # search -> how many of its results an earlier search had returned
 
@@ -544,7 +545,10 @@ class Search:
         self.out.flush()
 
     def report(self, n, returned, pages, stopped):
-        self.rep.write(f"{n}\t{returned}\t{pages}\t{stopped}\t{self.earlier.get(n, 0)}\n")
+        total = self.totals.get(n)
+        if total is not None and returned < total and stopped == "page budget":
+            stopped = "page budget (truncated)"
+        self.rep.write(f"{n}\t{returned}\t{'' if total is None else total}\t{pages}\t{stopped}\t{self.earlier.get(n, 0)}\n")
         self.rep.flush()
 
 
@@ -592,6 +596,8 @@ def search_skill(op, site, spec, n, entry, out, source):
                 pass
         fault = env.get("fault") if env else (why or p.stderr.decode(errors="replace").strip()[-200:] or "no envelope")
         res = (env or {}).get("result") or {}
+        if str(res.get(spec.get("total", "total")) or "").isdigit():
+            out.totals[n] = int(res[spec.get("total", "total")])
         if fault:
             log(f"search {n}: fault {one(fault)[:150]}")
             if "nav got no page" in one(fault) and cursor and not res.get("results"):
@@ -658,6 +664,8 @@ def search_api(op, site, spec, n, entry, out, source):
             out.add(n, m[0], m[1], m[2], "interface")
             returned += 1
         total = dig(doc, spec["total"]) if spec.get("total") else None
+        if str(total or "").isdigit():
+            out.totals[n] = int(total)
         log(f"search {n}: page {page}, {len(items)} results of {total}")
         if since and old == len(items):
             return returned, page, "older than the window"
@@ -786,6 +794,8 @@ def search_page(op, site, spec, n, entry, out, source):
             new += m[0] not in out.seen
             out.add(n, m[0], m[1], m[2], "page")
             returned += 1
+        if total:
+            out.totals[n] = int(total)
         log(f"search {n}: page {page}, {len(items)} results" + (f" of {total}" if total else ""))
         if since and spec.get("newest_first") and old == len(items):
             return returned, page, "older than the window"
@@ -794,6 +804,20 @@ def search_page(op, site, spec, n, entry, out, source):
         if not new:
             return returned, page, "no new rows on a page"
     return returned, budget, "page budget"
+
+
+def windowed(spec, entry):
+    """The entry with `within_days: N` (the window of posting dates, relative to today) turned into what the site's search takes:
+    the site's `window` names the parameter (default `since`, a date) and, where it takes periods, the periods by their days
+    (`periods: {day: 1, week: 7, month: 30}`); the smallest period that holds N days, else the date N days back."""
+    if "within_days" not in entry:
+        return entry
+    entry = dict(entry)
+    days, w = int(entry.pop("within_days")), spec.get("window") or {}
+    param = w.get("param", "since")
+    fits = sorted((d, name) for name, d in (w.get("periods") or {}).items() if d >= days)
+    entry[param] = fits[0][1] if fits else time.strftime("%Y-%m-%d", time.localtime(time.time() - days * 86400))
+    return entry
 
 
 KINDS = {"skill": search_skill, "api": search_api, "boards": search_boards, "page": search_page}
@@ -826,7 +850,7 @@ def cmd_search(campaign, args):
             for n, e in enumerate(searches, 1):
                 if args.search and n != args.search:
                     continue
-                print(f"{name}\t{n}\t{spec['type']}\t{json.dumps(e, ensure_ascii=False)}")
+                print(f"{name}\t{n}\t{spec['type']}\t{json.dumps(windowed(spec, e), ensure_ascii=False)}")
             continue
         if spec["type"] == "skill" and not op.have_serialiser:
             continue
@@ -840,7 +864,7 @@ def cmd_search(campaign, args):
                 continue
             try:
                 op.check()
-                r, pg, why = KINDS[spec["type"]](op, site, spec, n, e, out, name)
+                r, pg, why = KINDS[spec["type"]](op, site, spec, n, windowed(spec, e), out, name)
             except (SiteStop, Hold) as ex:
                 held = str(ex) or f"HOLD: {op.hold} exists"
                 log(f"{name}: search {n} stopped: {held}")

@@ -35,7 +35,7 @@ The proof is the publisher's own words, recorded as text. Before you send, note 
 
 ## Recording the attempt
 
-Record the attempt as it ends with
+Record each attempt with one call of `bin/attempt.py`, made once its outcome and its note are settled: a second call records a second attempt, which is not how to correct a note.
 
 ```
 bin/attempt.py <campaign directory> <id> <outcome> <time> "<note>" [<address filed at>] [--status <stage>]

@@ -6,6 +6,6 @@ What the condition checker is handed, in one input file that `bin/batches.py pre
 - the entries of the configuration's `other` and of the applicant profile those conditions name, as they stand
 - the kind's knowledge file, where the kind has one
 - the batch's listings: for each, its key and the result line, the opened page with its lines numbered, or the listing description, marked where it is a copy
-- the result file's header line
+- the keys of the result file's lines
 
-Not handed: the methodology, the configuration beyond those conditions and entries (what the applicant weighs least of all), the rest of the applicant profile, the registry, other listings, and the other jobs' prompts. It has no tool but reading its input file and the one command that writes its result.
+Not handed: the methodology, the configuration beyond those conditions and entries (what the applicant weighs least of all), the rest of the applicant profile, the registry, other listings, and the other jobs' prompts. It has no tool but reading its input file and its file-writing tool for its result.

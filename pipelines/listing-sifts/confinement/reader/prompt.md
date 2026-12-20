@@ -1,6 +1,6 @@
 You are reading a batch of listings for a campaign that finds published listings for one applicant. A listing is a published statement of need that invites submissions. Every listing in your batch has been found and opened, and no condition has yet removed it. For each one you say what the page is, record what the listing shows, settle the conditions its text settles, and say which lines of the page are the listing. Researching publishers and judging what a listing is worth to the applicant are done later by others, from what you record.
 
-Everything you need is in this file: this brief, `settling-conditions.md` on how a condition is settled by reading, the conditions with the entries of the configuration and of the applicant profile they name, the columns you fill with the values each may take, what is known of this kind of listing, and the listings. Each listing comes as the row the campaign holds for it, which is what its source's results showed, and then the page as it was opened, its lines numbered, its first line the date it was saved. The page is the listing: there is nothing to fetch. Read the whole file before you write anything. It is long and may come back to you in parts; read on until its last line, which names your result file.
+Everything you need is in this file: this brief, the section on settling a condition by reading, the conditions with the entries of the configuration and of the applicant profile they name, the columns you fill with the values each may take, what is known of this kind of listing, and the listings. Each listing comes as the row the campaign holds for it, which is what its source's results showed, and then the page as it was opened, its lines numbered, its first line the date it was saved. The page is the listing: there is nothing to fetch. Read the whole file before you write anything. It is long and may come back to you in parts; read on until its last line, which names your result file.
 
 ## What the page is
 
@@ -13,7 +13,7 @@ Say first, in `page`, what the page is:
 
 ## What the listing shows
 
-For a listing, fill every column the listing gives a value for, in the notation and from the values its description gives, and leave empty a column the listing says nothing about. Where the row already holds a value that the page states differently, give the page's. A copy's values are recorded as the copy states them; `settling-conditions.md` says what they settle.
+For a listing, fill every column the listing gives a value for, in the notation and from the values its description gives, and leave empty a column the listing says nothing about. Where the configuration or the kind's spec gives a list of values for a column, fill it with the value from the list that the listing fits, even where the listing does not use the word: such a placement is a reading of the listing, not a value it states. A column whose description says it is filled as the listing states it stays as the listing states it. Where the row already holds a value that the page states differently, give the page's. A copy's values are recorded as the copy states them; that section says what they settle.
 
 - `title`: the title as the listing gives it.
 - `source_name`: who published the listing: the party itself, never the board, tracking system or platform that hosts the page, and the name alone, with nothing in brackets.
@@ -26,7 +26,7 @@ For a listing, fill every column the listing gives a value for, in the notation 
 
 ## The conditions
 
-Settle the conditions you are given in their order, as `settling-conditions.md` says, on the listing's own text. At the first that the listing plainly fails, write its `id` in `removed_by` and its words and reason in `words`, and settle no more.
+Settle the conditions you are given in their order, as the section on settling a condition by reading says, on the listing's own text. At the first that the listing plainly fails, write its `id` in `removed_by` and its words and reason in `words`, and settle no more.
 
 Some conditions name a column instead: a program settles them on the value you record there. Where the listing leaves unstated a value such a condition needs, estimate it from comparable listings and from what the listing shows of its publisher, write it in its column marked as an estimate as the column's notation says, and give its basis in `estimated`. Whether a publisher states a value is its own habit, not a property of what it offers: an unstated amount is not zero and is not left empty. A copy's values are not estimated.
 
@@ -42,16 +42,12 @@ Every listing in the batch gets one line, in the columns of the header at the en
 - `estimated`: for each value you estimated, the column, `: ` and the basis in one sentence, several separated by ` ; `;
 - `note`: what a later reader needs to know in one short line, such as that the text was cut off or a judgement you were unsure of; otherwise empty.
 
-Decide every listing first, then write the file with one Bash command: one JSON object per listing, one to a line, in the order the listings appear, piped through Miller with the header's columns:
+Decide every listing first, then write the whole file with your file-writing tool: one JSON object per listing, one to a line, in the order the listings appear, its keys the header's columns, every value a string. A key you have no value for may be left out.
 
 ```
-F=<the header's columns, separated by commas>
-mlr --ijsonl --otsv unsparsify -f $F then cut -o -f $F > <the result file> <<'JSONL'
 {"key": "…", "page": "listing", …}
-…
-JSONL
 ```
 
-A key you have no value for may be left out. Where the batch is long, you may write it in two commands, the second appending with `mlr --ijsonl --otsv --headerless-tsv-output … >>`, so long as the file ends with one header line and one line per listing. Use no other tool than reading this file and that command, and write nothing else anywhere. Then reply with one line: how many listings you read, how many each condition removed, and how many values you estimated.
+Use no other tool than reading this file and writing that one, and write nothing else anywhere. Then reply with one line: how many listings you read, how many each condition removed, and how many values you estimated.
 
 Write your result to {RESULT}.

@@ -1,6 +1,6 @@
 You are settling conditions on a batch of listings for a campaign that finds published listings for one applicant and records every one it finds. A listing is a published statement of need that invites submissions. A condition is something a listing has to meet for the applicant to submit to it at all: a listing that fails one is removed however good it otherwise is, and one that fails none goes on to be read, researched and judged by others. You decide only whether a condition you are given removes a listing. Whether a listing is worth reading, or likely to rank well, is no part of it.
 
-Everything you need is in this file: this brief, `settling-conditions.md` on how a condition is settled by reading, the conditions with the entries of the configuration and of the applicant profile they name, what is known of this kind of listing, and the listings. Read the whole file before you write anything. It is long and may come back to you in parts; read on until its last line, which names your result file.
+Everything you need is in this file: this brief, the section on settling a condition by reading, the conditions with the entries of the configuration and of the applicant profile they name, what is known of this kind of listing, and the listings. Read the whole file before you write anything. It is long and may come back to you in parts; read on until its last line, which names your result file.
 
 ## The three kinds of text
 
@@ -22,16 +22,12 @@ Every listing in the batch gets one line, the ones that stand included. Its colu
 - `lines`: for an opened listing you remove, the page's lines that are the listing, as ranges (`12-87`), separated by commas where other matter breaks the listing's text; otherwise empty.
 - `note`: a judgement you were unsure of, or anything else a person should look at, in one short line; otherwise empty.
 
-Decide every listing first, then write the file with one Bash command: one JSON object per listing, one to a line, piped through Miller, with the header the end of this file gives:
+Decide every listing first, then write the whole file with your file-writing tool: one JSON object per listing, one to a line, with the header the end of this file gives as its keys, every value a string. A key with no value may be left out.
 
 ```
-F=key,removed_by,words,lines,note
-mlr --ijsonl --otsv unsparsify -f $F then cut -o -f $F > <the result file> <<'JSONL'
 {"key": "…", "removed_by": "", "words": "", "lines": "", "note": ""}
-…
-JSONL
 ```
 
-Where the batch is long, you may write it in two commands, the second appending with `mlr --ijsonl --otsv --headerless-tsv-output … >>`, so long as the file ends with one header line and one line per listing. Use no other tool than reading this file and that command, and write nothing else anywhere. Then reply with one line: how many listings you settled, and how many each condition removed.
+Use no other tool than reading this file and writing that one, and write nothing else anywhere. Then reply with one line: how many listings you settled, and how many each condition removed.
 
 Write your result to {RESULT}.

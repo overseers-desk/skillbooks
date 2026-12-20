@@ -2,7 +2,7 @@
 """Match what a source's searches returned against a SIFTS campaign's registry, and enter the new finds.
 
 Usage: enter.py <campaign-directory> match <searches file>
-       enter.py <campaign-directory> enter <finds file> <condition-checker result file>
+       enter.py <campaign-directory> enter <finds file> <condition-checker result file (JSON Lines)>
 `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
 rule: the url, then the posting id the url carries on a site resources/fetch/<kind>.yaml knows, then publisher with title and
 place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
@@ -207,7 +207,9 @@ def match(directory, path):
 def enter(directory, finds_path, result_path):
     d, cfg, header, rows = load(directory)
     fh, finds = tsv(finds_path)
-    rh, lines = tsv(result_path)
+    lines, bad = reg.read_jsonl(result_path)
+    for b in bad:
+        print(b)
     result = {l["key"]: l for l in lines}
     known = {c["id"] for s in ("read", "score") for c in (cfg.get(s) or {}).get("conditions") or [] if c and c.get("id")}
     if bad := [c for c in fh if c not in SIDE and c not in header]:
