@@ -21,7 +21,7 @@
 
 A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it.
 
-`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return. The record is the registry, the listing files and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. Anything else kept in the directory is the applicant's own.
+`data/` holds what a run works from: what a search returned, the pages opened, agents' inputs and what they return. None of it records progress, which the registry, the listing files and the limits file hold, and a run deletes none of it. Anything else kept in the directory is the applicant's own.
 
 ## Naming convention
 
