@@ -15,6 +15,7 @@
   submissions/{id}/           # the submitter's account of each attempt, where `sending.records` names no other folder
   data/                       # what programs and agents write in a run, ignored by version control
     pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
+    fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
     batches/                  # the inputs and results of agents' batches (specs/batches.md)
 ```
 

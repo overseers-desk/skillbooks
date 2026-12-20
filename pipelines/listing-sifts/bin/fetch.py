@@ -18,8 +18,14 @@ takes one source, and --search N one search of its list, so that a source search
 --dry-run lists the searches and makes none.
 A person or a session that wants a long run of either command to stop before its next call writes a file named HOLD in
 <campaign>/data/pages/; the run stops and exits 9.
+A run that is not a --dry-run appends to <campaign>/data/fetch.log, under a lock so that runs on one campaign each add whole lines:
+tab-separated date-time, pid, START / LOG / END, and the text. START gives the host's name and the command with its arguments; LOG
+repeats each progress line printed to stderr; END gives why the run ended: done, HOLD, a site stopped (for failures or for its
+pace), interrupted (SIGINT or SIGTERM), or error and its message. A run is alive while its START line has no END line from that
+pid and the pid exists on that host (`kill -0 PID`). To stop a run, write data/pages/HOLD (it stops before its next call, and the
+file is removed by hand afterwards), or send it SIGTERM. The log is append-only and is not a state of any listing.
 """
-import argparse, html as html_lib, json, random, re, shutil, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import argparse, fcntl, html as html_lib, json, os, random, re, shutil, signal, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -33,8 +39,46 @@ THREADS = 8            # hosts opened side by side, one thread each; a default, 
 WRITE_EVERY = 50       # registry.py rewrites the whole registry for each call, so row changes go to it in groups; a default
 
 
+RUNLOG = None          # <campaign>/data/fetch.log while a run that is not a dry run is under way
+INTERRUPTED = None     # the name of the signal that interrupted the run
+
+
+def runlog(kind, text):
+    """One whole line appended to the run log, under the file's lock."""
+    if RUNLOG:
+        line = "\t".join((time.strftime("%Y-%m-%d %H:%M:%S"), str(os.getpid()), kind, " ".join(str(text).split()))) + "\n"
+        fd = os.open(RUNLOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            os.write(fd, line.encode())
+        finally:
+            os.close(fd)
+
+
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, file=sys.stderr, flush=True)
+    runlog("LOG", " ".join(str(x) for x in a))
+
+
+def interrupt(signum, frame):
+    global INTERRUPTED
+    INTERRUPTED = signal.Signals(signum).name
+    raise KeyboardInterrupt
+
+
+def ended(code):
+    """Why a run that exited with this code or message ended."""
+    if INTERRUPTED:
+        return f"interrupted ({INTERRUPTED})"
+    if code in (None, 0):
+        return "done"
+    if code == 9:
+        return "HOLD"
+    if code == 8:
+        return "a site stopped for its pace"
+    if code == 3:
+        return "a site stopped for failures"
+    return f"error: {code}"
 
 
 # ---- the registry, only through registry.py
@@ -1000,7 +1044,29 @@ def main():
     q.add_argument("--search", type=int, help="only this search of the source's list, counted from 1")
     q.add_argument("--dry-run", action="store_true", help="list the searches; make none")
     args = ap.parse_args()
-    COMMANDS[args.command](args.campaign, args)
+    if args.dry_run:
+        return COMMANDS[args.command](args.campaign, args)
+    global RUNLOG
+    (args.campaign / "data").mkdir(parents=True, exist_ok=True)
+    RUNLOG = args.campaign / "data" / "fetch.log"
+    signal.signal(signal.SIGINT, interrupt)
+    signal.signal(signal.SIGTERM, interrupt)
+    runlog("START", f"host={socket.gethostname()} cmd={' '.join(sys.argv)}")
+    code = None
+    try:
+        COMMANDS[args.command](args.campaign, args)
+    except SystemExit as e:
+        code = e.code
+    except KeyboardInterrupt:
+        pass
+    except BaseException as e:
+        runlog("END", f"error: {type(e).__name__}: {e}")
+        raise
+    runlog("END", ended(code))
+    if INTERRUPTED:
+        sys.exit(130 if INTERRUPTED == "SIGINT" else 143)
+    if code:
+        sys.exit(code)
 
 
 if __name__ == "__main__":
