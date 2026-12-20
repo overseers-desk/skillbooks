@@ -88,10 +88,10 @@ sites:
       type: skill
       skill: linkedin.com/pub-search-jobs
       budget: maxPages          # the entry's page budget, in the skill's own key
-      default_budget: 200       # about the ceiling's worth; a search with no maxPages reads to the end of the list
+      default_budget: 100       # the ceiling's worth; a search with no maxPages reads to the end of the list
       call_pages: 10            # pages a call reads; the search resumes from the cursor until the budget is spent
       cursor: start
-      ceiling: 2000             # LinkedIn serves about this many results to one search
+      ceiling: 1000             # LinkedIn serves at most this many results to one search by a guest (sweep of 20 December 2026)
       window: {param: posted, periods: {day: 1, week: 7, month: 30}}   # a `within_days` entry becomes the period, or a date past a month
       retry_wait: 300
       key: "linkedin:{job_id}"

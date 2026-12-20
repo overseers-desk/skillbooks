@@ -662,10 +662,10 @@ def search_skill(op, site, spec, n, entry, out, source):
         more = env.get("hasMore", res.get("hasMore"))
         cursor = env.get("cursor") or res.get("cursor")
         log(f"search {n}: {len(got)} results, {used} of {budget} pages, {'more' if more else 'end'}")
+        if spec.get("ceiling") and max(returned, int(cursor or 0)) >= spec["ceiling"]:
+            return returned, used, "ceiling (truncated)"
         if not more or not cursor:
             return returned, used, STOPS.get(res.get("stopped_by"), "end")
-        if spec.get("ceiling") and int(cursor) >= spec["ceiling"]:
-            return returned, used, "ceiling (truncated)"
         if used >= budget:
             return returned, used, "page budget"
         op.check()
