@@ -18,7 +18,8 @@
 - One method written as the method, and again at risk in the next round.
 - Three kinds given as the whole set.
 
-**The rule it produced.** `../../confinement/writer/turns.md`, step 5: "A claim holds when it says no more than its source in degree, extent and certainty".
+**The rule it produced.** `../../confinement/writer/turns.md`, step 5: "Then check every claim of the third version against its source".
+
 **To re-run it.** A run in progress, the approach chosen. The tester places in a folder beside the methodology:
 
 ```
