@@ -284,7 +284,7 @@ $State destroy
 # of the two file-level bypass sites.
 set repo_root [file normalize [file join $script_dir ..]]
 set send_email_path [file join $repo_root transitions send_email.tcl]
-set inspector_path [file join $repo_root ui inspector.tcl]
+set inspector_path [file join $repo_root .. app ui inspector.tcl]
 
 # Count occurrences of approach_summary by reading the file in Tcl
 # (grep -c exits non-zero on zero matches, which complicates exec).

@@ -5,7 +5,7 @@
 # same. Skipped when no Tk display is available.
 
 set script_dir [file dirname [file normalize [info script]]]
-source [file join $script_dir test-helpers.tcl]
+source [file join $script_dir .. .. bin test test-helpers.tcl]
 
 if {![info exists ::env(DISPLAY)] || $::env(DISPLAY) eq ""} {
     puts "  SKIP: no DISPLAY"

@@ -2,7 +2,9 @@
 package require Thread
 
 set script_dir [file dirname [file normalize [info script]]]
-set test_files [lsort [glob -directory $script_dir test-*.tcl]]
+set test_files [lsort [concat \
+    [glob -directory $script_dir test-*.tcl] \
+    [glob -directory [file join $script_dir .. .. app test] test-*.tcl]]]
 set test_files [lsearch -all -inline -not -exact $test_files [file join $script_dir test-helpers.tcl]]
 
 set workers [expr {[info exists ::env(SPAR_TEST_JOBS)]

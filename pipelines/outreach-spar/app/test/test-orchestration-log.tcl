@@ -11,7 +11,7 @@
 # keys on (mirrors test-pool-gui.tcl).
 
 set script_dir [file dirname [file normalize [info script]]]
-source [file join $script_dir test-helpers.tcl]
+source [file join $script_dir .. .. bin test test-helpers.tcl]
 
 package require Tk
 wm withdraw .

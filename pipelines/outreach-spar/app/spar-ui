@@ -91,7 +91,7 @@ set script_dir  [file dirname $script_path]
 # Source backend libraries
 # ============================================================
 
-::tcl::tm::path add [file join $script_dir lib] [file join $script_dir vendor]
+::tcl::tm::path add [file join $script_dir .. bin lib] [file join $script_dir .. bin vendor]
 package require spar::state
 package require spar::dispatcher
 source [file join $script_dir ui subscribable.tcl]

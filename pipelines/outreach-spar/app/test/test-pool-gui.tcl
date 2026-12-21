@@ -6,7 +6,7 @@
 # DISPLAY, and no Xvfb to start one.
 
 set script_dir [file dirname [file normalize [info script]]]
-source [file join $script_dir test-helpers.tcl]
+source [file join $script_dir .. .. bin test test-helpers.tcl]
 
 # ── Lazy-source paths ───────────────────────────────────────────────
 # DispatchController sources the dispatch libraries on the first Play

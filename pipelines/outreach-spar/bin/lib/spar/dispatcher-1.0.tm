@@ -251,7 +251,7 @@ namespace path ::jobloop::worker
 namespace eval spar {
     variable tether_bin [file join \
         [file dirname [file dirname [file dirname [file normalize [info script]]]]] \
-        tools claude-tether]
+        claude-tether]
 }
 proc spar::tether_harness {inst} {
     if {"claude_bin" ni [info object methods $inst -all]} return
