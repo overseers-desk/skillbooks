@@ -2,7 +2,7 @@
 
 This repo holds the **AESOP methodologies** (SPAR/SIFTS/TEND/SAGE/SCOPE/PLACE/LAMP/MIND/MOVE/CART/HIRE) and their working data, in
 the top-level dirs (almanac, brandreview-mind, contact-graph, correspondence-tend, events,
-market-place, matter-cart, outreach-spar, pmf-sage, presence-move, scatter-scope, seo-lamp, travel, tests, webworks). These are SOPs written for AI
+market-place, matter-cart, pmf-sage, presence-move, scatter-scope, seo-lamp, travel, tests, webworks). These are SOPs written for AI
 agents to execute.
 
 The almanac is the exception: it is method only. Its data (the user's profile, the rated

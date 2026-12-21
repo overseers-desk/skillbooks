@@ -12,5 +12,5 @@ __pycache__/
 build/
 
 # Instance data stays out of this public repository.
-outreach-spar/experiments/
+labs/outreach-spar/experiments/
 contact-graph/owner_local.py
