@@ -1,8 +1,8 @@
 # SPAR
 
-SPAR finds the people an operator could usefully write to, researches each one, drafts a message written for that person, and watches for the reply. Its name is its four phases: Sweep, Profile, Approach, Reply. The operator is the person or business whose outreach it is. SPAR keeps a roster of everyone found and a profile of each contact that any later campaign can reuse. For each campaign it keeps the drafts, what was sent and what came back. Drafting sends nothing: sending is a separate step that a person starts. The campaign's files stay in the operator's own repository.
+SPAR finds the people an operator could usefully write to, researches each one, drafts a message written for that person, and watches for the reply. Its name is its four phases: Sweep, Profile, Approach, Reply. The operator is the person or business whose outreach it is, and a campaign is one round of that outreach, with its own sender, ask and season. SPAR keeps a roster of everyone found and a profile of each person on it, which any later campaign can reuse. For each campaign it keeps the drafts, what was sent and what came back. Drafting sends nothing: sending is a separate step that a person starts. All of these files stay in the operator's own repository, not in this one.
 
-A program, the dispatcher, starts an agent for each piece of work: a sweeper for one source of names, a profiler for one contact, an author who drafts the message, and a challenger who reads the draft as its recipient would.
+A program, the dispatcher (`bin/spar-transition`), starts an AI agent for each piece of work: a sweeper for one source of names, a profiler for one person, an author who drafts the message, and a challenger who reads the draft as its recipient would.
 
 ## Requirements
 
