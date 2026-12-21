@@ -3,7 +3,7 @@
 # profile phase could not otherwise reach: what has this contact done to
 # us, and when (confinement/profiler/procedure.md §4.7).
 #
-# Four properties hold I1 by construction rather than by instruction.
+# Four properties keep a profile campaign-independent by construction rather than by instruction.
 # The query reads from: the contact and never to:, so our own outreach
 # is absent from a context that never held it. The block lists dated
 # messages and no count, score or grade, so nothing shaped like warmth

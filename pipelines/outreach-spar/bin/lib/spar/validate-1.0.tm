@@ -619,7 +619,7 @@ proc spar::_pred_dependent_data_complete {node meta} {
     return $out
 }
 
-# engagement_leak -- the I1 backstop (confinement/profiler/campaign-independent.md): a reusable profile must
+# engagement_leak -- the backstop for a campaign-independent profile (confinement/profiler/campaign-independent.md): a reusable profile must
 # carry no engagement, warmth, or pitch content, which is campaign-bound and
 # goes stale on reuse, so its presence is a build failure, not a style note. A
 # host predicate because it scans the whole profile text (context `raw`), not a
