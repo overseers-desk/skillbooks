@@ -64,7 +64,7 @@ This is Design by Contract in Meyer's sense, with the invariant being that proje
 
 ## Procedure documents carry no data
 
-A methodology document is read by an agent as instruction. It is also, if it contains examples that look like real inputs, read as data. An illustrative example describing a venue with "stone buildings" was treated as a factual description of the actual venue by 78 independent agent runs, and every approach file generated that day was deleted.
+A procedure is read by an agent as instruction. It is also, if it contains examples that look like real inputs, read as data. An illustrative example describing a venue with "stone buildings" was treated as a factual description of the actual venue by 78 independent agent runs, and every approach file generated that day was deleted.
 
 So examples in procedure documents are visibly generic, real ground truth arrives through the campaign YAML's `fact_sources` and the segment definition, and a claim in a draft that cannot be traced to a named source does not get written. The separation is a content discipline. No platform enforces it.
 

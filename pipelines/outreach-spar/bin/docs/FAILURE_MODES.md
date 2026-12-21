@@ -155,7 +155,7 @@ agent actually stopping) awaits a live run.
 ### FM-REPO-1 — concurrent git operations on the campaign repo during a run
 
 The tools perform no git operations: there is no commit/reset/add anywhere in the tooling,
-and the SPAR-P methodology and prompts do not instruct the agent to commit (verified by grep).
+and the SPAR-P procedure and prompts do not instruct the agent to commit (verified by grep).
 So any commit or reset on the campaign repo during a run comes from outside the tools — a
 parallel session, a manual command, or an automation on the same checkout.
 

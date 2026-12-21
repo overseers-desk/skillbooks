@@ -37,7 +37,7 @@ rule require root discovery_criteria -nonblank -code missing_discovery_criteria 
     -groups {seed}
 rule require root rating_rubric -nonblank -code missing_rating_rubric \
     -severity warning \
-    -message {Segment definition has no '%k' — sweep workers fall back to the methodology's general-value judgement; a rubric makes stars reproducible} \
+    -message {Segment definition has no '%k' — sweep workers fall back to SPAR's general-value judgement; a rubric makes stars reproducible} \
     -groups {seed}
 
 rule oneof root version {2.0 2.2} -code segment_version_unsupported \

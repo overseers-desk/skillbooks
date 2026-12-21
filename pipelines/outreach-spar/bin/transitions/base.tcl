@@ -54,7 +54,7 @@ oo::class create ::spar::transitions::Transition {
     # world (T6/T8/T9/T10). transition_eligible holds their dispatchable
     # tasks back until the campaign's start_date says it has launched.
     method outgoing                   {} { my param -outgoing 0 }
-    # tier names which of the methodology's record tiers the transition
+    # tier names which of SPAR's record tiers the transition
     # works on (methodology/spar.md, "Campaigns and segments"): population
     # transitions (the T0 sweep, T1/T3 profiling) read nothing campaign-
     # bound and run from a segment alone; campaign is the default for the

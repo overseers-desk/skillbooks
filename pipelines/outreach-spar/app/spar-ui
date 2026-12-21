@@ -256,9 +256,9 @@ proc ::spar::ui::mount_welcome {} {
     pack .welcome.tagline -pady {0 26}
 
     ttk::label .welcome.intro -justify left -text \
-"SPAR is an AI-executed methodology for outreach discovery and
+"SPAR is an AI-executed pipeline for outreach discovery and
 engagement, organised in four phases: Search, Profile, Approach,
-Revise. The methodology is domain-agnostic — campaign-specific
+Revise. SPAR is domain-agnostic — campaign-specific
 content lives in each campaign's YAML and roster.
 
 This application loads a SPAR campaign, classifies its roster

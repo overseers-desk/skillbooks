@@ -460,8 +460,8 @@ proc spar::instance_root_for_yaml {yaml_path} {
 # is rejected); `expected` means the population usually holds a presence
 # there and the look-up is a standing step, skippable on the agent's own
 # judgment; a platform absent from the map gets no instruction about it.
-# The key vocabulary is the platform module set (knowledge/{key}.md in
-# the method directory); spar::extract_platforms hard-errors at dispatch
+# The key vocabulary is the platform module set (knowledge/{key}.md);
+# spar::extract_platforms hard-errors at dispatch
 # time on a key with no module.
 
 # platform_modules — the platform key vocabulary: the {key} stems of

@@ -2,14 +2,14 @@
 
 ## What SPAR is
 
-SPAR is a four-phase methodology for building a contact pipeline and engaging targets through personalised outreach. The name is an acronym:
+SPAR builds a contact pipeline and engages targets through personalised outreach, in four phases. The name is an acronym:
 
 - **S** — Sweep. Discover names from all available sources.
 - **P** — Profile. Research each discovered contact to build a dossier of what they have said, who they know, and what they care about.
 - **A** — Approach. Write a non-mechanical connection message tailored to the profile, tested against a simulated recipient personality.
 - **R** — Reply. Wait for the sent message to draw a reply, detect it, and hand the contact to the human.
 
-The methodology applies to any outreach campaign — membership recruitment for a foundation, sales for a hospitality venue, community building for an open source project. The domain-specific content (target segments, angles, roster schema, message templates) lives in the instance (`specs/working-folder.md`), not in SPAR itself.
+SPAR applies to any outreach campaign — membership recruitment for a foundation, sales for a hospitality venue, community building for an open source project. The domain-specific content (target segments, angles, roster schema, message templates) lives in the instance (`specs/working-folder.md`), not in SPAR itself.
 
 ## Two-prong structure
 
@@ -58,7 +58,7 @@ Before writing a campaign's per-segment plan, the author classifies the ask, bec
 
 The classifier offers the problem-led option; it does not require it, and leaving the want unsaid is never mandatory. The stance, and whether the want is stated, are the campaign author's decisions, recorded in the plan (`ask_stance` and the fields below it; see `specs/campaign.md`).
 
-What the recipient cares about, the lens through which they decide, is **the recipient's deciding interest**, and it is campaign-specific. For a media campaign it is the recipient's *audience*; for a supplier ask it is *winning a worthwhile account*; for some asks there is no audience at all. The method names only the generic slot; the campaign names what fills it. Writing a specific lens such as "audience" into the method would be brittle: it breaks the moment the recipient is a supplier or a buyer with no audience.
+What the recipient cares about, the lens through which they decide, is **the recipient's deciding interest**, and it is campaign-specific. For a media campaign it is the recipient's *audience*; for a supplier ask it is *winning a worthwhile account*; for some asks there is no audience at all. SPAR names only the generic slot; the campaign names what fills it. Writing a specific lens such as "audience" into SPAR would be brittle: it breaks the moment the recipient is a supplier or a buyer with no audience.
 
 ## Prong 1: S&P in detail
 
@@ -197,7 +197,7 @@ What the sweeper and the profiler are told about fetching pages is in `confineme
 
 ## Cross-project validation of model tiering
 
-The S&P = Sonnet / AR = Opus allocation has been independently validated outside outreach. In the SIFTS listing-evaluation methodology, the Fit phase — scoring listings against a structured rubric on two axes (star value and likelihood-of-success percentage) — was first run on job listings by four parallel Sonnet agents across 19 listings on 2026-03-25. The scores required no Opus-level correction: influence/knowledge gestalt judgments, hard-gate identification, and percentage amplification were all consistent with the rubric's intent. This confirms the general principle: when a rubric does the intellectual heavy lifting (defines the dimensions, provides anchor examples, specifies the formula), Sonnet applies it reliably. Opus is needed when the task requires generating the rubric, resolving ambiguity not covered by the rubric, or making judgment calls that trade off unstated considerations (i.e. the AR-tier work).
+The S&P = Sonnet / AR = Opus allocation has been independently validated outside outreach. In SIFTS, the listing-evaluation pipeline, the Fit phase — scoring listings against a structured rubric on two axes (star value and likelihood-of-success percentage) — was first run on job listings by four parallel Sonnet agents across 19 listings on 2026-03-25. The scores required no Opus-level correction: influence/knowledge gestalt judgments, hard-gate identification, and percentage amplification were all consistent with the rubric's intent. This confirms the general principle: when a rubric does the intellectual heavy lifting (defines the dimensions, provides anchor examples, specifies the formula), Sonnet applies it reliably. Opus is needed when the task requires generating the rubric, resolving ambiguity not covered by the rubric, or making judgment calls that trade off unstated considerations (i.e. the AR-tier work).
 
 ## Versioning
 
@@ -217,4 +217,4 @@ This methodology does not replace any existing document. It provides the concept
 - **R has no procedure document** — its execution is the dispatcher's reply check (`specs/state-machine.md`); its start and end are defined here.
 - **Segment categorisation** (`methodology/segments.md`) — criteria for deciding when contacts belong in one segment versus two, when to merge or split segments, and how to handle sub-segments and cross-segment duplicates.
 
-Domain-specific content — target segments, USP framings, roster schemas, conversion benchmarks, funnel math — lives in each instance root (`specs/working-folder.md`): segment definitions and sweep files for the populations, campaign YAMLs for the asks. SPAR defines the method; the instance defines the targets.
+Domain-specific content — target segments, USP framings, roster schemas, conversion benchmarks, funnel math — lives in each instance root (`specs/working-folder.md`): segment definitions and sweep files for the populations, campaign YAMLs for the asks. SPAR defines how the work is done; the instance defines the targets.
