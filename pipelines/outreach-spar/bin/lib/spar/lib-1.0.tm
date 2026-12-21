@@ -472,7 +472,7 @@ proc spar::platform_modules {} {
     variable root
     set stems {}
     foreach f [glob -nocomplain -directory \
-            [file join [file dirname $root] platforms] *.md] {
+            [file join [file dirname $root] knowledge] *.md] {
         lappend stems [file rootname [file tail $f]]
     }
     return [lsort $stems]

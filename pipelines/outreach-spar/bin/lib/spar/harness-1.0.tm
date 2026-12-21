@@ -44,8 +44,22 @@ oo::class create spar::Harness {
     # cost meter stays coachman's default: tallyman and anthropic-rates.tcl
     # sit beside the vendored module, so the cap is metered as shipped.
     method log_service {}         { return $::spar::harness_log }
-    method prompt_root {}         { return $::spar::root }
     method claude_bin {}          { return [spar::find_tool claude] }
+
+    # load_prompt - read confinement/<job>/<name>.md and apply __KEY__ →
+    # value substitutions from subs. Replaces coachman's lookup, which
+    # reads <prompt_root>/prompts/<name>.txt; the template is returned as
+    # read, trailing newline included, as coachman returns it.
+    method load_prompt {name subs} {
+        set fd [open [file join [file dirname $::spar::root] confinement $name.md] r]
+        set tmpl [read $fd]
+        close $fd
+        set map {}
+        dict for {k v} $subs {
+            lappend map "__${k}__" $v
+        }
+        return [string map $map $tmpl]
+    }
 
     constructor {prompt_dir log_dir} {
         next $prompt_dir $log_dir
@@ -197,7 +211,7 @@ oo::class create spar::ApproachHarness {
     }
 
     method build_approach_fix_prompt {attempt hard error_text} {
-        return [my load_prompt spar-a-fix [dict create \
+        return [my load_prompt author/fix [dict create \
             ERROR_TEXT   $error_text \
             OUTFILE      $Outfile \
             ROSTER_EMAIL $RosterEmail]]
@@ -397,7 +411,7 @@ oo::class create spar::ApproachHarness {
             set author_rev_log "${log_prefix}-author-rev${Pass}.log"
             set challenger_feedback [spar::read_file [file join $prompt_dir "challenger-pass${Pass}.txt"]]
 
-            set rev_prompt [my load_prompt spar-a-revise [dict create \
+            set rev_prompt [my load_prompt author/revise [dict create \
                 PASS                $Pass \
                 CHALLENGER_FEEDBACK $challenger_feedback]]
 
@@ -449,7 +463,7 @@ oo::class create spar::ApproachHarness {
         set initial_draft [coachman::extract_between [coachman::transcript_assistant_text "${log_prefix}-author-draft.log.json"] "DRAFT_START" "DRAFT_END"]
         set final_draft [spar::read_file [file join $prompt_dir draft-current.txt]]
 
-        set assembly_prompt [my load_prompt spar-a-assembly [dict create \
+        set assembly_prompt [my load_prompt author/assembly [dict create \
             CONTACT_SUMMARY  $ContactSummary \
             INITIAL_DRAFT    $initial_draft \
             CHALLENGER_MODEL $ChallengerModel \
@@ -564,7 +578,7 @@ oo::class create spar::ProfileHarness {
     # runs before do_profile_call, so Stem/Outfile are set by the time a
     # usage-window block can fire.
     method continuation_prompt {stage} {
-        return [my load_prompt spar-p-continue [dict create \
+        return [my load_prompt profiler/continue [dict create \
             STEM $Stem OUTFILE $Outfile]]
     }
 
@@ -717,9 +731,9 @@ oo::class create spar::ProfileHarness {
 
     method build_profile_fix_prompt {attempt hard error_text} {
         if {[llength $hard] == 1 && [dict get [lindex $hard 0] code] eq "missing_profile"} {
-            return [my load_prompt spar-p-fix-missing [dict create OUTFILE $Outfile]]
+            return [my load_prompt profiler/fix-missing [dict create OUTFILE $Outfile]]
         }
-        return [my load_prompt spar-p-fix-validation [dict create \
+        return [my load_prompt profiler/fix-validation [dict create \
             AUDIT_PREAMBLE [my build_audit_preamble $hard] \
             SLUG           [my slug] \
             ERROR_TEXT     $error_text \
@@ -740,7 +754,7 @@ oo::class create spar::ProfileHarness {
         if {[llength $audit_present] == 0} { return "" }
         set parts {}
         foreach p $audit_present {
-            lappend parts "fetch and parse the $p profile per SPAR-P §4.3, reading platforms/$p.md first, using the $p skill available in this environment (Skill tool)"
+            lappend parts "fetch and parse the $p profile per SPAR-P §4.3, reading [file join [file dirname $::spar::root] knowledge $p.md] first, using the $p skill available in this environment (Skill tool)"
         }
         return "FIRST: [join $parts { AND }]. Then re-derive any front-matter fields whose values depend on that data (star_rating, yield).\n\n"
     }
@@ -1024,7 +1038,7 @@ oo::class create spar::ProfileHarness {
                 "\[[my slug]\] \[phase: finalising (post cost-cap)\]"
         }
         my finalise_resume finalise "[my log_prefix]-finalise.log" \
-            [my load_prompt spar-p-finalise [dict create \
+            [my load_prompt profiler/finalise [dict create \
                 STEM        $Stem \
                 OUTFILE     $Outfile \
                 ROSTER_PATH $RosterPath]]
@@ -1146,7 +1160,7 @@ oo::class create spar::SweepHarness {
     }
 
     method build_sweep_fix_prompt {attempt hard error_text} {
-        return [my load_prompt spar-s-fix [dict create \
+        return [my load_prompt sweeper/fix [dict create \
             ERROR_TEXT $error_text \
             OUTFILE    $Outfile]]
     }

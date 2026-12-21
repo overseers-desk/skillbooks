@@ -16,7 +16,7 @@ namespace eval spar::s {}
 # markers. Loader trims the trailing newline a text editor adds, so the
 # substituted result is byte-identical to the previous heredocs.
 proc spar::load_prompt_template {name} {
-    set path [file join $::spar::root prompts $name]
+    set path [file join [file dirname $::spar::root] confinement $name.md]
     set fd [open $path r]
     set s [read $fd]
     close $fd
@@ -36,6 +36,7 @@ proc spar::platform_guidance {platforms} {
     }
     # instagram's url_field is p_note: the roster has no instagram_url
     # column (platforms/instagram.md), so a confirmed handle lands there.
+    set knowledge [file join [file dirname $::spar::root] knowledge]
     set parts {}
     foreach platform [lsort [dict keys $platforms]] {
         if {[dict exists $meta $platform]} {
@@ -51,10 +52,12 @@ proc spar::platform_guidance {platforms} {
             __PLATFORM_TITLE__ [dict get $m title] \
             __URL_FIELD__      [dict get $m url_field] \
             __HOST__           [dict get $m host] \
+            __KNOWLEDGE_DIR__  $knowledge \
         ] [spar::load_prompt_template \
-            platform-[dict get $platforms $platform].txt]]
+            profiler/platform-[dict get $platforms $platform]]]
     }
-    lappend parts [spar::load_prompt_template platform-mechanics.txt]
+    lappend parts [string map [list __KNOWLEDGE_DIR__ $knowledge] \
+        [spar::load_prompt_template profiler/platform-mechanics]]
     return [join $parts " "]
 }
 
@@ -63,7 +66,7 @@ proc spar::platform_guidance {platforms} {
 proc spar::kinds_guidance {kinds} {
     if {[llength $kinds] == 0} { return "" }
     return [string map [list __KINDS__ [join $kinds ", "]] \
-        [spar::load_prompt_template kinds-guidance.txt]]
+        [spar::load_prompt_template profiler/kinds-guidance]]
 }
 
 # no_profile_without_guidance — the passage a segment's `no_profile_without`
@@ -79,7 +82,7 @@ proc spar::no_profile_without_guidance {field} {
         set fail "every check finds nothing of this person"
     }
     return [string map [list __CHECKS__ $checks __PASS__ $pass __FAIL__ $fail] \
-        [spar::load_prompt_template no-profile-without.txt]]
+        [spar::load_prompt_template profiler/no-profile-without]]
 }
 
 # spar::detect_browser_cmd — Probe the host once for a usable browser and
@@ -244,7 +247,7 @@ proc spar::p::_prepare_segment {segment_dir cdata opts datestamp on_progress cam
     # the pre-mediation era are swept once here.
     catch {file delete -force -- [file join $segment_dir .roster.lock]}
 
-    set spar_p [file join [file dirname $::spar::root] spar-P-profile.md]
+    set spar_p [file join [file dirname $::spar::root] confinement profiler procedure.md]
 
     set appendices [dict getdef $cdata prompt_appendices [dict create]]
     set appendix_p_author [dict getdef $appendices p_author ""]
@@ -392,7 +395,7 @@ proc spar::p::_prepare_segment {segment_dir cdata opts datestamp on_progress cam
             __PLATFORM_GUIDANCE__ [spar::platform_guidance $platforms] \
             __KINDS_GUIDANCE__ [spar::kinds_guidance $kinds] \
             __NO_PROFILE_WITHOUT__ [spar::no_profile_without_guidance $no_profile_without] \
-        ] [spar::load_prompt_template spar-p.txt]]
+        ] [spar::load_prompt_template profiler/prompt]]
 
         # p_author (campaign prompt_appendices) is NOT appended to the profiler:
         # it is campaign-bound guidance, and the profiler operates on the segment
@@ -527,7 +530,7 @@ proc spar::a::_build_prompts {opts on_progress} {
     set sender_email [dict get $cdata sender email]
     set sender_org [dict getdef [dict get $cdata sender] organisation ""]
     set language [dict get $cdata language]
-    set method [file join [file dirname $::spar::root] spar-A-approach.md]
+    set procedure [file join [file dirname $::spar::root] confinement author procedure.md]
     set appendices [dict getdef $cdata prompt_appendices [dict create]]
     set appendix_a_author [dict getdef $appendices a_author ""]
     set appendix_a_challenger [dict getdef $appendices a_challenger ""]
@@ -549,8 +552,8 @@ proc spar::a::_build_prompts {opts on_progress} {
 
     set lang_inst [spar::lang_instruction $language]
 
-    if {![file exists $method]} {
-        error "Method file not found: $method"
+    if {![file exists $procedure]} {
+        error "Procedure file not found: $procedure"
     }
     if {[llength $fact_sources] == 0} {
         error "campaign.yaml names no fact_sources (2.0: usp_document) — A drafting needs the campaign's ground-truth documents"
@@ -726,7 +729,7 @@ s_note: $s_note"
             puts $fd "MAX_PASSES=$max_passes"
             puts $fd "OUTFILE=$outfile"
             puts $fd "SEGMENT_DIR=$seg_dir"
-            puts $fd "METHOD=$method"
+            puts $fd "PROCEDURE=$procedure"
             puts $fd "FACT_SOURCES=[join $fact_sources {, }]"
             puts $fd "ANTIFACTS=$antifacts"
             puts $fd "GOAL=$goal_path"
@@ -744,7 +747,7 @@ s_note: $s_note"
                 close $fd
             }
 
-            set file_items "1. Method: $method — read §4.1 through §4.5 (warmth, channel, language, angle, draft). Skip §4.6 (spar) — that is handled separately.
+            set file_items "1. Procedure: $procedure — read §4.1 through §4.5 (warmth, channel, language, angle, draft). Skip §4.6 (spar) — that is handled separately.
 2. Fact sources: [join $fact_sources {, }] — read in full. These are the ground truth about the organisation and the offer. The plan block (the segments.$segment block in $campaign_file) lists which USPs apply to this segment and whether each is functional or emotional. Use those USPs, do not invent your own from the sources.
 $profile_a1_instruction
 4. Campaign plan block: read the \"segments.$segment\" block in $campaign_file (campaign.yaml) — \"message_goal\" for the specific objective this message must achieve (e.g. agree to a call, register interest); \"objective\" for the long-term commercial goal, not what this message asks for; \"first_ask\" for approach style guidance; and the USP framings. If the block has subsegments, determine which applies to this contact and use its overrides where present. The segment file $goal_path holds only the population definition (discovery_criteria, rating_rubric)."
@@ -766,7 +769,7 @@ ${item_num}. Campaign principles: $campaign_principles — read in full. Do not 
                 __TODAY__            [clock format [clock seconds] -format "%A %d %B %Y"] \
                 __SENDER_LINE__      $sender_line \
                 __LANG_INSTRUCTION__ $lang_inst \
-            ] [spar::load_prompt_template spar-a-author.txt]]
+            ] [spar::load_prompt_template author/prompt]]
 
             set fd [open [file join $prompt_dir author-draft.txt] w]
             puts $fd $author_prompt
@@ -787,7 +790,7 @@ ${item_num}. Campaign principles: $campaign_principles — read in full. Do not 
             if {$antifacts ni {"" "none"} || [llength $fact_sources] > 0} {
                 set factcheck_section [string map [list \
                     __FACTCHECK_FILES__ $factcheck_files \
-                ] [spar::load_prompt_template spar-a-factcheck.txt]]
+                ] [spar::load_prompt_template challenger/factcheck]]
             } else {
                 set factcheck_section "## Step 2: Verdict
 
@@ -799,7 +802,7 @@ Emit exactly one of these lines as the very last line of your output:"
             set challenger_prompt [string map [list \
                 __PROFILE_CONTENT__   $profile_content \
                 __FACTCHECK_SECTION__ $factcheck_section \
-            ] [spar::load_prompt_template spar-a-challenger.txt]]
+            ] [spar::load_prompt_template challenger/prompt]]
 
             set fd [open [file join $prompt_dir challenger-template.txt] w]
             puts $fd $challenger_prompt
@@ -901,7 +904,7 @@ proc spar::s::_prepare_segment {segment_dir cdata opts datestamp logs_dir \
     set goal_path   [spar::segment_yaml_for_segment $segment_dir]
     set roster_path [spar::roster_path_for_segment $segment_dir]
 
-    set spar_s [file join [file dirname $::spar::root] spar-S-sweep.md]
+    set spar_s [file join [file dirname $::spar::root] confinement sweeper procedure.md]
     foreach {path label} [list $sweep_path Sweep $goal_path Goal \
                                $spar_s SPAR-S] {
         if {![file exists $path]} { error "$label not found: $path" }
@@ -974,7 +977,7 @@ proc spar::s::_prepare_segment {segment_dir cdata opts datestamp logs_dir \
     set prompts_dir [file join $workdir prompts]
     file mkdir $prompts_dir
 
-    set template [spar::load_prompt_template spar-s.txt]
+    set template [spar::load_prompt_template sweeper/prompt]
     set block_fields [spar::sweep_block_scalar_fields [spar::_sweep_read $sweep_path]]
     set created {}
     foreach src [dict getdef $sweep_data sources {}] {
@@ -995,6 +998,7 @@ proc spar::s::_prepare_segment {segment_dir cdata opts datestamp logs_dir \
 
         set prompt [string map [list \
             __SPAR_S_PATH__    $spar_s \
+            __KNOWLEDGE_DIR__  [file join [file dirname $::spar::root] knowledge] \
             __SEGMENT_KEY__    $segment_name \
             __GOAL_PATH__      $goal_path \
             __SWEEP_PATH__     $sweep_path \

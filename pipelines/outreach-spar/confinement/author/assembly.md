@@ -1,4 +1,4 @@
-Write the final approach file. You have the method, fact sources, antifacts, plan block and profile from your drafting context. Refer to §6 (approach file structure) and §7 (quality checklist) in the method file.
+Write the final approach file. You have the procedure, fact sources, antifacts, plan block and profile from your drafting context. Refer to §6 (approach file structure) and §7 (quality checklist) in the procedure file.
 
 ## Contact details
 

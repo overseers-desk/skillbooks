@@ -53,7 +53,7 @@ proc spar::courier::not_run_reason {} {
 # no history (#102).
 proc spar::courier::not_run_blocks {reason} {
     set author "## Courier — prefetched by dispatcher\n\n"
-    append author "The mailbox prefetch did not run: $reason. No mailbox was searched for this contact, so prior correspondence is unknown, not absent. Draft as spar-A-approach.md §4.1 says for a contact whose mail check did not run.\n"
+    append author "The mailbox prefetch did not run: $reason. No mailbox was searched for this contact, so prior correspondence is unknown, not absent. Draft as SPAR-A §4.1 says for a contact whose mail check did not run.\n"
     set prior "\n### Prior correspondence\n\nNot established: the sender's mailbox could not be searched ($reason), so whether you two have written before is not known here.\n"
     return [dict create author $author prior $prior]
 }

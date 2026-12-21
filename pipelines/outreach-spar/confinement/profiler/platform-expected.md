@@ -1,0 +1,1 @@
+Members of this population usually keep a __PLATFORM_TITLE__ presence. Read __KNOWLEDGE_DIR__/__PLATFORM__.md, then look the contact up there; what you find, or its absence, feeds the rubric, and a confirmed page belongs in your roster patch as __URL_FIELD__. The shared browser admits one __HOST__ action per gate interval, so spend fetches on questions the rubric has open.

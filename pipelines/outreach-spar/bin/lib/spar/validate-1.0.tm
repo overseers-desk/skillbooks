@@ -404,7 +404,7 @@ proc spar::_pred_chosen_usps_presence {node meta} {
         set cu [dict getdef $r chosen_usps {}]
         if {[catch {llength $cu} n]} { continue }
         if {$n > 0} { continue }
-        lappend out [dict create code missing_chosen_usps             message "Unsent $type round has no chosen_usps — name the USPs the draft leads with (spar-A-approach.md §6)"]
+        lappend out [dict create code missing_chosen_usps             message "Unsent $type round has no chosen_usps — name the USPs the draft leads with (SPAR-A §6)"]
     }
     return $out
 }
@@ -427,7 +427,7 @@ proc spar::_pred_unsent_final_requires {node meta} {
     set fp [dict getdef $node fact_provenance {}]
     if {[catch {llength $fp} n]} { set n 1 }
     if {$n == 0} {
-        lappend out [dict create code missing_fact_provenance             message "Approach has an unsent final round but no fact_provenance — record the source of every factual claim (spar-A-approach.md §6)"]
+        lappend out [dict create code missing_fact_provenance             message "Approach has an unsent final round but no fact_provenance — record the source of every factual claim (SPAR-A §6)"]
     }
     if {[string trim [dict getdef $node a_note ""]] eq ""} {
         lappend out [dict create code blank_a_note             message "Approach has an unsent final round but no a_note"]
@@ -636,14 +636,14 @@ proc spar::_pred_engagement_leak {node meta} {
     } {
         if {[string first $pat $raw] >= 0} {
             lappend out [dict create message \
-                "Profile carries a $desc ('$pat'). Engagement and pitch content is campaign-bound and must not live in a reusable profile (INVARIANTS.md I1)."]
+                "Profile carries a $desc ('$pat'). Engagement and pitch content is campaign-bound and must not live in a reusable profile (campaign-independent.md)."]
         }
     }
     set low [string tolower $raw]
     foreach ph {"no prior contact" "no prior correspondence" "no prior connection"} {
         if {[string first $ph $low] >= 0} {
             lappend out [dict create message \
-                "Profile states '$ph'. Prior-contact state is campaign-bound and stale on reuse (INVARIANTS.md I1)."]
+                "Profile states '$ph'. Prior-contact state is campaign-bound and stale on reuse (campaign-independent.md)."]
         }
     }
     return $out
