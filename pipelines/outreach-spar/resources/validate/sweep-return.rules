@@ -1,5 +1,5 @@
 # sweep-return.rules — yamlmuster ruleset for the front matter of a T0
-# discovery worker's deliverable (prompts/spar-s.txt names the keys).
+# discovery worker's deliverable (confinement/sweeper/prompt.md names the keys).
 # Loaded by spar::_yamlmuster_sweep_return and driven by
 # spar::validate_sweep_return, which spar::apply_sweep_batch runs before
 # it touches the roster: a worker declares rows, the harness applies them,

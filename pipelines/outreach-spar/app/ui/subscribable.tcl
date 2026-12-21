@@ -1,4 +1,4 @@
-# spar-manager/ui/subscribable.tcl
+# ui/subscribable.tcl
 #
 # spar::ui::Subscribable — the event subscription the UI classes share,
 # mixed into each one that fires events. `subscribe event cb` registers

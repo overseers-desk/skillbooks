@@ -1,4 +1,4 @@
-# spar-manager/ui/segment-viewer.tcl
+# ui/segment-viewer.tcl
 #
 # spar::ui::SegmentViewer — read-only pane that renders the parsed
 # segment.yaml of one segment. Opens on Double-1 against a row in the

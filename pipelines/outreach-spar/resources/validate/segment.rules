@@ -1,7 +1,7 @@
 # segment.rules — yamlmuster ruleset for a segment definition
 # (segments/<name>.yaml). Loaded by spar::_yamlmuster_segment and driven by
 # spar::validate_seed, which validates the seed pair a sweep (T0) consumes.
-# Field set per segment-schema.yaml; T0 needs discovery_criteria and
+# Field set per specs/segment-schema.yaml; T0 needs discovery_criteria and
 # rating_rubric present because discovery workers judge from them.
 #
 # Call shape:
@@ -12,7 +12,7 @@
 
 # ── Levels ───────────────────────────────────────────────────────────────
 # priority appears in 9 of the 12 live segment files (a sweep-tier tag,
-# Tier 1/2); segment-schema.yaml does not list it. Tolerated here until the
+# Tier 1/2); specs/segment-schema.yaml does not list it. Tolerated here until the
 # owner either admits it to the schema or strikes it from the data.
 level root -keys {version title date sweeper target_type provenance \
                   discovery_criteria rating_rubric scope_note \
@@ -58,12 +58,12 @@ rule predicate root sweeper_resolves -needs instance_root \
     -code sweeper_unresolved -groups {seed}
 
 # platforms entries come from the closed vocabularies in
-# segment-schema.yaml; spar::extract_platforms hard-errors on anything
+# specs/segment-schema.yaml; spar::extract_platforms hard-errors on anything
 # else at dispatch time, so catch it at authoring time instead.
 rule predicate root platforms_vocab -code invalid_platforms \
     -groups {seed}
 
-# kinds entries are the segment's own tokens (segment-schema.yaml); the
+# kinds entries are the segment's own tokens (specs/segment-schema.yaml); the
 # profiling prompt renders them verbatim, so a blank, duplicate or
 # non-token entry is caught at authoring time.
 rule predicate root kinds_list -code invalid_kinds -groups {seed}

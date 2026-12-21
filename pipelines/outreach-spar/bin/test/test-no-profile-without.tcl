@@ -1,7 +1,7 @@
 #!/usr/bin/env tclsh9.0
 # Segment no_profile_without (segment.yaml): the checks a profile's existence
 # depends on, their shape and closed vocabulary, and the passage the
-# dispatcher renders from prompts/no-profile-without.txt.
+# dispatcher renders from confinement/profiler/no-profile-without.md.
 package require yaml
 package require TclOO
 package require logger

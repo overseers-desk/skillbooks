@@ -1,4 +1,4 @@
-# spar-manager/ui/log-window.tcl
+# ui/log-window.tcl
 #
 # spar::ui::LogWindow — owns the dispatch log toplevel and its state.
 #

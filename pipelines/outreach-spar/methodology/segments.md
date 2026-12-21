@@ -2,11 +2,11 @@
 
 **Applies to:** campaign planners defining the segment structure for a SPAR outreach campaign
 
-**Prerequisite reading:** `spar-methodology.md` (defines the SPAR phases and how segments fit into the overall flow)
+**Prerequisite reading:** `methodology/spar.md` (defines the SPAR phases and how segments fit into the overall flow)
 
 ## 1. What a segment is
 
-A segment is one `segments/` entry: the folder of profiles plus its dotted stem siblings, the roster (`segments/{segment}.tsv`) and the segment definition (`segments/{segment}.yaml`); see `spar-campaign-directory.md`. The progress script processes the segments a campaign names in its `segments:` map. Each segment appears as one row in the progress report. A segment is the unit of pipeline management: it has its own S&P iterations and its own approach sequencing.
+A segment is one `segments/` entry: the folder of profiles plus its dotted stem siblings, the roster (`segments/{segment}.tsv`) and the segment definition (`segments/{segment}.yaml`); see `specs/working-folder.md`. The progress script processes the segments a campaign names in its `segments:` map. Each segment appears as one row in the progress report. A segment is the unit of pipeline management: it has its own S&P iterations and its own approach sequencing.
 
 The segment structure is a design decision made at campaign planning time. It can be revised during the campaign when evidence shows the initial structure is wrong — but revising it mid-campaign means moving files, merging rosters, and rewriting segment files, so the cost of getting it wrong is real.
 
@@ -48,7 +48,7 @@ The following are signs that merging would harm targeting precision or operation
 
 A segment need not have a single purpose. It is acceptable — and sometimes preferable — for a segment to contain sub-segments with different immediate asks, provided the contacts share enough operational context to sit in one segment, and a single plan block can carry the variant without becoming conditional.
 
-The mechanism is the `subsegments` list in the campaign's per-segment plan block (`campaign.yaml` `segments.<name>`; see `spar-campaign-yaml.md`). The plan block's main body defines the default approach for the majority of contacts; each subsegment entry overrides only the fields that differ (`message_goal`, `first_ask`, `conversion_funnel`, `discovery_criteria`) for its variant. The roster does not need a sub-segment column; the approach writer reads the plan block and applies the subsegment whose criteria match what the profile says about the contact.
+The mechanism is the `subsegments` list in the campaign's per-segment plan block (`campaign.yaml` `segments.<name>`; see `specs/campaign.md`). The plan block's main body defines the default approach for the majority of contacts; each subsegment entry overrides only the fields that differ (`message_goal`, `first_ask`, `conversion_funnel`, `discovery_criteria`) for its variant. The roster does not need a sub-segment column; the approach writer reads the plan block and applies the subsegment whose criteria match what the profile says about the contact.
 
 This is appropriate when:
 

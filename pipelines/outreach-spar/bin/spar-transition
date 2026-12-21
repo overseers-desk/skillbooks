@@ -387,7 +387,7 @@ foreach item $segment_paths {
 
 # --- Active transitions ---
 # All T-ids, labels, and auto-safety come from the transition registry
-# populated at load time by spar-manager/transitions/*.tcl. No parallel
+# populated at load time by transitions/*.tcl. No parallel
 # list is maintained here.
 if {[llength $tid_scopes] == 0} {
     set active_tids [spar::transition_tids]

@@ -1,5 +1,5 @@
 # spar::prompts — the S, P and A phase preparers: each builds one prompt
-# directory per row from the templates under prompts/ and returns the
+# directory per row from the templates under confinement/ and returns the
 # worker proc and per-row opts batch the Dispatcher runs
 # (spar::s/p/a::prepare_for_pool). Callable from both tclsh (CLI) and
 # wish (GUI); never calls vwait — the caller's event loop handles that.
@@ -12,7 +12,7 @@ namespace eval spar::a {}
 namespace eval spar::s {}
 
 # ── Prompt templates ──────────────────────────────────────────────────
-# Prompts live as standalone files under prompts/ with __PLACEHOLDER__
+# Prompts live as standalone files under confinement/ with __PLACEHOLDER__
 # markers. Loader trims the trailing newline a text editor adds, so the
 # substituted result is byte-identical to the previous heredocs.
 proc spar::load_prompt_template {name} {
@@ -24,7 +24,7 @@ proc spar::load_prompt_template {name} {
 }
 
 # platform_guidance — the research passage a segment's platform map earns:
-# one paragraph per declared platform (prompts/platform-<strength>.txt),
+# one paragraph per declared platform (confinement/profiler/platform-<strength>.md),
 # then the mechanics sentence every profile ships — how to touch a
 # platform page safely says nothing about whether to. A platform absent
 # from the map contributes nothing.
@@ -35,7 +35,7 @@ proc spar::platform_guidance {platforms} {
         instagram {title Instagram url_field p_note host instagram.com}
     }
     # instagram's url_field is p_note: the roster has no instagram_url
-    # column (platforms/instagram.md), so a confirmed handle lands there.
+    # column (knowledge/instagram.md), so a confirmed handle lands there.
     set knowledge [file join [file dirname $::spar::root] knowledge]
     set parts {}
     foreach platform [lsort [dict keys $platforms]] {
@@ -252,7 +252,7 @@ proc spar::p::_prepare_segment {segment_dir cdata opts datestamp on_progress cam
     set appendices [dict getdef $cdata prompt_appendices [dict create]]
     set appendix_p_author [dict getdef $appendices p_author ""]
 
-    # Limited-knowledge profiling (INVARIANTS.md I1): P reads only the roster
+    # Limited-knowledge profiling (confinement/profiler/campaign-independent.md): P reads only the roster
     # and the segment definition. The campaign's fact_sources are NOT profiler
     # inputs: they are campaign-bound (our pitch and our current facts),
     # and feeding them is what let our facts seep into reusable profiles.
@@ -399,7 +399,7 @@ proc spar::p::_prepare_segment {segment_dir cdata opts datestamp on_progress cam
 
         # p_author (campaign prompt_appendices) is NOT appended to the profiler:
         # it is campaign-bound guidance, and the profiler operates on the segment
-        # definition alone (INVARIANTS.md I1). Relevance guidance that P needs
+        # definition alone (confinement/profiler/campaign-independent.md). Relevance guidance that P needs
         # lives in segment.yaml rating_rubric, a campaign-independent home.
 
         set fd [open [file join $pdir prompt.txt] w]
@@ -927,7 +927,7 @@ proc spar::s::_prepare_segment {segment_dir cdata opts datestamp logs_dir \
     }
 
     # The sweeper file carries what holds across a market family
-    # (spar-S-sweep.md §7.1); a segment swept alone declares no family.
+    # (confinement/sweeper/procedure.md §7.1); a segment swept alone declares no family.
     set sweeper_line ""
     set family ""
     if {$segment_data ne ""} {
@@ -1035,7 +1035,7 @@ proc spar::s::_prepare_segment {segment_dir cdata opts datestamp logs_dir \
         puts $fd "SOURCE_NAME=\"$name\""
         puts $fd "SWEEP_ROUND=\"$round_n\""
         # Sweep workers run sonnet-tier per the spec's tier table
-        # (spar-methodology.md: S is Sonnet-tier) and the owner's 2026-08-17
+        # (methodology/spar.md: S is Sonnet-tier) and the owner's 2026-08-17
         # ruling that discovery runs on the cheaper tier with an opus-tier
         # supervisor reviewing each round. SweepHarness reads MODEL and passes
         # it to its call; coachman's own default is also sonnet.

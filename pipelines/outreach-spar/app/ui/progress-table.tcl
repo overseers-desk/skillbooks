@@ -1,4 +1,4 @@
-# spar-manager/ui/progress-table.tcl
+# ui/progress-table.tcl
 #
 # spar::ui::ProgressTable — owns the per-segment progress ttk::treeview.
 #

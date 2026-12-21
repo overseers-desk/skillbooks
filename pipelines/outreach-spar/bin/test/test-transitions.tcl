@@ -262,7 +262,7 @@ section "26. T9 / T10 secondary / tertiary channel eligibility (issue #41)"
 
 # Approach-YAML helper for a final round with primary email (sent on $primary_date,
 # optionally replied on $replied_date, or null) + a pending secondary phone
-# message. Produces the shape state-machine.md §States expects for T9.
+# message. Produces the shape specs/state-machine.md §States expects for T9.
 proc t9_yaml_primary_email_sent_secondary_phone_pending {primary_date {replied_date null}} {
     return "decisions:
   channel: email

@@ -1,4 +1,4 @@
-# spar-manager/ui/campaign-model.tcl
+# ui/campaign-model.tcl
 #
 # spar::ui::CampaignModel — owns the in-memory model of the current campaign.
 #

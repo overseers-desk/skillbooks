@@ -1,4 +1,4 @@
-# spar-manager/ui/ns.tcl
+# ui/ns.tcl
 #
 # Stateless namespace helpers that don't warrant their own classes.
 # Each sub-namespace groups a small set of procs; all state flows

@@ -1,4 +1,4 @@
-# spar-manager/transitions/sweep.tcl
+# transitions/sweep.tcl
 #
 # SweepTransition — T0 (Seed → Sweep). The entry into DISCOVERED: it
 # turns a seeded segment (segments/<seg>.yaml plus <seg>.sweep.yaml) into

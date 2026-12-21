@@ -6,7 +6,7 @@
 # share a contact type, the criteria for who belongs, and the rubric for how
 # generally valuable a member is to us. A fact belongs here when a different
 # campaign over these people — a different ask, or a later run — would use it
-# unchanged (the invariance test in spar-methodology.md, "Campaigns and
+# unchanged (the invariance test in methodology/spar.md, "Campaigns and
 # segments"). The segment definition describes that population, nothing that changes with
 # the campaign's ask.
 #
@@ -29,15 +29,15 @@
 #   - how useful a member is to us     -> THIS FILE rating_rubric
 #   - segment boundaries vs neighbours -> THIS FILE scope_note
 #   - per-contact identity, channels,
-#     notes, star_rating               -> segments/{seg}.tsv (spar-roster-format.md)
-#   - per-contact profile              -> segments/{seg}/{stem}.md (spar-P-profile.md 5)
+#     notes, star_rating               -> segments/{seg}.tsv (specs/roster.md)
+#   - per-contact profile              -> segments/{seg}/{stem}.md (confinement/profiler/procedure.md 5)
 #
 # Everything that changes with a campaign's ask (sender, USPs, per-segment
-# plans, engagement) is the campaign realm: spar-campaign-yaml.md. Plan fields
+# plans, engagement) is the campaign realm: specs/campaign.md. Plan fields
 # (objective, usp framings, message_goal, first_ask, conversion_funnel,
 # approach_sequencing, subsegments) belong to the campaign's per-segment plan
 # block for that reason: change the ask and they change with it. See
-# spar-campaign-yaml.md, "Per-segment plan block".
+# specs/campaign.md, "Per-segment plan block".
 # =============================================================================
 
 # ---------------------------------------------------------------------------
@@ -45,10 +45,10 @@
 # ---------------------------------------------------------------------------
 
 title: ...                                        # human-readable segment name
-version: "2.2"                                     # SPAR spec generation (see spar-methodology.md, "Versioning")
+version: "2.2"                                     # SPAR spec generation (see methodology/spar.md, "Versioning")
 date: 2026-03-30                                   # date this file was last substantively revised
 sweeper: ...                                       # optional: market family this segment sweeps with; resolves to
-                                                   # sweeper-<name>.yaml at the instance root (spar-S-sweep.md §7.1).
+                                                   # sweeper-<name>.yaml at the instance root (confinement/sweeper/procedure.md §7.1).
                                                    # Membership is authored here only; the sweeper file lists no segments.
 
 # --- Target type (profile depth) — optional; default cue-required ---
@@ -57,7 +57,7 @@ sweeper: ...                                       # optional: market family thi
 # qualification-only  : members qualify by role and geography or sector alone,
 #                       usually from a register; SPAR-P §5.5 thin profile
 #                       (contact-or-office-channel, mechanism evidence, rating).
-# Vocabulary from spar-S-sweep.md §1. Segment-owned because profile depth
+# Vocabulary from confinement/sweeper/procedure.md §1. Segment-owned because profile depth
 # follows the population, not any campaign's ask. The declaration is a claim
 # about the population's plausible uses: should a later campaign need
 # cue-required treatment of these contacts, re-profile the affected stems at
@@ -87,7 +87,7 @@ discovery_criteria: |
 # campaign. This rubric governs star_rating only; it must not carry
 # campaign-dependent (response-likelihood) content — how likely a contact is to
 # respond to a given ask lives in the campaign tier, not here. Optional; when
-# absent, P judges general value to us directly per spar-methodology.md (P
+# absent, P judges general value to us directly per methodology/spar.md (P
 # section). Keep terse: prose, not anchor tables; no signals written in
 # segment-portable language, since "portable" is how the previous global rubric
 # failed.
@@ -102,7 +102,7 @@ discovery_criteria: |
 
 # --- Platform declarations (population facts, platform -> strength. The
 #     profiling prompt and the §4.3/§4.4 audit both derive from this map.
-#     Closed vocabularies: keys are the platform modules (platforms/{key}.md
+#     Closed vocabularies: keys are the platform modules (knowledge/{key}.md
 #     in the method directory); check the file exists before declaring the
 #     key. Values among:
 #         required — the audit expects that platform's skill invoked per
@@ -113,7 +113,7 @@ discovery_criteria: |
 #                    stays within the agent's judgment
 #     A platform absent from the map carries no instruction about it: not
 #     searched, but a profile that evidence surfaces is read after loading
-#     its module (spar-P-profile.md §4.3). Omit the field when empty.) ---
+#     its module (confinement/profiler/procedure.md §4.3). Omit the field when empty.) ---
 
 # platforms:
 #   {platform}: required | expected
@@ -121,7 +121,7 @@ discovery_criteria: |
 # --- Kinds (population facts: the kinds of work within the qualifying scope
 #     that every profile of this segment states, each as published, none
 #     published or not assessed, with source and date, whatever the rubric
-#     weighs (spar-P-profile.md §5.2 Mechanism evidence; §5.5 at the
+#     weighs (confinement/profiler/procedure.md §5.2 Mechanism evidence; §5.5 at the
 #     qualification-only depth). The profiling prompt names each token and
 #     asks its status. Tokens are the segment's own words, lowercase,
 #     hyphenated, unique. Omit the field when there is nothing to distinguish.) ---
@@ -131,9 +131,9 @@ discovery_criteria: |
 
 # --- No profile without (the checks a profile's existence depends on: run
 #     once each, one query each, before any directory, review-site or
-#     same-name work (spar-P-profile.md §4.3). One key, any_of or all_of,
+#     same-name work (confinement/profiler/procedure.md §4.3). One key, any_of or all_of,
 #     holding tokens from the closed vocabulary web and the platform modules
-#     (platforms/{key}.md). any_of: the row is profiled only when at least
+#     (knowledge/{key}.md). any_of: the row is profiled only when at least
 #     one check finds the person; all_of: only when every check does. A row
 #     that fails is excluded with the reason in p_note and no profile is
 #     kept. Omit the field when every row deserves the full search.) ---
@@ -159,9 +159,9 @@ discovery_criteria: |
 #
 # A T0 sweep consumes two files: this one (segments/{segment}.yaml) and the
 # segment's sweep file (segments/{segment}.sweep.yaml). Field meanings for
-# the sweep file are in spar-S-sweep.md §7; its seed state is that shape
+# the sweep file are in confinement/sweeper/procedure.md §7; its seed state is that shape
 # with every source `unharvested` and `rounds: []`, and `escapes` already
-# holding the segment's ground-truth test members (spar-S-sweep.md §6, S&P₀).
+# holding the segment's ground-truth test members (confinement/sweeper/procedure.md §6, S&P₀).
 #
 # Seed skeleton for segments/{segment}.sweep.yaml:
 #
@@ -180,7 +180,7 @@ discovery_criteria: |
 #                               # exhausted | unreachable | stale; free-text
 #                               # reason may follow after the token
 #                               # a zero or negative status carries control: /
-#                               # probe: beside it (spar-S-sweep.md §6)
+#                               # probe: beside it (confinement/sweeper/procedure.md §6)
 #   exclusions: ...
 #   escapes:                    # seeded from owned ground truth before round 1
 #     - member: ...             # a market member the operation already knows
@@ -201,5 +201,5 @@ discovery_criteria: |
 #      lines in place and cannot rewrite a block, so prep fails the source.
 #
 # Self-check until exit 0 (warnings do not fail the run):
-#   tclsh9.0 spar-manager/spar-validate-cli.tcl --seed={instance}/segments/{segment}
+#   tclsh9.0 bin/spar-validate-cli.tcl --seed={instance}/segments/{segment}
 # ---------------------------------------------------------------------------

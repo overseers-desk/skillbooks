@@ -1,7 +1,7 @@
 #!/usr/bin/env tclsh9.0
 # Segment kinds (segment.yaml `kinds:`): the token list every profile of the
 # segment states kind by kind, its authoring-time check, and the passage
-# the dispatcher renders from prompts/kinds-guidance.txt.
+# the dispatcher renders from confinement/profiler/kinds-guidance.md.
 package require yaml
 package require TclOO
 package require logger

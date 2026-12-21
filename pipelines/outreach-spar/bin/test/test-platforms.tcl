@@ -2,7 +2,7 @@
 # Segment platform declarations (segment.yaml `platforms:`): the map's
 # closed vocabularies, the required-skills derivation the §4.3/§4.4 audit
 # consumes, and the per-strength prompt guidance the dispatcher assembles
-# from prompts/platform-*.txt.
+# from confinement/profiler/platform-*.md.
 package require yaml
 package require TclOO
 set script_dir [file dirname [file normalize [info script]]]
@@ -26,7 +26,7 @@ assert_eq [spar::extract_required_skills [dict create title X] seg.yaml] {} \
 
 assert_eq [catch {spar::extract_platforms \
     [dict create platforms {myspace required}] seg.yaml}] 1 \
-    "unknown platform refused (no platforms/myspace.md module)"
+    "unknown platform refused (no knowledge/myspace.md module)"
 assert_eq [catch {spar::extract_platforms \
     [dict create platforms {linkedin mandatory}] seg.yaml}] 1 \
     "unknown strength refused"

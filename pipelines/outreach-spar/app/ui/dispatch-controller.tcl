@@ -1,4 +1,4 @@
-# spar-manager/ui/dispatch-controller.tcl
+# ui/dispatch-controller.tcl
 #
 # spar::ui::DispatchController — translates user actions on the
 # Play / Pause / Cancel buttons (plus the right-click menu on tree

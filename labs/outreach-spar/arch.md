@@ -18,7 +18,7 @@ The cost is real and is paid continuously. Data flows forward through the pipeli
 
 The roster is a TSV file with no quoting: a tab separates fields, a newline separates records, and neither may appear inside a value. The harness reads it that way (`spar::load_roster` splits on tab), so an interactive session's tool has to read it the same way or the two disagree about what is in the file.
 
-`mlr --tsvlite` is that tool. It round-trips a roster byte-identically, including a field whose value begins with a double quote and a field carrying a literal carriage return, and it aborts on a ragged row rather than guessing. `spar-roster-format.md`, "Programmatic access", carries the recipes and the faults to guard.
+`mlr --tsvlite` is that tool. It round-trips a roster byte-identically, including a field whose value begins with a double quote and a field carrying a literal carriage return, and it aborts on a ragged row rather than guessing. `pipelines/outreach-spar/specs/roster.md`, "Programmatic access", carries the recipes and the faults to guard.
 
 What it beat: `sqlite3` in `.mode tabs` is literal on output but not on input: `.import` applies CSV quoting rules, so a value beginning with a double quote swallows the following record and the row count drops, with a stderr warning and exit 0. It stays as the documented backup for a machine without mlr, because that fault is loud enough to check for and the tool is on every machine. `trdsql` was tried first and dropped when its UPDATE, INSERT and DELETE turned out to no-op silently on file sources: it imports the file into a temporary in-memory database, modifies that, and exits 0 having touched nothing (issue #10). `q` corrupted files on round-trip by treating a carriage return as a record separator. Python's `csv` writer re-quotes every field, so every line of the diff reads as changed.
 
@@ -70,7 +70,7 @@ So examples in procedure documents are visibly generic, real ground truth arrive
 
 ## Building on a general agent platform was considered and declined
 
-The comparison was run in detail against OpenClaw in April 2026 and is kept in `2026-04-09-openclaw-comparison.md`, since it is pegged to that product's state at the time. Its finding is what matters and does not expire.
+The comparison was run in detail against OpenClaw in April 2026 and is kept in `labs/outreach-spar/2026-04-09-openclaw-comparison.md`, since it is pegged to that product's state at the time. Its finding is what matters and does not expire.
 
 Of the design problems SPAR had accumulated by then, none would have been prevented by the platform. They concerned what the pipeline should track (contact identity across segments, email-to-person relationships, profile-to-approach dependencies) and when it should check (discovery time or profiling time, drafting time or send time). Those are domain-model problems. A workflow platform supplies an execution substrate and no domain model, so the same problems arrive in the same form.
 
@@ -80,10 +80,10 @@ Against that, a platform whose agents extend themselves at runtime and decide th
 
 ## Recorded elsewhere
 
-- Browser work reaching the overseer, and the vendored module discipline, are invariants of `spar-manager` and live in its own notes.
-- The per-phase model tier and its cross-project validation are in `spar-methodology.md`, "Model assignment".
-- What may not enter a profile, and what may not enter an instance's folders, are `INVARIANTS.md` I1 and I2.
+- Browser work reaching the overseer, and the vendored module discipline, are invariants of SPAR, in `pipelines/outreach-spar/INVARIANTS.md`.
+- The per-phase model tier and its cross-project validation are in `pipelines/outreach-spar/methodology/spar.md`, "Model assignment".
+- What may not enter a profile, and what may not enter an instance's folders, are `pipelines/outreach-spar/confinement/profiler/campaign-independent.md` and `pipelines/outreach-spar/specs/working-folder.md`, "The file list is closed".
 
 ## Not recorded
 
-Validation runs as declarative rules that the vendored `yamlmuster` evaluates, with the checks living in `rules/*.rules` rather than as inline Tcl. No document states why that was chosen over inline validation. A session that needs the reason should ask rather than infer one from the result.
+Validation runs as declarative rules that the vendored `yamlmuster` evaluates, with the checks living in `pipelines/outreach-spar/resources/validate/*.rules` rather than as inline Tcl. No document states why that was chosen over inline validation. A session that needs the reason should ask rather than infer one from the result.

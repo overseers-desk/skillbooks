@@ -134,7 +134,7 @@ The approach YAML's final round can contain multiple messages across channels (e
 1. **Snapshot divergence.** The profile's front-matter `dependent_data` snapshot diverges from the current roster row. The profile document captures, at generation time, the roster fields whose subsequent change should invalidate P's assessment; comparing the snapshot against the live roster row is the staleness test.
 2. **Approach references a missing profile.** A `campaigns/{campaign}/{stem}.yaml` exists but the corresponding `segments/{segment}/{stem}.md` has been deleted. This is the missing-profile half of #63: re-profile is required (T3) before the approach can be re-considered. After T3 writes a fresh profile, the approach's stored `profile_hash` will mismatch the new bytes and the contact lands in `APPROACH_STALE` for T4.
 
-**Snapshotted fields and divergence rules** (full spec in `spar-P-profile.md` §5.3):
+**Snapshotted fields and divergence rules** (full spec in `confinement/profiler/procedure.md` §5.3):
 
 - `contact_name`, `organisation`, `role` — any difference is staleness.
 - `date_excluded` — **asymmetric**. Stale iff snapshot holds a date and current value is empty (contact was re-validated after exclusion). The reverse (empty → date) is not staleness — EXCLUDED state supersedes.
@@ -295,8 +295,8 @@ T6 tasks carry the send channel that routed them (the `channel` key on the task 
 
   EXCLUDED — terminal; reached as an in-process outcome of S (sweep), P (profile),
              or A (approach) writing `date_excluded` on the roster row, per the rules
-             in spar-S-sweep.md, spar-P-profile.md §§4.1/4.2/4.13/4.15, and
-             spar-A-approach.md §4.0 step 2. There is no operator-initiated arrow.
+             in confinement/sweeper/procedure.md, confinement/profiler/procedure.md §§4.1/4.2/4.13/4.15, and
+             confinement/author/procedure.md §4.0 step 2. There is no operator-initiated arrow.
              T7, T8, detect_duplicates skip EXCLUDED. T2 cannot reach EXCLUDED
              because its gate requires PROFILED.
 
@@ -416,7 +416,7 @@ Categories (applied in the rightmost column):
 | roster_personal_email_reused    | DISCOVERED → REPLIED                    | —                               | AUDIT (case_3)   |
 | roster_no_channel               | DISCOVERED → REPLIED                    | T2/T4 in_scope_channel (#56); P §4.15 keeps such a row, unprofiled; fires until a channel is found | AUDIT |
 | roster_no_sweep_iteration       | DISCOVERED → REPLIED                    | —                               | AUDIT            |
-| roster_zero_star_no_invalid     | DISCOVERED → REPLIED                    | —                               | REAL (enforces `spar-roster-format.md` checklist 6: star 0 requires date_excluded) |
+| roster_zero_star_no_invalid     | DISCOVERED → REPLIED                    | —                               | REAL (enforces `specs/roster.md` checklist 6: star 0 requires date_excluded) |
 | merged_contact_name             | DISCOVERED → REPLIED                    | —                               | WORK-HYGIENE     |
 | masked_email                    | DISCOVERED → REPLIED                    | T6: has_email excludes masked   | REDUNDANT        |
 | orphan_profile                  | n/a (file-scan)                         | —                               | AUDIT            |
@@ -429,4 +429,4 @@ Categories (applied in the rightmost column):
 
 ## Testing
 
-Tests live in `spar-manager/test/`, one file per module (`test-state.tcl`, `test-validate-approach.tcl`, …). `test/run.tcl` dispatches them in parallel via tpool; `SPAR_TEST_JOBS=1` forces serial. Unit tests build minimal fixtures, call `classify_contact` with a synthetic roster row and a temporary directory, and assert the returned dict; filesystem-touching cases use `file tempfile` or the committed minimal files under `test/fixtures/`. Coverage spans primary state classification, approach-state derivation from the YAML's final round, secondary properties, progress-table aggregation (`classify_segment`), transition eligibility including the `awaiting`/`blocked` branches, and cross-segment duplicate detection.
+Tests live in `bin/test/`, one file per module (`test-state.tcl`, `test-validate-approach.tcl`, …). `test/run.tcl` dispatches them in parallel via tpool; `SPAR_TEST_JOBS=1` forces serial. Unit tests build minimal fixtures, call `classify_contact` with a synthetic roster row and a temporary directory, and assert the returned dict; filesystem-touching cases use `file tempfile` or the committed minimal files under `test/fixtures/`. Coverage spans primary state classification, approach-state derivation from the YAML's final round, secondary properties, progress-table aggregation (`classify_segment`), transition eligibility including the `awaiting`/`blocked` branches, and cross-segment duplicate detection.

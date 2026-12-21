@@ -1,4 +1,4 @@
-# spar-manager/transitions/approach.tcl
+# transitions/approach.tcl
 #
 # ApproachTransition — T2 (Profile → Approach) and T4 (Re-profile →
 # Re-approach). Both dispatch through ::spar::a::prepare_for_pool in a

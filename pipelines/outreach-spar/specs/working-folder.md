@@ -2,7 +2,7 @@
 
 **Applies to:** campaign planners setting up a new SPAR outreach campaign
 
-**Prerequisite reading:** `spar-methodology.md`, `spar-campaign-yaml.md`
+**Prerequisite reading:** `methodology/spar.md`, `specs/campaign.md`
 
 ## Layout
 
@@ -10,24 +10,24 @@ An instance root holds two folders, `segments/` and `campaigns/`, and the few fi
 
 ```
 <instance-root>/
-  campaigns.yaml                  # instance defaults for campaign fields (spar-campaign-yaml.md)
+  campaigns.yaml                  # instance defaults for campaign fields (specs/campaign.md)
   segments/
     {segment}/                    # profile documents, one per contact, directly inside
       {stem}.md
-    {segment}.tsv                 # roster (schema: spar-roster-format.md)
-    {segment}.yaml                # population definition (schema: segment-schema.yaml)
-    {segment}.sweep.yaml          # coverage: denominator, sources, rounds, escapes (spar-S-sweep.md 7)
+    {segment}.tsv                 # roster (schema: specs/roster.md)
+    {segment}.yaml                # population definition (schema: specs/segment-schema.yaml)
+    {segment}.sweep.yaml          # coverage: denominator, sources, rounds, escapes (confinement/sweeper/procedure.md 7)
     {segment}.{word}.md           # segment-scoped documents (e.g. {segment}.summary.md)
   campaigns/
     {campaign}/                   # communications log, one approach YAML per person
       {stem}.yaml
-    {campaign}.yaml               # campaign definition (schema: spar-campaign-yaml.md)
+    {campaign}.yaml               # campaign definition (schema: specs/campaign.md)
     {campaign}.usp.md             # campaign-scoped documents, named {campaign}.{word}.{ext}
 ```
 
-The pairing rule: a definition file and a same-stem folder of its contents sit side by side, and everything scoped to that stem is a dotted sibling (`{stem}.{word}.{ext}`). The symmetry is an affordance: an unpaired entry is visibly wrong at `ls`, and a scoped document visually belongs to its stem. This enumeration of name patterns is complete, and `INVARIANTS.md` I2 holds it closed: a file whose name matches none of them does not belong under `segments/` or `campaigns/`. Analysis notes, worklogs, and issue write-ups live at the instance root or elsewhere in the repository.
+The pairing rule: a definition file and a same-stem folder of its contents sit side by side, and everything scoped to that stem is a dotted sibling (`{stem}.{word}.{ext}`). The symmetry is an affordance: an unpaired entry is visibly wrong at `ls`, and a scoped document visually belongs to its stem. This enumeration of name patterns is complete, and "The file list is closed", below, holds it closed: a file whose name matches none of them does not belong under `segments/` or `campaigns/`. Analysis notes, worklogs, and issue write-ups live at the instance root or elsewhere in the repository.
 
-Sweep knowledge shared by a family of segments (`sweeper-{family}.yaml`, `spar-S-sweep.md` 7.1) lives at the instance root; the sweeps axis has no designed folder yet.
+Sweep knowledge shared by a family of segments (`sweeper-{family}.yaml`, `confinement/sweeper/procedure.md` 7.1) lives at the instance root; the sweeps axis has no designed folder yet.
 
 A `{segment}.sweep-feedback.tsv` left by an earlier layout (profile observations once queued beside the sweep file) is imported by hand into `{segment}.sweep.yaml`, each new-source or new-vocabulary line becoming a `sources` entry with its status, and then deleted; profiles now declare such entries directly (SPAR-P §4.15).
 
@@ -35,7 +35,7 @@ A `{segment}.sweep-feedback.tsv` left by an earlier layout (profile observations
 
 An approach is a campaign×contact fact: the same contact approached by two campaigns is two conversations. The approach file therefore lives in the campaign's folder, and the parent directory *is* its campaign attribution — per-campaign facts (who was approached, the earliest send) are a walk of one folder.
 
-**One campaign × one person = one approach file.** However many roster rows a person has across the campaign's segments, the campaign approaches the person once, and the flat folder can hold only one `{stem}.yaml` for them. A filename collision when two segments carry the same stem is intended to surface, and means one of two things (see `spar-methodology.md`, "Campaigns and segments"):
+**One campaign × one person = one approach file.** However many roster rows a person has across the campaign's segments, the campaign approaches the person once, and the flat folder can hold only one `{stem}.yaml` for them. A filename collision when two segments carry the same stem is intended to surface, and means one of two things (see `methodology/spar.md`, "Campaigns and segments"):
 
 - a **mis-segmentation** — the person belongs in one of the segments; fix the rosters; or
 - a **genuine two-role edge case** — one person legitimately holding two roles; both roster rows stay, and the two draft approaches merge into one file, because a campaign writes to a person as someone who knows them, not as two strangers.
@@ -50,11 +50,11 @@ Each campaign YAML names in its `segments:` map the segments it operates over, m
 
 **Segment names** are lowercase hyphenated nouns describing the contact type (e.g. `software-reseller`, `physiotherapy-clinic`). The name appears as the folder/file stem under `segments/`, as a key in `segments:` maps, and in progress reports.
 
-**One roster per segment.** The file is `segments/{segment}.tsv`. The roster schema is defined in `spar-roster-format.md`.
+**One roster per segment.** The file is `segments/{segment}.tsv`. The roster schema is defined in `specs/roster.md`.
 
-**One segment file per segment.** The file is `segments/{segment}.yaml`. It defines the campaign-independent population: `discovery_criteria` (who belongs), `rating_rubric` (how useful a member is to us), `scope_note` (boundaries with neighbouring segments), and `platforms` (which platforms the population lives on, and how strongly). It carries no plan-block content; the objective, USP framings, message goal, first ask, conversion funnel, approach sequencing, and subsegments live in the campaign's per-segment plan block, because they change with the campaign's ask. The schema is defined in `segment-schema.yaml`.
+**One segment file per segment.** The file is `segments/{segment}.yaml`. It defines the campaign-independent population: `discovery_criteria` (who belongs), `rating_rubric` (how useful a member is to us), `scope_note` (boundaries with neighbouring segments), and `platforms` (which platforms the population lives on, and how strongly). It carries no plan-block content; the objective, USP framings, message goal, first ask, conversion funnel, approach sequencing, and subsegments live in the campaign's per-segment plan block, because they change with the campaign's ask. The schema is defined in `specs/segment-schema.yaml`.
 
-**Profile filenames** are `segments/{segment}/{stem}.md`, `{stem}` being the roster row's stem (`spar-roster-format.md`). Contact state is derived by file existence at that exact path, so the stem is the whole convention. The segment folder holds profiles only.
+**Profile filenames** are `segments/{segment}/{stem}.md`, `{stem}` being the roster row's stem (`specs/roster.md`). Contact state is derived by file existence at that exact path, so the stem is the whole convention. The segment folder holds profiles only.
 
 **Approach filenames** are `campaigns/{campaign}/{stem}.yaml`, the same stem. The campaign folder holds approaches only.
 
@@ -64,9 +64,9 @@ Each campaign YAML names in its `segments:` map the segments it operates over, m
 
 `spar-progress` and `spar-transition` read the `segments:` map from the campaign YAML; only named segments are processed. `spar-transition <campaign.yaml> T1` drives profile generation from the classified state machine, one campaign at a time. `T1:<segment>` narrows to a single segment, `T1:<segment>/<roster-stem>` narrows to a single contact. Add `--dry-run` to simulate without writes.
 
-The population-tier work (the T0 sweep, T1/T3 profiling, roster validation, progress; the tiers are `spar-methodology.md`, "Campaigns and segments") also runs from a segment alone: give any of the three CLIs `segments/<name>` (or its `.yaml`) instead of a campaign YAML, or several at once (`segments/*` expands in the shell), which run as one set with one table and one total. No campaign context exists in that mode, which is invariant I1 stated operationally; campaign-tier transitions are refused by name.
+The population-tier work (the T0 sweep, T1/T3 profiling, roster validation, progress; the tiers are `methodology/spar.md`, "Campaigns and segments") also runs from a segment alone: give any of the three CLIs `segments/<name>` (or its `.yaml`) instead of a campaign YAML, or several at once (`segments/*` expands in the shell), which run as one set with one table and one total. No campaign context exists in that mode, which is invariant I1 stated operationally; campaign-tier transitions are refused by name.
 
-Outgoing transitions (the send and follow-up T-ids) are additionally gated by the campaign's `start_date` (`spar-campaign-yaml.md`): a campaign with no `start_date` has not launched, and nothing sends.
+Outgoing transitions (the send and follow-up T-ids) are additionally gated by the campaign's `start_date` (`specs/campaign.md`): a campaign with no `start_date` has not launched, and nothing sends.
 
 ## Source documents
 
@@ -75,7 +75,7 @@ A `fact_sources` entry or an `antifacts` file shared by several campaigns descri
 ## What does not belong under `segments/` or `campaigns/`
 
 - **Raw data exports** (CSV dumps, CRM exports) — place in a `data/` directory at the instance root, excluded by `.gitignore`
-- **Scripts** — the SPAR batch tools live in `spar-manager/` beside this document, not in the instance. Campaign-specific helper scripts may live at the instance root if they are not reusable.
+- **Scripts** — the SPAR batch tools live in `bin/`, not in the instance. Campaign-specific helper scripts may live at the instance root if they are not reusable.
 - **Methodology documents** — live beside this one in the aesop repository, not duplicated per instance
 - **`README.md`** — the `campaign:` display-name field and the top-of-file banner comment in the campaign YAML already introduce the campaign for humans.
 - **Principles or policy prose that duplicates YAML content** — put the content into the campaign YAML's `prompt_appendices` block or the segment YAML's `discovery_criteria` first; the `campaign_principles:` path field is for content that genuinely cannot fit into the YAML.
@@ -87,13 +87,13 @@ Every fact about a campaign or a segment has one authoritative home, and each re
 
 | Realm | Owner document |
 |---|---|
-| Campaign definition (sender, channels, filters, USPs, `fact_sources`, `antifacts`, `prompt_appendices`, version) | `spar-campaign-yaml.md` |
-| Campaign × segment plan (objective, framings, first ask, funnel, sequencing, `stems`) | `spar-campaign-yaml.md`, per-segment plan block |
-| Population definition (who belongs, rating rubric, boundaries) | `segment-schema.yaml` |
-| Per-contact population data (identity, channels, notes, `star_rating`) | `spar-roster-format.md` |
-| Per-contact profile | `spar-P-profile.md` §5 |
-| Engagement, campaign × contact (messages, sends, `response_likelihood`, `a_note`, `r_note`) | `spar-A-approach.md` |
-| Instance-wide defaults for campaign fields (`antifacts`, `campaign_principles`) | `campaigns.yaml` at the instance root, schema in `spar-campaign-yaml.md` |
+| Campaign definition (sender, channels, filters, USPs, `fact_sources`, `antifacts`, `prompt_appendices`, version) | `specs/campaign.md` |
+| Campaign × segment plan (objective, framings, first ask, funnel, sequencing, `stems`) | `specs/campaign.md`, per-segment plan block |
+| Population definition (who belongs, rating rubric, boundaries) | `specs/segment-schema.yaml` |
+| Per-contact population data (identity, channels, notes, `star_rating`) | `specs/roster.md` |
+| Per-contact profile | `confinement/profiler/procedure.md` §5 |
+| Engagement, campaign × contact (messages, sends, `response_likelihood`, `a_note`, `r_note`) | `confinement/author/procedure.md` |
+| Instance-wide defaults for campaign fields (`antifacts`, `campaign_principles`) | `campaigns.yaml` at the instance root, schema in `specs/campaign.md` |
 | Layout: which file sits where, name patterns, campaign attribution by parent directory | this document |
 
 No fact is mapped at two altitudes: this table maps realms to owner documents, and each owner document maps its own facts to fields and files.
@@ -110,7 +110,7 @@ A second TSV created to be merged into the first one later is the recurring form
 
 ## Relationship to other documents
 
-- `spar-campaign-yaml.md` — defines the YAML schema
-- `spar-roster-format.md` — defines the roster column schema
-- `spar-segment-categorisation.md` — criteria for deciding segment boundaries
-- `spar-version-uplift-runbook.md` — migrating a 1.0 instance to this layout
+- `specs/campaign.md` — defines the YAML schema
+- `specs/roster.md` — defines the roster column schema
+- `methodology/segments.md` — criteria for deciding segment boundaries
+- `methodology/uplift.md` — migrating a 1.0 instance to this layout

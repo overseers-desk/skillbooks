@@ -245,7 +245,7 @@ namespace path ::jobloop::worker
 # tether_harness - make the claude sessions a harness launches die with
 # this process however it ends (#202). A SIGKILL, OOM kill or Tk crash
 # skips abort_live_harnesses and would leave the session running
-# unledgered, so claude_bin points at tools/claude-tether. The real
+# unledgered, so claude_bin points at claude-tether. The real
 # binary and this pid travel in the environment, set just before _invoke
 # spawns (nothing yields between). Left alone: no claude_bin, or none found.
 namespace eval spar {

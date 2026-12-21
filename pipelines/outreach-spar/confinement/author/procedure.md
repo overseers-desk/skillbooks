@@ -1,7 +1,7 @@
 # SPAR-A: Approach (draft + separate-agent spar)
 
 **Applies to:** AI agents (Opus tier) performing the A phase of SPAR. "A" means draft then spar, where the spar is a context-cleared separate agent, not self-review within the drafting agent.
-**Prerequisite reading:** The profile document for the contact being approached, and the campaign's plan block for the segment (approach sequencing, the `usps` framings; `spar-campaign-yaml.md`).
+**Prerequisite reading:** The profile document for the contact being approached, and the campaign's plan block for the segment (approach sequencing, the `usps` framings; `../../specs/campaign.md`).
 
 ## 1. When to use this procedure
 
@@ -10,13 +10,13 @@ Use this procedure when the S&P prong is complete (or the human has approved ear
 ## 2. Inputs
 
 - **Profile document:** The full profile produced by SPAR-P for this contact.
-- **Roster entry:** The contact's row in the roster TSV, including `s_note`, `p_note`, and `star_rating`. `star_rating` is P-owned: read it from the roster row, which the harness syncs from the profile front matter, its authoritative home (`spar-P-profile.md` §4.13). The roster carries campaign-independent population data only; A's outputs (`response_likelihood`, `a_note`) are written to the approach file, not the roster (see §4.8 and §6).
+- **Roster entry:** The contact's row in the roster TSV, including `s_note`, `p_note`, and `star_rating`. `star_rating` is P-owned: read it from the roster row, which the harness syncs from the profile front matter, its authoritative home (`../profiler/procedure.md` §4.13). The roster carries campaign-independent population data only; A's outputs (`response_likelihood`, `a_note`) are written to the approach file, not the roster (see §4.8 and §6).
 - **Campaign plan block:** The segment's entry under `segments:` in `campaign.yaml` — the objective, USP framings, `message_goal`, `first_ask`, `conversion_funnel`, and `approach_sequencing` for this segment, including the approach type (firsthand-experience invitation, phone call, personal email, etc.) and collateral prerequisites. Read this before drafting. The dispatcher passes the campaign YAML path and the segment key.
 - **Segment file:** (`segments/{segment}.yaml`) The population definition — `discovery_criteria`, `scope_note`, `rating_rubric`. Consult for boundary and rating context. The plan block above holds the campaign's per-segment plan, not this file.
 
 ## 3. Outputs
 
-- **Approach file:** `campaigns/{campaign}/{stem}.yaml`, `{stem}` being the contact's roster stem — the state machine derives contact state from file existence at that exact path, and the parent directory is the campaign attribution (`spar-campaign-directory.md`). The structure is shown in §6. Contains the angle selection rationale, all A1/A2 drafts and responses, chosen USP identifiers per round, and the final send-ready messages.
+- **Approach file:** `campaigns/{campaign}/{stem}.yaml`, `{stem}` being the contact's roster stem — the state machine derives contact state from file existence at that exact path, and the parent directory is the campaign attribution (`../../specs/working-folder.md`). The structure is shown in §6. Contains the angle selection rationale, all A1/A2 drafts and responses, chosen USP identifiers per round, and the final send-ready messages.
 - **Approach-file notes:** Write the `a_note` root key in the approach file with: angle used, channel selected, warmth level, language, and any notable drafting consideration. Set the `response_likelihood` root key to the estimated reply probability under the chosen angle. These are A's outputs and live in the approach file, not the roster.
 
 ## 4. Procedure
@@ -27,7 +27,7 @@ Before drafting, verify that this contact is a valid campaign target:
 
 1. Check the roster: `star_rating` must be ≥ 1 and `date_excluded` must be empty. If either condition fails, skip this contact.
 2. Read the profile's `## Relevance assessment`. If the profile states or implies the contact should not be approached (e.g. "not a Phase 1 contact", "deferred", "competing operator"), do not draft. Instead: declare the exclusion in the approach file's root `roster_patch:` block (`star_rating: 0`, `date_excluded: <today>`) for the harness to apply, record the reason in `a_note` (a minimal approach file with no draft rounds is fine — the exclusion is the outcome), and move to the next contact.
-3. If `star_rating` is below the campaign's `filter.min_star` (`spar-campaign-yaml.md`), skip this contact. Whether a low-star contact justifies the drafting cost is the campaign's judgement, set in that field, since it turns on the campaign's cost structure and on how its segment's `rating_rubric` spreads valid contacts across the stars. The dispatcher applies the same filter, so a dispatched contact already meets it.
+3. If `star_rating` is below the campaign's `filter.min_star` (`../../specs/campaign.md`), skip this contact. Whether a low-star contact justifies the drafting cost is the campaign's judgement, set in that field, since it turns on the campaign's cost structure and on how its segment's `rating_rubric` spreads valid contacts across the stars. The dispatcher applies the same filter, so a dispatched contact already meets it.
 
 This gate exists because A is the first point where profile content and campaign goals are jointly evaluated. P assesses relevance to the campaign in general; A assesses whether a specific approach is viable. A contact may pass P's filter but fail A's — for example, a strategically interesting person for whom no viable first-touch exists.
 
@@ -76,7 +76,7 @@ Channel selection rules, in priority order:
 - **Phone only:** Phone script only; this is the only scenario where phone is the first touch. The email that follows the call is drafted after it, as a later round, once the call has yielded an address and something to follow. The address goes to the roster through §4.8.
 - **No reachable channel:** Flag for human resolution.
 
-The approach file includes all pieces for the selected combination. Timing between pieces is the follow-up slots' `wait_days` and `wait_condition` (`spar-campaign-yaml.md`).
+The approach file includes all pieces for the selected combination. Timing between pieces is the follow-up slots' `wait_days` and `wait_condition` (`../../specs/campaign.md`).
 
 **Verify the email at source for platform-connected contacts.** Where the contact's platform lets a member publish their own contact info (the platform module says whether and how), read the member's self-listed email before relying on an `email` value that was pattern-derived rather than confirmed. Prefer the shared address over a pattern guess: a guessed address often reaches the wrong inbox or a generic one, while the shared address is what the member chose to publish. A newly found address is written back to the roster (§4.8). If the lookup returns no shared email, fall back to the best address on file and mark it unverified in the approach `a_note`.
 
@@ -136,7 +136,7 @@ Anti-patterns to avoid in all drafted messages:
 
 A2 tests whether the draft would land with the recipient and whether it contains factual errors. It runs as a separate agent with its own context, not as self-review by A1.
 
-**A2 is mandatory for all contacts.** Low yield invites hallucinated relevance. (The one override is the campaign's cost ladder: `a_max_passes: 0` in `campaign.yaml` disables the challenger entirely; see `spar-campaign-yaml.md`.) Passes are budgeted by profile yield: up to 3 at yield ≥ 6, otherwise 1.
+**A2 is mandatory for all contacts.** Low yield invites hallucinated relevance. (The one override is the campaign's cost ladder: `a_max_passes: 0` in `campaign.yaml` disables the challenger entirely; see `../../specs/campaign.md`.) Passes are budgeted by profile yield: up to 3 at yield ≥ 6, otherwise 1.
 
 Spawn one subagent (C2), Sonnet-class, for two sequential steps: a model weaker than A1's shifts more authentically under persona instructions.
 
@@ -156,7 +156,7 @@ The default sender and BCC address come from the campaign YAML (`sender.name`, `
 
 `a_note` and `response_likelihood`, like the messages, are engagement-tier and campaign-bound: write them into the approach file (§6), never the roster.
 
-**Contact-detail backfill (the one roster change A declares).** A contact detail is population-tier, not engagement: a verified email, or a corrected or newly found platform URL, is the same fact for any campaign, so its home is the roster. When A discovers one at send time (typically a member's shared email from the §4.2 contact-info lookup), A declares it in the approach file's root `roster_patch:` block and the harness applies it to the segment's roster, the same mediation P uses. A backfilled email must pass the same gates P uses: the format gate (an `@` with a plausible `user@domain` shape; no masked, placeholder, or non-email value), the name-mismatch check, and the shared-inbox rule (all in `spar-P-profile.md`); the harness rejects a masked value before it reaches the roster. This contact detail is the only roster change A declares; everything campaign-bound stays in the approach file.
+**Contact-detail backfill (the one roster change A declares).** A contact detail is population-tier, not engagement: a verified email, or a corrected or newly found platform URL, is the same fact for any campaign, so its home is the roster. When A discovers one at send time (typically a member's shared email from the §4.2 contact-info lookup), A declares it in the approach file's root `roster_patch:` block and the harness applies it to the segment's roster, the same mediation P uses. A backfilled email must pass the same gates P uses: the format gate (an `@` with a plausible `user@domain` shape; no masked, placeholder, or non-email value), the name-mismatch check, and the shared-inbox rule (all in `../profiler/procedure.md`); the harness rejects a masked value before it reaches the roster. This contact detail is the only roster change A declares; everything campaign-bound stays in the approach file.
 
 ## 5. Approach types
 
@@ -172,7 +172,7 @@ Do not default to a generic email when the plan block prescribes a specific form
 
 ## 6. Approach file structure
 
-Approach files are YAML documents with a **closed vocabulary**: the runtime validator (`spar::validate_approach`, whose key set is `spar-manager/rules/approach.rules`) rejects any key you write outside the set below, emitting plain-language errors such as `unknown key 'X' at <level>` or `'X' at <level> belongs at <other_level>`.
+Approach files are YAML documents with a **closed vocabulary**: the runtime validator (`spar::validate_approach`, whose key set is `../../resources/validate/approach.rules`) rejects any key you write outside the set below, emitting plain-language errors such as `unknown key 'X' at <level>` or `'X' at <level> belongs at <other_level>`.
 
 **Canonical keys by level:**
 

@@ -1,6 +1,6 @@
 # sweep.rules — yamlmuster ruleset for a segment's sweep file
 # (segments/<name>.sweep.yaml). Loaded by spar::_yamlmuster_sweep and driven
-# by spar::validate_seed. Field vocabulary per spar-S-sweep.md §7; the seed
+# by spar::validate_seed. Field vocabulary per confinement/sweeper/procedure.md §7; the seed
 # state a T0 sweep starts from is the same shape with sources unharvested and
 # rounds/escapes empty.
 #
@@ -56,7 +56,7 @@ rule require root escapes -code missing_escapes \
 rule require root rounds -code missing_rounds \
     -message {Sweep file missing required key '%k' (empty list before round 1)} -groups {sweep}
 
-# Source-kind requirement (spar-S-sweep.md §5/§6): at least one source a census can be read from.
+# Source-kind requirement (confinement/sweeper/procedure.md §5/§6): at least one source a census can be read from.
 rule predicate root census_source -code no_census_source -groups {sweep}
 
 # Each escape entry names a verdict from §7's vocabulary, except a 2.0
@@ -99,11 +99,11 @@ rule oneof source type {registry directory informal outlet platform} \
 rule predicate source source_status_token -code invalid_source_status \
     -groups {sweep}
 
-# role, where present, comes from the closed vocabulary in spar-S-sweep.md §5.
+# role, where present, comes from the closed vocabulary in confinement/sweeper/procedure.md §5.
 rule predicate source source_role_vocab -code invalid_source_role \
     -groups {sweep}
 
-# From schema 2.0 (spar-S-sweep.md §6, Verdicts and their controls): a
+# From schema 2.0 (confinement/sweeper/procedure.md §6, Verdicts and their controls): a
 # negative claim about a source carries the record that backs it —
 # `unreachable` its probe (what was tried, at parameter level), a zero
 # yield its control (the known member found through the same instrument
@@ -112,7 +112,7 @@ rule predicate source source_role_vocab -code invalid_source_role \
 rule predicate root negative_evidence -code negative_without_evidence \
     -groups {sweep}
 
-# From schema 2.0 (spar-S-sweep.md §6, S&P0): escapes are seeded from
+# From schema 2.0 (confinement/sweeper/procedure.md §6, S&P0): escapes are seeded from
 # owned ground truth before round 1; each entry carries a verdict (a
 # recorded miss) or a provenance (a planted test member).
 rule predicate root escapes_seeded -code escapes_unseeded -groups {sweep}

@@ -1,4 +1,4 @@
-# spar-manager/ui/markdown-view.tcl
+# ui/markdown-view.tcl
 #
 # Markdown shown in a read-only Tk text widget (#74). tcllib's Markdown
 # turns the source into HTML; render walks that HTML and inserts its text

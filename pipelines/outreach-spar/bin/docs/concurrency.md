@@ -45,7 +45,7 @@ The dispatch pool used to run on `jobpool`, the thread twin of jobloop with the 
 
 **Harness library** in `lib/spar/harness-1.0.tm`, the body of `harness_run`. The validate-and-correct fix loop, credit-limit retry, session-resume bookkeeping, cost ledger. The claude pipe runs under the vendored deadman watchdog (`vendor/deadman-1.0.1.tm`): stall detection, the budget poll's kill, and the process-group teardown are the module's, and the harness keeps only the policy. deadman completes into the coroutine (`_invoke` hands it `[info coroutine]` as `-done` and yields), so a minutes-long claude run drives the loop instead of freezing it.
 
-**`spar::ui::DispatchController`** in `ui/dispatch-controller.tcl` is the Tk controller. Owns the Play/Pause/Cancel buttons, the right-click menu on tree rows, and the progress bar. Translates user actions into Dispatcher method calls and renders Dispatcher row-state events back onto the `TransitionTree`. Reads `active_jobs` and `queued_jobs` for the progress bar.
+**`spar::ui::DispatchController`** in `app/ui/dispatch-controller.tcl` is the Tk controller. Owns the Play/Pause/Cancel buttons, the right-click menu on tree rows, and the progress bar. Translates user actions into Dispatcher method calls and renders Dispatcher row-state events back onto the `TransitionTree`. Reads `active_jobs` and `queued_jobs` for the progress bar.
 
 The CLI's equivalent is `dispatch_ready` in `spar-transition`. Same shape: it consults each transition's `prepare_for_pool`, builds one shared Dispatcher, wires `spar::subscribe_pool_domain`, installs the send caps, enqueues every row, and `vwait`s once on a counter the row-state subscriber maintains. The `vwait` runs the event loop, which is where the coroutines actually make progress.
 

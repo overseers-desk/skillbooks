@@ -60,8 +60,8 @@ set ::fake_claude $fake
 set h [StubHarness new]
 spar::tether_harness $h
 assert_eq [$h claude_bin] $::spar::tether_bin \
-    "a tethered harness launches tools/claude-tether"
-assert_eq [file executable $::spar::tether_bin] 1 "tools/claude-tether is executable"
+    "a tethered harness launches bin/claude-tether"
+assert_eq [file executable $::spar::tether_bin] 1 "bin/claude-tether is executable"
 assert_eq $::env(SPAR_TETHER_CLAUDE) $fake "the real claude rides SPAR_TETHER_CLAUDE"
 assert_eq $::env(SPAR_TETHER_PID) [pid] "this process's pid rides SPAR_TETHER_PID"
 

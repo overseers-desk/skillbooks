@@ -1,4 +1,4 @@
-# spar-manager failure modes
+# Failure modes of SPAR's tools
 
 A catalog of harness/dispatch failure modes observed in real runs, each with a
 trace path (session IDs) so a later session diagnoses from the record instead of
@@ -154,12 +154,12 @@ agent actually stopping) awaits a live run.
 
 ### FM-REPO-1 — concurrent git operations on the campaign repo during a run
 
-spar-manager performs no git operations: there is no commit/reset/add anywhere in the tooling,
+The tools perform no git operations: there is no commit/reset/add anywhere in the tooling,
 and the SPAR-P methodology and prompts do not instruct the agent to commit (verified by grep).
-So any commit or reset on the campaign repo during a run comes from outside spar-manager — a
+So any commit or reset on the campaign repo during a run comes from outside the tools — a
 parallel session, a manual command, or an automation on the same checkout.
 
-Nothing in spar-manager code can prevent this, but it carries a real risk: a concurrent
+Nothing in the tools' code can prevent this, but it carries a real risk: a concurrent
 `git reset --hard` discards uncommitted working-tree edits, which is exactly what a run is
 producing (the segment roster, profile files). Do not commit or reset the campaign repo while a run is
 active. Observed in the 2026-06-14 run as HEAD moving forward then back; it also fed the agent
@@ -197,7 +197,7 @@ the dispatcher dying with its host task.
 ### FM-HARNESS-4 — first-wave workers SIGKILLed ~75s in (external, unidentified)
 
 In a jobs=10 run, four of the first-launched workers were SIGKILLed 67-83s in, mid-turn, with no
-error envelope; replacements launched immediately and survived. spar-manager has no code path
+error envelope; replacements launched immediately and survived. The tools have no code path
 that kills a running worker (verified by reading the dispatch/pool machinery): `idletime=60`
 evicts only idle workers, `cancel` is a cooperative sentinel, the `timeout` wrap (the one in
 place during this run, since removed — `78b6e2d`) fired only at 1800s, and the chromium

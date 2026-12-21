@@ -15,7 +15,7 @@ set script_dir [file dirname [file normalize [info script]]]
 source [file join $script_dir test-helpers.tcl]
 package require spar::state
 
-# Error-tagged approach-rule count, pinned from rules/approach.rules. The
+# Error-tagged approach-rule count, pinned from resources/validate/approach.rules. The
 # ruleset compiles to 27 rules; 5 are warning-declared, leaving 22 error rules:
 #
 #   error   vocab root, decisions, sender, round, message, parent,    (9)

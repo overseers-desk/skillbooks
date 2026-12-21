@@ -1,4 +1,4 @@
-# spar-manager/transitions/linkedin_followup.tcl
+# transitions/linkedin_followup.tcl
 #
 # LinkedInFollowupTransition — T8 (LinkedIn → Email follow-up). Not
 # implemented: the state machine currently flags eligible contacts as

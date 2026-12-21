@@ -1,9 +1,9 @@
-# spar-manager/transitions/manual_followup.tcl
+# transitions/manual_followup.tcl
 #
 # ManualFollowupTransition — T9 (secondary follow-up) and T10 (tertiary
 # follow-up). Both are manual: the UI exposes a render-script + mark-
 # actioned button rather than spawning a harness. ui_tree_row=0 keeps
-# them off the main transition tree (state-machine.md §Transition
+# them off the main transition tree (specs/state-machine.md §Transition
 # manager); they surface through the per-contact inspector.
 
 oo::class create ::spar::transitions::ManualFollowupTransition {

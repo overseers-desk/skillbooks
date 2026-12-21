@@ -49,7 +49,7 @@ proc spar::_issue {severity code contact_name message {extra {}}} {
     return $d
 }
 
-# _yamlmuster_load -- load rules/<file> into $inst under $label. yamlmuster
+# _yamlmuster_load -- load resources/validate/<file> into $inst under $label. yamlmuster
 # opens the file itself, which is what puts the offending line number in a
 # load error. Shared by the per-kind accessors; the predicate registrations
 # that must precede the load stay in each accessor, since they differ by kind.
@@ -59,7 +59,7 @@ proc spar::_yamlmuster_load {inst file label} {
 
 # ── yamlmuster rules-engine bootstrap (approach) ───────────────────────────
 # The closed-vocabulary walk and the structural checks run on the yamlmuster
-# rule engine over rules/approach.rules. The canonical vocabulary is the
+# rule engine over resources/validate/approach.rules. The canonical vocabulary is the
 # `level` declarations in that file; this proc is its single source of truth.
 #
 # One engine instance per document kind: every rules file declares `level
@@ -352,7 +352,7 @@ proc spar::_pred_linkedin_guard {node meta} {
         # The 300-char cap is measured on every LinkedIn message, whether it
         # goes out as an invitation note or (invitation_unavailable) a direct
         # Message: a longer body is an authoring error to shorten. The cap's
-        # home is platforms/linkedin.md (200 free / 300 premium; this guard
+        # home is knowledge/linkedin.md (200 free / 300 premium; this guard
         # is the mechanical backstop at the premium bound).
         if {$li_len > 300} {
             lappend out [dict create code linkedin_note_too_long \
@@ -517,7 +517,7 @@ proc spar::validate_approach {approach_path roster_email contact_name {roster_or
 }
 
 # validate_approach_data -- full validation of an already-parsed approach dict
-# on the yamlmuster approach ruleset (rules/approach.rules + the host
+# on the yamlmuster approach ruleset (resources/validate/approach.rules + the host
 # predicates registered in spar::_yamlmuster_approach). validate_approach
 # passes a fresh parse of the file; tests pass a projection or a fixture.
 # The render path (the State's approach_validation_error) does not come
@@ -565,14 +565,14 @@ proc spar::_approach_first_line_is_profile_hash {approach_path} {
 # ─────────────────────────────────────────────────────────────────────────────
 # Profile validation (#45)
 # Mirrors the approach validator: closed-vocabulary front matter + staleness
-# check against the current roster row. Per state-machine.md §Design by
+# check against the current roster row. Per specs/state-machine.md §Design by
 # Contract, this is the post-check for the P-phase AI call.
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── yamlmuster rules-engine bootstrap (profile) ────────────────────────────
 # The front-matter vocabulary walk, required-key checks, yield/star validity,
 # and the engagement-leak backstop that used to live inline in validate_profile
-# now run on the yamlmuster rule engine over rules/profile.rules. A separate
+# now run on the yamlmuster rule engine over resources/validate/profile.rules. A separate
 # instance from the approach one: both declare `level root`, so a single
 # instance loading both would fail on the duplicate. Lazy, like the approach
 # accessor, so the tpool parse workers pay nothing.
@@ -598,7 +598,7 @@ proc spar::_yamlmuster_profile {} {
     return $inst
 }
 
-# dependent_data_complete -- the snapshot carries every field spar-P-profile.md
+# dependent_data_complete -- the snapshot carries every field confinement/profiler/procedure.md
 # §5.1 lists, once the contact has a roster row for validate_profile's
 # staleness checks to compare it with. A field left out makes its check a
 # silent no-op, which is the drift the snapshot exists to catch. An absent
@@ -619,7 +619,7 @@ proc spar::_pred_dependent_data_complete {node meta} {
     return $out
 }
 
-# engagement_leak -- the I1 backstop (INVARIANTS.md): a reusable profile must
+# engagement_leak -- the I1 backstop (confinement/profiler/campaign-independent.md): a reusable profile must
 # carry no engagement, warmth, or pitch content, which is campaign-bound and
 # goes stale on reuse, so its presence is a build failure, not a style note. A
 # host predicate because it scans the whole profile text (context `raw`), not a
@@ -872,7 +872,7 @@ proc spar::validate_profile {profile_path roster_row contact_name} {
 
     # Closed-vocabulary walk, required keys, yield/star ranges, and the
     # engagement-leak backstop now run on the yamlmuster profile ruleset
-    # (rules/profile.rules + the engagement_leak predicate). The whole profile
+    # (resources/validate/profile.rules + the engagement_leak predicate). The whole profile
     # text is passed as context `raw` for the leak scan; contact_name rides in
     # -extra for the issue shape. Reachability and staleness stay imperative
     # below (roster-row comparisons), appended after these issues to preserve
@@ -936,7 +936,7 @@ proc spar::_profile_validation_error {contact} {
 
 # ── yamlmuster rules-engine bootstrap (sender) ─────────────────────────────
 # validate_sender_block's schema checks run on the yamlmuster rule engine over
-# rules/sender.rules. Its own instance (the shared-root constraint again); no
+# resources/validate/sender.rules. Its own instance (the shared-root constraint again); no
 # predicates, since the sender rules are all declarative require/range. sender.rules
 # carries no vocab rule (legacy never closed-vocabulary-walks the campaign or
 # sender block), and legacy's "no sender block => skip the smtp_* checks" early
@@ -972,7 +972,7 @@ proc spar::validate_sender_block {cdata} {
 }
 
 # ── yamlmuster rules-engine bootstrap (campaign) ───────────────────────────
-# The campaign YAML's closed vocabulary (rules/campaign.rules), its own
+# The campaign YAML's closed vocabulary (resources/validate/campaign.rules), its own
 # instance for the shared-root reason; vocab rules only, so no predicates.
 namespace eval spar { variable _yamlmuster_campaign_inst "" }
 proc spar::_yamlmuster_campaign {} {
@@ -988,7 +988,7 @@ proc spar::_yamlmuster_campaign {} {
 }
 
 # validate_campaign_yaml -- report every key the loaded campaign dict carries
-# that spar-campaign-yaml.md does not document, at any level it documents.
+# that specs/campaign.md does not document, at any level it documents.
 # Campaign-level issues in validate_sender_block's shape; each message leads
 # with the key's place in the file (segments.<name>, usps.<id>), which the
 # list view the engine walks would otherwise reduce to an index.
@@ -1053,7 +1053,7 @@ proc spar::validate_campaign_yaml {cdata} {
 }
 
 # validate_plan_usps -- every `id` a segment plan's usps list cites names
-# an entry of the campaign's usps registry (spar-campaign-yaml.md, "Plan
+# an entry of the campaign's usps registry (specs/campaign.md, "Plan
 # block"). The vocabulary pass above checks the keys of a plan_usp, not
 # that its id resolves, so a plan citing U7 against a registry of U1-U6
 # would read clean and fail only when the A author looked U7 up (#102).
@@ -1087,7 +1087,7 @@ proc spar::validate_plan_usps {cdata} {
 # campaign.yaml and segment.yaml each declare a top-level `version:` naming the
 # SPAR spec generation they conform to. The tool supports the generations in
 # SUPPORTED_SPEC_VERSIONS — a set, because a generation that changes one file
-# type leaves the other's number standing (spar-methodology.md "Versioning");
+# type leaves the other's number standing (methodology/spar.md "Versioning");
 # data declaring any other version is refused (version_unsupported, error).
 # Data with no version field is legacy/unstamped — a warning, not an error, so
 # instances that still validate clean keep running until they are stamped.
@@ -1112,7 +1112,7 @@ proc spar::segment_version {segment_data} {
 
 # ── yamlmuster rules-engine bootstrap (version) ────────────────────────────
 # The spec-version gate runs on the yamlmuster rule engine over
-# rules/version.rules. Its own instance (shared-root constraint). Both rules
+# resources/validate/version.rules. Its own instance (shared-root constraint). Both rules
 # are predicates: their messages interpolate the per-call $label and
 # CURRENT_SPEC_VERSION, neither a node field nor a -message template token, so
 # the declarative oneof/require kinds cannot carry them. The declared version
@@ -1153,7 +1153,7 @@ proc spar::_pred_version_unsupported {node meta} {
     set label [dict getdef $ctx label ""]
     if {$declared eq "" || $declared in $SUPPORTED_SPEC_VERSIONS} { return {} }
     return [list [dict create message \
-        "$label declares spec version '$declared' but this tool supports [join $SUPPORTED_SPEC_VERSIONS { and }]. spar-version-uplift-runbook.md names the uplift path from each older generation."]]
+        "$label declares spec version '$declared' but this tool supports [join $SUPPORTED_SPEC_VERSIONS { and }]. methodology/uplift.md names the uplift path from each older generation."]]
 }
 
 # validate_spec_version -- gate one declared version against CURRENT_SPEC_VERSION.
@@ -1339,7 +1339,7 @@ proc spar::validate_campaign {all_classified_contacts {include_approach 1} {incl
     return $issues
 }
 
-# validate_roster -- roster quality-checklist assertions (spar-roster-format.md §Quality checklist).
+# validate_roster -- roster quality-checklist assertions (specs/roster.md §Quality checklist).
 #
 # segment_contacts  list of classified contact dicts for ONE segment
 #                   (each dict has _segment_dir, state, and all roster fields)
@@ -1449,7 +1449,7 @@ proc spar::validate_roster {segment_contacts} {
     # tracked as follow-up. Groups rows sharing the same normalised email,
     # then classifies each group:
     #   case_2 (error): same org, different name → shared org inbox.
-    #                   Resolved per spar-P-profile.md §4.8 shared-inbox
+    #                   Resolved per confinement/profiler/procedure.md §4.8 shared-inbox
     #                   rule (find a non-shared alternate, or leave empty).
     #   case_3 (warning): same normalised name, different org → same
     #                   person reached via multiple affiliations sharing
@@ -1529,7 +1529,7 @@ proc spar::validate_roster {segment_contacts} {
 #                        printing one line per contact.
 #
 # validate_campaign_stems — cross-check each plan block's stems:
-# allowlist (spar-campaign-yaml.md, "Per-segment plan block") against
+# allowlist (specs/campaign.md, "Per-segment plan block") against
 # the classified contacts' actual roster stems. An allowlisted stem
 # absent from its segment's roster is dead weight the campaign will
 # silently never engage, so it warns, in the same shape as
@@ -1696,7 +1696,7 @@ proc spar::build_warnings {all_classified_contacts {cdata {}}} {
 # ── Seed validation (segment definition + sweep file) ──────────────────────
 # validate_seed checks the pair a T0 sweep consumes: segments/<name>.yaml
 # (market definition) and segments/<name>.sweep.yaml (denominator, sources,
-# rounds). Rules live in rules/segment.rules and rules/sweep.rules; the
+# rounds). Rules live in resources/validate/segment.rules and resources/validate/sweep.rules; the
 # predicates below carry the checks the DSL cannot express. Separate lazy
 # instances, like profile and approach, because every ruleset declares
 # `level root`.
@@ -1770,7 +1770,7 @@ proc spar::_pred_seed_date_quoted {node meta} {
 }
 
 # sweeper: <family> promises sweeper-<family>.yaml at the instance root
-# (spar-S-sweep.md §7.1). instance_root arrives via -context from the caller.
+# (confinement/sweeper/procedure.md §7.1). instance_root arrives via -context from the caller.
 proc spar::_pred_sweeper_resolves {node meta} {
     if {![dict exists $node sweeper]} { return {} }
     set family [string trim [dict get $node sweeper]]
@@ -1847,7 +1847,7 @@ proc spar::_pred_no_profile_without_shape {node meta} {
     return $out
 }
 
-# Source-kind requirement (spar-S-sweep.md §5/§6): a sweep starts from at least
+# Source-kind requirement (confinement/sweeper/procedure.md §5/§6): a sweep starts from at least
 # one enumerable source, not keyword search alone.
 proc spar::_pred_census_source {node meta} {
     if {![dict exists $node sources]} { return {} }
@@ -1887,7 +1887,7 @@ proc spar::_pred_source_status_token {node meta} {
 }
 
 # Each escape entry names a verdict from the closed vocabulary in
-# spar-S-sweep.md §7 (Escapes). A 2.0 seed entry (planted at S&P₀, no
+# confinement/sweeper/procedure.md §7 (Escapes). A 2.0 seed entry (planted at S&P₀, no
 # round has resolved it yet) carries provenance in place of a verdict.
 # The entry's other keys vary by case and stay unchecked.
 proc spar::_pred_escape_verdicts {node meta} {
@@ -1919,7 +1919,7 @@ proc spar::sweep_schema_v2 {node} {
     return [expr {[regexp {^(\d+)} $v -> major] && $major >= 2}]
 }
 
-# role, where a source carries one, comes from spar-S-sweep.md §5.
+# role, where a source carries one, comes from confinement/sweeper/procedure.md §5.
 proc spar::_pred_source_role_vocab {node meta} {
     if {![dict exists $node role]} { return {} }
     set role [string trim [dict get $node role]]
@@ -2098,7 +2098,7 @@ proc spar::_sweep_roster_checks {segment_base name} {
 
 # ── Sweep-return validation (a T0 worker's deliverable) ───────────────────
 # The seed pair above is what a sweep reads; this is what it returns. Rules
-# live in rules/sweep-return.rules, the roster-relative half in
+# live in resources/validate/sweep-return.rules, the roster-relative half in
 # spar::apply_sweep_batch, which calls this first.
 
 namespace eval spar { variable _yamlmuster_sweep_return_inst "" }
@@ -2164,7 +2164,7 @@ proc spar::_pred_return_control_backing {node meta} {
 # tab splits the record, a quoted date defeats the bare-date convention,
 # and a row with neither a name nor an organisation names nobody.
 #
-# A blank organisation alone is not fatal: spar-roster-format.md makes
+# A blank organisation alone is not fatal: specs/roster.md makes
 # contact_name the identity anchor and organisation optional, and consumer
 # segments carry named individuals with no organisation. It warns, since a
 # sweep of a register or directory that produces one has usually lost the
@@ -2259,7 +2259,7 @@ proc spar::_pred_return_feedback_shape {node meta} {
 }
 
 # escapes entries: a member the sweep should have found earlier, with the
-# verdict naming the cause (spar-S-sweep.md §7). Shape varies by how the
+# verdict naming the cause (confinement/sweeper/procedure.md §7). Shape varies by how the
 # miss surfaced (member/verdict/note, found/verdict/cause), so only the
 # verdict is fixed; spar::append_sweep_escapes drops an entry without one.
 proc spar::_pred_return_escape_shape {node meta} {

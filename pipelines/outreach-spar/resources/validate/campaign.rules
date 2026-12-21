@@ -1,6 +1,6 @@
 # campaign.rules — yamlmuster ruleset for a campaign YAML
 # (campaigns/<campaign>.yaml): the closed vocabulary of every level
-# spar-campaign-yaml.md documents, so a key an author or agent invents is
+# specs/campaign.md documents, so a key an author or agent invents is
 # reported instead of sitting unread. Loaded by spar::_yamlmuster_campaign and
 # driven by spar::validate_campaign_yaml.
 #
@@ -19,7 +19,7 @@
 # is validate_sender_block's (send readiness, not data integrity).
 
 # ── Levels ───────────────────────────────────────────────────────────────
-# Each -keys list mirrors a table in spar-campaign-yaml.md; change both
+# Each -keys list mirrors a table in specs/campaign.md; change both
 # together.
 level root              -keys {version campaign start_date sender language \
                                segments usps primary_channel secondary_channel \

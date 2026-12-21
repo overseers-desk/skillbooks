@@ -8,7 +8,7 @@
 # spar::dealings reads, which answers in about a tenth of a second. courier
 # runs only when the index has a hit, because its output carries the
 # account, folder and UID the worker needs to read a parent message
-# (spar-A-approach.md §4.1.1), while an empty courier search falls through
+# (confinement/author/procedure.md §4.1.1), while an empty courier search falls through
 # to a live IMAP round trip per account (#225). Where `mu` is absent or the
 # index cannot be read, courier answers.
 

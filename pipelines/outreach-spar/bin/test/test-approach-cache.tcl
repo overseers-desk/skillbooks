@@ -277,7 +277,7 @@ $State destroy
 
 # Meta-assertion: the three direct approach_summary callers documented
 # in the issue body's bypass list (transitions/send_email.tcl,
-# ui/inspector.tcl) do NOT call approach_summary — they read fresh via
+# app/ui/inspector.tcl) do NOT call approach_summary — they read fresh via
 # spar::read_approach_yaml. spar::prompts's DbC sites construct a
 # fresh State per call so the cache is always empty there; they are
 # allowed to call either. This grep guards against accidental migration
@@ -301,7 +301,7 @@ set inspector_hits [count_substr $inspector_path approach_summary]
 assert_eq $send_hits 0 \
     "6: transitions/send_email.tcl has zero approach_summary callers"
 assert_eq $inspector_hits 0 \
-    "6: ui/inspector.tcl has zero approach_summary callers"
+    "6: app/ui/inspector.tcl has zero approach_summary callers"
 
 # ════════════════════════════════════════════════════════════════════════
 # 7. Cross-render persistence — one State across two renders.

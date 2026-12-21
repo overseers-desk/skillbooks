@@ -19,9 +19,9 @@ Admin setup (one-time per machine, credentials in hand):
 ### GUI
 
 ```
-wish9.0 spar-ui                         # welcome screen
-wish9.0 spar-ui /path/to/campaign-dir   # file picker rooted at dir
-wish9.0 spar-ui /path/to/campaign.yaml  # mount campaign directly
+wish9.0 app/spar-ui                         # welcome screen
+wish9.0 app/spar-ui /path/to/campaign-dir   # file picker rooted at dir
+wish9.0 app/spar-ui /path/to/campaign.yaml  # mount campaign directly
 ```
 
 ### Transition report and dispatch
@@ -29,13 +29,13 @@ wish9.0 spar-ui /path/to/campaign.yaml  # mount campaign directly
 `spar-transition` decides between report and dispatch by argv. A bare campaign yaml prints the eligibility ladder; a `segments/<name>` path does the same for one segment with no campaign attached, running population-tier transitions only (T0/T1/T3), and `spar-validate-cli.tcl` and `spar-progress` accept the same segment input. One or more `Tn` tokens dispatch those transitions live. `--auto` drives auto-safe transitions (those with no external side effects) to convergence and refuses positional `Tn`. `--dry-run` disables writes and combines with any mode. `Tn` tokens accept `Tn:<segment>` or `Tn:<segment>/<stem>` for narrower scope, are repeatable, and may mix TIDs.
 
 ```
-tclsh9.0 spar-transition /path/to/campaign.yaml             # eligibility report
-tclsh9.0 spar-transition /path/to/campaign.yaml --dispatchable   # dispatchable rows only
-tclsh9.0 spar-transition /path/to/campaign.yaml T1          # dispatch one TID live
-tclsh9.0 spar-transition /path/to/campaign.yaml T1 --dry-run
-tclsh9.0 spar-transition /path/to/campaign.yaml T6:vic/jane-doe   # one contact
-tclsh9.0 spar-transition /path/to/campaign.yaml --auto      # converge auto-safe
-tclsh9.0 spar-transition /path/to/campaign.yaml T6 --yes    # cron, skip [y/N]
+tclsh9.0 bin/spar-transition /path/to/campaign.yaml             # eligibility report
+tclsh9.0 bin/spar-transition /path/to/campaign.yaml --dispatchable   # dispatchable rows only
+tclsh9.0 bin/spar-transition /path/to/campaign.yaml T1          # dispatch one TID live
+tclsh9.0 bin/spar-transition /path/to/campaign.yaml T1 --dry-run
+tclsh9.0 bin/spar-transition /path/to/campaign.yaml T6:vic/jane-doe   # one contact
+tclsh9.0 bin/spar-transition /path/to/campaign.yaml --auto      # converge auto-safe
+tclsh9.0 bin/spar-transition /path/to/campaign.yaml T6 --yes    # cron, skip [y/N]
 ```
 
 Common flags: `--dispatchable`/`--awaiting`/`--blocked` (report filters), `--jobs=N` (parallelism, default 4; `--jobs=0` steps one row at a time with a `[y/N]` gate), `--delay=N` (seconds between sends for SES-type transitions, default 2), `--yes` (skip the upfront confirmation for transitions that require it, e.g. `T6` SES sends), `-v`/`--verbose` (list each contact in report mode rather than counts).
@@ -50,11 +50,11 @@ The overseer on `127.0.0.1:11402` owns the browser and the per-host send cadence
 
    The runner holds no skills checkout of its own, so the send leg resolves `skillPath` and `libDir` from that variable and hands them in with each `/run` (ducks-protocol.md). It fails loudly when the variable is unset.
 
-2. Confirm it answers with `tclsh9.0 tools/spar-overseer-health.tcl`, not a hand-rolled parse of `/health`. The exits are distinct (0 healthy, 1 faulted, 2 unreachable, 3 malformed) and the raw body always prints; an ad-hoc probe once read a schema change as "not answering" and misdiagnosed a healthy overseer. For an unattended run, do this pre-flight before approach drafting finishes, not at send time: an overseer absent when the send leg fires leaves the sends failing until someone looks.
+2. Confirm it answers with `tclsh9.0 bin/spar-overseer-health.tcl`, not a hand-rolled parse of `/health`. The exits are distinct (0 healthy, 1 faulted, 2 unreachable, 3 malformed) and the raw body always prints; an ad-hoc probe once read a schema change as "not answering" and misdiagnosed a healthy overseer. For an unattended run, do this pre-flight before approach drafting finishes, not at send time: an overseer absent when the send leg fires leaves the sends failing until someone looks.
 
-3. Dry run first: `tclsh9.0 spar-transition <campaign.yaml> T6 --dry-run` validates every row (message present, vanity extractable, note within the 300-char invite limit) without contacting the overseer.
+3. Dry run first: `tclsh9.0 bin/spar-transition <campaign.yaml> T6 --dry-run` validates every row (message present, vanity extractable, note within the 300-char invite limit) without contacting the overseer.
 
-4. Send stepped: `tclsh9.0 spar-transition <campaign.yaml> T6 --jobs=0` confirms each contact on stdin before its send. A plain `T6` sends the whole band serially; the overseer's linkedin.com gate spaces the sends (minutes-scale, jittered), so a band of N takes on the order of N × 2–4 minutes.
+4. Send stepped: `tclsh9.0 bin/spar-transition <campaign.yaml> T6 --jobs=0` confirms each contact on stdin before its send. A plain `T6` sends the whole band serially; the overseer's linkedin.com gate spaces the sends (minutes-scale, jittered), so a band of N takes on the order of N × 2–4 minutes.
 
 5. A successful send stamps `actioned_date` on the approach YAML's linkedin message; `uncertain` results are left unstamped and reported as failures for a human to check on LinkedIn before retrying.
 
@@ -63,10 +63,10 @@ The message's `mode` key (`invite` or `dm`) picks the primitive; absent, text wi
 ### Progress table
 
 ```
-tclsh9.0 spar-progress <campaign-dir-or-yaml>
-tclsh9.0 spar-progress <campaign-yaml> <campaign-yaml> ...
-tclsh9.0 spar-progress <campaign-dir-or-yaml> --json
-tclsh9.0 spar-progress <campaign-dir-or-yaml> --no-reply-check
+tclsh9.0 bin/spar-progress <campaign-dir-or-yaml>
+tclsh9.0 bin/spar-progress <campaign-yaml> <campaign-yaml> ...
+tclsh9.0 bin/spar-progress <campaign-dir-or-yaml> --json
+tclsh9.0 bin/spar-progress <campaign-dir-or-yaml> --no-reply-check
 ```
 
 Positional argument is either a campaign directory or the yaml inside it. Name several and each gets its own name line, table and warnings, in the order given, separated by a blank line. One that will not resolve prints its reason on stderr and makes the exit status 1; the campaigns named beside it still report.
@@ -81,7 +81,7 @@ stall-introducer     2    1   2 | 2>1>1    0>0>0    0>0>0
 TOTAL                7    4   6 | 6>4>2    2>0>0    1>1>1
 ```
 
-The campaign name and table go to stdout; the warnings block and any errors go to stderr, so `tclsh9.0 spar-progress <campaign> 2>/dev/null` leaves the tables. `--json` emits machine-readable output for one campaign, since the object shape is the contract; naming more than one with `--json` is an error. `--no-reply-check` omits the T7 reply-check row; `-v` / `--verbose` lists the member names behind each grouped warning.
+The campaign name and table go to stdout; the warnings block and any errors go to stderr, so `tclsh9.0 bin/spar-progress <campaign> 2>/dev/null` leaves the tables. `--json` emits machine-readable output for one campaign, since the object shape is the contract; naming more than one with `--json` is an error. `--no-reply-check` omits the T7 reply-check row; `-v` / `--verbose` lists the member names behind each grouped warning.
 
 ### Harness
 

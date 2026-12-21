@@ -1,4 +1,4 @@
-# spar-manager/transitions/profile.tcl
+# transitions/profile.tcl
 #
 # ProfileTransition — T1 (Sweep → Profile) and T3 (Stale → Re-profile).
 # Both dispatch through ::spar::p::prepare_for_pool; the only difference

@@ -16,7 +16,7 @@ apply {{} {
                check_replies.tcl linkedin_followup.tcl manual_followup.tcl} {
         uplevel #0 [list source [file join $td $f]]
     }
-    # Drift check: registered T-ids must match state-machine.md.
+    # Drift check: registered T-ids must match specs/state-machine.md.
     # Silent no-op if the doc is absent (tests, migrations).
     ::spar::transitions::assert_matches_doc [file join [file dirname $::spar::root] specs state-machine.md]
 }}
@@ -191,7 +191,7 @@ proc spar::final_email_message {data} {
 }
 
 # manual_touch_channels -- the channels a person actions by design: a
-# phone script is read on a call (spar-A-approach.md §4.2, "Phone only"),
+# phone script is read on a call (confinement/author/procedure.md §4.2, "Phone only"),
 # so it is never a T6 send and its follow-ups surface through T9/T10.
 proc spar::manual_touch_channels {} {
     return {phone}
@@ -552,7 +552,7 @@ oo::define spar::State method profile_validation_error {contact} {
 
 # project_approach_data -- build the render-path projection of a parsed
 # approach YAML. Preserves the key skeleton at every level so the
-# yamlmuster vocab rules (rules/approach.rules, via validate_approach)
+# yamlmuster vocab rules (resources/validate/approach.rules, via validate_approach)
 # still flag drift, but blanks heavy text values
 # (body, reply_summary, script[*]/text, replies[*]/text) so the cache
 # stays small. Validator structural checks (`dict exists $msg body`,
@@ -753,7 +753,7 @@ oo::define spar::State method classify_contact {roster_row segment_dir approach_
     # This happens when TSV was edited with a tool that CSV-quotes blank fields.
     set date_invalid [string trim [dict getdef $roster_row date_excluded ""]]
     set stem [string trim [dict getdef $roster_row stem ""]]
-    # P-authored (see spar-P-profile.md §5.1). Roster column is a query-
+    # P-authored (see confinement/profiler/procedure.md §5.1). Roster column is a query-
     # optimised cache for band filters and state predicates; the authorial
     # home is the profile front matter. Not an input to profiling.
     set star_raw [dict getdef $roster_row star_rating ""]
@@ -1029,7 +1029,7 @@ oo::define spar::State method final_round_messages_for_contact {contact} {
 }
 
 # _channel_slot_wait_days -- extract wait_days from a channel slot dict
-# (spar-campaign-yaml.md §Required channels). Returns "" if missing.
+# (specs/campaign.md §Required channels). Returns "" if missing.
 proc spar::_channel_slot_wait_days {slot} {
     if {$slot eq ""} { return "" }
     if {[llength $slot] <= 1} { return "" }
@@ -1079,7 +1079,7 @@ proc spar::_days_since {date {today ""}} {
 #   {secondary_ready bool tertiary_ready bool
 #    secondary_reason "" tertiary_reason ""}
 #
-# Rules (spar-manager/state-machine.md §States, §Transition manager):
+# Rules (specs/state-machine.md §States, §Transition manager):
 #  - The slot must be declared in the campaign.
 #  - Final round must contain a sent message for the *preceding* channel
 #    (actioned_date non-null) whose actioned_date is ≥ wait_days old.
@@ -1219,7 +1219,7 @@ proc spar::_approach_dispatch_gate {row cdata} {
         return "no in-scope channel (campaign: [join $in_scope {, }])"
     }
     if {$min_star > 0} {
-        # star_rating is P-authored (spar-P-profile.md §5.1); the roster
+        # star_rating is P-authored (confinement/profiler/procedure.md §5.1); the roster
         # column is a cache so this band filter can scan without parsing
         # profiles. Pre-P rows carry 0 and fail the filter by design.
         set star [spar::parse_star [dict getdef $row star_rating ""]]

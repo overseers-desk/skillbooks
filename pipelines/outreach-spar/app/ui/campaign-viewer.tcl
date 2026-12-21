@@ -1,4 +1,4 @@
-# spar-manager/ui/campaign-viewer.tcl
+# ui/campaign-viewer.tcl
 #
 # spar::ui::CampaignViewer is a read-only pane that renders the parsed
 # campaign.yaml. Opens via the "View full" button in the Campaign

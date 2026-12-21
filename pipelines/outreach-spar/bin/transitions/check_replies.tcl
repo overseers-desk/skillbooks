@@ -1,4 +1,4 @@
-# spar-manager/transitions/check_replies.tcl
+# transitions/check_replies.tcl
 #
 # CheckRepliesTransition (T7, Send → Reply). One pass per campaign over
 # the mailbox that receives its replies: every inbound message since the

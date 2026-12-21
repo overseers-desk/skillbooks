@@ -1,4 +1,4 @@
-# spar-manager/ui/transition-tree.tcl
+# ui/transition-tree.tcl
 #
 # spar::ui::TransitionTree — owns the transition ttk::treeview.
 #

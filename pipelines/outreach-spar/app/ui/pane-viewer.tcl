@@ -1,4 +1,4 @@
-# spar-manager/ui/pane-viewer.tcl
+# ui/pane-viewer.tcl
 #
 # spar::ui::PaneViewer — the shell the right-pane viewers (Inspector,
 # SegmentViewer, CampaignViewer) share. Each viewer owns a sub-frame of

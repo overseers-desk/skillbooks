@@ -1,4 +1,4 @@
-# spar-manager/ui/inspector.tcl
+# ui/inspector.tcl
 #
 # spar::ui::Inspector — per-contact detail pane with four tabs labelled
 # S, P, A, R (the pipeline's own vocabulary: Roster, Profile, Approach,
@@ -244,7 +244,7 @@ oo::class create spar::ui::Inspector {
 
     # Dispatch by key name for the known structured frontmatter fields.
     # yaml2dict returns dicts and lists as indistinguishable flat lists,
-    # so heuristic type detection is unreliable; the schema (spar-P-profile.md
+    # so heuristic type detection is unreliable; the schema (confinement/profiler/procedure.md
     # §5.1) is small and stable enough to dispatch by name.
     method render_profile_value {body key val} {
         switch -- $key {

@@ -6,7 +6,7 @@
 
 One TSV file per segment. TSV, not CSV — roster fields contain quoted speech, URLs, and free-text that cause quoting problems with commas.
 
-Every row names a person in `contact_name`, or carries a blank `contact_name` for P §4.1 to resolve (organisation identified, person not yet found). Where that name search is exhausted, the row is excluded, with one exception: in an organisation-population segment, an organisation that publishes a written office channel stays a targetable row reached at that address (`spar-P-profile.md` §4.1). Each S&P iteration updates the same file via the `sweep_iteration` column; do not create separate files per iteration. The file is `segments/{segment}.tsv`, the dotted stem sibling of the segment folder (e.g. `segments/software-reseller.tsv`; see `spar-campaign-directory.md`).
+Every row names a person in `contact_name`, or carries a blank `contact_name` for P §4.1 to resolve (organisation identified, person not yet found). Where that name search is exhausted, the row is excluded, with one exception: in an organisation-population segment, an organisation that publishes a written office channel stays a targetable row reached at that address (`confinement/profiler/procedure.md` §4.1). Each S&P iteration updates the same file via the `sweep_iteration` column; do not create separate files per iteration. The file is `segments/{segment}.tsv`, the dotted stem sibling of the segment folder (e.g. `segments/software-reseller.tsv`; see `specs/working-folder.md`).
 
 **Delimiter and line-break conventions:** Tab (`\t`) separates fields; newline (`\n`) separates rows. Neither may appear inside a field value. When a field needs to represent a line break within its content (e.g. a multi-sentence note), use carriage return (`\r`) instead of newline. Standard tools (LibreOffice, Python `csv` with `delimiter='\t'`, pandas) read `\r` inside a field without treating it as a row boundary.
 
@@ -60,7 +60,7 @@ mv /tmp/out.tsv roster.tsv
 
 Write `SELECT *` rather than a column list, which silently drops any column the author forgets, and double an apostrophe inside a WHERE clause (`WHERE contact_name='O''Neil'`).
 
-**Harnessed writes are mediated.** A worker running under the spar-manager harness does not write the roster: it declares changes in its own deliverable (the profile front matter's `roster_patch` block and `star_rating`, or the approach file's root `roster_patch`), and the harness validates and applies them (`spar::apply_roster_patch` / `spar::apply_approach_patch`), stamping `roster_patch_applied` back into the deliverable so a replay is inert and a later human roster edit stands. A blank cell holds no edit to protect, so a stamped value whose cell has since gone blank is written again, and a blank `contact_name` is rejected rather than written. `star_rating`'s authoritative home is the profile front matter; the roster column is a cache the harness syncs. The discipline above is the interactive regime: S sweeps, maintenance sessions, and anything else with no harness to mediate. (A worker defect once wrote one facility's contacts across 249 rows in a single unguarded UPDATE; mediation bounds that class to one row.)
+**Harnessed writes are mediated.** A worker running under the harness does not write the roster: it declares changes in its own deliverable (the profile front matter's `roster_patch` block and `star_rating`, or the approach file's root `roster_patch`), and the harness validates and applies them (`spar::apply_roster_patch` / `spar::apply_approach_patch`), stamping `roster_patch_applied` back into the deliverable so a replay is inert and a later human roster edit stands. A blank cell holds no edit to protect, so a stamped value whose cell has since gone blank is written again, and a blank `contact_name` is rejected rather than written. `star_rating`'s authoritative home is the profile front matter; the roster column is a cache the harness syncs. The discipline above is the interactive regime: S sweeps, maintenance sessions, and anything else with no harness to mediate. (A worker defect once wrote one facility's contacts across 249 rows in a single unguarded UPDATE; mediation bounds that class to one row.)
 
 ## Core columns
 
@@ -82,8 +82,8 @@ Columns are ordered left-to-right by pipeline stage: identity, contact channels,
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
 | 5 | phone | text | S; P updates | A | |
-| 6 | email | text | S; P updates; A backfills on discovery | A | A may write a verified email found at send time (see `spar-A-approach.md` §4.8) |
-| 7–8 | {platform}_url | URL | S; A corrects on discovery | P (fetches it) | Platform profile URL columns, one per platform module (`platforms/{platform}.md` documents its own column, or its absence). A new URL column is a change to this table, not implied by a new module. |
+| 6 | email | text | S; P updates; A backfills on discovery | A | A may write a verified email found at send time (see `confinement/author/procedure.md` §4.8) |
+| 7–8 | {platform}_url | URL | S; A corrects on discovery | P (fetches it) | Platform profile URL columns, one per platform module (`knowledge/{platform}.md` documents its own column, or its absence). A new URL column is a change to this table, not implied by a new module. |
 
 A row with an email or a platform URL has a written channel; a phone number alone is reached by phone. The validator warns (`roster_no_channel`) on a row with none of the three.
 
@@ -102,15 +102,15 @@ A row with an email or a platform URL has a written channel; a phone number alon
 
 ### Phase handover
 
-The S and P phases each have one note column in the roster. Only that phase writes to it; subsequent phases read it as context before doing their work. Notes are roster-level summaries, not replacements for full artefacts (profile documents, approach files). The A phase does not write its campaign-bound output to the roster, and R's replies go to the approach file too. `response_likelihood`, `a_note`, and the reviewer's `r_note` are campaign-bound, and a segment's roster is shared across campaigns, so that output lives in the per-contact approach YAML instead (see `spar-methodology.md`, "Campaigns and segments", and `spar-A-approach.md`). The one exception is population-tier contact details: when A discovers a verified email, or a corrected platform URL, at send time, it backfills the roster, the same as P (see `spar-A-approach.md` §4.8). Such a detail is campaign-independent, so the roster is its home, not the approach file.
+The S and P phases each have one note column in the roster. Only that phase writes to it; subsequent phases read it as context before doing their work. Notes are roster-level summaries, not replacements for full artefacts (profile documents, approach files). The A phase does not write its campaign-bound output to the roster, and R's replies go to the approach file too. `response_likelihood`, `a_note`, and the reviewer's `r_note` are campaign-bound, and a segment's roster is shared across campaigns, so that output lives in the per-contact approach YAML instead (see `methodology/spar.md`, "Campaigns and segments", and `confinement/author/procedure.md`). The one exception is population-tier contact details: when A discovers a verified email, or a corrected platform URL, at send time, it backfills the roster, the same as P (see `confinement/author/procedure.md` §4.8). Such a detail is campaign-independent, so the roster is its home, not the approach file.
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
 | 12 | s_note | short text | S; P on a row it declares through `rows_new` (SPAR-P §4.15); frozen after discovery | P, A | Why the discovering phase included this person — the source statement, event, or signal that justified the entry. P reads this before profiling to check whether the person matches the rationale. |
 | 13 | p_note | short text | P only | A, human review | One line that lets A or a human reviewer, scanning the roster, decide without opening the profile whether this row is worth attention: the relevance summary, and routing for A where the columns cannot carry it (an exclusion's cause, a contact route that is not an email). Findings, corrections and cautions live in the profile document (see Phase notes vs full artefacts, below). |
-| 14 | star_rating | 0–5 | P; A may set to 0 | A, human review | General value of this contact to us in this segment, today — a property of the contact, not of any one campaign (the campaign-dependent counterpart is `response_likelihood`, on the approach). Question and procedure defined in `spar-methodology.md` (P section) and `spar-P-profile.md` §4.13 — segment file's `rating_rubric` governs where present, otherwise judge general value to us directly, without importing the current campaign's ask. A value of 0 means "excluded — not a campaign target." When star_rating is set to 0, date_excluded must also be set. The date_excluded field records when the determination was made; p_note (or, for an A-authored exclusion, the approach YAML's a_note) records the reason. A star_rating of 0 is distinct from 1: a 1-star contact is low-priority but targetable; a 0-star contact is excluded from the pipeline entirely. |
+| 14 | star_rating | 0–5 | P; A may set to 0 | A, human review | General value of this contact to us in this segment, today — a property of the contact, not of any one campaign (the campaign-dependent counterpart is `response_likelihood`, on the approach). Question and procedure defined in `methodology/spar.md` (P section) and `confinement/profiler/procedure.md` §4.13 — segment file's `rating_rubric` governs where present, otherwise judge general value to us directly, without importing the current campaign's ask. A value of 0 means "excluded — not a campaign target." When star_rating is set to 0, date_excluded must also be set. The date_excluded field records when the determination was made; p_note (or, for an A-authored exclusion, the approach YAML's a_note) records the reason. A star_rating of 0 is distinct from 1: a 1-star contact is low-priority but targetable; a 0-star contact is excluded from the pipeline entirely. |
 
-Columns 13–14 are empty during S and populated by P. Empty columns are expected; not every contact reaches every phase. The campaign-bound A and R outputs are documented with the approach YAML schema in `spar-A-approach.md`, not here.
+Columns 13–14 are empty during S and populated by P. Empty columns are expected; not every contact reaches every phase. The campaign-bound A and R outputs are documented with the approach YAML schema in `confinement/author/procedure.md`, not here.
 
 ## Phase notes vs full artefacts
 
@@ -143,7 +143,7 @@ Each roster fact has one canonical column. If a segment needs a field that serve
 
 ## Quality checklist
 
-These assertions apply to the core columns. Checks a campaign adds at dispatch live in its `filter` block (`spar-campaign-yaml.md`).
+These assertions apply to the core columns. Checks a campaign adds at dispatch live in its `filter` block (`specs/campaign.md`).
 
 1. Every row has a non-empty `contact_name` that is not a placeholder, or has a blank `contact_name` that P §4.1 will resolve (organisation identified, person not yet found).
 2. Every row has the expected number of tab-separated fields.
@@ -159,8 +159,8 @@ These assertions apply to the core columns. Checks a campaign adds at dispatch l
 
 This document defines the roster schema. The operational procedures for populating it are:
 
-- **SPAR-S** (`spar-S-sweep.md`) — populates columns 1–12 (including `stem` at discovery)
-- **SPAR-P** (`spar-P-profile.md`) — populates columns 13–14, corrects columns 3–8 and 11, and appends whole rows (columns 1–12) for members it discovers, declared as `rows_new` and applied by the harness (§4.15); creates `segments/{segment}/{stem}.md` using the pre-existing `stem`
-- **SPAR-A** (`spar-A-approach.md`) — creates `campaigns/{campaign}/{stem}.yaml` using the pre-existing `stem`, writing `response_likelihood`, `a_note`, and the messages into it; writes to the roster only to backfill a population-tier contact detail discovered at send time (a verified email, a corrected platform URL; see §4.8)
+- **SPAR-S** (`confinement/sweeper/procedure.md`) — populates columns 1–12 (including `stem` at discovery)
+- **SPAR-P** (`confinement/profiler/procedure.md`) — populates columns 13–14, corrects columns 3–8 and 11, and appends whole rows (columns 1–12) for members it discovers, declared as `rows_new` and applied by the harness (§4.15); creates `segments/{segment}/{stem}.md` using the pre-existing `stem`
+- **SPAR-A** (`confinement/author/procedure.md`) — creates `campaigns/{campaign}/{stem}.yaml` using the pre-existing `stem`, writing `response_likelihood`, `a_note`, and the messages into it; writes to the roster only to backfill a population-tier contact detail discovered at send time (a verified email, a corrected platform URL; see §4.8)
 - **R** (the dispatcher's reply check) — appends replies to the approach file, where the reviewer's `r_note` also lives; writes nothing to the roster
 - **spar::state** — reads `stem` from the roster and checks for the presence of the profile and the campaign's approach file on disk to classify contact state; never writes to the roster

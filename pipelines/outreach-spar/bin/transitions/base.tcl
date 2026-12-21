@@ -1,7 +1,7 @@
-# spar-manager/transitions/base.tcl
+# transitions/base.tcl
 #
 # spar::transitions::Transition — abstract base class for SPAR state
-# transitions. Each T-id in state-machine.md is represented by exactly
+# transitions. Each T-id in specs/state-machine.md is represented by exactly
 # one Transition subclass instance held in ::spar::transitions::registry.
 #
 # Subclass contract:
@@ -55,7 +55,7 @@ oo::class create ::spar::transitions::Transition {
     # tasks back until the campaign's start_date says it has launched.
     method outgoing                   {} { my param -outgoing 0 }
     # tier names which of the methodology's record tiers the transition
-    # works on (spar-methodology.md, "Campaigns and segments"): population
+    # works on (methodology/spar.md, "Campaigns and segments"): population
     # transitions (the T0 sweep, T1/T3 profiling) read nothing campaign-
     # bound and run from a segment alone; campaign is the default for the
     # rest.
@@ -153,10 +153,10 @@ proc ::spar::transitions::_tid_cmp {a b} {
     return [expr {$an - $bn}]
 }
 
-# assert_matches_doc — compare registered T-ids against state-machine.md.
+# assert_matches_doc — compare registered T-ids against specs/state-machine.md.
 # Errors on asymmetric difference so a drifting registry or a documented-
-# but-unimplemented transition is caught at load time. The doc lives one
-# directory up from spar-manager/; pass the explicit path if that layout
+# but-unimplemented transition is caught at load time. The doc lives in
+# specs/, beside bin/; pass the explicit path if that layout
 # changes.
 proc ::spar::transitions::assert_matches_doc {doc_path} {
     if {![file exists $doc_path]} {

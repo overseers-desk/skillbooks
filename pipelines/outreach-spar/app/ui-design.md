@@ -179,7 +179,7 @@ Log output matters during a dispatch run, so it lives in an on-demand window rat
 
 ## State derivation
 
-Contact states derive from the filesystem per `state-machine.md` §States; the GUI stores nothing separately and adds no derivation rules of its own. The application scans the filesystem on startup and when the user triggers a refresh (via the Check Email button or after a dispatch completes). If the platform provides a filesystem monitoring facility, use it to trigger automatic refreshes; otherwise rely on manual refresh.
+Contact states derive from the filesystem per `specs/state-machine.md` §States; the GUI stores nothing separately and adds no derivation rules of its own. The application scans the filesystem on startup and when the user triggers a refresh (via the Check Email button or after a dispatch completes). If the platform provides a filesystem monitoring facility, use it to trigger automatic refreshes; otherwise rely on manual refresh.
 
 ## Scope exclusions (planned for future versions)
 
@@ -201,7 +201,7 @@ No scrollbar wraps a whole zone or the campaign panel.
 ### Running the GUI
 
 ```bash
-wish9.0 spar-manager/spar-ui
+wish9.0 spar-ui
 ```
 
 ### Screenshot debug cycle (Wayland + XWayland)
@@ -209,7 +209,7 @@ wish9.0 spar-manager/spar-ui
 `wish9.0` uses Tk, which runs on X11. Under a Wayland compositor it runs via XWayland, not as a native Wayland client. This means `ydotool` (which operates on Wayland input events and cannot query X11 window IDs) does not apply. Use `xdotool` to find the window ID and ImageMagick `import` to capture it:
 
 ```bash
-wish9.0 spar-manager/spar-ui &
+wish9.0 spar-ui &
 PID=$!
 sleep 2
 WID=$(xdotool search --name "SPAR Campaign Manager" | head -1)

@@ -1,4 +1,4 @@
-# spar-manager/ui/collapsible.tcl
+# ui/collapsible.tcl
 #
 # spar::ui::Collapsible — a folding section with a header button that
 # toggles a body frame. The caller packs [widget] somewhere, fills [body]

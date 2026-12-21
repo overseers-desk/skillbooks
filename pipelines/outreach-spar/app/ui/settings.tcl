@@ -1,4 +1,4 @@
-# spar-manager/ui/settings.tcl
+# ui/settings.tcl
 #
 # ::spar::ui::settings — toolbar status indicator and SPAR Settings dialog.
 #

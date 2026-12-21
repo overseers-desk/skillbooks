@@ -542,7 +542,7 @@ oo::class create spar::ApproachHarness {
         ${::spar::harness_log}::info "DONE: $slug ($Pass pass(es), verdict=$Verdict, cost=\$$total_cost)"
 
         # response_likelihood is written into the approach YAML by the
-        # assembly agent (a root key, per spar-A-approach.md §6); it is
+        # assembly agent (a root key, per confinement/author/procedure.md §6); it is
         # campaign-bound and does not go to the segment's shared roster.
         # No roster write-back here.
     }
@@ -1126,7 +1126,7 @@ oo::class create spar::SweepHarness {
         set SegmentKey [dict get $meta SEGMENT_KEY]
         set SourceName [dict get $meta SOURCE_NAME]
         set Round      [dict getdef $meta SWEEP_ROUND 1]
-        # S is Sonnet-tier (spar-methodology.md, "Model assignment"); a
+        # S is Sonnet-tier (methodology/spar.md, "Model assignment"); a
         # meta.env written without MODEL keeps that tier rather than
         # promoting the sweep to a dearer one.
         set Model      [dict getdef $meta MODEL sonnet]
@@ -1212,7 +1212,7 @@ oo::class create spar::SweepHarness {
 
     # A member the sweep should have found earlier and met anyway goes to
     # the escapes list, the segment's standing set of test cases
-    # (spar-S-sweep.md §7). The row itself came through rows_new like any
+    # (confinement/sweeper/procedure.md §7). The row itself came through rows_new like any
     # other; this is the miss being recorded as a miss.
     method record_escapes {} {
         set n [spar::append_sweep_escapes $SweepPath \
@@ -1223,7 +1223,7 @@ oo::class create spar::SweepHarness {
         }
     }
 
-    # coverage_after per spar-S-sweep.md §10 check 10: the roster's live
+    # coverage_after per confinement/sweeper/procedure.md §10 check 10: the roster's live
     # row count over the denominator, computed from the files rather than
     # asserted by the worker.
     method coverage {} {

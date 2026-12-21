@@ -12,7 +12,7 @@ Campaigns may define two types of targets, or only one:
 
 **Cue-required targets** are people who might send the campaign business, make introductions, or amplify its message if they knew about it — referral partners, community organisers, industry connectors, conference speakers. They need a cue (evidence they care about something the campaign offers) before contact; without one, the message is cold spam. The cue is collected during the P phase, not during S. S discovers the names; P determines whether a cue exists.
 
-**Qualification-only targets** are organisations that are potential customers or members — they qualify by role and geography (or role and sector) alone and enter the outreach sequence without requiring a cue or detailed profile. P is minimal for these targets: the segment declares `target_type: qualification-only` in its definition (`segments/{segment}.yaml`) (see `segment-schema.yaml`), and `spar-P-profile.md` §5.5 defines the profile shape that declaration selects. Profile depth follows the population, not the campaign's ask, which is why the declaration lives with the segment.
+**Qualification-only targets** are organisations that are potential customers or members — they qualify by role and geography (or role and sector) alone and enter the outreach sequence without requiring a cue or detailed profile. P is minimal for these targets: the segment declares `target_type: qualification-only` in its definition (`segments/{segment}.yaml`) (see `../../specs/segment-schema.yaml`), and `../profiler/procedure.md` §5.5 defines the profile shape that declaration selects. Profile depth follows the population, not the campaign's ask, which is why the declaration lives with the segment.
 
 The discovery steps are the same for both types. The differences — whether P is required, which roster columns apply, what the handoff looks like — follow the segment's `target_type` declaration above and its roster header, not this AESOP.
 
@@ -23,13 +23,13 @@ The discovery steps are the same for both types. The differences — whether P i
 
 ## 3. Outputs
 
-- **Roster TSV file:** One file per segment, `segments/{segment}.tsv` (`spar-campaign-directory.md`). Contains every discovered contact with metadata tracking how and when they were found.
+- **Roster TSV file:** One file per segment, `segments/{segment}.tsv` (`../../specs/working-folder.md`). Contains every discovered contact with metadata tracking how and when they were found.
 - **Sweep file:** `segments/{segment}.sweep.yaml`, the dotted stem sibling of the roster (§7). Carries the market denominator, the source census with per-source status, escapes, and one record per round.
 - **New names for P:** Contacts discovered during S enter P within the same S&P iteration. Names that belong to a different segment go into that segment's roster (§9).
 
 ## 4. Roster file format
 
-The roster schema — file naming, TSV conventions, the core columns, programmatic access — is defined in `spar-roster-format.md` and not restated here. S populates the identity, channel, and provenance columns; the phase-handover columns (`p_note`, `star_rating`) are P's. A roster may carry columns beyond the core set (postcode, type, source_url are common); nothing else defines them, so each name says what the column holds.
+The roster schema — file naming, TSV conventions, the core columns, programmatic access — is defined in `../../specs/roster.md` and not restated here. S populates the identity, channel, and provenance columns; the phase-handover columns (`p_note`, `star_rating`) are P's. A roster may carry columns beyond the core set (postcode, type, source_url are common); nothing else defines them, so each name says what the column holds.
 
 S-specific rules:
 
@@ -56,7 +56,7 @@ Classification is an evidence-bearing claim, recorded in the sweep file's source
 
 Discovery progresses through iterations that expand the roster in two ways: **social-graph expansion** (following referral chains from known contacts to their peers) and **semantic expansion** (broadening search queries based on how discovered contacts describe themselves and their industry).
 
-Where the spar-manager engine drives the segment, an iteration runs as the T0 transition: one worker per open source in the segment's sweep file, rows landing through the harness's mediated batch applier, the round record and source statuses written back by the harness. The seed pair T0 consumes (the segment definition and the sweep file) validates with `spar-validate-cli.tcl --seed`; authoring guidance is the seeding section of `segment-schema.yaml`. The iteration discipline below is the same either way; T0 mechanises the dispatch, the merge, and the record, not the judgement.
+Where the dispatcher drives the segment, an iteration runs as the T0 transition: one worker per open source in the segment's sweep file, rows landing through the harness's mediated batch applier, the round record and source statuses written back by the harness. The seed pair T0 consumes (the segment definition and the sweep file) validates with `spar-validate-cli.tcl --seed`; authoring guidance is the seeding section of `../../specs/segment-schema.yaml`. The iteration discipline below is the same either way; T0 mechanises the dispatch, the merge, and the record, not the judgement.
 
 ### S&P₀: Size the market (gate)
 
@@ -167,7 +167,7 @@ The per-round `surprises` field records vocabulary gaps, invisible sub-segments 
 
 ### 7.1 The sweeper file (shared sweep knowledge)
 
-Segments are usually swept together as a market family: sibling populations sharing a catchment, instruments, and buyer geography. Facts that hold across the family live once, in a **sweeper file** named `sweeper-<family>.yaml`, a flat file at the instance root (the sweeps axis has no designed folder yet; see `spar-campaign-directory.md`). A segment joins by declaring `sweeper: <family>` in its definition YAML; membership is authored there and only there, so the sweeper file does not list its segments.
+Segments are usually swept together as a market family: sibling populations sharing a catchment, instruments, and buyer geography. Facts that hold across the family live once, in a **sweeper file** named `sweeper-<family>.yaml`, a flat file at the instance root (the sweeps axis has no designed folder yet; see `../../specs/working-folder.md`). A segment joins by declaring `sweeper: <family>` in its definition YAML; membership is authored there and only there, so the sweeper file does not list its segments.
 
 What lives where:
 
@@ -186,7 +186,7 @@ Every attempt leaves its outcome on the row it concerned:
 - A person found where the row already has a contact goes into `s_note` as a dated alternate ("[date source alternate contact: name, role, channel; fallback if the listed contact does not answer]").
 - A search that found nobody leaves a dated checked-empty marker in `s_note` naming what was tried ("[date source checked-empty: searches A, B]"). The marker settles nothing unless the census entry for that source carries its control (§6): a marker written through an uncontrolled instrument is open work wearing a verdict. A later resolution round targets only the unsearched, and it tells them apart by this marker alone: a blank contact with the marker is a settled miss, a blank contact without it is open work.
 
-New rows are plain appends. Changes to existing rows go through the tool and recipes in `spar-roster-format.md`, "Programmatic access", which also names the faults a literal TSV writer exposes.
+New rows are plain appends. Changes to existing rows go through the tool and recipes in `../../specs/roster.md`, "Programmatic access", which also names the faults a literal TSV writer exposes.
 
 Concurrent writers on one roster lose data silently, and the failure mode differs by write style. Two writers on the read-modify-rewrite pattern both copy the same original, and the second replacement erases the first's rows: the file stays well-formed, rows are just gone. Two raw appenders can interleave mid-line, which corrupts the file itself. Either way the sweep loses truth, so a segment takes one writer at a time and a round that wants several agents on one segment runs them in turn. A running transition batch (P or A, dispatched by spar-transition) patches the roster from its single dispatcher process, which is safe against itself, and it holds the segment's writer slot until it finishes.
 
@@ -213,7 +213,7 @@ These cross-leads must not be discarded because they fall outside the current se
 
 Run this checklist against all roster files after each iteration. Each check is a pass/fail assertion on the TSV data.
 
-1. **Column count:** every row has the expected number of tab-separated fields (core columns per `spar-roster-format.md` plus any further columns the header carries).
+1. **Column count:** every row has the expected number of tab-separated fields (core columns per `../../specs/roster.md` plus any further columns the header carries).
 2. **Named contacts:** every row has a non-empty `contact_name` that is not a placeholder (e.g. "(not publicly listed)", "(not found)"), or has a blank `contact_name` with a provisional organisation-slug stem. Rows with blank `contact_name` and no `date_excluded` are P-phase leads awaiting SPAR-P §4.1 name resolution — they are not errors.
 3. **No duplicate contacts:** no two rows in the same roster file share the same (`contact_name`, `organisation`) pair (case-insensitive), and where rows carry a source key (§4) no two share it. Multiple contacts at the same organisation is permitted.
 4. **Email format:** every non-empty `email` field contains an `@` sign. Strings like `via website`, `(02) 5550 0123`, or `[email obtained during call]` are not email addresses and must not pass validation. This is the gate that prevents non-email strings from inflating counts downstream.
@@ -224,7 +224,7 @@ Run this checklist against all roster files after each iteration. Each check is 
 9. **Provenance maps to census:** every row's `discovered_via` corresponds to an entry in the sweep file's source census (§7), and a census entry claiming a zero yield or unreachable status carries its control or probe (§6). A row citing a source the census does not hold means either an undeclared source (add it, with status) or a provenance error (investigate).
 10. **Coverage computed:** the round record's `coverage_after` equals the roster's live row count over the S&P₀ denominator, computed from the files rather than asserted.
 
-Checks a campaign adds at dispatch (a profile required, a minimum star) live in its `filter` block (`spar-campaign-yaml.md`), not in this AESOP.
+Checks a campaign adds at dispatch (a profile required, a minimum star) live in its `filter` block (`../../specs/campaign.md`), not in this AESOP.
 
 ## 11. Subagent delegation
 

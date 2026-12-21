@@ -1,10 +1,10 @@
 # spar::lib — shared library for the SPAR dispatcher, state machine and CLIs.
 # Works under both tclsh (CLI) and wish (GUI).
 
-# ::spar::root is the spar-manager checkout root (this module sits at
-# lib/spar/ under it). Every module locates its resources from it:
-# prompts/, rules/, transitions/, state-machine.md, and the method
-# directory one level up.
+# ::spar::root is the pipeline's bin/ (this module sits at lib/spar/ under
+# it). Every module locates its resources from it: transitions/, and, in
+# the folders beside bin/, confinement/, resources/validate/, specs/ and
+# methodology/.
 namespace eval spar {
     variable root [file dirname [file dirname [file dirname [file normalize [info script]]]]]
 }
@@ -65,7 +65,7 @@ proc spar::render_rollcall {records} {
 
 # _campaign_channel_slot — internal shared implementation for
 # campaign_{primary,secondary,tertiary}_channel. Normalises the bare-string
-# and map forms documented in spar-campaign-yaml.md §Channels. Returns ""
+# and map forms documented in specs/campaign.md §Channels. Returns ""
 # when the slot is unset or unparseable.
 proc spar::_campaign_channel_slot {cdata key} {
     if {![dict exists $cdata $key]} { return "" }
@@ -88,7 +88,7 @@ proc spar::campaign_tertiary_channel {cdata} {
 }
 
 # campaign_min_star — the campaign's filter.min_star, 3 when unset
-# (spar-campaign-yaml.md). The approach-dispatch gate, the A prompt's
+# (specs/campaign.md). The approach-dispatch gate, the A prompt's
 # filter line and the progress figures all read it here.
 proc spar::campaign_min_star {cdata} {
     return [dict getdef [dict getdef $cdata filter [dict create]] min_star 3]
@@ -275,7 +275,7 @@ proc spar::load_campaign {yaml_path} {
 
     # Validate per-segment stems allowlists. A plan block's optional
     # stems: list confines the campaign's view of that segment to the
-    # named roster rows (spar-campaign-yaml.md, "Per-segment plan
+    # named roster rows (specs/campaign.md, "Per-segment plan
     # block"). Shape is checkable from the YAML alone: a list of
     # non-empty single-word slugs with no duplicates. Whether each stem
     # exists in the roster is a validate_campaign_stems warning, since
@@ -399,7 +399,7 @@ proc spar::resolve_segment {path} {
     }
     set parent [file dirname $seg_dir]
     if {[file tail $parent] ne "segments"} {
-        error "Segment path $path is not under a segments/ folder (spec 2.0 layout; see spar-campaign-directory.md)"
+        error "Segment path $path is not under a segments/ folder (spec 2.0 layout; see specs/working-folder.md)"
     }
     set name [file tail $seg_dir]
     set has_roster [file exists [spar::roster_path_for_segment $seg_dir]]
@@ -449,7 +449,7 @@ proc spar::instance_root_for_yaml {yaml_path} {
     set yaml_path [file normalize $yaml_path]
     set parent [file dirname $yaml_path]
     if {[file tail $parent] ne "campaigns"} {
-        error "Campaign YAML $yaml_path is not under a campaigns/ folder (spec 2.0 layout; see spar-version-uplift-runbook.md)"
+        error "Campaign YAML $yaml_path is not under a campaigns/ folder (spec 2.0 layout; see methodology/uplift.md)"
     }
     return [file dirname $parent]
 }
@@ -460,12 +460,12 @@ proc spar::instance_root_for_yaml {yaml_path} {
 # is rejected); `expected` means the population usually holds a presence
 # there and the look-up is a standing step, skippable on the agent's own
 # judgment; a platform absent from the map gets no instruction about it.
-# The key vocabulary is the platform module set (platforms/{key}.md in
+# The key vocabulary is the platform module set (knowledge/{key}.md in
 # the method directory); spar::extract_platforms hard-errors at dispatch
 # time on a key with no module.
 
 # platform_modules — the platform key vocabulary: the {key} stems of
-# SPAR's platforms/{key}.md modules. The module file is what
+# SPAR's knowledge/{key}.md modules. The module file is what
 # admits a key into segment.yaml's platforms: map, so the file set is the
 # vocabulary's single home.
 proc spar::platform_modules {} {
@@ -513,7 +513,7 @@ proc spar::extract_required_skills {segment_data segment_path} {
     return $skills
 }
 
-# extract_kinds — the segment's `kinds` list (segment-schema.yaml), the
+# extract_kinds — the segment's `kinds` list (specs/segment-schema.yaml), the
 # tokens the profiling prompt names one by one. Empty when absent. No
 # shape check here: a token has no lookup to fail, unlike a platform's
 # module, so segment.rules holds the only check, at authoring time.
@@ -543,7 +543,7 @@ proc spar::profile_body {profile_path} {
 }
 
 # extract_no_profile_without — the segment's `no_profile_without` field
-# (segment-schema.yaml) as a dict {mode any_of|all_of checks {...}}, checks
+# (specs/segment-schema.yaml) as a dict {mode any_of|all_of checks {...}}, checks
 # among web and the platform modules. Empty when absent.
 proc spar::extract_no_profile_without {segment_data segment_path} {
     if {![dict exists $segment_data no_profile_without]} { return {} }
@@ -563,7 +563,7 @@ proc spar::extract_no_profile_without {segment_data segment_path} {
     return [dict create mode [lindex $keys 0] checks $checks]
 }
 
-# roster_core_columns — the 14 columns spar-roster-format.md defines, in
+# roster_core_columns — the 14 columns specs/roster.md defines, in
 # its order. A live roster's header is authoritative (campaigns add their
 # own columns, e.g. application_url) and every reader takes the header it
 # finds. This list covers the one case where no header exists yet: the
@@ -589,7 +589,7 @@ proc spar::load_roster {tsv_path} {
     # Normalise row endings: CRLF → LF. A bare CR is field content and
     # stays. The roster TSV has no quoting, so a value can hold neither LF
     # nor TAB, and CR is what carries a line break inside one (see
-    # spar-roster-format.md). Mapping it to LF would split the row.
+    # specs/roster.md). Mapping it to LF would split the row.
     set raw [string map {\r\n \n} $raw]
     set lines [split $raw \n]
 
@@ -1101,7 +1101,7 @@ proc spar::_apply_patch_only {declared record stamped roster_path stem} {
 # discovery worker declares the rows it found in its deliverable's front
 # matter; this proc validates the declaration and appends what survives,
 # so a worker never opens the TSV. That is what lets a round run several
-# workers on one segment at once: spar-S-sweep.md §8 gives a segment one
+# workers on one segment at once: confinement/sweeper/procedure.md §8 gives a segment one
 # writer at a time, and this dispatcher process is it.
 #
 # All-or-nothing, like _apply_patch_only: any issue and the roster is
@@ -1374,7 +1374,7 @@ proc spar::_stamp_yaml_root {path key value} {
 }
 
 # get_max_passes — determine max A2 spar passes from profile yield.
-# Reads the profile's YAML front matter (see spar-P-profile.md §5.1) for the
+# Reads the profile's YAML front matter (see confinement/profiler/procedure.md §5.1) for the
 # canonical `yield` integer (substantive data points). Returns 3 when yield ≥ 6,
 # 1 otherwise (including when the profile is missing or unparseable).
 proc spar::get_max_passes {profile_path} {
@@ -1634,7 +1634,7 @@ proc spar::log_row_outcome {slug status message {dry_run 0}} {
 
 # Path conventions for the spec-2.0 instance layout. SSOT: every consumer
 # that resolves a segment artefact or a stem-keyed file uses these. Layout
-# per spar-campaign-directory.md: the instance root holds segments/ and
+# per specs/working-folder.md: the instance root holds segments/ and
 # campaigns/; a definition file and a same-stem folder of its contents sit
 # side by side (segments/<seg>.yaml + segments/<seg>/, campaigns/<camp>.yaml
 # + campaigns/<camp>/).
@@ -1672,7 +1672,7 @@ proc spar::approach_path_in_dir {approach_dir stem} {
 
 # ══ The sweep file: segments/<seg>.sweep.yaml ═════════════════════════
 #
-# The segment's discovery record (spar-S-sweep.md §7): the denominator,
+# The segment's discovery record (confinement/sweeper/procedure.md §7): the denominator,
 # the source census, the rounds log. T0 is the first transition to write
 # it. Until now it was hand-written after a sweep, and files were broken
 # by the same defect: a scalar carrying ": " mid-text, read back as a
@@ -2090,7 +2090,7 @@ proc spar::append_sweep_round {sweep_path round} {
 # append_sweep_escapes — add worker-declared escapes to the escapes list.
 #
 # An escape is a market member the sweep should have found and did not
-# (spar-S-sweep.md §7); it stays in the file as a test case the next
+# (confinement/sweeper/procedure.md §7); it stays in the file as a test case the next
 # round has to catch, so the list is append-only and never rewritten. An
 # entry without a verdict is dropped rather than written: the verdict is
 # what decides which part of the head gets fixed, and an entry that names
@@ -2178,7 +2178,7 @@ proc spar::_merge_round {old new} {
 }
 
 # _emit_round_block — one round as a block-sequence item at $indent.
-# Keys come out in the order spar-S-sweep.md §7 lists them, so a rounds
+# Keys come out in the order confinement/sweeper/procedure.md §7 lists them, so a rounds
 # log reads the same whoever wrote the entry; unknown keys follow.
 proc spar::_emit_round_block {round indent} {
     set order {n date method inputs reconciliation surprises \

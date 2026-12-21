@@ -1,4 +1,4 @@
-# spar-manager/transitions/send_email.tcl
+# transitions/send_email.tcl
 #
 # SendEmailTransition (T6, Approach → Send). Sends the final-round
 # message of each approach YAML: email via SES SMTP, linkedin via the

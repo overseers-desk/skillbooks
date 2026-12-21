@@ -1,7 +1,7 @@
 #!/usr/bin/env tclsh9.0
 # migrate-to-2.0.tcl — one-shot migration of a spec-1.0 SPAR instance to
 # the 2.0 layout (segments/ + campaigns/, campaign-keyed approaches; see
-# spar-campaign-directory.md and spar-version-uplift-runbook.md).
+# specs/working-folder.md and methodology/uplift.md).
 #
 # Dry-run by default: prints the full move plan, attribution decisions,
 # and every finding (collision, ambiguity, unplaced file), then stops.

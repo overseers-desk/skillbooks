@@ -1,7 +1,7 @@
 # spar::dealings — the contact's own messages to us, prefetched for the
 # SPAR-P prompt. It answers the question the segment rubrics ask and the
 # profile phase could not otherwise reach: what has this contact done to
-# us, and when (spar-P-profile.md §4.7).
+# us, and when (confinement/profiler/procedure.md §4.7).
 #
 # Four properties hold I1 by construction rather than by instruction.
 # The query reads from: the contact and never to:, so our own outreach
