@@ -54,7 +54,7 @@ proc spar::_issue {severity code contact_name message {extra {}}} {
 # load error. Shared by the per-kind accessors; the predicate registrations
 # that must precede the load stay in each accessor, since they differ by kind.
 proc spar::_yamlmuster_load {inst file label} {
-    $inst load [file join $::spar::root rules $file] -name $label
+    $inst load [file join [file dirname $::spar::root] resources validate $file] -name $label
 }
 
 # ── yamlmuster rules-engine bootstrap (approach) ───────────────────────────
