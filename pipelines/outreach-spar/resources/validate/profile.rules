@@ -1,0 +1,155 @@
+# profile.rules — yamlmuster ruleset for SPAR profile front matter.
+# Wired in Wave 2b. Translated from validate_profile's vocab walk,
+# required-key, yield/star range, and engagement-leak checks; loaded by
+# spar::_yamlmuster_profile and driven by spar::validate_profile.
+#
+# STAYS IMPERATIVE in validate_profile (NOT migrated here): the file read,
+# the `---` fence check, the front-matter parse, all three
+# invalid_front_matter variants (545-576) and the roster-row staleness
+# comparisons stale_* (653-678). Those imperative issues are appended AFTER
+# the yamlmuster issues, matching their legacy near-last position.
+#
+# Call shape:
+#   validate <fm> -groups {profile} -context {raw <raw>} -extra {contact_name <cn>}
+# where <fm> is the parsed front-matter dict and <raw> is the whole profile
+# text. engagement_leak and scalars_as_written read the `raw` context value.
+#
+# ORDERING (same model as approach.rules): yamlmuster fires all root-level
+# rules before descending to dependent_data, so `vocab dependent_data` emits
+# after the root required-key / range / engagement-leak rules rather than
+# right after `vocab root`.
+
+# ── Levels ───────────────────────────────────────────────────────────────
+# root's -keys must stay in sync with the front-matter fields listed in
+# confinement/profiler/procedure.md §5.1. authored_model is optional and harness-written
+# (#154).
+level root           -keys {profile_date star_rating yield dependent_data \
+                            roster_patch roster_patch_applied rows_new sources_new \
+                            authored_model}
+level dependent_data -keys {contact_name organisation role date_excluded}
+# roster_patch carries the worker's declared one-shot roster writes; the
+# harness applies them (spar::apply_roster_patch) and stamps
+# roster_patch_applied. Key set mirrors the applier's allowed columns.
+# The stamp stays in the vocabulary because every applied profile carries
+# it, but no worker prompt names it: one a worker writes is not honoured
+# by the harness and is overwritten by the harness's own (#209).
+level roster_patch   -keys {contact_name organisation role phone email \
+                            linkedin_url facebook_url date_excluded p_note}
+
+# sources_new carries the census entries profiling surfaced (a register,
+# a directory, a keyword on a platform); the harness appends them to the
+# segment's sweep file (spar::append_sweep_sources), so an entry has the
+# shape a census source has (sweep.rules `source`) plus discovered_via.
+# rows_new is level-free, as in sweep-return.rules: its columns are the
+# roster's own, which vary by campaign.
+level source_new     -keys {name type url status note discovered_via}
+
+child root dependent_data dict dependent_data
+child root roster_patch   dict roster_patch
+child root sources_new    list source_new
+
+# ── ROOT level rules ─────────────────────────────────────────────────────
+
+# vocab walk at root. Built-in unknown_key / wrong_level (same wrapper
+# rename to unknown_key_<level> as approach). Legacy 579.
+rule vocab root -groups {profile}
+
+# A front-matter value the YAML parser returns other than written
+# (approach.rules says which shapes).
+rule predicate root scalars_as_written -needs raw -code misparsed_scalar \
+    -groups {profile}
+
+# Required keys at root: legacy 588-593 (foreach req in this exact order).
+# Message template %k = the required key name, reproducing
+# "Profile front matter missing required key '<req>'". Existence only.
+rule require root profile_date   -code missing_profile_date \
+    -message {Profile front matter missing required key '%k'} -groups {profile}
+rule require root star_rating    -code missing_star_rating \
+    -message {Profile front matter missing required key '%k'} -groups {profile}
+rule require root yield          -code missing_yield \
+    -message {Profile front matter missing required key '%k'} -groups {profile}
+rule require root dependent_data -code missing_dependent_data \
+    -message {Profile front matter missing required key '%k'} -groups {profile}
+
+# invalid_yield: legacy 596-602. HOST PREDICATE, not `range`: legacy's guard
+# is `[dict exists yield] && (![string is integer -strict $y] || $y < 0)`,
+# which fires on a present-but-BLANK yield (a blank is a non-integer). The
+# engine's value-reading kinds treat a blank keypath as absent, so `range`
+# would let a blank slip through unflagged (and require sees the key as
+# present, so no missing_yield either). The predicate replicates the legacy
+# guard exactly: skip only when the key is absent; otherwise flag blank and
+# non-integer and negative in one check, with the verbatim message.
+rule predicate root invalid_yield -code invalid_yield -groups {profile}
+
+# engagement_leak: legacy 604-624. HOST PREDICATE over the `raw` context
+# value (the whole profile text), not a front-matter field, so the DSL
+# cannot express it and each message interpolates the matched pattern or
+# phrase. -needs raw drops it if the caller omits the text. The predicate
+# emits, in this order (all code engagement_leak):
+#   three case-sensitive `string first` patterns (608-617):
+#     "## Prior correspondence" -> "Profile carries a prior-correspondence or warmth section ('## Prior correspondence'). Engagement and pitch content is campaign-bound and must not live in a reusable profile (confinement/shared/campaign-independent.md)."
+#     "## Angles"               -> "...pitch or angles section ('## Angles')..."
+#     "Warmth:"                 -> "...warmth line ('Warmth:')..."
+#   three case-insensitive phrases over `string tolower raw` (618-624):
+#     "no prior contact" / "no prior correspondence" / "no prior connection"
+#       -> "Profile states '<phrase>'. Prior-contact state is campaign-bound and stale on reuse (confinement/shared/campaign-independent.md)."
+# The context key is `raw`, matching validate_profile's -context {raw <text>}.
+rule predicate root engagement_leak -needs raw -code engagement_leak \
+    -message {Profile carries campaign-bound engagement or pitch content (campaign-independent.md)} \
+    -groups {profile}
+
+# invalid_star_rating: legacy 625-631. HOST PREDICATE, same reason as
+# invalid_yield: legacy's guard fires on a present-but-BLANK star_rating,
+# which the engine's `range` would skip. Emission position AFTER
+# engagement_leak, matching legacy order.
+rule predicate root invalid_star_rating -code invalid_star_rating -groups {profile}
+
+# Dates are written bare: the parser types them to epoch seconds and the
+# harness renders them ISO at each boundary (spar::write_roster for the
+# roster's date_excluded). A date field arriving as an ISO string was
+# quoted in the front matter. HOST PREDICATE at root so the two nested
+# date_excluded reaches (dependent_data, roster_patch) are covered in one
+# walk. Covers profile_date, roster_patch_applied and both date_excluded.
+rule predicate root profile_dates_bare -code quoted_date -groups {profile}
+
+# rows_new: the per-row shape a sweep batch passes (shared predicate with
+# sweep-return.rules). The roster-relative checks (a stem already held, a
+# column the roster lacks) live in the applier, which has the roster.
+rule predicate root rows_new_shape -code invalid_row -groups {profile}
+
+# Every declared row and source names the profile it came from:
+# discovered_via leads with profile:<this stem>. That prefix is what the
+# discovery-yield count reads and what a later reader follows back to
+# the evidence. -needs stem: a caller without the stem skips it.
+rule predicate root profile_discovered_via -needs stem \
+    -code discovered_via_not_profile -groups {profile}
+
+# The dependent_data fields, required once the contact has a roster
+# row (context has_roster_row, which validate_profile always sets): the
+# staleness comparison skips a field the snapshot lacks. Root-level so the
+# guard reads the context, and so a missing block stays one issue
+# (missing_dependent_data) rather than one more per field.
+rule predicate root dependent_data_complete -code missing_dependent_data_field \
+    -groups {profile}
+
+# ── DEPENDENT_DATA level ─────────────────────────────────────────────────
+# vocab walk: legacy 580-585 (guarded by even-length; -badnode ignore
+# reproduces the skip).
+rule vocab dependent_data -groups {profile}
+
+# ── SOURCE_NEW level ─────────────────────────────────────────────────────
+# The census entry's own rules (sweep.rules SOURCE), so what the harness
+# appends validates as a source once it is in the sweep file.
+rule vocab source_new -groups {profile}
+rule require source_new name -nonblank -code missing_source_name \
+    -message {sources_new entry missing '%k'} -groups {profile}
+rule require source_new type -nonblank -code missing_source_type \
+    -message {sources_new entry missing '%k'} -groups {profile}
+rule require source_new status -nonblank -code missing_source_status \
+    -message {sources_new entry missing '%k'} -groups {profile}
+rule oneof source_new type {registry directory informal outlet platform} \
+    -code invalid_source_type \
+    -message {sources_new type '%v' — closed vocabulary: registry | directory | informal | outlet | platform (SPAR-S §6)} \
+    -groups {profile}
+rule predicate source_new source_status_token -code invalid_source_status \
+    -groups {profile}

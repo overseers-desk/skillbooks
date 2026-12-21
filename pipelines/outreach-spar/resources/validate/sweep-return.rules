@@ -1,0 +1,63 @@
+# sweep-return.rules — yamlmuster ruleset for the front matter of a T0
+# discovery worker's deliverable (confinement/sweeper/prompt.md names the keys).
+# Loaded by spar::_yamlmuster_sweep_return and driven by
+# spar::validate_sweep_return, which spar::apply_sweep_batch runs before
+# it touches the roster: a worker declares rows, the harness applies them,
+# and a defect can reach at most the worker's own declaration.
+#
+# Call shape:
+#   validate <front matter dict> -groups {sweep_return} -context {raw <text>}
+# raw is the deliverable's whole text; without it the scalars_as_written
+# rule does not run.
+#
+# The roster-relative checks (a stem already on the roster, a column this
+# roster does not have) are not here: they need the roster, and they live
+# in spar::apply_sweep_batch. Everything a row must be true of on its own
+# is here.
+
+# ── Levels ───────────────────────────────────────────────────────────────
+# rows_new entries carry roster column names, which vary by campaign
+# (application_url, lender_type), so the row level declares no closed
+# vocabulary; the roster's own header decides, in the applier.
+level root -keys {rows_new source_status reconciliation sweep_feedback \
+                  escapes sweep_batch_applied source_control source_probe}
+
+# ── Rules ────────────────────────────────────────────────────────────────
+rule vocab root -groups {sweep_return}
+
+# A value the YAML parser returns other than written (approach.rules says
+# which shapes); the worker's s_note is where ': ' most often lands.
+rule predicate root scalars_as_written -needs raw -code misparsed_scalar \
+    -groups {sweep_return}
+
+rule require root source_status -nonblank -code missing_source_status \
+    -message {Front matter missing '%k' — the sweep file records the status you leave the source in} \
+    -groups {sweep_return}
+rule require root reconciliation -nonblank -code missing_reconciliation \
+    -message {Front matter missing '%k' — the rows returned have to reconcile against the source's own count} \
+    -groups {sweep_return}
+
+# The status leads with a base token: the next round's task selection
+# reads that token and nothing else.
+rule predicate root return_status_token -code invalid_source_status \
+    -groups {sweep_return}
+
+# A zero yield is a claim about the instrument until a control backs it,
+# and unreachable is indistinguishable from a wrong parameter without the
+# probe record (the prompt states both requirements; this makes them
+# build failures rather than style notes).
+rule predicate root return_control_backing -code missing_control \
+    -groups {sweep_return}
+
+# Per-row shape: identity, star, date, and the TSV's own limits (no tab,
+# no newline, since the roster has no quoting to survive either).
+rule predicate root rows_new_shape -code invalid_row -groups {sweep_return}
+
+# sweep_feedback and escapes are optional; a malformed entry loses the
+# observation but costs no rows, so each warns rather than bouncing the
+# batch. An escape without a verdict is dropped by the applier, which is
+# what the warning tells the worker.
+rule predicate root return_feedback_shape -code invalid_sweep_feedback \
+    -severity warning -groups {sweep_return}
+rule predicate root return_escape_shape -code invalid_escape \
+    -severity warning -groups {sweep_return}

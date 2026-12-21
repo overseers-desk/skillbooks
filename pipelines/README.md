@@ -26,6 +26,7 @@ The top level of a pipeline's folder is closed: it holds the files and the folde
 ├── knowledge/
 ├── resources/
 ├── bin/
+├── app/
 ├── scripts/
 └── cases/
 ```
@@ -45,7 +46,8 @@ The top level of a pipeline's folder is closed: it holds the files and the folde
 - **`specs/`** defines the form of what the pipeline writes: the files one stage hands the next, and the layout of the working folder. A statement of the form in prose is enough; where a program checks a form, the spec may be a file that program reads. Why a file is kept, and when it is written, is said in the methodology.
 - **`knowledge/`** describes, for whoever runs the pipeline, the subject it works on, as it is whether or not the pipeline exists: how a kind of document is read, how a platform behaves, what an instrument can and cannot see. It describes and does not instruct. It changes when the world does.
 - **`resources/`** holds files that are loaded where the others are read: what a program, or a tool outside the pipeline, needs supplied to it as data. A mapping table for a converter is one example, and the rules a checking program loads are another. A folder inside it is named for what loads its files.
-- **`bin/`** holds the programs used in every run.
+- **`bin/`** holds the programs used in every run. A program larger than one file keeps its modules, the modules it vendors, its tests and its notes with it, in folders inside `bin/`.
+- **`app/`** holds a program a person works through a window, with what packs the pipeline for release. It loads the programs in `bin/` and adds no way of doing a run's work that `bin/` lacks. What it needs beyond one file it keeps with it, as `bin/` does. In most pipelines it is absent.
 - **`scripts/`** holds the programs that are no standard part of a run: those used on occasion, such as moving a working folder to a newer version of the pipeline or importing data into one. Going through the pipeline does not call them, though one of them may start a run of the pipeline. In most pipelines it is absent.
 - **`cases/`** holds what a changed text is run against again, in up to three folders. `faults/` records the faults the methodology's rules came from, each with a way to run it again. `escapes/` holds cases unlike the ones the text was written from; its wording is read against each, so that an accident of its source is not taken for a rule. `holdouts/` holds real cases kept out of the writing, with their outcome known, to check that the text carries to them.
 

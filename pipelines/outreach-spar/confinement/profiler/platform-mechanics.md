@@ -1,0 +1,1 @@
+When you read a platform page, declared or surfaced by evidence, first read its module at __KNOWLEDGE_DIR__/{platform}.md, then use the matching site skill: it drives the shared browser through the serialised-browsing arbiter, so the fetch paces correctly and does not collide with concurrent workers on the logged-in session. A platform no evidence points to is not searched.

@@ -10,7 +10,7 @@ SOPs written for AI agents to follow autonomously. These are not documentation f
 
 | Name | What it does | Path |
 |---|---|---|
-| SPAR | Finds people who might want what the operator offers, researches each one, and drafts a message written for that person | `outreach-spar/` |
+| SPAR | Finds people who might want what the operator offers, researches each one, and drafts a message written for that person | `pipelines/outreach-spar/` |
 | SIFTS | Finds published listings (job postings, grant calls, calls for papers, tenders), judges which are worth answering, and submits to the best | `pipelines/listing-sifts/` |
 | HIRE | Writes a CV, and the written answers that travel with it, for one candidate and one post | `pipelines/career-hire/` |
 | SAGE | Decides what product to build in a market that already exists, from the market's evidence | `pmf-sage/` |
@@ -50,9 +50,9 @@ Each methodology covers one direction of information flow as a four-phase pipeli
 
 **Model allocation:** S and P are Sonnet-tier (high volume, rubric-following). A is Opus-tier (tone, angle selection, cross-referencing prior relationships). R is the dispatcher's reply check; the review between bands is human.
 
-**Procedure documents:** `outreach-spar/spar-methodology.md` and the phase-specific AESOPs (`spar-S-sweep.md`, `spar-P-profile.md`, `spar-A-approach.md`).
+**Methodology:** `pipelines/outreach-spar/methodology/spar.md`. Each agent's prompt and procedure are under `pipelines/outreach-spar/confinement/`.
 
-**Tooling:** `outreach-spar/spar-manager/` holds its runnable scripts at the top: a transition dispatcher (`spar-transition`), a progress reporter (`spar-progress`), a validator (`spar-validate-cli.tcl`), a Tk GUI (`spar-ui`), and the two phase harnesses. The libraries they source sit under `lib/`. These read a campaign YAML, classify contacts via the state machine (`lib/spar/state-1.0.tm`), and dispatch work to the Claude Code CLI.
+**Tooling:** `pipelines/outreach-spar/bin/` holds a transition dispatcher (`spar-transition`), a progress reporter (`spar-progress`) and a validator (`spar-validate-cli.tcl`), with the libraries they load under `bin/lib/`. `pipelines/outreach-spar/app/` holds a Tk GUI (`spar-ui`). These read a campaign YAML, classify contacts via the state machine (`bin/lib/spar/state-1.0.tm`), and dispatch work to the Claude Code CLI.
 
 #### SPAR use cases
 
