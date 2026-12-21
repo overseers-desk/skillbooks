@@ -11,6 +11,22 @@ SMTP host and port are non-secret and belong in the campaign YAML under `sender.
 Admin setup (one-time per machine, credentials in hand):
 
 ```sh
+# macOS
+security add-generic-password -s spar-smtp -a SMTP_USER -w SMTP_PASS -U
+
+# Ubuntu / Linux
+secret-tool store --label="SPAR SMTP user" service spar-smtp key user <<< "SMTP_USER"
+secret-tool store --label="SPAR SMTP pass" service spar-smtp key pass <<< "SMTP_PASS"
+```
+
+```powershell
+# Windows
+[void][Windows.Security.Credentials.PasswordVault,Windows.Security.Credentials,ContentType=WindowsRuntime]
+$vault = New-Object Windows.Security.Credentials.PasswordVault
+$vault.Add([Windows.Security.Credentials.PasswordCredential]::new("spar-smtp", "SMTP_USER", "SMTP_PASS"))
+```
+
+On macOS, Keychain presents a one-time "Allow / Always Allow / Deny" dialog the first time the tools read the entry. After "Always Allow" the reads are silent.
 
 ## Usage
 
