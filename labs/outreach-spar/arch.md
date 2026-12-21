@@ -82,7 +82,7 @@ Against that, a platform whose agents extend themselves at runtime and decide th
 
 - Browser work reaching the overseer, and the vendored module discipline, are invariants of SPAR, in `pipelines/outreach-spar/INVARIANTS.md`.
 - The per-phase model tier and its cross-project validation are in `pipelines/outreach-spar/methodology/spar.md`, "Model assignment".
-- What may not enter a profile, and what may not enter an instance's folders, are `pipelines/outreach-spar/confinement/profiler/campaign-independent.md` and `pipelines/outreach-spar/specs/working-folder.md`, "The file list is closed".
+- What may not enter a profile, and what may not enter an instance's folders, are `pipelines/outreach-spar/confinement/shared/campaign-independent.md` and `pipelines/outreach-spar/specs/working-folder.md`, "The file list is closed".
 
 ## Not recorded
 

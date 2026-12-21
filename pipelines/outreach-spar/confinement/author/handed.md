@@ -7,6 +7,7 @@ What the author is handed, for one contact. `spar::a::prepare_for_pool` (`bin/li
   - the campaign file's path, to read its `segments.{segment}` block (`message_goal`, `objective`, `first_ask`, the USP framings, any subsegments), and the segment definition's path
   - the antifact file's path, where the campaign names one
   - the campaign principles file's path, where the campaign names one
+- `campaign-independent.md`, linked from `shared/`, which the procedure cites for why warmth and angles are no part of a profile
 - the contact's roster row inline: name, organisation, role, phone, email, LinkedIn, Facebook, star rating, `p_note` and `s_note`
 - the channel description, the sender line, today's date and the language instruction
 - added by the harness before the call: the output of `courier list` and of its search for the contact (by email, then by name and organisation in subject lines), or a line saying the mail search did not run and why

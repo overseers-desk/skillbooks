@@ -1,0 +1,1 @@
+../shared/campaign-independent.md

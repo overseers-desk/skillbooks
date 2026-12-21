@@ -119,7 +119,7 @@ Each plan block may carry:
 
 A plan block may be sparse: a segment still being discovered (S&P only, A not yet in scope) carries `objective` and little else. Do not fabricate plan fields to fill the shape.
 
-The A phase reads the whole block to draft; the dispatcher surfaces it to the prompt by path and segment key. P reads none of it: profiling judges the contact against the segment definition alone (confinement/profiler/campaign-independent.md), which is what keeps `star_rating` campaign-independent general value to us (see `methodology/spar.md`, "Campaigns and segments").
+The A phase reads the whole block to draft; the dispatcher surfaces it to the prompt by path and segment key. P reads none of it: profiling judges the contact against the segment definition alone (confinement/shared/campaign-independent.md), which is what keeps `star_rating` campaign-independent general value to us (see `methodology/spar.md`, "Campaigns and segments").
 
 ## Path resolution
 

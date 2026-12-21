@@ -1,6 +1,6 @@
 #!/usr/bin/env tclsh9.0
 # spar::dealings builds the prior-dealings block for the P prompt.
-# The assertions here are the ones that keep a profile campaign-independent (confinement/profiler/campaign-independent.md):
+# The assertions here are the ones that keep a profile campaign-independent (confinement/shared/campaign-independent.md):
 # the block never carries our outbound, never carries an aggregate, and
 # says nothing at all when the contact has never written to us. The
 # index is stubbed so the properties are tested rather than the mail.

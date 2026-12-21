@@ -1,7 +1,7 @@
 What the profiler is handed, for one roster row. `spar::p::prepare_for_pool` (`bin/lib/spar/prompts-1.0.tm`) writes its prompt from `prompt.md`; `spar::ProfileHarness` (`bin/lib/spar/harness-1.0.tm`) adds the prefetched sections and launches it.
 
 - `prompt.md`, naming the path of `procedure.md` beside it, which it is told to follow, with §4.13, §4.15, §4.16, §5, §5.1 and §5.5 pointed to
-- `campaign-independent.md`, beside the procedure, cited for why the profile holds nothing campaign-bound
+- `campaign-independent.md`, linked from `shared/`, cited for why the profile holds nothing campaign-bound
 - `web-fetching.md`, linked from `shared/`, which the procedure points to for fetching pages
 - the row's `contact_name`, `organisation`, `role`, `phone`, `email`, every filled `*_url` column, `s_note`, `p_note`, `discovered_via` and `stem`
 - the path of the segment definition, to read its `rating_rubric`, `discovery_criteria` and `scope_note`
