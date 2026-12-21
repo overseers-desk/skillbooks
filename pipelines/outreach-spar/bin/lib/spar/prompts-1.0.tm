@@ -16,7 +16,7 @@ namespace eval spar::s {}
 # markers. Loader trims the trailing newline a text editor adds, so the
 # substituted result is byte-identical to the previous heredocs.
 proc spar::load_prompt_template {name} {
-    set path [file join [file dirname $::spar::root] confinement $name.md]
+    set path [spar::confinement_path $name]
     set fd [open $path r]
     set s [read $fd]
     close $fd
@@ -36,7 +36,7 @@ proc spar::platform_guidance {platforms} {
     }
     # instagram's url_field is p_note: the roster has no instagram_url
     # column (knowledge/instagram.md), so a confirmed handle lands there.
-    set knowledge [file join [file dirname $::spar::root] knowledge]
+    set knowledge [file join $::spar::pipeline knowledge]
     set parts {}
     foreach platform [lsort [dict keys $platforms]] {
         if {[dict exists $meta $platform]} {
@@ -247,12 +247,12 @@ proc spar::p::_prepare_segment {segment_dir cdata opts datestamp on_progress cam
     # the pre-mediation era are swept once here.
     catch {file delete -force -- [file join $segment_dir .roster.lock]}
 
-    set spar_p [file join [file dirname $::spar::root] confinement profiler procedure.md]
+    set spar_p [spar::confinement_path profiler/procedure]
 
     set appendices [dict getdef $cdata prompt_appendices [dict create]]
     set appendix_p_author [dict getdef $appendices p_author ""]
 
-    # Limited-knowledge profiling (confinement/profiler/campaign-independent.md): P reads only the roster
+    # Limited-knowledge profiling (confinement/shared/campaign-independent.md): P reads only the roster
     # and the segment definition. The campaign's fact_sources are NOT profiler
     # inputs: they are campaign-bound (our pitch and our current facts),
     # and feeding them is what let our facts seep into reusable profiles.
@@ -399,7 +399,7 @@ proc spar::p::_prepare_segment {segment_dir cdata opts datestamp on_progress cam
 
         # p_author (campaign prompt_appendices) is NOT appended to the profiler:
         # it is campaign-bound guidance, and the profiler operates on the segment
-        # definition alone (confinement/profiler/campaign-independent.md). Relevance guidance that P needs
+        # definition alone (confinement/shared/campaign-independent.md). Relevance guidance that P needs
         # lives in segment.yaml rating_rubric, a campaign-independent home.
 
         set fd [open [file join $pdir prompt.txt] w]
@@ -530,7 +530,7 @@ proc spar::a::_build_prompts {opts on_progress} {
     set sender_email [dict get $cdata sender email]
     set sender_org [dict getdef [dict get $cdata sender] organisation ""]
     set language [dict get $cdata language]
-    set procedure [file join [file dirname $::spar::root] confinement author procedure.md]
+    set procedure [spar::confinement_path author/procedure]
     set appendices [dict getdef $cdata prompt_appendices [dict create]]
     set appendix_a_author [dict getdef $appendices a_author ""]
     set appendix_a_challenger [dict getdef $appendices a_challenger ""]
@@ -904,7 +904,7 @@ proc spar::s::_prepare_segment {segment_dir cdata opts datestamp logs_dir \
     set goal_path   [spar::segment_yaml_for_segment $segment_dir]
     set roster_path [spar::roster_path_for_segment $segment_dir]
 
-    set spar_s [file join [file dirname $::spar::root] confinement sweeper procedure.md]
+    set spar_s [spar::confinement_path sweeper/procedure]
     foreach {path label} [list $sweep_path Sweep $goal_path Goal \
                                $spar_s SPAR-S] {
         if {![file exists $path]} { error "$label not found: $path" }
@@ -998,7 +998,7 @@ proc spar::s::_prepare_segment {segment_dir cdata opts datestamp logs_dir \
 
         set prompt [string map [list \
             __SPAR_S_PATH__    $spar_s \
-            __KNOWLEDGE_DIR__  [file join [file dirname $::spar::root] knowledge] \
+            __KNOWLEDGE_DIR__  [file join $::spar::pipeline knowledge] \
             __SEGMENT_KEY__    $segment_name \
             __GOAL_PATH__      $goal_path \
             __SWEEP_PATH__     $sweep_path \

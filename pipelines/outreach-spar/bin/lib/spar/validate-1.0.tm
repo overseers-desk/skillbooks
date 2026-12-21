@@ -54,7 +54,7 @@ proc spar::_issue {severity code contact_name message {extra {}}} {
 # load error. Shared by the per-kind accessors; the predicate registrations
 # that must precede the load stay in each accessor, since they differ by kind.
 proc spar::_yamlmuster_load {inst file label} {
-    $inst load [file join [file dirname $::spar::root] resources validate $file] -name $label
+    $inst load [file join $::spar::pipeline resources validate $file] -name $label
 }
 
 # ── yamlmuster rules-engine bootstrap (approach) ───────────────────────────
@@ -619,7 +619,7 @@ proc spar::_pred_dependent_data_complete {node meta} {
     return $out
 }
 
-# engagement_leak -- the backstop for a campaign-independent profile (confinement/profiler/campaign-independent.md): a reusable profile must
+# engagement_leak -- the backstop for a campaign-independent profile (confinement/shared/campaign-independent.md): a reusable profile must
 # carry no engagement, warmth, or pitch content, which is campaign-bound and
 # goes stale on reuse, so its presence is a build failure, not a style note. A
 # host predicate because it scans the whole profile text (context `raw`), not a

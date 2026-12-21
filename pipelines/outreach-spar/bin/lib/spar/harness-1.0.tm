@@ -51,7 +51,7 @@ oo::class create spar::Harness {
     # reads <prompt_root>/prompts/<name>.txt; the template is returned as
     # read, trailing newline included, as coachman returns it.
     method load_prompt {name subs} {
-        set fd [open [file join [file dirname $::spar::root] confinement $name.md] r]
+        set fd [open [spar::confinement_path $name] r]
         set tmpl [read $fd]
         close $fd
         set map {}
@@ -754,7 +754,7 @@ oo::class create spar::ProfileHarness {
         if {[llength $audit_present] == 0} { return "" }
         set parts {}
         foreach p $audit_present {
-            lappend parts "fetch and parse the $p profile per SPAR-P §4.3, reading [file join [file dirname $::spar::root] knowledge $p.md] first, using the $p skill available in this environment (Skill tool)"
+            lappend parts "fetch and parse the $p profile per SPAR-P §4.3, reading [file join $::spar::pipeline knowledge $p.md] first, using the $p skill available in this environment (Skill tool)"
         }
         return "FIRST: [join $parts { AND }]. Then re-derive any front-matter fields whose values depend on that data (star_rating, yield).\n\n"
     }

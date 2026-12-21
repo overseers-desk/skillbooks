@@ -18,7 +18,7 @@ apply {{} {
     }
     # Drift check: registered T-ids must match specs/state-machine.md.
     # Silent no-op if the doc is absent (tests, migrations).
-    ::spar::transitions::assert_matches_doc [file join [file dirname $::spar::root] specs state-machine.md]
+    ::spar::transitions::assert_matches_doc [file join $::spar::pipeline specs state-machine.md]
 }}
 
 

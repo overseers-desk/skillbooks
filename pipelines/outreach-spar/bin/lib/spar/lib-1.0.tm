@@ -2,11 +2,16 @@
 # Works under both tclsh (CLI) and wish (GUI).
 
 # ::spar::root is the pipeline's bin/ (this module sits at lib/spar/ under
-# it). Every module locates its resources from it: transitions/, and, in
-# the folders beside bin/, confinement/, resources/validate/, specs/ and
-# methodology/.
+# it), where transitions/ is. ::spar::pipeline is the pipeline's folder, its
+# parent, where confinement/, resources/validate/, specs/ and knowledge/ are.
 namespace eval spar {
     variable root [file dirname [file dirname [file dirname [file normalize [info script]]]]]
+    variable pipeline [file dirname $root]
+}
+
+# confinement_path -- the file of one job's text, named <job>/<name>.
+proc spar::confinement_path {name} {
+    return [file join $::spar::pipeline confinement $name.md]
 }
 
 package require yaml
@@ -469,10 +474,10 @@ proc spar::instance_root_for_yaml {yaml_path} {
 # admits a key into segment.yaml's platforms: map, so the file set is the
 # vocabulary's single home.
 proc spar::platform_modules {} {
-    variable root
+    variable pipeline
     set stems {}
     foreach f [glob -nocomplain -directory \
-            [file join [file dirname $root] knowledge] *.md] {
+            [file join $pipeline knowledge] *.md] {
         lappend stems [file rootname [file tail $f]]
     }
     return [lsort $stems]
