@@ -1,34 +1,8 @@
-# spar-manager
+# The dispatcher and the app
 
 Tcl libraries and GUI for managing SPAR outreach campaigns. Provides a state machine that classifies contacts, computes progress, detects duplicates, and enumerates transition tasks. The same libraries power both the CLI tools and the Tk GUI.
 
-## Architecture
-
-The Tcl code under `lib/spar/` is a set of Tcl modules (`package require spar::state`, `spar::prompts`, `spar::dispatcher`, and so on); each entry script registers `lib/` and `vendor/` on the module path and requires what it needs, and `::spar::root` (set by `spar::lib`) is the checkout root every module locates `prompts/`, `rules/`, `transitions/` and the method directory from.
-
-A run is anchored on a campaign YAML, or on `segments/<name>` for population-tier work. `lib/spar/state-1.0.tm` classifies each roster row against the transition registry and exposes the eligibility ladder used by the progress table and the dispatcher. The registry is built at load time from per-class files under `transitions/` (`sweep.tcl`, `profile.tcl`, `approach.tcl`, `send_email.tcl`, `check_replies.tcl`, `linkedin_followup.tcl`, `manual_followup.tcl`); each class binds itself to a TID (`T1`, `T2`, `T6`, `T7`, and so on). T0 is the exception to the roster-row reading: its tasks are the census sources in a segment's `sweep.yaml`, since the segment it sweeps may have no roster yet, and the class supplies them through `campaign_tasks` (see `transitions/base.tcl`).
-
-Dispatch runs over one shared pool for both the CLI and the GUI. Each transition class exposes a `prepare_for_pool` method (in `transitions/*.tcl`, with the P/A phase prep in `lib/spar/prompts-1.0.tm`) that returns the worker proc and the per-row opts batch. The CLI (`spar-transition`) and the GUI (`spar-ui` via `ui/dispatch-controller.tcl`) each enqueue that batch onto a `spar::Dispatcher`, the mixed-type job pool defined in `lib/spar/dispatcher-1.0.tm`. It subclasses the vendored `jobloop` module, so each job runs as a coroutine on the front-end's own event loop, with no worker thread. The state machine, validation, harnesses (`lib/spar/harness-1.0.tm`), email helpers, and shared library (`lib/spar/lib-1.0.tm`) are common to both paths. Validation (`lib/spar/validate-1.0.tm`) runs on the vendored `yamlmuster` rule engine, so the checks live as declarative rules in `rules/*.rules`.
-
-For deeper internals: `state-machine.md` covers the TIDs, validation gates, warnings catalogue, and pre/post Design-by-Contract markers. `docs/concurrency.md` covers the Dispatcher's coroutine model, the worker verbs, and the per-kind cap policy. `ui-design.md` covers the GUI zone layout. `spar-transition --help` prints the live transition catalogue with each transition's wiring status (`available`, `not-implemented`, `manual`, `blocked`, `n/a`).
-
-## Dependencies
-
-### Tcl/Tk
-
-- `tclsh9.0` (CLI tools, tests) — scripts use `#!/usr/bin/env tclsh9.0` shebang
-- `wish9.0` (GUI)
-- tcllib packages: `yaml`, `json`, `json::write` — typically installed via `apt install tcllib` or equivalent; `Markdown` (same package) formats profile bodies in the Inspector, which shows them as written without it
-- TclTLS: `tls` package for STARTTLS (email sending) — `apt install tcl-tls` on Ubuntu, `brew install tcl-tls` on macOS
-
-### External CLI tools
-
-| Tool | Used by | Purpose |
-|------|---------|---------|
-| `claude` | `lib/spar/harness-1.0.tm` (harness) | Claude Code CLI for profile/approach generation |
-| `courier` | `lib/spar/email-1.0.tm` | Query email account for reply checking |
-| `browser-serialiser` | `lib/spar/prompts-1.0.tm` | The workers' page fetches (`--dump`); ships with the serialised-browsing skill |
-| `mktemp` | `lib/spar/lib-1.0.tm`, `transitions/send_email.tcl` | Temporary files for atomic TSV/YAML rewrites and the SMTP params file |
+## Sending email
 
 Email sending (`transitions/smtp_send.tcl`) connects directly to the SES SMTP endpoint. The system is written assuming SES: SES rewrites the RFC 822 `Message-ID` header on every send, and the SES-assigned tracking id is captured from the `250 Ok <id>` SMTP response rather than from an API reply.
 
@@ -37,27 +11,6 @@ SMTP host and port are non-secret and belong in the campaign YAML under `sender.
 Admin setup (one-time per machine, credentials in hand):
 
 ```sh
-# macOS
-security add-generic-password -s spar-smtp -a SMTP_USER -w SMTP_PASS -U
-
-# Ubuntu / Linux
-secret-tool store --label="SPAR SMTP user" service spar-smtp key user <<< "SMTP_USER"
-secret-tool store --label="SPAR SMTP pass" service spar-smtp key pass <<< "SMTP_PASS"
-```
-
-```powershell
-# Windows
-[void][Windows.Security.Credentials.PasswordVault,Windows.Security.Credentials,ContentType=WindowsRuntime]
-$vault = New-Object Windows.Security.Credentials.PasswordVault
-$vault.Add([Windows.Security.Credentials.PasswordCredential]::new("spar-smtp", "SMTP_USER", "SMTP_PASS"))
-```
-
-On macOS, Keychain presents a one-time "Allow / Always Allow / Deny" dialog the first time spar-manager reads the entry. After "Always Allow" the reads are silent.
-
-### Optional
-
-- `courier` is only needed for reply checking. The GUI and CLI progress tools work without it.
-- `claude` is only needed for dispatch (running profile/approach generation). Progress reporting and state classification do not require it.
 
 ## Usage
 
@@ -133,12 +86,6 @@ The campaign name and table go to stdout; the warnings block and any errors go t
 ### Harness
 
 The profile and approach harnesses (`spar::ProfileHarness`, `spar::ApproachHarness` in `lib/spar/harness-1.0.tm`) run only inside the dispatcher; `<log-dir>` is resolved by `spar::resolve_logs_dir` (see Logs). To reproduce one profile or approach run, dispatch that row alone: `spar-transition <campaign.yaml> T1:<segment>/<stem>`.
-
-### Tests
-
-```
-tclsh9.0 test/run.tcl   # parallel; honours SPAR_TEST_JOBS
-```
 
 ## Logs
 

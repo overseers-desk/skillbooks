@@ -191,9 +191,9 @@ assert_eq [llength $oa_issues2] 0 "orphan_approach: all .yaml files referenced �
 # ════════════════════════════════════════════════════════════════════════
 section "12. validate_campaign_yaml"
 
-# The worked example in spar-campaign-yaml.md must validate clean, or
+# The worked example in specs/campaign.md must validate clean, or
 # rules/campaign.rules has closed out a key the spec shows.
-set fd [open [file join $::spar::root .. spar-campaign-yaml.md] r]
+set fd [open [file join $::spar::root .. specs campaign.md] r]
 fconfigure $fd -encoding utf-8
 set doc [read $fd]
 close $fd

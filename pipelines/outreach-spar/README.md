@@ -1,34 +1,23 @@
-# SPAR — Sweep, Profile, Approach, Reply
+# SPAR
 
-AI-executed outreach methodology for discovering contacts, researching them, and writing personalised messages. Each phase has a procedure document that AI agents read and follow during dispatch.
+SPAR finds the people an operator could usefully write to, researches each one, and drafts a message written for that person (Sweep, Profile, Approach, Reply). It keeps a roster of everyone found and a profile of each contact that any later campaign can reuse. For each campaign it keeps the drafts, what was sent and what came back. A person approves every draft before it is sent. The campaign's files stay in the operator's own repository.
 
-## Directory layout
+## Requirements
 
-```
-./
-  INVARIANTS.md                Hard rules; the rest of the methodology may not contradict them
-  arch.md                      Why the pipeline is built this way, and what each choice cost
-  spar-methodology.md          Methodology overview (all four phases)
-  spar-S-sweep.md              S-phase procedure (sweep, roster building)
-  spar-P-profile.md            P-phase procedure (contact research, dossier)
-  spar-A-approach.md           A-phase procedure (drafting, A2 sparring)
-  spar-roster-format.md        Roster TSV schema and quality checklist
-  spar-campaign-yaml.md        Campaign YAML schema
-  segment-schema.yaml          Segment definition YAML schema
-  spar-campaign-directory.md   Instance layout, and which document owns each realm of facts
-  spar-segment-categorisation.md  Segment merge/split guidance
-  spar-version-uplift-runbook.md  Migrating an instance to the current spec generation
-  2026-04-*.md                 Dated records: the development chronicle, the OpenClaw comparison
-  spar-manager/                Tcl dispatcher, state machine, CLI, GUI
-  experiments/                 Run data from model and host comparisons; not part of the spec
-```
+| Needs | Kind | Used by | Level |
+|---|---|---|---|
+| `tclsh9.0`, with tcllib (`yaml`, `json`) | program | the programs in `bin/`, in every run | depends |
+| `claude` | program | the dispatcher, starting the sweeper, the profiler, the author and the challenger | depends |
+| /serialised-browsing | skill | the sweeper and the profiler, reading a page a plain fetch cannot | depends |
+| a site's own skill, where one exists for a platform | skill | the sweeper and the profiler, reading that platform | recommends |
+| `courier` | program | the author's look-up of earlier mail, and the reply check | recommends |
+| the `tls` package for Tcl | program | sending email | recommends |
+| an SMTP account at Amazon SES | account | sending email | recommends |
+| the overseer | service | sending on LinkedIn | recommends |
+| `mlr` (Miller) | program | a session editing a roster by hand | recommends |
+| `wish9.0` | program | `app/spar-ui` | suggests |
+| tcllib's `Markdown` | program | `app/spar-ui`, showing a profile formatted | suggests |
 
-## How dispatch works
+## Starting a run
 
-The dispatcher (`spar-manager/spar-transition`, or the Tk GUI) reads a campaign YAML, or a segment path for the population tier, and identifies contacts eligible for the next pipeline stage via the state machine (`spar-manager/lib/spar/state-1.0.tm`), and launches AI agent sessions. Each session receives the relevant methodology document (e.g. `spar-P-profile.md`) as part of its prompt. The agent follows the procedure; it does not call scripts.
-
-Post-assembly guard rails (`spar::ApproachHarness` in `spar-manager/lib/spar/harness-1.0.tm`) validate the approach YAML and resume the agent with the errors until it passes or retries run out.
-
-## Quick start
-
-See `spar-manager/README.md` for CLI and GUI usage, dependencies, and test commands.
+Whoever runs SPAR reads `methodology/spar.md`, which gives the phases and their order, and `methodology/dispatch.md`, which gives the dispatcher's commands. A campaign's files live in the operator's own repository; `specs/working-folder.md` gives their layout.

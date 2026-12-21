@@ -1,8 +1,8 @@
 # SPAR-S: Sweep and Discovery
 
-**Applies to:** AI agents (Sonnet tier) performing the S phase of the SPAR outreach methodology
+**Applies to:** AI agents (Sonnet tier) performing the S phase of SPAR
 
-**Prerequisite reading:** the segment definition (`segments/{segment}.yaml`: `discovery_criteria`, `scope_note`, `geographic_catchment`, `platforms`), its sweep file (`segments/{segment}.sweep.yaml`: `market_estimate`, the source census, the rounds; §7), the sweeper file where the segment declares one (§7.1), and the SPAR methodology (`spar-methodology.md`, S section)
+**Prerequisite reading:** the segment definition (`segments/{segment}.yaml`: `discovery_criteria`, `scope_note`, `geographic_catchment`, `platforms`), its sweep file (`segments/{segment}.sweep.yaml`: `market_estimate`, the source census, the rounds; §7), and the sweeper file where the segment declares one (§7.1)
 
 ## 1. When to use this procedure
 
@@ -20,7 +20,6 @@ The discovery steps are the same for both types. The differences — whether P i
 
 - **Segment definition, sweep file, sweeper file:** who belongs and where (`discovery_criteria`, `scope_note`, `geographic_catchment`, `platforms`); the denominator, the source census and the rounds' vocabulary (§7); the family's shared catchment and instruments (§7.1). Columns beyond the core set are whatever the roster header carries (§4).
 - **Existing roster (if any):** Check whether a roster file already exists for the segment. If one exists, continue from where it left off — do not create a new file.
-- **SPAR methodology:** `spar-methodology.md` — for context on how S feeds P and how S&P iterations work.
 
 ## 3. Outputs
 
@@ -235,6 +234,6 @@ Do not replicate SPAR-S content in prompts — copies drift and cannot be correc
 
 **Model tier:** spawn each subagent at Sonnet tier (`model: sonnet` or the spawning tool's equivalent). The tier in this document's header binds the launcher; a subagent spawned without it inherits the launcher's own model.
 
-**Access cadence:** Page fetches that need a browser, signed-in platform lookups included, go through the serialised browser, which paces each site's access across every worker at once, so subagents may be dispatched concurrently; a host without it gets an error (`spar-methodology.md`, "Web fetching and browser serialisation"). Searches that do not sign in (web, register, directory) are exempt.
+**Access cadence:** Page fetches that need a browser, signed-in platform lookups included, go through the serialised browser, which paces each site's access across every worker at once, so subagents may be dispatched concurrently; a host without it gets an error (`web-fetching.md` beside this file). Searches that do not sign in (web, register, directory) are exempt.
 
-**Context management for web page fetching:** covered in `spar-methodology.md`, "Web fetching and browser serialisation" — convert pages to plain text before they enter context, one page at a time.
+**Context management for web page fetching:** covered in `web-fetching.md` beside this file — convert pages to plain text before they enter context, one page at a time.

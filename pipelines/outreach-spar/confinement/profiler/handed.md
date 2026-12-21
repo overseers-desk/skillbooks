@@ -2,6 +2,7 @@ What the profiler is handed, for one roster row. `spar::p::prepare_for_pool` (`b
 
 - `prompt.md`, naming the path of `procedure.md` beside it, which it is told to follow, with §4.13, §4.15, §4.16, §5, §5.1 and §5.5 pointed to
 - `campaign-independent.md`, beside the procedure, cited for why the profile holds nothing campaign-bound
+- `web-fetching.md`, linked from `shared/`, which the procedure points to for fetching pages
 - the row's `contact_name`, `organisation`, `role`, `phone`, `email`, every filled `*_url` column, `s_note`, `p_note`, `discovered_via` and `stem`
 - the path of the segment definition, to read its `rating_rubric`, `discovery_criteria` and `scope_note`
 - the paths of the file it writes (`segments/{segment}/{stem}.md`), the roster and the sweep record, and the census's source names with each one's status token (or a line saying the segment has no sweep file)

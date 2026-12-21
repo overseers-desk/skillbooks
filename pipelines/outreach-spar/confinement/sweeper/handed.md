@@ -1,6 +1,7 @@
 What the sweeper is handed, for one source of one segment's census. `spar::s::prepare_for_pool` (`bin/lib/spar/prompts-1.0.tm`) writes its prompt from `prompt.md`; `spar::SweepHarness` (`bin/lib/spar/harness-1.0.tm`) launches it.
 
 - `prompt.md`, naming the path of `procedure.md` beside it, with §6, §8 and §10 pointed to
+- `web-fetching.md`, linked from `shared/`, which the procedure points to for fetching pages
 - the segment's key and the round number
 - the paths of the segment definition (`segments/{segment}.yaml`) and of the sweep record (`segments/{segment}.sweep.yaml`)
 - where the segment definition names a market family in `sweeper`, the path of `sweeper-{family}.yaml`, if that file exists

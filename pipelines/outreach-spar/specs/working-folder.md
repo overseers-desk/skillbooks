@@ -100,6 +100,14 @@ No fact is mapped at two altitudes: this table maps realms to owner documents, a
 
 **Pattern-matching warning.** An existing repository may contain files or directories that predate or contradict this guidance. Their existence is not a template for new work. When the spec and a neighbouring example disagree, follow the spec. The failure mode this warning addresses is the next AI session inferring layout from what is on disk rather than from this document, then extending the unrecognised pattern further.
 
+## The file list is closed
+
+The layout above enumerates the name patterns under `segments/` and `campaigns/`, and that enumeration is complete: a file whose name matches none of them does not belong there, whatever produced it. Profiles and approaches run to one file per target, so the volume is open while the list is not.
+
+What makes the list closable is that each name is the sole home of what it holds: the roster owns who we know and how to reach them, the sweep file owns coverage, a profile owns one target's assessment, an approach owns one target's messages. A further name duplicates one of them and goes stale against it, so analysis, working notes, worklogs and issue write-ups live outside `segments/` and `campaigns/`; a segment summary has a named home (`segments/{segment}.summary.md`) and stays the only one.
+
+A second TSV created to be merged into the first one later is the recurring form of the breach, and the merge is the step that does not happen: context runs out, the user leaves, the machine reboots, the agent is stopped mid-run, and the file stays holding data nobody can account for. An agent talks itself past this whenever the roster looks inconvenient: another writer holds it (a running P or A batch, a second sweep, another session), several agents are fanning out over one segment, the findings are unvalidated and want staging, bulk merging at the end looks cheaper, a crash once ate work so an in-repo copy feels safer, a subagent should not touch shared state, the pass is only scratch, or no column fits what was found. The answer to each is the same: wait for the roster or write to it now, unproven rows marked unproven and anything homeless in `s_note` prose until the owner names a column, because scratch in a tracked directory is not scratch.
+
 ## Relationship to other documents
 
 - `spar-campaign-yaml.md` — defines the YAML schema

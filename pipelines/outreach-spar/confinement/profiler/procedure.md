@@ -1,7 +1,7 @@
 # SPAR-P: Profile Building
 
-**Applies to:** AI agents (Sonnet tier) performing the P phase of the SPAR outreach methodology
-**Prerequisite reading:** the segment file's `rating_rubric` and `discovery_criteria` (the standing, campaign-independent standard for who belongs and how valuable they are), `INVARIANTS.md` (I1 governs what may enter a profile), and the SPAR methodology (`spar-methodology.md`, P section)
+**Applies to:** AI agents (Sonnet tier) performing the P phase of SPAR
+**Prerequisite reading:** the segment file's `rating_rubric` and `discovery_criteria` (the standing, campaign-independent standard for who belongs and how valuable they are), and `campaign-independent.md` beside this file (it governs what may enter a profile)
 
 ## 1. When to use this procedure
 
@@ -11,7 +11,7 @@ Use this procedure when you have a roster entry — a name, an organisation, and
 
 - **Target:** Name, organisation, and whatever seed data the roster contains (platform URLs, role, segment, discovered_via). If the roster entry has no `contact_name`, resolving one is the first task of this phase — see §4.1. Entries with a blank `contact_name` are P-phase leads, not invalid data.
 - **Segment file:** The segment definition (`segments/{segment}.yaml`), whose `discovery_criteria` state who belongs to the population and by what mechanism. Read this before anything else. It determines whether a contact type is structurally valid for the segment — independent of their domain relevance, seniority, or star rating.
-- **Rating rubric (in the segment file):** the segment's `rating_rubric` defines what "valuable to us" means for this population, campaign-independent. It is the standing standard you judge the contact against. You are not given the campaign's ask, pitch, or USP, nor any campaign overview document; the profile is reused across campaigns and over time, so that knowledge belongs to the approach phase (INVARIANTS.md I1).
+- **Rating rubric (in the segment file):** the segment's `rating_rubric` defines what "valuable to us" means for this population, campaign-independent. It is the standing standard you judge the contact against. You are not given the campaign's ask, pitch, or USP, nor any campaign overview document; the profile is reused across campaigns and over time, so that knowledge belongs to the approach phase (`campaign-independent.md`).
 
 ## 3. Output
 
@@ -71,7 +71,7 @@ The segment definition lists the population's platforms in its `platforms:` map 
 
 A platform the map does not declare is not searched. When evidence surfaces that the target holds a profile there (a link in a search result, on a web page, in another profile), read its module, then access; the module states the cost model an improvised fetch would otherwise trip over. A roster row that already carries a platform URL has passed discovery, so reading it when the rubric needs it is ordinary research, not this step. Email addresses and phone numbers are not platforms: whenever one is discovered, collect it (roster backfill, §4.15) or discard it on your judgment of correctness and currency.
 
-Per platform: if the roster provides a URL, fetch and parse it directly (if §4.1 already fetched it, the data is captured — proceed to §4.4). Only where no URL is known, and within the platform's cost model, search for the person by name and location, identify the correct profile, then fetch it. Fetch through the platform's site skill: it routes through the user's serialised browser, which paces access so a burst of profile views does not throttle the address or flag the logged-in session (see `spar-methodology.md`, "Web fetching and browser serialisation"). Fetches follow the access cadence in §6.
+Per platform: if the roster provides a URL, fetch and parse it directly (if §4.1 already fetched it, the data is captured — proceed to §4.4). Only where no URL is known, and within the platform's cost model, search for the person by name and location, identify the correct profile, then fetch it. Fetch through the platform's site skill: it routes through the user's serialised browser, which paces access so a burst of profile views does not throttle the address or flag the logged-in session (see `web-fetching.md` beside this file). Fetches follow the access cadence in §6.
 
 ### 4.4 Verify the match and extract
 
@@ -99,7 +99,7 @@ Run multiple rounds of keyword search if needed. The first round checks relevanc
 
 ### 4.6 Research the target's employer
 
-Visit the website of the target's current employer (and previous employer if the current role is recent — under 12 months). Convert fetched HTML to plain text before processing — see `spar-methodology.md`, "Context management for fetched pages", for the method. At the thin depth the visit serves the name (§4.1), the channel (§4.8) and the mechanism evidence; at the full depth, note:
+Visit the website of the target's current employer (and previous employer if the current role is recent — under 12 months). Convert fetched HTML to plain text before processing — see `web-fetching.md` beside this file, "Context management for fetched pages", for the method. At the thin depth the visit serves the name (§4.1), the channel (§4.8) and the mechanism evidence; at the full depth, note:
 - The organisation's mission statement and focus areas
 - Programmes, labs, working groups, or convenings the organisation runs — especially those that involve external stakeholders, policymakers, or industry participants
 - Named leaders (the target's direct supervisor or programme director)
@@ -113,7 +113,7 @@ When the segment's value turns on the outlet's reach and the outlet is not one i
 
 ### 4.7 The contact's dated conduct towards us is profile content
 
-A dated act by the contact on us is their conduct (an enquiry, a booking, a quote, a complaint, a refusal, a request not to be written to again). The rating rubric reads such an act with no campaign in existence, so record it in `## Mechanism evidence` with its date and source (§5.2). Record what they did and what they said, quoted where the wording carries weight. A reading of how the relationship stands is not a fact about them. Our side of it is not profile content either: warmth, connection status and our outreach record are engagement state, which A determines fresh at contact time (INVARIANTS.md, I1).
+A dated act by the contact on us is their conduct (an enquiry, a booking, a quote, a complaint, a refusal, a request not to be written to again). The rating rubric reads such an act with no campaign in existence, so record it in `## Mechanism evidence` with its date and source (§5.2). Record what they did and what they said, quoted where the wording carries weight. A reading of how the relationship stands is not a fact about them. Our side of it is not profile content either: warmth, connection status and our outreach record are engagement state, which A determines fresh at contact time (`campaign-independent.md`).
 
 ### 4.8 Source contact email
 
@@ -362,4 +362,4 @@ Body sections, in §5.2's order: `# Profile:` heading, `## Current role` (or con
 
 If this procedure is delegated to a subagent, the calling agent provides the §2 inputs by path (the roster and its entry, the segment file, the sweep file for the census check in §4.15), this AESOP's path, and the output path.
 
-**Platform fetch cadence.** Declared and evidence-surfaced platforms share a per-site access cadence that the serialised browser paces across all workers, so fetches may run concurrently (see `spar-methodology.md`, "Web fetching and browser serialisation"). Non-platform research (web search, GitHub, registry lookups) is unpaced and always concurrent-safe. This rule is the canonical constraint referenced from §4.3.
+**Platform fetch cadence.** Declared and evidence-surfaced platforms share a per-site access cadence that the serialised browser paces across all workers, so fetches may run concurrently (see `web-fetching.md` beside this file). Non-platform research (web search, GitHub, registry lookups) is unpaced and always concurrent-safe. This rule is the canonical constraint referenced from §4.3.

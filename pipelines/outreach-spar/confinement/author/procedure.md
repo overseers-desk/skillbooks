@@ -1,7 +1,7 @@
 # SPAR-A: Approach (draft + separate-agent spar)
 
-**Applies to:** AI agents (Opus tier) performing the A phase of the SPAR outreach methodology. "A" means draft then spar, where the spar is a context-cleared separate agent, not self-review within the drafting agent.
-**Prerequisite reading:** The profile document for the contact being approached, the campaign's plan block for the segment (approach sequencing, the `usps` framings; `spar-campaign-yaml.md`), and the SPAR methodology (`spar-methodology.md`, A section).
+**Applies to:** AI agents (Opus tier) performing the A phase of SPAR. "A" means draft then spar, where the spar is a context-cleared separate agent, not self-review within the drafting agent.
+**Prerequisite reading:** The profile document for the contact being approached, and the campaign's plan block for the segment (approach sequencing, the `usps` framings; `spar-campaign-yaml.md`).
 
 ## 1. When to use this procedure
 
@@ -33,7 +33,7 @@ This gate exists because A is the first point where profile content and campaign
 
 ### 4.1 Determine the warmth level
 
-Warmth is engagement state, not profile content (INVARIANTS.md I1; SPAR-P §4.7): it changes between campaigns and the first message sent falsifies it, so A determines it fresh at contact time. Assess it from the contact's approach file (prior rounds and replies, if any) and a current IMAP check for prior correspondence with the sender's accounts. The dispatcher prefetch supplies the IMAP evidence.
+Warmth is engagement state, not profile content (`../profiler/campaign-independent.md`; SPAR-P §4.7): it changes between campaigns and the first message sent falsifies it, so A determines it fresh at contact time. Assess it from the contact's approach file (prior rounds and replies, if any) and a current IMAP check for prior correspondence with the sender's accounts. The dispatcher prefetch supplies the IMAP evidence.
 
 When the dispatcher prefetch says it did not run (courier absent on the host, or its account list failing), the IMAP evidence is missing, not empty: no mailbox was searched. Assess warmth from the approach file alone; where that shows no prior round or reply, draft cold, the one opener that presumes no relationship, and say in `a_note` that the mail check did not run, so the operator reads the warmth as unestablished rather than settled and can run A again once it does.
 
@@ -90,7 +90,7 @@ Read the full profile document. Then:
 
 1. **Note what the contact has said publicly.** These are the hooks: specific statements, positions, or activities that connect their situation to the campaign's offering.
 2. **Note what the contact has NOT said.** The profile records a bearing absence inline where it found one (`No public statements found on [topic].`), and says nothing where it found nothing. Neither licenses inventing relevance; respect both throughout drafting.
-3. **Derive the angles.** The profile carries no angle list (angles are campaign-bound; INVARIANTS.md I1). Construct candidate angles from the profile's `## Relevance assessment` and evidence sections together with the plan block's `usps` framings (which of the campaign's USPs apply to this segment, and why each lands), order them by evidence strength, select the primary angle, and record the rationale in the approach file.
+3. **Derive the angles.** The profile carries no angle list (angles are campaign-bound; `../profiler/campaign-independent.md`). Construct candidate angles from the profile's `## Relevance assessment` and evidence sections together with the plan block's `usps` framings (which of the campaign's USPs apply to this segment, and why each lands), order them by evidence strength, select the primary angle, and record the rationale in the approach file.
 4. **Cross-reference prior approaches.** If a related contact (same organisation, network, or segment) has already been approached (the campaign folder's approach YAMLs; each `a_note` summarises the angle used), use a compatible angle — not identical, but consistent, so the campaign's voice does not contradict itself across contacts who may compare notes.
 
 ### 4.5 Draft the message (A1)

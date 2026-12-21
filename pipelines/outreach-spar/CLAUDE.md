@@ -1,5 +1,18 @@
 # SPAR — notes for AI sessions
 
-The four-phase outreach methodology (Sweep, Profile, Approach, Reply) and the Tcl dispatcher that runs it. `spar-methodology.md` is the conceptual frame; the phase procedures are the documents an agent reads at dispatch; `arch.md` records why the pipeline is built the way it is. `spar-manager/` carries its own notes for work on the dispatcher, state machine, and validators.
+The pipeline for outreach (Sweep, Profile, Approach, Reply): it finds contacts, profiles each one, drafts a message for each and waits for the reply. A campaign's working files live in the operator's own repository.
+
+- `methodology/` is for whoever runs SPAR: `spar.md` gives the phases, the tiers of record and the order of work; `segments.md` says when contacts belong in one segment or two; `dispatch.md` gives the dispatcher's commands, its logs and what sending needs set up; `uplift.md` says how an instance is brought to the current spec generation. No agent doing a job in a run is told to read it.
+- `confinement/` holds, a folder a job, what an agent doing that job is given: its prompts, its `procedure.md` where it has one, and `handed.md`, the list of what else it is given. The jobs are the sweeper, the profiler, the author and the challenger. `shared/` holds a text more than one job is handed, linked into each. The programs fill a prompt's `__NAME__` slots (`bin/lib/spar/prompts-1.0.tm`, `bin/lib/spar/harness-1.0.tm`), and a procedure's section numbers are cited by prompts, rules and modules, so they change together.
+- `specs/` gives the form of what a campaign keeps: the working folder, the roster, the campaign file and the segment definition's schema. `state-machine.md` gives the states of a contact and the transitions between them; the program checks its own table against it when it loads.
+- `knowledge/` describes each platform a contact may be read or reached on. The program takes that folder's file names as the platform vocabulary.
+- `resources/validate/` holds the rules `bin/lib/spar/validate-1.0.tm` loads.
+- `bin/` holds the programs a run uses, with their modules (`lib/`), transition classes (`transitions/`), vendored modules (`vendor/`), tests (`test/`) and notes (`docs/`, and a `CLAUDE.md` for work on the dispatcher, the state machine and the validators). `spar-transition` reports and dispatches transitions; `spar-progress` prints the progress table; `spar-validate-cli.tcl` validates an instance; `spar-overseer-health.tcl` probes the overseer before a LinkedIn send; `claude-tether` makes an agent's session die with the dispatcher.
+- `app/` holds the Tk GUI, `spar-ui`, which runs transitions through the same objects as `spar-transition`.
+- `scripts/` holds the migration of an instance from the first layout.
+
+The tests run with `tclsh9.0 bin/test/run.tcl`, which also runs the app's.
+
+Rules for changing SPAR:
 
 @INVARIANTS.md
