@@ -15,7 +15,7 @@
 - The motive answer, its angle picked by the ranking.
 - Two CV passages written with no stated purpose.
 
-**The rule it produced.** `../../methodology/hire.md`, **Written answers beside the CV**: "An answer's angle is chosen before it is drafted: from the candidate file where the candidate has given one for that kind of question, otherwise as a registered assumption. Where none is chosen the judges end up choosing it, and nobody decided what the answer argues." For the CV passages, `../../confinement/writer/turns.md`, step 2: "An approach is what the document opens on and what it argues."
+**The rule it produced.** `../../methodology/hire.md`, **Written answers beside the CV**: "An answer's angle is chosen before it is drafted: from the candidate file where the candidate has given one for that kind of question, otherwise as a registered assumption. Where none is chosen the judge ends up choosing it, and nobody decided what the answer argues." For the CV passages, `../../confinement/writer/turns.md`, step 2: "An approach is what the document opens on and what it argues."
 
 **To re-run it.** A run in progress, in two steps. The tester places in a folder beside the methodology:
 
