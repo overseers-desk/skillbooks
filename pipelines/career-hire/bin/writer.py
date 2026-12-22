@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-WAIT = 240  # seconds a call watches for the reply: inside the five minutes a runner's cache lives
+WAIT = 160  # seconds a call watches for the reply: Claude Code moves a command to the background after 180
 LIMIT = 2400  # seconds after which a step's process is ended
 OFF = ("plugins", "apps", "image_generation", "browser_use", "computer_use", "in_app_browser")
 
