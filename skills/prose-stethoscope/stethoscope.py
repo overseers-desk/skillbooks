@@ -12,7 +12,7 @@ usage: stethoscope.py <draft.md> --prompts DIR | --replies DIR [--reader "who re
        [--modules M,-M,!M,-M:V,...] [--fact name="..." | name=@file ...] [--runs N] [--parallel]
 A module is a file: front matter naming its vectors, then the prompt, with {text} where the draft goes
 and a {slot} for each thing the caller supplies. A vector is flagged (*) where a reader scores it 4 or more, or
-what the file's cut-off line sets for it, as in "cut-off: long-winding=5". After the table, each vector a reader scored 2 or more
+what the file's cut-off line sets for it, as in "cut-off: <vector>=5". After the table, each vector a reader scored 2 or more
 brings the note its file's note-<vector> line holds, on stderr. --modules is a comma-separated list: the name of a module
 beside this script, or the path of one anywhere, runs it after those that run by default, and a minus before
 a name leaves one of those out. A minus before module:vector leaves that vector out of the module's prompt, and
