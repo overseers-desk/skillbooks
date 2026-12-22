@@ -1,6 +1,6 @@
 # Round 5, h1: two judges a CV in place of about seven
 
-**State, 22 December 2026:** eight CVs have been written under the change, at `58278d60`. It costs less than the baseline and ran unaided; the ranking is still to come, so whether it holds is not known.
+**Answer, 22 December 2026: it does not hold.** Two judges a CV cost less than about eight (judges and runner together 2.17 dollars against 3.15) and every run went through unaided. The CVs rank level in the manager's seat. In the screener's seat they rank 0.48 of a place behind, where the line allowed 0.3. The difference has a standard error of 0.26 over eight posts with one CV a post, so it is not told apart from chance either. The two later tests run on the pipeline without this change.
 
 ## The question
 
@@ -52,7 +52,7 @@ It holds when all three are true, fixed by the session that directs the round, s
 
 **How the rooms show that the change ran.** `check-judging.py` in the outside folder reads each room and the agents' transcripts. The judges' inputs and replies are there and nothing of the old judging is. One agent answered both turns, another the comments, and neither read anything else. The writer was sent the letter the judge chose with the judge's words, and opened the later replies. A room that fails is not a result.
 
-**What else is read**, beside rank: the judges' cost, the runner's and the writer's, each apart; the changes the writer made from each judge's reply, from `examine.md`; the form counts.
+**What else was to be read**, beside rank: the judges' cost, the runner's and the writer's, each apart; the changes the writer made from each judge's reply, from `examine.md`; the form counts.
 
 ### The eight rooms
 
@@ -78,6 +78,31 @@ Means over the eight posts, one CV a post in each set, priced from the transcrip
 - **The change ran** in all eight rooms, by every part of `check-judging.py`.
 - **Form.** The counts fall outside the range of other people's CVs about as often in either set. The difference in the opening comes mostly of two baseline CVs (192 and 330 words) and is not read as h1's.
 - The one judge chose the approach it read first on four posts and the one it read second on four.
+
+### The ranks
+
+Mean rank among ten, 1 being first, from eight reader agents a CV in each seat.
+
+| Post | Manager's seat: baseline | h1 | Screener's seat: baseline | h1 | h1 less baseline, screener's |
+|---|---|---|---|---|---|
+| 01 | 4.50 | 3.88 | 2.25 | 3.38 | +1.13 |
+| 29 | 3.50 | 4.62 | 4.38 | 4.50 | +0.12 |
+| 09 | 4.00 | 3.12 | 2.88 | 4.38 | +1.50 |
+| 31 | 3.62 | 3.12 | 3.00 | 2.38 | −0.62 |
+| 08 | 2.75 | 3.12 | 1.75 | 1.75 | 0.00 |
+| 23 | 2.12 | 2.50 | 1.00 | 2.25 | +1.25 |
+| 16 | 2.12 | 2.25 | 2.25 | 2.62 | +0.37 |
+| 34 | 3.38 | 3.12 | 3.00 | 3.12 | +0.12 |
+| Mean | 3.25 | 3.22 | 2.56 | 3.05 | +0.48 (s.e. 0.26) |
+
+### Where the screener's seat was lost
+
+The loss is in three posts, 01, 09 and 23. Over the other five the mean difference is 0.00. That seat reads the first 17 lines of a CV, so those lines were set side by side after the ranks were known. What follows is found by looking, and is not a test.
+
+- **Years of experience.** Six of the eight advertisements ask for a number of years. The baseline's opening states his (over 20 years, or since 2003) on four of the six, h1's on one, and never both on the same post. On all five the CV that states them ranks better, by 0.12 to 1.50. Screeners cite the years on 09 and 23 in placing the baseline's CV and do not mention them of h1's. In the h1 rooms of 08, 09 and 23 the years stood in an approach that was not chosen, and on 09 the judge named that as what the other approach did better. The writer did not take it over.
+- **The form of the opening.** On 01, 09 and 34 the baseline opens on bullets and h1 on a paragraph; h1 is behind by 1.13, 1.50 and 0.12. On 01 the approach the h1 judge chose had bullets, and the writer dropped them in the first full draft, which no judge had read.
+- **What else shows.** Where the opening is short, the 17 lines reach the first post held, the ownership of a tourism venue. They do on 01 and 09 under h1 and not in the baseline.
+
 
 ## Decisions taken with the owner away
 
