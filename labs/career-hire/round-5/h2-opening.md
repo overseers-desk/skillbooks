@@ -65,6 +65,12 @@ Eight CVs, one a post, are set beside the control the round's plan names: the CV
 
 The trial suggests that about half the posts will change form. If the form is all that matters, a mean gain of 0.49 over eight posts then needs a gain of about a whole place in the four that changed. A smaller gain from the form is likely to be missed by this test.
 
+## A probe first: what the form alone is worth
+
+Before the eight CVs are bought, the baseline's eight CVs are each made a second time with the opening's one paragraph set as bullets: the same facts in the same order, and every character outside that paragraph as it was. Both sets are ranked in the screener's seat in one batch. Nothing here is the writer's decision. The probe says how much a rank can move when only the form of the opening does.
+
+It decides the order in which the night's work is cut if money or time runs short, fixed on 22 December before any baseline CV existed. If bullets move the mean rank by less than 0.2 of a place either way, this test goes behind a second baseline CV for each post. Otherwise it keeps its place. The probe does not decide whether the change enters the pipeline.
+
 ## What could produce the result without the hypothesis
 
 - **The extra turn.** The writer stops and thinks about its reader twice more than the control's does. If posts where the form stayed a paragraph gain as much as posts where it changed, the gain is the turn's and not the form's.
@@ -75,4 +81,4 @@ This test has one arm, so it cannot say whether the second asking adds anything 
 
 ## Where things are
 
-Outside folder: `/var/local/aesop/career-hire/round-5/h2-opening/`. `tree/` is the branch's worktree. `rooms.py` reads a room's record and the writer's transcript against the four conditions above, and writes out each asking with everything the writer did before the next message. `opening.py` names the form of an opening. `trial/` holds the trial's prompts and the script that rebuilt its rooms, and `checks/` the two typeset pages and the replay of the step command.
+Outside folder: `/var/local/aesop/career-hire/round-5/h2-opening/`. `tree/` is the branch's worktree. `rooms.py` reads a room's record and the writer's transcript against the four conditions above, and writes out each asking with everything the writer did before the next message. `opening.py` names the form of an opening. `probe.py` makes the probe's CVs and checks them. `trial/` holds the trial's prompts and the script that rebuilt its rooms, and `checks/` the two typeset pages and the replay of the step command.
