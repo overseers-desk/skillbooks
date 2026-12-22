@@ -2,6 +2,8 @@
 
 **Answer, 22 December 2026: it does not hold.** Two judges a CV cost less than about eight (judges and runner together 2.17 dollars against 3.15) and every run went through unaided. The CVs rank level in the manager's seat. In the screener's seat they rank 0.48 of a place behind, where the line allowed 0.3. The difference has a standard error of 0.26 over eight posts with one CV a post, so it is not told apart from chance either. The two later tests run on the pipeline without this change.
 
+The loss is in three posts, and it does not come from the approach the one judge chose there. But one judge choosing among three at once is also no stand-in for the baseline's judges: on the baseline's own approaches it named their winner in 10 of 18 askings.
+
 ## The question
 
 Whether HIRE can write a CV as good with fewer judges, or with one judge asked several times. The owner on 22 December: "after baseline, h1 should be what ../../labs/career-hire/roadmap.html try to do, which is to have less judge or multi-turn judges. If judges more or less perform the same, the idea was that they can be used to reduce cost for the next rounds."
@@ -99,9 +101,22 @@ Mean rank among ten, 1 being first, from eight reader agents a CV in each seat.
 
 The loss is in three posts, 01, 09 and 23. Over the other five the mean difference is 0.00. That seat reads the first 17 lines of a CV, so those lines were set side by side after the ranks were known. What follows is found by looking, and is not a test.
 
-- **Years of experience.** Six of the eight advertisements ask for a number of years. The baseline's opening states his (over 20 years, or since 2003) on four of the six, h1's on one, and never both on the same post. On all five the CV that states them ranks better, by 0.12 to 1.50. Screeners cite the years on 09 and 23 in placing the baseline's CV and do not mention them of h1's. In the h1 rooms of 08, 09 and 23 the years stood in an approach that was not chosen, and on 09 the judge named that as what the other approach did better. The writer did not take it over.
-- **The form of the opening.** On 01, 09 and 34 the baseline opens on bullets and h1 on a paragraph; h1 is behind by 1.13, 1.50 and 0.12. On 01 the approach the h1 judge chose had bullets, and the writer dropped them in the first full draft, which no judge had read.
+- **Years of experience.** Six of the eight advertisements ask for a number of years. The baseline's opening gives his on four of the six (09, 16, 23, 29), h1's on one (31), and no post has them in both. On all five the CV that gives them ranks better, by 0.12 to 1.50. Screeners cite the years in placing the baseline's CV on 09 and 23, and do not mention them of h1's. In the h1 rooms of 08, 09 and 23 the years stood in an approach that was not chosen. On 09 the judge named that as what the other approach did better, and the writer did not take it over. No CV has been ranked with and without the years and nothing else changed, so this is the first thing to test and not a finding.
 - **What else shows.** Where the opening is short, the 17 lines reach the first post held, the ownership of a tourism venue. They do on 01 and 09 under h1 and not in the baseline.
+- **Not the form.** On 01, 09 and 34 the baseline opens on bullets and h1 on a paragraph. The opening test's probe changed that form alone and moved the rank by 0.00 of a place over six posts.
+
+### Whether the way of choosing made the loss
+
+Tested after the ranks, on the approaches of the sixteen rooms, with what each result would mean fixed before the replies (`choice-test/LINES.md` in the outside folder). 72 judges on claude-opus-5-5, 6.45 dollars. No CV was ranked, so it says which approach is taken and not which is better.
+
+| Asked | Line | Found |
+|---|---|---|
+| The baseline's judges, two a pair, on h1's approaches: does the one h1 took lose both votes to another? | On at least two of 01, 09 and 23, for the choosing to be a live cause | On none of the three. It does on 29 and 34, where the ranks differ by 0.12 |
+| h1's one judge, on the baseline's approaches in three reading orders, on the six posts where the baseline's judges were decided: does it name their winner? | 14 of 18 | 10 of 18. All six askings on 31 and 34, and 4 of 12 on 09, 16, 23 and 29 |
+
+So on the posts that were lost, the baseline's judges would not have thrown out h1's approach. The loss was made after the choice, by the writer, by the comments of one judge in place of two, or by chance.
+
+The second line fails, and it corrects the trial. The trial's rooms were mostly ones where four judges had agreed on every pair, so it asked for easy choices. On 09, 16 and 23, where the baseline's judges took the approach that opens on his record as a leader, the one judge mostly took the one that opens on AI at work. It is asked to list what the employer most needs before it chooses, and in its reasons it goes by the hardest of those needs. That may be the cause and has not been tested.
 
 
 ## Decisions taken with the owner away
@@ -109,6 +124,12 @@ The loss is in three posts, 01, 09 and 23. Over the other five the mean differen
 - "Judges" is read as the pipeline's own. The ranking judges are left to the session that directs the round.
 - The writer is sent the judge's words and not a summary of them. With one judge there is one reply to pass on, and the summary was the one place where the agent that runs HIRE put words of its own before the writer (skillbooks issue 307).
 - The two test branches were pushed without a cold read of their text. It is owed before either is merged into `aesop`.
+
+## What would come next for the judges
+
+- The part of the change that did as well as what it replaced: the first draft read by a judge already in the run, and the writer sent the judge's own words. Neither was ranked apart from the rest.
+- The part that did not: one judge choosing among three. The baseline's choosing judges cost 0.50 dollars a CV, and one judge's choice about 0.10.
+- One commenting judge in place of two was not tested apart either. On the stored rooms it carries 81 in 100 of the writers' changes against 87.
 
 ## Faults met that are not h1's
 
@@ -119,4 +140,4 @@ The loss is in three posts, 01, 09 and 23. Over the other five the mean differen
 ## Where things are
 
 - Branch `round-5-h1-judges`, and `round-5-h1-h2`, which holds this change and the opening test's together, for the opening test to run on if h1 holds.
-- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
+- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `choice-test/` (the way of choosing, asked both ways: `LINES.md`, `build.py`, `read.py`), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
