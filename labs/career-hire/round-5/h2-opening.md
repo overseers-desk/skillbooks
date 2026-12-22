@@ -34,6 +34,20 @@ Eight posts, one writer a post, Opus 5.5 at medium effort. No writer was shown a
 
 The eight second versions cost 14.72 dollars to write.
 
+## Two further versions, on four posts
+
+The owner read the two paragraphs of posts 09 and 16 and found each to be several paragraphs squeezed into one, better as bullets. Two ways of mending that were run on posts 01, 09, 16 and 31, to the second version. Neither was ranked.
+
+| | Bullets in the genre definition | The writer divides the opening |
+|---|---|---|
+| Branch | `opening-bullets` | `opening-divided` |
+| Change to the pipeline | The definition calls a summary a line saying what the candidate is, then three to five bullets. No turn, no added sentence | The turn before the draft asks what goes into each paragraph and what is set as bullets. The second version's message asks whether the paragraphs are better as bullets |
+| Openings of the first drafts | a line or two and four or five bullets, on all four | two or three paragraphs on 01 and 31; a paragraph with bullets on 09 and 16 |
+| Openings of the second versions | the same, on all four | a line or a short paragraph and three to five bullets, on all four |
+| Dollars for the four | 23.09, whole runs from the start | 33.41, writers continued from before the first decision |
+
+Under the first, the writers' three approaches were already in that form. Under the second, both writers who had begun with paragraphs alone changed them to bullets at the second version. The typeset openings are in `compare/` in the outside folder.
+
 ## What writers do when nobody asks
 
 | CVs | How they open |
