@@ -1,5 +1,15 @@
 # Round 5, h1: two judges a CV in place of about seven
 
+**Accepted by the owner on 22 December 2026: the run's judges are reduced.** What went into the pipeline (`9e034c3e`) is the part the measurements support, and not h1 as it ran:
+
+| Step of a run | In the pipeline now | h1 as it ran |
+|---|---|---|
+| 2, the three approaches | Two judges a pair, two more where they differ, as before | One judge for all three |
+| 4, the first full draft | Read by one of the judges that chose, continued, with the common-sense reader's prompt unchanged | The same, by the one judge |
+| 5, the second version | One fresh judge, in the first wording | The same |
+
+This form saves two agents a CV and about 0.3 dollars. It has been walked through with stored replies from step 2 to step 5, and no CV has been written under it. The lab's own ranking is reduced too, to four judges a CV; `../HYPOTHESES.md` gives what that costs in posts.
+
 **Answer, 22 December 2026: two judges a CV in place of about eight cost less, and whether they cost any rank in the screener's seat is not settled.** Judges and runner together cost 2.17 dollars a CV against 3.15, and every run went through unaided. The line fixed beforehand allowed h1 to rank 0.3 of a place behind the baseline in each seat. In the manager's seat it is level. In the screener's seat the first ranking put it past the line, and a second ranking, by judges who could not tell whose CV was whose, puts it within:
 
 | h1 behind the baseline, screener's seat (standard error) | First ranking, 8 judges a CV | Judged again, 2 judges a CV |
@@ -186,9 +196,9 @@ Rank cannot settle a change of this size at a price worth paying: with two CVs o
 | One fresh judge comments on the second version, not two | 81 in 100 of the writers' changes against 87 | 0.20 against 0.39 |
 | The writer is sent the judge's words and not a summary | Not measured | saves the runner a summary |
 
-So the second and third parts could be kept with the baseline's choosing judges put back, one of them going on to read the first draft. That would save about 0.3 dollars a CV and whatever the runner saves by starting two agents fewer. It has not been run.
+So the second and third parts went into the pipeline with the baseline's choosing judges kept, one of them going on to read the first draft.
 
-A plainer way to do the same was not tried. The roadmap asks for "the question the common-sense reader is asked, put to the judge instead". Here it became a turn of its own for a judge kept on. It could be a sentence in the request the commenting judge is already sent, and the first draft would then go to the sentence readers alone. That saves the reader, 0.25 dollars a CV, and adds no turn. What it would lose is the common-sense reader's report between the first draft and the second version, whose worth has not been measured.
+**Whether the common-sense reading is needed at all is with the owner.** He asked on 22 December what problem it exists to solve. It came from one question of his on 23 November, about one bullet of one CV: "If you see a CV about this job an applicant about this person, would you expect this level of detail on that point?" A session made it a step of every run the next day, and later ones added three further questions. The sentence readers were given a question for the same fault in the same commit, `grain.md`. Over this round's sixteen first drafts both found something too fine in every one; whether they name the same lines was not compared. In round 4's count the reading had already raised 15 of 38 and 13 of 32 of the commenting judges' points. Taking it out would save up to 0.25 dollars a CV more. What a CV loses without it has not been measured.
 
 ## Faults met that are not h1's
 
@@ -199,6 +209,6 @@ A plainer way to do the same was not tried. The roadmap asks for "the question t
 
 ## Where things are
 
-- Branch `round-5-h1-judges`. A second branch, `round-5-h1-h2`, joined this change to a form of the opening test that has since been given up. Nothing was run on it and nothing is to be built on it.
+- The pipeline: `9e034c3e` on `aesop`. h1 as it ran: branch `round-5-h1-judges`. A second branch, `round-5-h1-h2`, joined this change to a form of the opening test that has since been given up. Nothing was run on it and nothing is to be built on it.
 - The second judging: `/var/local/aesop/career-hire/round-5/all/rejudge/h1/`, with `RESULT.md`, the replies, and how the judges were started.
 - Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `years/` (the sentence on the years: `LINES.md`, `edits.tsv`, `build.py`, `read.py`), `choice-test/` (the way of choosing, asked both ways: `LINES.md`, `build.py`, `read.py`), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
