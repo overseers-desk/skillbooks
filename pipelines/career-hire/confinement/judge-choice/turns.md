@@ -1,4 +1,4 @@
-The turns put to the judge, in order, to one agent kept through the run. Each is sent as it stands, with the words in braces filled in and the text it is to read below it.
+The turns put to the judge that chooses among the approaches and then reads the first draft, in order, to one agent. Each is sent as it stands, with the words in braces filled in and the text it is to read below it.
 
 ## 1. The choice
 
@@ -28,13 +28,5 @@ Below is the same applicant's document for the post, written out in full. Write 
 2. ONE SENTENCE. Going by this document, and not by the versions you read before it, what does this applicant work on, in one sentence? And what would you ask them about in an interview?
 
 3. NEEDS MET. Take the needs you listed from the advertisement one at a time. Name each, and say where this document shows the applicant doing it, quoting the line, or that it does not.
-
-Judge only from the advertisement and this document.
-
-## 3. The second version
-
-The document has been revised, and below is how it now stands. It is from someone I am helping with their search, and you are the reader it has to get past. What should be different on it for a reader in your seat to call this person for this post?
-
-Say what the post needs that the document does not show, what in the document works against them, what taken out of the document would make it better, and what should come first. Point at the document's own lines where you can. Read it as the application you have in hand and speak of it as it stands, saying again anything you said before that still holds. Do not rewrite it: they will do that themselves, and they know things about their career that the document does not say. Take the space you need.
 
 Judge only from the advertisement and this document.
