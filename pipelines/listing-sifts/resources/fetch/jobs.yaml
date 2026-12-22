@@ -105,6 +105,7 @@ sites:
 
   - name: infojobs
     hosts: [infojobs.net]
+    routes: [skill, dump]    # a plain GET is answered with a check that you are a person
     search:
       type: skill
       skill: infojobs.net/pub-search-jobs
@@ -143,6 +144,7 @@ sites:
 
   - name: indeed
     hosts: [indeed.com, es.indeed.com, uk.indeed.com]
+    routes: [skill, dump]    # a plain GET is answered with a check that you are a person
     search:
       type: skill
       skill: indeed.com/pub-search-jobs
