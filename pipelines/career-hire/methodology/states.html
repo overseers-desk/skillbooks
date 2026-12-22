@@ -21,11 +21,12 @@ color-scheme:dark;
 --bg:#11151b;--surface:#191f27;--ink:#e5e9ef;--muted:#9ca8b7;--line:#36414f;--soft:#1f2630;
 --writer:#56c4bb;--writer-soft:#173836;--reader:#e0b05a;--reader-soft:#33291a}
 body {margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
-.wrap {max-width:1000px;padding:28px 16px 56px;display:flex;flex-direction:column;gap:32px}
+.wrap {max-width:1130px;padding:28px 16px 56px;display:flex;flex-direction:column;gap:32px}
 header, section {display:flex;flex-direction:column;gap:12px}
-h1, h2 {font-family:var(--display);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h1, h2, h3 {font-family:var(--display);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
 h1 {font-size:30px;letter-spacing:-0.01em}
 h2 {font-size:21px}
+h3 {font-size:16px}
 p {margin:0;max-width:72ch}
 .eyebrow {font-size:12px;letter-spacing:0.09em;text-transform:uppercase;color:var(--writer);font-weight:600}
 code {font-family:var(--mono);font-size:0.92em;background:var(--soft);padding:1px 4px;border-radius:3px}
@@ -40,7 +41,7 @@ td.n span {display:block;color:var(--muted);font-size:12.5px}
 tr:last-child > * {border-bottom:0}
 figure {margin:0;display:flex;flex-direction:column;gap:10px}
 figcaption {max-width:72ch;color:var(--muted);font-size:14px}
-#run {display:block;width:100%;min-width:860px;height:auto}
+#run {display:block;width:100%;min-width:1030px;height:auto}
 #run text {font-family:var(--body);font-size:12px;fill:var(--ink)}
 #run .t {font-family:var(--display);font-size:14px;font-weight:600}
 #run .m {fill:var(--muted)}
@@ -56,6 +57,8 @@ figcaption {max-width:72ch;color:var(--muted);font-size:14px}
 #run .lp {stroke:var(--muted);stroke-width:1.5;fill:none}
 #run .aw {fill:var(--writer)} #run .ar {fill:var(--reader)} #run .ap {fill:var(--muted)}
 #run .phase {fill:var(--soft)}
+#run .band {fill:var(--soft);fill-opacity:0.6}
+#run .same {stroke:var(--reader);stroke-width:9;stroke-opacity:0.35}
 </style>
 </head>
 <body>
@@ -72,145 +75,182 @@ figcaption {max-width:72ch;color:var(--muted);font-size:14px}
   <h2>States and what moves a run between them</h2>
   <figure>
     <div class="scroll">
-<svg id="run" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 962" role="img" aria-label="A run goes from the post on file through the brief, three approaches, the first full draft and the second, third and fourth versions to the finished document. The writer makes each step. Judges read the approaches and the second version, sentence readers the first draft and the third version, and a common-sense reader the first draft, each before the writer's next step. A run ends at the brief where the post has closed or a rule excludes the candidate.">
+<svg id="run" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 1114" role="img" aria-label="One writer takes a run from the post on file through the brief, three approaches, the first full draft and the second, third and fourth versions, a turn for each. Between turns other agents read what it made: judges the approaches, one of them continued to read the first draft beside two sentence readers, a new judge the second version, and two new sentence readers the third. A program typesets the fourth version.">
 <defs>
 <marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="aw" d="M0 0L10 5L0 10z"/></marker>
 <marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ar" d="M0 0L10 5L0 10z"/></marker>
 <marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ap" d="M0 0L10 5L0 10z"/></marker>
 </defs>
 
-<!-- the four letters -->
-<rect class="phase" x="14" y="124" width="104" height="62" rx="6"/>
-<text x="66" y="150" class="t" text-anchor="middle">Hirer</text>
-<text x="66" y="169" class="t" text-anchor="middle">Inventory</text>
-<rect class="phase" x="14" y="228" width="104" height="194" rx="6"/>
-<text x="66" y="330" class="t" text-anchor="middle">Reframe</text>
-<rect class="phase" x="14" y="434" width="104" height="508" rx="6"/>
-<text x="66" y="683" class="t" text-anchor="middle">Employer’s</text>
-<text x="66" y="700" class="t" text-anchor="middle">eye</text>
-
-<!-- the writer's steps -->
-<line class="lw" x1="280" y1="82" x2="280" y2="124" marker-end="url(#mw)"/>
-<line class="lw" x1="280" y1="186" x2="280" y2="228" marker-end="url(#mw)"/>
-<line class="lw" x1="280" y1="290" x2="280" y2="360" marker-end="url(#mw)"/>
-<line class="lw" x1="280" y1="422" x2="280" y2="492" marker-end="url(#mw)"/>
-<line class="lw" x1="280" y1="554" x2="280" y2="624" marker-end="url(#mw)"/>
-<line class="lw" x1="280" y1="686" x2="280" y2="756" marker-end="url(#mw)"/>
-<line class="lp" x1="280" y1="818" x2="280" y2="880" marker-end="url(#mp)"/>
-<text x="268" y="100" class="w" text-anchor="end">writer, step 1</text>
-<text x="268" y="115" class="m" text-anchor="end">$1.21 · 16,800 tokens</text>
-<text x="268" y="204" class="w" text-anchor="end">writer, step 2</text>
-<text x="268" y="219" class="m" text-anchor="end">$0.30 · 7,400 tokens</text>
-<text x="268" y="322" class="w" text-anchor="end">writer, step 3</text>
-<text x="268" y="337" class="m" text-anchor="end">$1.24 · 24,900 tokens</text>
-<text x="268" y="454" class="w" text-anchor="end">writer, step 4</text>
-<text x="268" y="469" class="m" text-anchor="end">$1.58 · 34,200 tokens</text>
-<text x="268" y="586" class="w" text-anchor="end">writer, step 5</text>
-<text x="268" y="601" class="m" text-anchor="end">$1.03 · 23,700 tokens</text>
-<text x="268" y="718" class="w" text-anchor="end">writer, step 6</text>
-<text x="268" y="733" class="m" text-anchor="end">$1.32 · 25,100 tokens</text>
-<text x="268" y="846" class="m" text-anchor="end">it typesets</text>
-<text x="268" y="861" class="m" text-anchor="end">$0.14 · 2,500 tokens</text>
-
+<!-- a column is an agent; a band holds a group of them and ends where they are used last -->
+<rect class="band" x="102" y="90" width="256" height="900" rx="10"/>
+<rect class="band" x="390" y="222" width="204" height="332" rx="10"/>
+<rect class="band" x="602" y="222" width="204" height="332" rx="10"/>
+<rect class="band" x="814" y="222" width="92" height="488" rx="10"/>
+<rect class="band" x="922" y="222" width="188" height="644" rx="10"/>
+<text x="246" y="110" class="t">Writer</text>
+<text x="246" y="127" class="m">one agent</text>
+<text x="492.0" y="242" class="t" text-anchor="middle">Judges</text>
+<text x="492.0" y="258" class="m" text-anchor="middle">choosing the approach</text>
+<text x="444" y="282" class="m" text-anchor="middle">one judge</text>
+<text x="540" y="282" class="m" text-anchor="middle">3 to 7 more</text>
+<text x="704.0" y="242" class="t" text-anchor="middle">Sentence readers</text>
+<text x="704.0" y="258" class="m" text-anchor="middle">first set</text>
+<text x="656" y="282" class="m" text-anchor="middle">reader 1</text>
+<text x="752" y="282" class="m" text-anchor="middle">reader 2</text>
+<text x="860" y="242" class="t" text-anchor="middle">Judge</text>
+<text x="860" y="258" class="m" text-anchor="middle">commenting</text>
+<text x="860" y="282" class="m" text-anchor="middle">new agent</text>
+<text x="1016.0" y="242" class="t" text-anchor="middle">Sentence readers</text>
+<text x="1016.0" y="258" class="m" text-anchor="middle">second set</text>
+<text x="968" y="282" class="m" text-anchor="middle">reader 1</text>
+<text x="1064" y="282" class="m" text-anchor="middle">reader 2</text>
+<!-- the parts of the name -->
+<rect class="phase" x="10" y="146" width="82" height="62" rx="6"/>
+<text x="51" y="173.0" class="t" text-anchor="middle">Hirer</text>
+<text x="51" y="191.0" class="t" text-anchor="middle">Inventory</text>
+<rect class="phase" x="10" y="296" width="82" height="212" rx="6"/>
+<text x="51" y="407.0" class="t" text-anchor="middle">Reframe</text>
+<rect class="phase" x="10" y="520" width="82" height="582" rx="6"/>
+<text x="51" y="807.0" class="t" text-anchor="middle">Employer’s</text>
+<text x="51" y="825.0" class="t" text-anchor="middle">eye</text>
+<!-- the writer’s turns -->
+<line class="lw" x1="230" y1="74" x2="230" y2="146" marker-end="url(#mw)"/>
+<text x="218" y="112" class="w" text-anchor="end">turn 1</text>
+<text x="218" y="127" class="m" text-anchor="end">$1.21 · 16.8k tokens</text>
+<line class="lw" x1="230" y1="208" x2="230" y2="296" marker-end="url(#mw)"/>
+<text x="218" y="247" class="w" text-anchor="end">turn 2</text>
+<text x="218" y="262" class="m" text-anchor="end">$0.30 · 7.4k tokens</text>
+<line class="lw" x1="230" y1="358" x2="230" y2="446" marker-end="url(#mw)"/>
+<text x="218" y="400" class="w" text-anchor="end">turn 3</text>
+<text x="218" y="415" class="m" text-anchor="end">$1.24 · 24.9k tokens</text>
+<line class="lw" x1="230" y1="508" x2="230" y2="602" marker-end="url(#mw)"/>
+<text x="218" y="552" class="w" text-anchor="end">turn 4</text>
+<text x="218" y="567" class="m" text-anchor="end">$1.58 · 34.2k tokens</text>
+<line class="lw" x1="230" y1="664" x2="230" y2="758" marker-end="url(#mw)"/>
+<text x="218" y="708" class="w" text-anchor="end">turn 5</text>
+<text x="218" y="723" class="m" text-anchor="end">$1.03 · 23.7k tokens</text>
+<line class="lw" x1="230" y1="820" x2="230" y2="914" marker-end="url(#mw)"/>
+<text x="218" y="864" class="w" text-anchor="end">turn 6</text>
+<text x="218" y="879" class="m" text-anchor="end">$1.32 · 25.1k tokens</text>
+<line class="lp" x1="230" y1="976" x2="230" y2="1040" marker-end="url(#mp)"/>
+<text x="218" y="1010" class="m" text-anchor="end">it typesets</text>
+<text x="218" y="1025" class="m" text-anchor="end">$0.14 · 2.5k tokens</text>
 <!-- states -->
-<rect class="end" x="150" y="20" width="260" height="62" rx="8"/>
-<text x="166" y="46" class="t">Post on file</text>
-<text x="166" y="66" class="m">advertisement, research, candidate file</text>
-<rect class="state" x="150" y="124" width="260" height="62" rx="8"/>
-<text x="166" y="150" class="t">Brief written</text>
-<text x="166" y="170" class="f">brief.md</text>
-<rect class="state" x="150" y="228" width="260" height="62" rx="8"/>
-<text x="166" y="254" class="t">Three approaches set out</text>
-<text x="166" y="274" class="f">approaches/</text>
-<rect class="state" x="150" y="360" width="260" height="62" rx="8"/>
-<text x="166" y="386" class="t">First full draft</text>
-<text x="166" y="406" class="f">the dated document, selection.md</text>
-<rect class="state" x="150" y="492" width="260" height="62" rx="8"/>
-<text x="166" y="518" class="t">Second version</text>
-<text x="166" y="538" class="m">the draft moves to <tspan class="f">superseded/</tspan></text>
-<rect class="state" x="150" y="624" width="260" height="62" rx="8"/>
-<text x="166" y="650" class="t">Third version</text>
-<text x="166" y="670" class="m">each claim checked against its source</text>
-<rect class="state" x="150" y="756" width="260" height="62" rx="8"/>
-<text x="166" y="782" class="t">Fourth version</text>
-<text x="166" y="802" class="m">what remains is said in <tspan class="f">examine.md</tspan></text>
-<rect class="end" x="150" y="880" width="260" height="62" rx="8"/>
-<text x="166" y="906" class="t">Finished</text>
-<text x="166" y="926" class="m">closes on the versions that made it</text>
-
-<!-- the brief's exit -->
-<line class="lp" x1="410" y1="155" x2="620" y2="155" marker-end="url(#mp)"/>
-<text x="420" y="147" class="m">post closed, or a rule</text>
-<text x="420" y="172" class="m">excludes the candidate</text>
-<rect class="end" x="620" y="124" width="306" height="62" rx="8"/>
-<text x="636" y="150" class="t">Ended with no document</text>
-<text x="636" y="170" class="m">whoever asked for it is told</text>
-
-<!-- approaches: judges -->
-<line class="lr" x1="410" y1="250" x2="620" y2="250" marker-end="url(#mr)"/>
-<text x="420" y="242" class="m">each top over the one outline</text>
-<rect class="seat" x="620" y="218" width="306" height="86" rx="6"/>
-<text x="636" y="240" class="t">Judges choose, two at a time</text>
-<text x="636" y="259">two judges a pair, in opposite orders;</text>
-<text x="636" y="275">two more where they differ;</text>
-<text x="636" y="291">the winner meets the third approach</text>
-<path class="lr" d="M773 304V325H284" marker-end="url(#mr)"/>
-<text x="420" y="342" class="r">the choice, and what the loser does better</text>
-
-<!-- first draft: sentence readers, common-sense reader -->
-<line class="lr" x1="410" y1="382" x2="620" y2="382" marker-end="url(#mr)"/>
-<text x="420" y="374" class="m">the draft as a reader sees it</text>
-<rect class="seat" x="620" y="350" width="306" height="86" rx="6"/>
-<text x="636" y="372" class="t">Sentence and common-sense readers</text>
-<text x="636" y="391">the first score each sentence, with no</text>
-<text x="636" y="407">advertisement; the second, a judge who</text>
-<text x="636" y="423">chose, reads the draft against it</text>
-<path class="lr" d="M773 436V457H284" marker-end="url(#mr)"/>
-<text x="420" y="449" class="m">by script: sentences the employer already holds</text>
-<text x="420" y="474" class="r">scores; which needs it meets</text>
-
-<!-- second version: one judge -->
-<line class="lr" x1="410" y1="514" x2="620" y2="514" marker-end="url(#mr)"/>
-<text x="420" y="506" class="m">with the advertisement</text>
-<rect class="seat" x="620" y="482" width="306" height="86" rx="6"/>
-<text x="636" y="504" class="t">One judge comments</text>
-<text x="636" y="523">a fresh agent, in the seat of whoever</text>
-<text x="636" y="539">the post reports to, who has read no</text>
-<text x="636" y="555">earlier version</text>
-<path class="lr" d="M773 568V589H284" marker-end="url(#mr)"/>
-<text x="420" y="606" class="r">what should be different on it</text>
-
-<!-- third version: sentence readers -->
-<line class="lr" x1="410" y1="646" x2="620" y2="646" marker-end="url(#mr)"/>
-<text x="420" y="638" class="m">the version as a reader sees it</text>
-<rect class="seat" x="620" y="614" width="306" height="86" rx="6"/>
-<text x="636" y="636" class="t">Sentence readers</text>
-<text x="636" y="655">fresh agents, who have not seen</text>
-<text x="636" y="671">the reports on the first draft</text>
-<path class="lr" d="M773 700V721H284" marker-end="url(#mr)"/>
-<text x="420" y="738" class="r">scores</text>
-
-<!-- fourth version: typesetting -->
-<line class="lp" x1="410" y1="776" x2="620" y2="776" marker-end="url(#mp)"/>
-<text x="420" y="768" class="m">no reader reads it</text>
-<rect class="prog" x="620" y="750" width="306" height="74" rx="6"/>
-<text x="636" y="774" class="t">The program typesets it</text>
-<text x="636" y="793" class="f">bin/examine.py finish</text>
-<text x="636" y="810" class="m">adds the page style where it is missing</text>
-<path class="lw" d="M620 804H410" marker-end="url(#mw)"/>
-<text x="420" y="822" class="w">it fails: writer mends</text>
-<text x="420" y="837" class="w">the markup, step 7</text>
+<rect class="end" x="110" y="12" width="240" height="62" rx="8"/>
+<text x="124" y="38" class="t">Post on file</text>
+<text x="124" y="58" class="m">ad, research, candidate file</text>
+<rect class="state" x="110" y="146" width="240" height="62" rx="8"/>
+<text x="124" y="172" class="t">Brief written</text>
+<text x="124" y="192" class="f">brief.md</text>
+<rect class="state" x="110" y="296" width="240" height="62" rx="8"/>
+<text x="124" y="322" class="t">Three approaches set out</text>
+<text x="124" y="342" class="f">approaches/</text>
+<rect class="state" x="110" y="446" width="240" height="62" rx="8"/>
+<text x="124" y="472" class="t">First full draft</text>
+<text x="124" y="492" class="f">the dated document, selection.md</text>
+<rect class="state" x="110" y="602" width="240" height="62" rx="8"/>
+<text x="124" y="628" class="t">Second version</text>
+<text x="124" y="648" class="m">the draft moves to <tspan class="f">superseded/</tspan></text>
+<rect class="state" x="110" y="758" width="240" height="62" rx="8"/>
+<text x="124" y="784" class="t">Third version</text>
+<text x="124" y="804" class="m">each claim checked against its source</text>
+<rect class="state" x="110" y="914" width="240" height="62" rx="8"/>
+<text x="124" y="940" class="t">Fourth version</text>
+<text x="124" y="960" class="m">what remains is said in <tspan class="f">examine.md</tspan></text>
+<rect class="end" x="110" y="1040" width="240" height="62" rx="8"/>
+<text x="124" y="1066" class="t">Finished</text>
+<text x="124" y="1086" class="m">closes on the versions that made it</text>
+<!-- the brief’s exit -->
+<line class="lp" x1="350" y1="177" x2="600" y2="177" marker-end="url(#mp)"/>
+<text x="372" y="169" class="m">post closed, or a rule excludes</text>
+<text x="372" y="193" class="m">the candidate</text>
+<rect class="end" x="600" y="146" width="250" height="62" rx="8"/>
+<text x="614" y="172" class="t">Ended with no document</text>
+<text x="614" y="192" class="m">whoever asked for it is told</text>
+<!-- the readers’ turns: shown the document along the line above, reporting along the line below -->
+<line class="same" x1="464" y1="384" x2="464" y2="482"/>
+<path class="lr" d="M350 316H530"/>
+<line class="lr" x1="434" y1="316" x2="434" y2="332" marker-end="url(#mr)"/>
+<rect class="seat" x="402" y="332" width="84" height="56" rx="6"/>
+<text x="444" y="356" class="t" text-anchor="middle">turn 1</text>
+<text x="444" y="374" class="m" text-anchor="middle">chooses</text>
+<line class="lr" x1="434" y1="388" x2="434" y2="404"/>
+<line class="lr" x1="530" y1="316" x2="530" y2="332" marker-end="url(#mr)"/>
+<rect class="seat" x="498" y="332" width="84" height="56" rx="6"/>
+<text x="540" y="356" class="t" text-anchor="middle">turn 1</text>
+<text x="540" y="374" class="m" text-anchor="middle">each</text>
+<line class="lr" x1="530" y1="388" x2="530" y2="404"/>
+<path class="lr" d="M530 404H234" marker-end="url(#mr)"/>
+<path class="lr" d="M350 466H742"/>
+<line class="lr" x1="434" y1="466" x2="434" y2="482" marker-end="url(#mr)"/>
+<rect class="seat" x="402" y="482" width="84" height="56" rx="6"/>
+<text x="444" y="506" class="t" text-anchor="middle">turn 2</text>
+<text x="444" y="524" class="m" text-anchor="middle">reads draft</text>
+<line class="lr" x1="434" y1="538" x2="434" y2="554"/>
+<line class="lr" x1="646" y1="466" x2="646" y2="482" marker-end="url(#mr)"/>
+<rect class="seat" x="614" y="482" width="84" height="56" rx="6"/>
+<text x="656" y="506" class="t" text-anchor="middle">turns 1–7</text>
+<text x="656" y="524" class="m" text-anchor="middle">7 sheets</text>
+<line class="lr" x1="646" y1="538" x2="646" y2="554"/>
+<line class="lr" x1="742" y1="466" x2="742" y2="482" marker-end="url(#mr)"/>
+<rect class="seat" x="710" y="482" width="84" height="56" rx="6"/>
+<text x="752" y="506" class="t" text-anchor="middle">turn 1</text>
+<text x="752" y="524" class="m" text-anchor="middle">1 sheet</text>
+<line class="lr" x1="742" y1="538" x2="742" y2="554"/>
+<path class="lr" d="M742 554H234" marker-end="url(#mr)"/>
+<path class="lr" d="M350 622H850"/>
+<line class="lr" x1="850" y1="622" x2="850" y2="638" marker-end="url(#mr)"/>
+<rect class="seat" x="818" y="638" width="84" height="56" rx="6"/>
+<text x="860" y="662" class="t" text-anchor="middle">turn 1</text>
+<text x="860" y="680" class="m" text-anchor="middle">comments</text>
+<line class="lr" x1="850" y1="694" x2="850" y2="710"/>
+<path class="lr" d="M850 710H234" marker-end="url(#mr)"/>
+<path class="lr" d="M350 778H1054"/>
+<line class="lr" x1="958" y1="778" x2="958" y2="794" marker-end="url(#mr)"/>
+<rect class="seat" x="926" y="794" width="84" height="56" rx="6"/>
+<text x="968" y="818" class="t" text-anchor="middle">turns 1–7</text>
+<text x="968" y="836" class="m" text-anchor="middle">7 sheets</text>
+<line class="lr" x1="958" y1="850" x2="958" y2="866"/>
+<line class="lr" x1="1054" y1="778" x2="1054" y2="794" marker-end="url(#mr)"/>
+<rect class="seat" x="1022" y="794" width="84" height="56" rx="6"/>
+<text x="1064" y="818" class="t" text-anchor="middle">turn 1</text>
+<text x="1064" y="836" class="m" text-anchor="middle">1 sheet</text>
+<line class="lr" x1="1054" y1="850" x2="1054" y2="866"/>
+<path class="lr" d="M1054 866H234" marker-end="url(#mr)"/>
+<!-- typesetting -->
+<line class="lp" x1="350" y1="932" x2="600" y2="932" marker-end="url(#mp)"/>
+<text x="372" y="924" class="m">no reader reads it</text>
+<rect class="prog" x="600" y="908" width="290" height="74" rx="6"/>
+<text x="614" y="932" class="t">The program typesets it</text>
+<text x="614" y="951" class="f">bin/examine.py finish</text>
+<text x="614" y="968" class="m">adds the page style where it is missing</text>
+<path class="lw" d="M600 960H350" marker-end="url(#mw)"/>
+<text x="372" y="978" class="w">it fails: the writer mends the</text>
+<text x="372" y="993" class="w">markup, turn 7</text>
 </svg>
     </div>
-    <figcaption>The thick line down is the writer, one agent kept through the run; its step numbers are those of <code>confinement/writer/turns.md</code>. On the right are the readers of each state, and the line back carries what they report. The writer decides what to do about a report. The figures beside each step are its estimated cost and the tokens generated in it, by the writer, the readers before it and the runner together.</figcaption>
+    <figcaption>Each column is one agent, and its turns are counted from its own start. A turn is one message to an agent and all the work it does before it stops. The line above a row of readers carries the document to them, and the line below carries their reports to the writer’s next turn. The figures under each of the writer’s turns are the estimated cost and the tokens generated since the state above, by every agent. The runner, which starts the agents and passes on what they say, is left off the drawing.</figcaption>
   </figure>
+  <h3>What each reader is given and hands back</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Agents</th><th>Turns</th><th>Given</th><th>The writer gets</th></tr></thead>
+    <tbody>
+    <tr><th>Judges choosing, 4 to 8</th><td>1 each</td><td>The advertisement and two approaches, each top over the outline they share. Two judges take a pair, in opposite orders, and two more where those differ. The winner meets the third approach.</td><td>The choice, and what the losing approach does better</td></tr>
+    <tr><th>One of those judges</th><td>Turn 2</td><td>The first full draft, to read against the advertisement with the common-sense reader’s questions</td><td>What the employer needs, and where the draft shows it</td></tr>
+    <tr><th>Sentence readers, first set, 2</th><td>7 and 1</td><td>The first full draft without the advertisement, and one sheet of questions a turn</td><td>A score for each sentence on each question</td></tr>
+    <tr><th>Judge commenting, 1</th><td>1</td><td>The advertisement and the second version. It has read no earlier one.</td><td>What should be different on it</td></tr>
+    <tr><th>Sentence readers, second set, 2</th><td>7 and 1</td><td>The third version, as the first set had the draft</td><td>A score for each sentence on each question</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">With the reports on the first full draft, the writer also gets a list, made by script, of the sentences the employer already holds in another document.</p>
 </section>
 
 <section>
   <h2>What a run has cost by each state, at version 0.5</h2>
   <p>A whole run is estimated at $6.82 and 134,700 tokens generated. A run that ends at the brief, because the post has closed or a rule excludes the candidate, has cost about $1.21.</p>
   <div class="scroll"><table>
-    <thead><tr><th>State reached</th><th class="n">Cost of the step</th><th class="n">Tokens generated in it</th><th class="n">Cost so far</th><th class="n">Tokens so far</th></tr></thead>
+    <thead><tr><th>State reached</th><th class="n">Cost since the last state</th><th class="n">Tokens generated since</th><th class="n">Cost so far</th><th class="n">Tokens so far</th></tr></thead>
     <tbody>
     <tr><th>Brief written</th><td class="n">$1.21<span>0.95 to 1.33</span></td><td class="n">16,800<span>14,800 to 18,800</span></td><td class="n">$1.21</td><td class="n">16,800</td></tr>
     <tr><th>Three approaches</th><td class="n">$0.30<span>0.24 to 0.44</span></td><td class="n">7,400<span>5,800 to 9,300</span></td><td class="n">$1.51</td><td class="n">24,300</td></tr>
@@ -226,12 +266,12 @@ figcaption {max-width:72ch;color:var(--muted);font-size:14px}
 
 <section>
   <h2>Telling which state a run is in</h2>
-  <p>Files are named from the application's folder. The runner starts the readers with <code>bin/examine.py step</code> and a number, and the same command run again names the replies still awaited, or prints the writer's next step once all are in.</p>
+  <p>Files are named from the application's folder. The runner starts the readers with <code>bin/examine.py step</code> and a number, and the same command run again names the replies still awaited, or prints the writer's next turn once all are in. <code>step 2</code> prints turn 3, and <code>step 4</code>, <code>step 5</code> and <code>step 6</code> print the turn of their own number.</p>
   <div class="scroll"><table>
     <thead><tr><th>State</th><th>The folder holds</th><th>What the runner does next</th><th>The reports go to</th></tr></thead>
     <tbody>
-    <tr><th>Post on file</th><td>No <code>brief.md</code></td><td>Gives the writer step 1, as <code>step 1</code> prints it</td><td>–</td></tr>
-    <tr><th>Brief written</th><td><code>brief.md</code></td><td>Gives the writer step 2, or ends the run</td><td>–</td></tr>
+    <tr><th>Post on file</th><td>No <code>brief.md</code></td><td>Gives the writer turn 1, as <code>step 1</code> prints it</td><td>–</td></tr>
+    <tr><th>Brief written</th><td><code>brief.md</code></td><td>Gives the writer turn 2, or ends the run</td><td>–</td></tr>
     <tr><th>Three approaches</th><td>Three tops, their outline and <code>notes.md</code> in <code>approaches/</code></td><td><code>step 2</code>: the judges choose</td><td><code>examine/approaches/</code></td></tr>
     <tr><th>First full draft</th><td>One dated document and <code>selection.md</code></td><td><code>step 4</code>: sentence readers and common-sense reader</td><td><code>examine/draft-1/</code></td></tr>
     <tr><th>Second version</th><td>One earlier version in <code>superseded/</code></td><td><code>step 5</code>: one judge comments</td><td><code>examine/version-2/</code></td></tr>
