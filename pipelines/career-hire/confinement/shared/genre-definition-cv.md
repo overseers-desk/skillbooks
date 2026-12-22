@@ -16,7 +16,7 @@ One page is common for an entry-level candidate and two for an experienced one, 
 
 **Header.** The name, contact details and location, sometimes with a headline naming the candidate's profession or level. Where it bears on the post, a line says whether the candidate may work there, will relocate, and from when.
 
-**Summary.** Also called a profile: a few lines of prose, or a few labelled lines, saying what the candidate is professionally and at what scale. Many senior CVs have one, and many go straight from the header to the experience section. On entry-level and career-change CVs its place is often taken by an objective statement, saying what the candidate seeks.
+**Summary.** Also called a profile: a line saying what the candidate is professionally, then three to five bullets, each giving one thing this reader looks for first, with its scale. Many senior CVs have one, and many go straight from the header to the experience section. On entry-level and career-change CVs its place is often taken by an objective statement, saying what the candidate seeks.
 
 **Experience.** Also headed work history or professional experience, and the body of the CV for anyone who has worked. Posts run in reverse-chronological order, each with its job title, its employer, often the place, and its dates, sometimes followed by a line on the employer or the remit. Recent and relevant posts get the most room, and early career is compressed, often to a line a post, rather than left out.
 
