@@ -15,6 +15,14 @@ One `stethoscope-reader` answers flow and then construction. Three readers take 
 scripts/compare.py private/runs candidates
 ```
 
+A second run asks whether construction can be a default module. `today` is flow as in `before`, then faults. `new` is flow as in `after`, then faults, then construction as in `after`. Three texts are ordinary: the reply, the random paragraphs and a page people wrote. There `today` has six readers, so that two sets of three measure chance, and `new` has three. The CV adds stance and selection, with three readers on each side.
+
+```
+scripts/default.py private/default candidates
+```
+
 ## Reading the output
 
 A score of 4 or more is a flag. A sentence counts for a vector when most of its readers flag it. A change of one reader in three is noise. The vectors that stayed where they were show how much changes from one set of readers to the next.
+
+A module is judged whole. A fault that one vector flagged and its neighbour now flags is not lost. What is asked of each new flag is whether the sentence is better as a person would say it.
