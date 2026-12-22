@@ -1,6 +1,6 @@
 # Round 5, h1: two judges a CV in place of about seven
 
-**State, 22 December 2026:** the change is written and has passed a trial on stored texts. The first CV of eight has been written under it, at `58278d60`, and the other seven have been let start.
+**State, 22 December 2026:** eight CVs have been written under the change, at `58278d60`. It costs less than the baseline and ran unaided; the ranking is still to come, so whether it holds is not known.
 
 ## The question
 
@@ -54,27 +54,30 @@ It holds when all three are true, fixed by the session that directs the round, s
 
 **What else is read**, beside rank: the judges' cost, the runner's and the writer's, each apart; the changes the writer made from each judge's reply, from `examine.md`; the form counts.
 
-### The first room
+### The eight rooms
 
-Post 01, a chief technology officer's post advertised by a recruiter, beside the baseline's CV for the same post. One post shows whether the change runs, and not what it does.
+Means over the eight posts, one CV a post in each set, priced from the transcripts by one script. All ran on claude-opus-5-5.
 
-| Post 01 | Baseline | h1 |
+| | Baseline | h1 |
 |---|---|---|
-| Judges, agents | 9 | 2 |
-| Judges, dollars | 1.15 | 0.40 |
-| Runner, dollars | 2.43 | 1.64 |
-| Writer, dollars | 4.18 | 3.22 |
-| Sentence readers, dollars | 1.51 | 1.22 |
-| In all, dollars | 9.27 | 6.47 |
-| Words, first full draft and final CV | 972 and 602 | 688 and 489 |
-| Bullets, final CV | 20 | 18 |
-| The word "I", final CV | 0 | 0 |
+| Judges a CV, agents | 7 to 11, mean 8.4 | 2 |
+| Judges, dollars | 1.14 | 0.47 |
+| Runner, dollars | 2.00 | 1.70 |
+| **Judges and runner, dollars** | **3.15** | **2.17** |
+| Writer, dollars | 4.06 | 3.61 |
+| Sentence readers, dollars | 1.27 | 1.25 |
+| In all, dollars | 8.48 | 7.03 |
+| Minutes from start to return | 19 to 25 | 19 to 22 |
+| Words, first full draft and final CV | 920 and 616 | 863 and 622 |
+| Bullets, final CV | 19 | 21 |
+| Words in the opening, final CV, by the lab's counter | 145 | 105 |
+| The word "I" | 0 | 0 |
 
-The room passed every part of `check-judging.py`, made its four versions in 19 minutes, and its runner met nothing it could not follow. The h1 CV is the shorter, and was so from the first full draft, which no judge had read. Whether that comes of the judge's words on the approaches or of chance is to be read over the eight.
-
-## What it can save
-
-In round 4's last step the choosing judges cost 0.34 dollars a CV, the commenting judges 0.38 and the common-sense reader 0.22: 0.94 in all, out of 7.89 to 13.08. The trial's prices put h1's two judges at about 0.42: 0.23 for the two turns, and 0.19 for one of round 4's commenting judges. That is about 0.5 dollars a CV, and whatever the agent that runs HIRE saves by starting two agents where it started about seven.
+- **Cost holds.** Judges and runner together cost less under h1 on every post. Of the 1.45 dollars between the two totals, 0.98 is theirs and 0.45 the writer's, which this test cannot lay on the judging.
+- **Unaided holds.** Every room made its four versions. In one h1 room and one baseline room the step command stopped at a style label the candidate's renderings file does not cover, and the runner wrote a renderings file to get past it. It is a fault of the pipeline as both sets had it, and is counted alike.
+- **The change ran** in all eight rooms, by every part of `check-judging.py`.
+- **Form.** The counts fall outside the range of other people's CVs about as often in either set. The difference in the opening comes mostly of two baseline CVs (192 and 330 words) and is not read as h1's.
+- The one judge chose the approach it read first on four posts and the one it read second on four.
 
 ## Decisions taken with the owner away
 
@@ -82,7 +85,13 @@ In round 4's last step the choosing judges cost 0.34 dollars a CV, the commentin
 - The writer is sent the judge's words and not a summary of them. With one judge there is one reply to pass on, and the summary was the one place where the agent that runs HIRE put words of its own before the writer (skillbooks issue 307).
 - The two test branches were pushed without a cold read of their text. It is owed before either is merged into `aesop`.
 
+## Faults met that are not h1's
+
+- The outline handed to the choosing judges carries the writer's notes and the ids of the candidate file's facts. A judge wrote that "a real hiring manager would see these".
+- The candidate's renderings file has no rule for the label `<lead-en>`, which some writers put on the opening, so the step command stops there.
+- `--party`, the employer's name, is still asked for by the step command, and under h1 no prompt uses it.
+
 ## Where things are
 
 - Branch `round-5-h1-judges`, and `round-5-h1-h2`, which holds this change and the opening test's together, for the opening test to run on if h1 holds.
-- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, and `cost-run.py`, which prices a run by job from the transcripts.
+- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
