@@ -9,7 +9,7 @@ where a page is saved and replaces it. Each row is tried by the routes of its si
 campaign configuration's `kind`), in order, until one returns the listing's text: the site's skill through the overseer command
 (the yaml's `overseer_command`), the platform's own interface for programs, a plain GET of the url, the overseer command's --dump
 of the url. Of a fetched page it saves the schema.org object the yaml names where the page carries one, else its <main> or
-<article>, else all of it. A route that is refused or comes back empty hands the row to the next. The text is saved to
+<article>, else all of it. A route that is refused, comes back empty or gives a page without the listing's title hands the row to the next. The text is saved to
 <campaign>/data/pages/{id}.md (a skill's answer, as it came, to {id}.json); a row with a page saved there is skipped. A listing a
 route shows closed gets alive = no; one no route opened gets a line in notes_sweep. Both go through registry.py. Progress goes to
 stderr and a count per host to stdout at the end.
@@ -30,6 +30,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from enter import words
 
 HERE = Path(__file__).resolve().parent
 FETCH = HERE.parent / "resources" / "fetch"
@@ -124,8 +127,8 @@ class Writes:
 # ---- the rows
 
 def load_rows(campaign, args):
-    out = registry(campaign, "SELECT id, url, source, alive, removed_by, notes_sweep FROM registry;")
-    rows = [dict(zip(("id", "url", "source", "alive", "removed_by", "notes_sweep"), line.split("\t"))) for line in out if line]
+    out = registry(campaign, "SELECT id, url, source, alive, removed_by, notes_sweep, title FROM registry;")
+    rows = [dict(zip(("id", "url", "source", "alive", "removed_by", "notes_sweep", "title"), line.split("\t"))) for line in out if line]
     if args.ids:
         want = [x for x in Path(args.ids).read_text().split() if x]
         by = {r["id"]: r for r in rows}
@@ -510,6 +513,8 @@ class Opener:
                 raise
             except Exception as e:
                 res = ("fail", f"{type(e).__name__}: {one(e)[:80]}")
+            if res[0] == "ok" and r in ("plain", "dump") and " ".join(words(row["title"])) not in " ".join(words(res[1])):
+                res = ("fail", "answered with a page that does not hold the listing's title")
             if res[0] != "fail":
                 return (r, *res)
             tried.append(f"{r} {res[1]}")
