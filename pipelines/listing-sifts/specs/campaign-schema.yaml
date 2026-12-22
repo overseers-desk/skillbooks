@@ -101,9 +101,6 @@ value:
 #                            # words or phrases; the methodology says how they are matched
 
 # score:
-#   # pre_reading: ...       # the model of the condition checker's first reading of each opened
-#                            # listing, before the reader (the methodology, Sweep); `none`, or no
-#                            # key, for none
 #   conditions:
 #     - id: ...
 #       removes: ...

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Prepare the input of a SIFTS job's agents and write back what they return (specs/batches.md).
 
-Usage: batches.py <campaign-directory> prepare condition-checker (--finds FILE | --opened | --again ID[,ID...]) [limits]
-       batches.py <campaign-directory> prepare reader [--after RESULT-FILE ...] [limits]
+Usage: batches.py <campaign-directory> prepare condition-checker (--finds FILE | --again ID[,ID...]) [limits]
+       batches.py <campaign-directory> prepare reader [limits]
        batches.py <campaign-directory> prepare researcher|scorer [--fill] [--size N] [limits]
        batches.py <campaign-directory> apply JOB RESULT-FILE
 limits: --ids FILE (draw only from the rows whose ids the file lists), --batches N (stop after N batches), and for the condition
@@ -78,8 +78,6 @@ class Campaign:
         self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
         self.copies = {s["name"] for s in self.cfg.get("sources") or [] if s.get("republishes")}
         self.conds = [(st, c) for st in ("read", "score") for c in (self.cfg.get(st) or {}).get("conditions") or [] if c and c.get("id")]
-        pre = (self.cfg.get("score") or {}).get("pre_reading")
-        self.pre = None if str(pre or "none").lower() == "none" else str(pre)
 
     def is_copy(self, row):
         return row["source"].split(",")[0].strip() in self.copies
@@ -475,9 +473,9 @@ def prepare(c, a):
     max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or MAX_CHARS
     cols = sweep + ["removed_by"]
     if job == "condition-checker":
-        if sum([bool(a.finds), a.opened, bool(a.again)]) != 1:
-            sys.exit("condition-checker takes one of --finds FILE, --opened, --again IDS")
-        header = ["key", "removed_by", "words", "lines", "note"]
+        if bool(a.finds) == bool(a.again):
+            sys.exit("condition-checker takes one of --finds FILE, --again IDS")
+        header = ["key", "removed_by", "words", "note"]
         pre = [settling()] + conditions_items(c, c.reading()) + known(c)
         if a.finds:
             fh, finds = read_tsv(a.finds)
@@ -485,20 +483,10 @@ def prepare(c, a):
             show = [x for x in fh if x not in ("search", "key", "page")]
             items = [(f["key"], block(f["key"], "result line", f, show, copy=f.get("source", "").split(",")[0].strip() in c.copies)) for f in finds]
             emit(c, job, "opus", pre, items, header, None, max_c, a.batches)
-        elif a.opened:
-            rows = settle_read(c, found_with_page(c))
-            items = [(r["id"], block(r["id"], "opened listing", r, cols, numbered(page(c, r["id"])), c.is_copy(r))) for r in rows]
-            emit(c, job, c.pre or "(score.pre_reading names none)", pre, items, header, max_n, max_c, a.batches)
         else:
             again(c, a, cols, header, max_n, max_c)
     elif job == "reader":
-        if c.pre and not a.after:
-            sys.exit(f"score.pre_reading names {c.pre}: give the first reading's result file with --after FILE")
-        rows = found_with_page(c)
-        if a.after:
-            stood = {l["key"] for f in a.after for l in reg.read_jsonl(f)[0] if not l.get("removed_by", "").strip()}
-            rows = [r for r in rows if r["id"] in stood]
-        rows = settle_read(c, rows)
+        rows = settle_read(c, found_with_page(c))
         header = ["key", "page", "lines", *SEVEN, *[x for x in kind if x in sweep], "limit", "removed_by", "words", "estimated", "note"]
         field = [x for st, x in c.conds if st == "score" and x.get("field")]
         pre = ([settling()] + conditions_items(c, c.reading()) + [section("Conditions a program settles", yml(field)), columns_item(c),
@@ -652,7 +640,7 @@ def apply(c, a):
             elif b["text"] == "opened listing" and pg is None:
                 raise ValueError("its page is no longer saved")
             elif a.job == "condition-checker":
-                label, sets, then = checker(c, row, b, l, pg)
+                label, sets, then = checker(c, row, l)
             elif a.job == "reader":
                 label, sets, then = reader(c, row, b, l, fill, pg)
             elif a.job == "researcher":
@@ -704,13 +692,8 @@ def close(c, i, removed, words):
     edit_description(c, i, lambda cl: ([f"Removed by {removed}: {words}"] if removed else []) + [x for x in cl if not x.startswith("Removed by ")])
 
 
-def checker(c, row, b, l, pg):
+def checker(c, row, l):
     removed, words, old = removal(c, l), l.get("words", "").strip(), row.get("removed_by", "")
-    if b["text"] == "opened listing":
-        if not removed:
-            return "stands", None, None
-        text = pick(l.get("lines", ""), pg)
-        return "removed", {"removed_by": removed}, lambda: write_listing(c, {**row, "removed_by": removed}, pg, text, closing_lines(c, row, (removed, words)))
     if removed == old:
         return "unchanged", None, None
     sets, path = {"removed_by": removed}, c.listing_path(row["id"])
@@ -836,9 +819,7 @@ def main():
     pr.add_argument("job", choices=["condition-checker", "reader", "researcher", "scorer"])
     pr.add_argument("--ids")
     pr.add_argument("--finds")
-    pr.add_argument("--opened", action="store_true")
     pr.add_argument("--again")
-    pr.add_argument("--after", action="append")
     pr.add_argument("--fill", action="store_true")
     pr.add_argument("--size", type=int)
     pr.add_argument("--batches", type=int)

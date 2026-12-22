@@ -1,4 +1,4 @@
-#!/usr/bin/env -S sqlite3 :memory: -batch -init
+#!/usr/bin/env -S sh -c 'exec sqlite3 :memory: -batch -init "$0" </dev/null'
 -- Print how many listings of a SIFTS campaign are in each state. Run it in the campaign directory; it takes no argument and writes nothing.
 -- No column holds a state: a listing's state is the first WHEN below that holds.
 .bail on
@@ -24,4 +24,3 @@ CREATE TABLE state AS SELECT CASE
 .separator "\t" "\n"
 WITH names(n, state) AS (VALUES (1,'readable'), (2,'scorable'), (3,'shortlisted'), (4,'submitted'), (5,'dismissed'), (6,'unscorable'), (7,'shelved'), (8,'closed'))
   SELECT state, (SELECT count(*) FROM state WHERE state.state = names.state) FROM names ORDER BY n;
-.exit 0

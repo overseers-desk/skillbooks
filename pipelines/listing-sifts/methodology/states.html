@@ -82,7 +82,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr class="end"><td>closed</td><td>Nothing.</td><td><code>alive</code> is <code>no</code>.</td></tr>
     </tbody>
   </table></div>
-  <p><strong>Read</strong> means that <code>submission_route</code> is filled. The reader fills it for every listing, with <code>other</code> where the listing names no route, and nothing fills it before. A listing that only the first reading has read is not read yet.</p>
+  <p><strong>Read</strong> means that <code>submission_route</code> is filled. The reader fills it for every listing, with <code>other</code> where the listing names no route, and nothing fills it before.</p>
   <p class="muted">Where two predicates hold, <code>attempt</code> is looked at first, then <code>removed_by</code>, then <code>alive</code>.</p>
 </section>
 
@@ -93,7 +93,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tbody>
     <tr><td>new find, no state yet</td><td>readable</td><td>Its title line fails no condition.</td><td>Opus</td></tr>
     <tr><td>new find, no state yet</td><td>dismissed</td><td>Its title line, or a value shown with it, fails a condition.</td><td>Opus; a program for a value</td></tr>
-    <tr><td>readable</td><td>dismissed</td><td>Its page holds none of the words a <code>read</code> condition lists, or the first reading finds that it fails a condition.</td><td>a program; the model <code>score.pre_reading</code> names</td></tr>
+    <tr><td>readable</td><td>dismissed</td><td>Its page holds none of the words a <code>read</code> condition lists.</td><td>a program</td></tr>
     <tr><td>readable</td><td>scorable</td><td>It is read, and fails no condition.</td><td>Sonnet</td></tr>
     <tr><td>readable</td><td>unscorable</td><td>It is read, and fails a condition.</td><td>Sonnet; a program for a value</td></tr>
     <tr><td>scorable</td><td>unscorable</td><td>The research on its publisher shows that it fails a condition.</td><td>Sonnet</td></tr>
@@ -123,7 +123,6 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <thead><tr><th>Inside</th><th>Step</th><th>What it leaves</th></tr></thead>
     <tbody>
     <tr class="way"><td>readable</td><td>The page is fetched.</td><td>The page, in <code>data/pages/</code>.</td></tr>
-    <tr class="way"><td>readable</td><td>The first reading passes it, where <code>score.pre_reading</code> names a model for one.</td><td>A line in the batch's result file.</td></tr>
     <tr class="way"><td>scorable</td><td>Its publisher is researched.</td><td>The publisher's line in <code>publishers.jsonl</code>, which serves all of its listings.</td></tr>
     <tr class="way"><td>shortlisted</td><td>Its submission is written.</td><td>The submission, in the files of what prepares it.</td></tr>
     </tbody>

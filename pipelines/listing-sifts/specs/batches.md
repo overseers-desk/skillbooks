@@ -17,9 +17,8 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 | Job and argument | What it takes |
 |---|---|
 | `condition-checker --finds FILE` | the new finds `bin/enter.py match` left in FILE, each by the key that file gives it; these are not rows yet |
-| `condition-checker --opened` | readable rows whose page is saved |
 | `condition-checker --again ID[,ID…]` | every row removed by one of the named conditions, and every row neither removed nor closed: each with its listing description, or with its columns where it has no listing file |
-| `reader` | readable rows whose page is saved; where `score.pre_reading` names a model, only those a first reading's result file, `--after FILE`, did not remove, so that a row whose first reading did not come back is read first again |
+| `reader` | readable rows whose page is saved |
 | `researcher` | scorable rows with no source background; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
 | `scorer` | scorable rows with a source background; with `--fill`, also the judged rows Fit goes back to (the methodology, Fit) |
 
@@ -52,7 +51,6 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | `key` | the listing's key as the batch gives it: the registry `id`, or the key of a find |
 | `removed_by` | the `id` of the first condition handed that the listing fails; empty where it fails none |
 | `words` | for a removal, the text's own words it rests on, quoted, then the reason in a few words |
-| `lines` | for an opened listing it removes, the numbers of the page's lines that are the listing's own text, as ranges (`12-87`), separated by commas |
 | `note` | anything a person should check, in one short line |
 
 ### The reader's
@@ -61,7 +59,7 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 |---|---|
 | `key` | the registry `id` |
 | `page` | `listing`, `closed`, `not a listing` or `not the listing` |
-| `lines` | for a listing, the page's lines that are the listing's own text, as the condition checker gives them |
+| `lines` | for a listing, the numbers of the page's lines that are the listing's own text, as ranges (`12-87`), separated by commas |
 | `title`, `source_name`, `on_behalf_of`, `date_posted`, `location`, `submission_route`, `submission_notes` | as `registry.md` and the kind's spec define them, from the page |
 | the kind's columns its spec marks as written by Sweep, in the spec's order | as the spec defines them |
 | `limit` | a limit the listing states on submissions from one applicant: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`) |
@@ -101,8 +99,6 @@ The listing file it writes has its front matter from the row and the page (`fetc
 
 | Job | Result | What `apply` writes |
 |---|---|---|
-| condition checker, `--opened` | removed | `removed_by`, then the listing file |
-| | stands | nothing; `prepare reader --after` takes it from the result file |
 | condition checker, `--again` | removed | `removed_by`, where the row had none or one of the conditions handed; the listing file's closing line for it |
 | | stands | `removed_by` cleared where it named one of the conditions handed; that closing line taken out |
 | condition checker, `--finds` | | nothing: `bin/enter.py enter` reads the result file and enters each find with the `removed_by` its line gives |
