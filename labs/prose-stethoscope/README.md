@@ -47,11 +47,11 @@ Vectors proposed and tested here but not shipped, grouped by the session that pr
 
 **`inhuam-sentence-without-is-but-with-works`** `0e7795ca-a230-4e64-8b0c-219f04def544`
 
-| | `equation` | `told-as-habit` | `put-strangely` |
-|---|---|---|---|
-| Module | construction | construction | construction |
-| Problem | Somebody did, wanted or decided something, and the sentence sets two descriptions against each other, "x = y", whatever verb joins them. | A sentence tells the habit or state of a thing, and the reader has to guess that somebody chose it, did it, or is being asked to do it. | The reader sees the plain thing a person would have said and wonders why they were given this. |
-| Lab | [`2026-12-specificational-without-is`](2026-12-specificational-without-is/) | the same | the same |
-| Test result | Could improve. On sentences the owner found bad or rewrote, it flags 34 of 72 readings where flow's `unprompted-specificational`, asked of the same readers, flags 22. Almost every sentence it flags still has "is" for its verb. | Could improve. The one vector that hears "An agent given a job works from an input written for that job." By the session's reading, a rewrite improves 3 of the 15 sentences it flags in ordinary text. | Could improve. Hears "Made autonomy a variable of the system", and flags two to three times as many sentences as the other two. |
+| | `unprompted-specificational` (reworded) |
+|---|---|
+| Module | flow |
+| Problem | A sentence tells how one described thing stands to another, where a person would say what somebody did, wants or asks for. The wording in the skill hears it only where the verb is "is". |
+| Lab | [`2026-12-specificational-without-is`](2026-12-specificational-without-is/) |
+| Test result | Improves. It flags 12 of 20 readings of sentences the owner found bad or that were revised, against 34 of 116 for the wording in the skill, and none of 93 sentences people wrote. It passes a rule written as a fact. Not shipped: #315 asks the owner. |
 
 The tables above are an index of the candidates and end here. A test that changes what a cell says updates that cell. It adds no row, column or line: the tables do not grow with the number of tests, and no log of the work belongs here. What a test did and found is recorded in its lab and its issue.

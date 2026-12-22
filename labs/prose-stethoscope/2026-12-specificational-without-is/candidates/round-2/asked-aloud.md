@@ -1,5 +1,5 @@
 ---
-vectors: forgotten-beat, unanchored-reference, missing-link, out-of-order, repetition, contradiction, purpose-unclear, register-shift, long-dependency, restatable, folded, unneeded-prop-word, burden
+vectors: forgotten-beat, unanchored-reference, missing-link, out-of-order, repetition, contradiction, purpose-unclear, register-shift, long-dependency, restatable, unprompted-specificational, unneeded-prop-word, burden
 can-start: yes
 can-start-why: Tried first on six CVs, twice in each of two orders: the session raised 36 and 31 flags a run where ten separate readers raise 34. Its reply is the longest of the modules'.
 note-forgotten-beat: It can land on either sentence at the join between two paragraphs: on the line that opens something, or on the next paragraph's turn away from it. It sits near the cut-off.
@@ -23,7 +23,7 @@ Score each sentence on the thirteen offences below. A score is roughly how many 
 8. Register shift: score 0 to 9 how likely the intended reader is to be jarred by a change of voice at this sentence that the text has not prepared; a sentence that announces a story is about to start counts as preparation.
 9. Long dependency: score 0 to 9 how likely the intended reader is to have to hold words in mind at this sentence because the words that belong together sit far apart.
 10. Restate: score 0 to 9 how likely the intended reader is to be unable to say in their own words what this sentence asserts, because of how the sentence is built: a connective that does not match the logic, a word such as "the one" or "this" whose respect is not given, a verb or an object left out, a phrase hanging where it could attach to two things. A sentence that is clear and merely wrong, weak or dull scores 0.
-11. Folded: score 0 to 9 how likely the intended reader is to be given, where they expected to hear what somebody did, wanted or decided, two descriptions with that doing folded up inside them and a verb between that tells little more than how the one stands to the other, as if "I'm hungry, I want this biscuit" had come out as "the degree of hunger is the amount a biscuit can address".
+11. Unprompted specificational: score 0 to 9 how likely the intended reader is to find this sentence put together as nobody would put it in speech: asked "what did you do?", "what do you want?" or "what should I do?", nobody would answer with it.
 12. Unneeded prop word: score 0 to 9 how likely the intended reader is to hear in this sentence a turn of phrase no speaker uses, because "one" or "ones" stands in for a thing the text could name and does not, picked out only by a description ("the last one saved whose name ends in final", "that one my cousin lent me"), so the reader has to work out which thing is meant. "One" standing for a noun just said, where the reader knows which thing it is, as people say "the red one" or "that one on the left", scores low, and so does "one" as a number ("his one chance").
 13. Burden: score 0 to 9 how likely the intended reader is to find this sentence more than they can carry at one reading, so that some of it has slipped by the time they finish. The reason says what made it heavy and what slipped.
 
