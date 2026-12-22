@@ -17,6 +17,7 @@ The texts are in `private/`, which is not in git, because they come from CVs and
 - `mixed-1` and `works-3` are paragraphs from many sources, chosen to hold sentences under test beside lines people wrote.
 - `cv-4`, `reply-5`, `rules-6` and `fresh-2` are ordinary text: a CV, an AI's reply, this repository's `INVARIANTS.md`, and paragraphs from replies and CVs, all but one of them drawn at random.
 - `people-7` was written or dictated by people.
+- `nouns-9` was written for the test: nominalisations, plain sentences, and sentences about food, the subject of one wording's example.
 - `moved-8` is `works-3` with two sentences of `INVARIANTS.md` set among its paragraphs, to see what a sentence scores away from a page of rules.
 
 ```

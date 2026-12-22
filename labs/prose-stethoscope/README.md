@@ -52,6 +52,6 @@ Vectors proposed and tested here but not shipped, grouped by the session that pr
 | Module | flow |
 | Problem | A sentence tells how one described thing stands to another, where a person would say what somebody did, wants or asks for. The wording in the skill hears it only where the verb is "is". |
 | Lab | [`2026-12-specificational-without-is`](2026-12-specificational-without-is/) |
-| Test result | Improves. It flags 12 of 20 readings of sentences the owner found bad or that were revised, against 34 of 116 for the wording in the skill, and none of 93 sentences people wrote. It passes a rule written as a fact inside a page of rules. Not shipped: #315 asks the owner. |
+| Test result | Improves. Renamed `turned-into-statement`, it flags 13 of 20 readings of sentences the owner found bad or that were revised, against 34 of 116 for the wording in the skill, and none of 93 sentences people wrote. It passes a rule written as a fact inside a page of rules. Not shipped: #315 asks the owner. |
 
 The tables above are an index of the candidates and end here. A test that changes what a cell says updates that cell. It adds no row, column or line: the tables do not grow with the number of tests, and no log of the work belongs here. What a test did and found is recorded in its lab and its issue.
