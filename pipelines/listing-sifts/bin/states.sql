@@ -5,7 +5,8 @@
 .mode ascii
 .separator "\t" "\n"
 .import registry.tsv registry
-.import "|python3 \"$(dirname \"$(ps -o args= -p $PPID | sed 's/.* -init //')\")/shortlist.py\" . --all 2>/dev/null | cut -f1" shortlist
+-- The ids shortlist.py, which lies beside this file, prints; the file's own path is read from the command that runs it.
+.import "|python3 \"$(dirname \"$(ps -o args= -p $PPID | sed 's/.* -init //')\")/shortlist.py\" . --all | cut -f1" shortlist
 
 -- submission_route is filled by the reader alone, so it shows that an AI has read the listing.
 CREATE TABLE state AS SELECT CASE
