@@ -71,6 +71,8 @@ Before the eight CVs are bought, the baseline's eight CVs are each made a second
 
 It decides the order in which the night's work is cut if money or time runs short, fixed on 22 December before any baseline CV existed. If bullets move the mean rank by less than 0.2 of a place either way, this test goes behind a second baseline CV for each post. Otherwise it keeps its place. The probe does not decide whether the change enters the pipeline.
 
+Its bullets are not a writer's. A paragraph's facts, set one act to a bullet, came to five to seven bullets in the trials, where agents who had decided for bullets planned three to five. So a small movement here says little against bullets that a writer composes.
+
 ## What could produce the result without the hypothesis
 
 - **The extra turn.** The writer stops and thinks about its reader twice more than the control's does. If posts where the form stayed a paragraph gain as much as posts where it changed, the gain is the turn's and not the form's.
