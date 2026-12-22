@@ -113,12 +113,10 @@ def common_sense(out_dir, advert, copy_):
 def comments(round_dir, advert, document):
     d = Path(round_dir)
     d.mkdir(parents=True, exist_ok=True)
-    jd, text = Path(advert).read_text(), Path(document).read_text()
-    for w in "ab":
-        brief = (BRIEFS / "judge-comments" / f"comments-{w}.md").read_text().strip()
-        p = d / f"comments-{w}.prompt"
-        p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== THE DOCUMENT ===\n\n{text}\n")
-        print(p)
+    brief, jd, text = ((BRIEFS / "judge-comments" / "comments.md").read_text().strip(), Path(advert).read_text(), Path(document).read_text())
+    p = d / "comments.prompt"
+    p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== THE DOCUMENT ===\n\n{text}\n")
+    print(p)
 
 
 def tally(round_dir):
@@ -430,16 +428,16 @@ def reading(n, app, d, o, due, notes):
     if n == 5:
         if not (d / "comments").exists():
             notes.append(captured(comments, d / "comments", o["--advert"][0], d / "copy.txt"))
-        if not all([ask(due, d / "comments" / f"comments-{w}.prompt") for w in "ab"]):
-            return None
-        return "", turn(5).replace("<where>", " and ".join(f"`{p}`" for p in sorted((d / "comments").glob("*.reply"))))
+        p = d / "comments" / "comments.prompt"
+        return ask(due, p) and ("", turn(5).replace("<where>", f"`{p.with_suffix('.reply')}`"))
     whole = sentence_readers(app, d, o, due, notes)
     if n == 6:
         return whole and ("", turn(6).replace("<where>", f"`{d / 'stethoscope' / 'readers.txt'}`, with the table in `{d / 'stethoscope' / 'table.tsv'}`"))
     if not (d / "common-sense").exists():
         notes.append(captured(common_sense, d / "common-sense", o["--advert"][0], d / "copy.txt"))
     reply = d / "common-sense" / "common-sense.reply"
-    if not (ask(due, reply.with_suffix(".prompt")) and whole):
+    chose = sorted((app / "examine" / FOLDER[2]).glob("*/a-XY.prompt"))[-1]  # the first judge of the last pair, who goes on to read the draft
+    if not (ask(due, reply.with_suffix(".prompt"), "send", chose) and whole):
         return None
     text = turn(4).replace("<where>", f"`{d / 'stethoscope' / 'readers.txt'}` (the table is `{d / 'stethoscope' / 'table.tsv'}`) and `{reply}`")
     found = shared(d / "compare.txt") if (d / "compare.txt").exists() else ""

@@ -1,4 +1,4 @@
-What the common-sense reader is handed.
+What the common-sense reader is handed. It is one of the judges that chose among the approaches, continued.
 
 - `common-sense.md`
 - the advertisement's text
