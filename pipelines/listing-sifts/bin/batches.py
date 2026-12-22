@@ -74,7 +74,8 @@ class Campaign:
         self.header, cells, _ = reg.read(self.d / "registry.tsv")
         self.rows = [dict(zip(self.header, c)) for c in cells]
         self.ident, name = enter.Identity(self.cfg, []), enter.publisher
-        self.acting = {name(r["source_name"]) for r in self.rows if r["on_behalf_of"] not in ("", r["source_name"]) and name(r["source_name"]) != name(r["on_behalf_of"])}
+        both = [(set(name(r["source_name"])), set(name(r["on_behalf_of"]))) for r in self.rows if r["on_behalf_of"] not in ("", r["source_name"])]
+        self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
         self.copies = {s["name"] for s in self.cfg.get("sources") or [] if s.get("republishes")}
         self.conds = [(st, c) for st in ("read", "score") for c in (self.cfg.get(st) or {}).get("conditions") or [] if c and c.get("id")]
         pre = (self.cfg.get("score") or {}).get("pre_reading")
@@ -238,7 +239,7 @@ def description(text):
 def account(c, r):
     """The account a row's publisher lists under; empty for a copy and for a publisher that acts for others, whose record may not fit the row."""
     own = enter.publisher(r["source_name"])
-    return "" if c.is_copy(r) or own in c.acting or own != enter.publisher(r["on_behalf_of"]) else c.ident.account(r["url"])
+    return "" if c.is_copy(r) or own in c.acting or own != enter.publisher(r["on_behalf_of"]) else c.ident.account(r)
 
 
 def held(records, r, acc):

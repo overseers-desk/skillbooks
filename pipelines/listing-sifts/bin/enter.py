@@ -87,12 +87,17 @@ class Identity:
                 return f"{s['name']}:{m.group(1)}" if m else None
         return None
 
-    def account(self, url):
-        """`<site>:<account>` where the url's site gives each publisher an account that the url carries; empty where not."""
+    def account(self, r):
+        """`<site>:<account>` where the url's site gives each publisher an account that the url carries; `own:<host>` where the host bears the publisher's name; empty where neither."""
+        url = r["url"]
         name = (self.post_id(url) or "").split(":")[0]
         match = next(((s.get("interface") or {}).get("match") for s in self.sites if s["name"] == name), None)
         own = [v for k, v in re.search(match, url).groupdict().items() if k not in ("id", "slug")] if match else []
-        return f"{name}:{own[0].lower()}" if own else ""
+        if own:
+            return f"{name}:{own[0].lower()}"
+        host = (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
+        name = "".join(w for w in words(r["source_name"]) if w not in SUFFIX)
+        return f"own:{host}" if len(name) > 2 and any(x.replace("-", "").startswith(name) for x in host.split(".")[:-1]) else ""
 
     def names(self, r):
         """(publisher, title) keys of a row or find, one for each of its two publisher names."""
