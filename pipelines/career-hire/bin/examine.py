@@ -497,7 +497,7 @@ def step(args):
         head, message = done
         nxt = {2: 4, 4: 5, 5: 6}.get(n)
         out += [f"Step {n}: every reply is in.", head]
-        for i, part in enumerate(message.split("\n\n---\n\n")):  # a step divided by a line --- is several messages
+        for i, part in enumerate(message.rsplit("\n\n---\n\n", 1)):  # a step divided by a line --- is two messages
             out += ["Once the writer has stopped, send it this, as a message of its own:" if i else "Send the writer this, by continuing the same agent:", "", part, ""]
         out += [f"When the writer has stopped, run: {shlex.join(me + [str(nxt), str(app)] + common)}" if nxt else
                 "When the writer has written the fourth version and its account, the run ends."]
