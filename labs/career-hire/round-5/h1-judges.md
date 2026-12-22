@@ -60,7 +60,7 @@ Means over the eight posts, one CV a post in each set, priced from the transcrip
 
 | | Baseline | h1 |
 |---|---|---|
-| Judges a CV, agents | 7 to 11, mean 8.4 | 2 |
+| Judges a CV, agents | 7 to 11, mean 8.25 | 2 |
 | Judges, dollars | 1.14 | 0.47 |
 | Runner, dollars | 2.00 | 1.70 |
 | **Judges and runner, dollars** | **3.15** | **2.17** |
