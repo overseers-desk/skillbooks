@@ -1,4 +1,4 @@
-<title>How HIRE writes a CV</title>
+<title>First consumer, HIRE 0.1 to 0.3</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root {
@@ -28,7 +28,7 @@ p {margin:0;max-width:72ch}
 .lede {color:var(--muted)}
 .eyebrow {font-size:12px;letter-spacing:0.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
 section {display:flex;flex-direction:column;gap:14px}
-.wrap > header, section > h2, section > ul, section > ol, section > .bar, section > .legend, section > dl {max-width:1040px}
+.wrap > header, section > h2, section > ul, section > .bar, section > .legend {max-width:1040px}
 .finds {display:flex;flex-direction:column;gap:14px;max-width:1040px}
 .find {display:flex;flex-direction:column;gap:6px}
 .find + .find {border-top:1px solid var(--line);padding-top:14px}
@@ -48,12 +48,6 @@ td.w {min-width:280px}
 .sw {display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .panel {background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .panel p, .panel li {font-size:14px}
-ol.steps {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:step;max-width:1040px}
-ol.steps > li {counter-increment:step;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:40px 1fr;gap:6px 14px}
-ol.steps > li::before {content:counter(step);font-family:var(--display);font-size:24px;font-weight:600;color:var(--accent);line-height:1.1}
-.step {display:flex;flex-direction:column;gap:10px;min-width:0}
-dl {display:grid;grid-template-columns:150px 1fr;gap:10px 14px;margin:0}
-dt {font-family:var(--display);font-weight:600} dd {margin:0;max-width:72ch}
 ul {margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 ul li {max-width:76ch}
 .note {font-size:13.5px;color:var(--muted)}
@@ -80,15 +74,16 @@ code {font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;font-size:
 #flow .pulse {stroke:var(--surface);stroke-width:1.2;stroke-dasharray:2 14;animation:flowdash 2.4s linear infinite}
 @keyframes flowdash {to {stroke-dashoffset:-16}}
 @media (prefers-reduced-motion:reduce) {#flow .pulse {animation:none}}
-@media (max-width:620px) {dl {grid-template-columns:1fr;gap:2px 0} dt {margin-top:8px} ol.steps > li {grid-template-columns:1fr} h1 {font-size:25px} .scale {grid-template-columns:1fr}}
+@media (max-width:620px) {h1 {font-size:25px} .scale {grid-template-columns:1fr}}
 </style>
 
 <div class="wrap">
 
 <header style="display:flex;flex-direction:column;gap:10px">
-  <div class="eyebrow">HIRE · 7 December 2026</div>
-  <h1>How HIRE writes a CV</h1>
-  <p class="lede">This page explains how the HIRE method writes one CV for one post, what each part does to the CV, and what the lab's records show of it. It describes the method at aesop commit <code>770849ff</code>.</p>
+  <div class="eyebrow">HIRE lab · rounds 1 to 3 · 7 December 2026</div>
+  <h1>The first consumer's CVs under HIRE 0.1 to 0.3</h1>
+  <p class="lede">This page reports what the lab measured on the CVs HIRE wrote for its first consumer, one candidate applying to many posts: what a CV cost, where it ranked, how its sentences are built, and which of the candidate's facts it kept, recast or left out. The selection of facts was counted on version 0.1's CVs alone.</p>
+  <p class="lede">A version here is numbered by its round, 0.1 for round 1. The method's own text first carried a number at 0.5.0, so each version is also given by its commit.</p>
   <div class="panel">
     <h3>Reading the figures</h3>
     <ul>
@@ -97,61 +92,16 @@ code {font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;font-size:
       <li>Rank is a CV's mean place on its piles, where 1 is best. A difference in rank is one CV's rank less another's, so below zero the first CV is better. A standard error says how far a mean could move by chance; a difference more than two standard errors from zero counts as shown.</li>
       <li>Every judge is a model. Sealed judges, used in rounds 1 and 3, are fresh sessions in a sealed room on another account; round 2's were subagents. The two kinds rank alike (0.93 over 22 CVs), but subagent judges rank a CV about a third better, so the two are not set side by side. In the manager's seat a judge reads every word as the person the post reports to; in the screener's seat it is the recruiter who reads every application first and can refuse a candidate but not hire one.</li>
       <li>Agreement is a rank correlation: 1 is the same order, 0 none. A session is one model at work in its own context; a turn is one of its calls. A CV's cost is that of the writer session and every session it starts.</li>
-      <li>Each set of CVs is named by the commit of the method's text it was written under. Round 1's set is 34 CVs written on 28 and 29 November under <code>33dd2626</code>. Round 2 wrote three sets on 4 December. The cost bundle (<code>53918dc0</code>, 16 CVs) cut how often the method's fourth phase, Employer's eye (E), reads and rewrites a CV, and dropped the voice readers, two readers that judged whether a CV sounds as a person writes. The officialese set (<code>fde69abb</code>, 8 CVs) gave the sentence readers a question of whether a sentence is built as no person would say it aloud. The construction set (<code>659e60bd</code>, 8 CVs) put the construction module in that question's place; aesop <code>de83b70f</code> carries that text, and <code>770849ff</code> adds the judges' comments to it.</li>
+      <li>The candidate file holds the candidate's facts with their sources, filled once for the whole search. For each post the writer records which of its entries the CV keeps, recasts or leaves out.</li>
+      <li>In 0.2 and 0.3 a writer makes three versions of a CV. The first is the first full draft and the third is the final CV. Sentence readers score each sentence of the first two for where a reader stumbles, and a common-sense reader, given the advertisement and the CV, says what the employer needs and where the CV shows it.</li>
+      <li>Each set of CVs is named by the commit of the method's text it was written under. Round 1's set (0.1) is 34 CVs written on 28 and 29 November under <code>33dd2626</code>. Round 2 (0.2) wrote three sets on 4 December. The cost bundle (<code>53918dc0</code>, 16 CVs) cut how often the method's fourth phase, Employer's eye (E), reads and rewrites a CV, and dropped the voice readers, two readers that judged whether a CV sounds as a person writes. The officialese set (<code>fde69abb</code>, 8 CVs) gave the sentence readers a question of whether a sentence is built as no person would say it aloud. The construction set (<code>659e60bd</code>, 8 CVs) put the construction module in that question's place; aesop <code>de83b70f</code> carries that text. Round 3 (0.3) added the judges' comments to it at <code>770849ff</code>, and tested them as an edit of round 2's final CVs.</li>
       <li>The office's instructions are the text the office's plugins put into a session's context at its start; round 2's writers ran without them.</li>
     </ul>
   </div>
 </header>
 
 <section>
-  <h2>How one CV is written</h2>
-  <p class="lede">One writer session works through four phases in order, each leaving files in the application's working folder.</p>
-  <dl>
-    <dt>Hirer</dt><dd>The writer reads the employer's rules for applicants, the advertisement and what the employer has published, and works out who reads the CV, what each reader decides and what they lack that the candidate brings. It writes this into <code>brief.md</code>, each line with its source, ending on four sentences that E's readers are given. Each inference about the hirer becomes a row of the assumption register, the search's one table of agents' assumptions, which the candidate marks agreed or not.</dd>
-    <dt>Inventory</dt><dd>The writer reads the candidate file, which holds the candidate's facts with their sources, the candidate's own account of the work and what the candidate allows to be said, filled once for the whole search. It decides for this reader what the candidate has not said, without going back to the candidate, and writes what it took from the file into <code>brief.md</code> with its source. A gap the file's defaults cover is decided by the default. A gap no default covers is decided by the writer, who adds the choice to the file's defaults, marked as one the candidate has not yet accepted, and enters it in the register at low confidence.</dd>
-    <dt>Reframe</dt><dd>The writer sets out at least three approaches in <code>approaches/</code>, each an opening paragraph and an outline, one of them the candidate's own account where the candidate has given one; judges choose among them two at a time, and the choice goes into the register. In <code>selection.md</code> it records each fact considered: the reader's question it answers, what it says of the candidate beyond itself, and whether it is kept, recast or left out. Then it writes the first full draft.</dd>
-    <dt>Employer's eye</dt><dd>Readers who are not the writer read the CV and the writer repairs it, through three versions. Each check, what it raised and what was done go into <code>examine.md</code>, with what each reader was given and answered in <code>examine/</code>; earlier versions move to <code>superseded/</code>.</dd>
-  </dl>
-  <h3>Employer's eye, step by step</h3>
-  <ol class="steps">
-    <li><div class="step">
-      <h3>Wording shared with other documents is said again from the facts.</h3>
-      <p>The writer compares the first full draft by script with the documents this CV's readers already hold: what the candidate has sent to the same employer or through the same recruiter. A clause the CV shares with one of them is said again from the fact, unless it is a named source's wording or wording the candidate file says stands.</p>
-    </div></li>
-    <li><div class="step">
-      <h3>Sentence readers mark the sentences a reader would stumble on.</h3>
-      <p>The writer starts the prose-stethoscope skill's readers on the first full draft, with the four sentences from <code>brief.md</code>. They run every module the skill lists for a CV and two of the method's: one asks whether a sentence sits at a much finer level of detail than the CV around it, the other whether it demotes its doer or winds on longer than a person would write. The writer reads each row as a reader's report and rewrites from the thought where it acts. A row that invites a cut is acted on only where most runs agree, and the readers run a second time before a line is cut. A passage still marked after one rewrite is kept or cut. A row on the candidate's own wording, or one that only reports a CV's form, leaves the line standing.</p>
-    </div></li>
-    <li><div class="step">
-      <h3>The common-sense reader says what the CV shows of the post and what it lacks.</h3>
-      <p>The writer starts a fresh agent with the advertisement and the CV, and nothing else. It lists from the advertisement what this employer most needs done, then says who the applicant is, which lines are finer than a reader would expect, which claims are too general to hold, and where the CV shows the candidate meeting each need. The writer repairs the CV from both readers' reports, which gives the second version.</p>
-    </div></li>
-    <li><div class="step">
-      <h3>The same two readers read the second version.</h3>
-      <p>The writer carries what it does about their rows into the third version. No reader reads the third version.</p>
-    </div></li>
-    <li><div class="step">
-      <h3>Four judges each say what should be different on the second version.</h3>
-      <p>The writer starts four judges, each a fresh agent holding only its brief: one model, two wordings, two judges a wording. Each is shown the advertisement and the second version and asked what should be different on it. A judge knows the candidate only from the CV, so the writer reads all four comments and decides what to do with each from what the candidate file holds. What a comment asks for that the candidate file or the check of claims keeps off the CV goes to the register. Put to a writer on 16 posts, an edit made from four such comments ranks 0.28 of a rank better than the final CV ranked the same night, standard error 0.09.</p>
-      <p>No judge picks between versions, for two reasons. The pick was there to catch a run whose readers had made the CV worse, and a judge does not hear the machine-sounding sentences those readers repair. And judges shown a first draft and a final CV picked the final CV 15 times of 16 in round 3, and the later version in 72% of 794 earlier rounds, while the two versions rank level among other candidates' CVs. The first reason is the one the step rests on.</p>
-    </div></li>
-    <li><div class="step">
-      <h3>The writer makes the third version, checks every claim on it against the candidate file, and rereads the whole CV.</h3>
-      <p><span>The writer makes the third version from the judges' comments and the readers' rows on the second. </span>It sets the source's words beside each claim and weakens or cuts any claim that says more than its source in degree, extent or certainty. It checks that the CV carries the candidate's contact details from the candidate file. It reads the CV against each held-back fact, pitfall and default in the file. Then it rereads the whole CV and changes what it finds, such as a repeat or a contradiction. The result is the final CV.</p>
-    </div></li>
-    <li><div class="step">
-      <h3>The writer says what remains.</h3>
-      <p>In <code>examine.md</code> the writer lists the rows left standing and why, the decisions in the register that most deserve the candidate's eye, and the claims resting on them, and gives whoever asked for the CV that account in ten lines or fewer, unless they allow more.</p>
-    </div></li>
-    <li><div class="step">
-      <h3>The candidate reviews.</h3>
-      <p>The candidate reads the register across applications and whichever CVs they choose. A correction changes the candidate file, and an objection to how a CV is written that no check raised becomes a case in <code>cases/</code>.</p>
-    </div></li>
-  </ol>
-</section>
-
-<section>
-  <h2>Every session one CV sets going</h2>
+  <h2>Every session one CV sets going under 0.3</h2>
   <figure class="flowfig">
     <div class="scroll">
 <svg id="flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 576" width="1150" height="720" role="img" aria-label="One writer session runs through the four phases and starts every other session: 12 judges among the approaches, sentence readers and a common-sense reader on versions 1 and 2, and 4 judges on version 2. The writer makes version 3 and checks it in its own session.">
@@ -262,7 +212,7 @@ code {font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;font-size:
     </div>
     <h3>Sessions and cost for one CV</h3>
     <div class="scroll"><table style="width:auto">
-      <thead><tr><th></th><th class="num">Design<br>770849ff</th><th class="num">Cost bundle<br>53918dc0<br>16 CVs, 4 Dec</th><th class="num">Construction set<br>659e60bd<br>8 CVs, 4 Dec</th><th class="num">Round 1<br>33dd2626<br>34 CVs, 28–29 Nov</th></tr></thead>
+      <thead><tr><th></th><th class="num">0.3, design<br>770849ff</th><th class="num">0.2, cost bundle<br>53918dc0<br>16 CVs, 4 Dec</th><th class="num">0.2, construction set<br>659e60bd<br>8 CVs, 4 Dec</th><th class="num">0.1<br>33dd2626<br>34 CVs, 28–29 Nov</th></tr></thead>
       <tbody>
       <tr><td>Sentence readers</td><td class="num">2*</td><td class="num">16</td><td class="num">10</td><td class="num">123</td></tr>
       <tr><td>Common-sense reader</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">–</td></tr>
@@ -355,7 +305,7 @@ code {font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;font-size:
 </section>
 
 <section>
-  <h2>What the writers kept</h2>
+  <h2>Which facts the writers of 0.1 kept</h2>
   <p class="lede">Each row is an entry of the candidate file, each column one of round 1's 34 posts. The three columns at the right are the score probe for posts 06, 12 and 27, from 0 to 9.</p>
   <div class="scroll"><div class="heatwrap"><svg id="heat" role="img" aria-label="Map of 96 candidate-file entries against 34 posts: kept, recast, left out or not mentioned, with a score probe for three posts"></svg></div></div>
   <div class="legend">
@@ -369,7 +319,7 @@ code {font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace;font-size:
 </section>
 
 <section>
-  <h2>Not known</h2>
+  <h2>Not known on 7 December 2026</h2>
   <ul>
     <li>How a person would rank these CVs. Every rank here is a model's. Three piles wait for a person who screens applications (<code>round-3/t3/person/</code>).</li>
     <li>Whether the readers' repairs matter to a person. The judges, before whom first draft and final CV stand level, do not hear how a sentence is built.</li>

@@ -13,4 +13,4 @@ HIRE writes a CV, and the written answers that travel with it, for one candidate
 
 ## Starting a run
 
-Whoever runs HIRE reads `methodology/hire.md`, which gives the jobs and their order.
+Whoever runs HIRE reads `methodology/hire.md`, which gives the jobs and their order. `methodology/states.html` draws a run as the states it passes through.
