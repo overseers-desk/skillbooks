@@ -22,7 +22,7 @@ Write the first full draft of the CV on that approach, its opening section in th
 
 Readers have read the first draft, and what they reported is in <where>. One set of reports scores each sentence for where a reader stumbles; those readers did not see the advertisement. The other is from a reader who had the advertisement and the draft.
 
-Read the reports. Before changing anything, decide, for this post and this reader, whether the CV's opening section is bullets or a paragraph in the second version. The form it has now leaves this open. Write the decision and its reason in `examine.md`, and stop.
+Read the reports. Before changing anything, decide, for this post and this reader, whether the CV's opening section is bullets or a paragraph in the second version. The form it has now, and the form the page style has for it, leave this open. Write the decision and its reason in `examine.md`, and stop.
 
 ---
 
