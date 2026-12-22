@@ -21,6 +21,18 @@ So what the change adds is a choice made on purpose, with its reason written, an
 
 Two things in a writer's room lean towards a paragraph. The candidate's page style calls the section "the opening paragraph" and sets it in a block of its own. The Genre Definition describes a summary as "a few lines of prose, or a few labelled lines".
 
+### What the writers had been shown
+
+An agent started in this repository is shown its latest five commit subjects. Until the evening of 22 December those subjects spoke of the round's tests, this one among them, and writers saw them at their start.
+
+| Writers | Shown a subject about the opening's form | Of those, final CVs with bullets |
+|---|---|---|
+| Baseline 01, 08, 09, 29, 31, and h1's 01 | yes | 2 of 6 (baseline 01 and 09) |
+| Baseline 16, 23, 34, and h1's other seven | no | 2 of 10 (baseline 34, h1's 31) |
+| Round 4's rooms that kept a transcript, eighteen | no | none |
+
+So writers who were told nothing also vary in this round, and these counts are too small to say whether the telling added to it. The baseline's writer of post 01 had been shown the question itself, "the writer decides twice whether the opening is bullets or a paragraph". A baseline CV written without such subjects is the better control, and it was asked for.
+
 ## The change
 
 Branch `round-5-h2-opening`, from `6b8455fb`. Steps 3 and 4 of the writer's `turns.md` are each sent as two messages. The first of each asks for the decision and its reason, and ends the turn. The second asks for the writing, with the opening in the form decided.
@@ -79,7 +91,7 @@ Eight CVs, one a post, are set beside the control the round's plan names: the CV
 1. The writer was asked twice, each time in a message that did not also ask for writing.
 2. No version of the CV was written or changed between an asking and the writer's stop.
 3. The first draft opens in the form decided first, and the second version in the form decided second.
-4. Nothing said before the second asking told of it, and the writer opened none of the pipeline's own files.
+4. Nothing said before the second asking told of it, no commit subject shown to the writer at its start speaks of the opening, and the writer opened none of the pipeline's own files.
 
 **What the ranks decide**, from the mean over the posts:
 
