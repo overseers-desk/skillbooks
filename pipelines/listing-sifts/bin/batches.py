@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Prepare the input of a SIFTS job's agents and write back what the condition checker and the reader return (specs/batches.md).
+"""Prepare the input of a SIFTS job's agents and write back what they return (specs/batches.md).
 
 Usage: batches.py <campaign-directory> prepare condition-checker (--finds FILE | --opened | --again ID[,ID...]) [limits]
        batches.py <campaign-directory> prepare reader [--after RESULT-FILE ...] [limits]
        batches.py <campaign-directory> prepare researcher|scorer [--fill] [--size N] [limits]
-       batches.py <campaign-directory> apply condition-checker|reader RESULT-FILE
-limits: --batches N (stop after N batches), --max-listings N, --max-chars N, for the condition checker and the reader.
+       batches.py <campaign-directory> apply JOB RESULT-FILE
+limits: --ids FILE (draw only from the rows whose ids the file lists), --batches N (stop after N batches), and for the condition
+checker and the reader --max-listings N, --max-chars N.
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
 for each batch and prints its path, the model its job takes and its size. `apply` reads the result file and the input file beside it,
-changes the registry through registry.py (each change restates the row as the batch held it, and a row that changed meanwhile is
-left alone), writes the listing files, then runs conditions.py.
+changes the registry through registry.py (one write for the file; each change restates the row as the batch held it, and a row that
+changed meanwhile is left alone), writes the listing files, then runs conditions.py.
 """
 import argparse, fcntl, json, os, random, re, subprocess, sys, time
 from pathlib import Path
@@ -22,9 +23,12 @@ MAX_LISTINGS = 50    # a batch of the condition checker or the reader: the readi
 MAX_CHARS = 260000   # a default for the same batch; nothing measured sets it
 SIZE = 5             # a researcher's or scorer's batch, where the runner names none; a default
 sys.path.insert(0, str(HERE))
+import enter
 import registry as reg
 
 SEVEN = ["title", "source_name", "on_behalf_of", "date_posted", "location", "submission_route", "submission_notes"]
+CHANCE = ("chance_base", "chance_tags", "unmet_requirements")   # what `chance` stands for in a listing's `judge` line
+BACKGROUND = "## Source background"
 AFTER = r"^## (Source background|Fit)\s*$"   # the sections that follow the listing description; the description itself may hold headings of its own
 CLOSING = re.compile(r"(Removed by |Estimated |Reader's note: |Read as a (?:republished )?copy at )")
 UNSPACED = "฀-໿က-႟ក-៿぀-ヿ㐀-䶿一-鿿豈-﫿"  # scripts that do not separate words by spaces
@@ -87,12 +91,16 @@ class Campaign:
     def has_page(self, i):
         return any((self.d / "data" / "pages" / f"{i}.{e}").exists() for e in ("md", "json"))
 
-    def sweep_columns(self):
-        """The registry's columns whose spec says Sweep writes them, in the registry's order, and the columns that follow the core ones."""
+    def written_by(self, *phases):
+        """The registry's columns, the id apart, that their spec says one of the phases is the first to write, in the registry's order."""
         text = (PIPE / "specs" / "registry.md").read_text()
         spec = PIPE / "specs" / f"{self.kind}.md"
         by = tables(text + "\n" + spec.read_text()) if spec.exists() else {**tables(text), **{c["name"]: c.get("written_by", "") for c in self.cfg.get("columns") or []}}
-        return [c for c in self.header if c != "id" and by.get(c, "").startswith("Sweep")], self.header[self.header.index("notes_target") + 1:]
+        return [c for c in self.header if c != "id" and by.get(c, "").startswith(phases)]
+
+    def sweep_columns(self):
+        """The columns Sweep writes, and the columns that follow the core ones."""
+        return self.written_by("Sweep"), self.header[self.header.index("notes_target") + 1:]
 
 
 def tables(text):
@@ -187,6 +195,30 @@ def read_listing(c, i):
     return p.read_text() if p.exists() else None
 
 
+def rewrite(p, text):
+    tmp = p.with_name(f".{p.name}.{os.getpid()}")
+    tmp.write_text(text)
+    tmp.replace(p)
+
+
+def parts(text):
+    """A listing file's text cut before its source background and its Fit section: the front matter with the description, then those it has."""
+    return [x.strip("\n") for x in re.split(r"^(?=## (?:Source background|Fit)\s*$)", text, flags=re.M)]
+
+
+def put_section(c, i, title, body, **front):
+    """Write a section of a listing file, in place of the one of that title where there is one, and the lines given of its front matter."""
+    p = c.listing_path(i)
+    first, *rest = parts(p.read_text())
+    _, head, desc = first.split("---\n", 2)
+    for k, v in front.items():
+        if v:
+            head = re.sub(rf"^{k}:.*\n", "", head, flags=re.M) + f"{k}: {v}\n"
+    rest = [x for x in rest if not x.startswith(f"## {title}")]
+    rest.insert(0 if title == "Source background" else len(rest), f"## {title}\n\n{body.strip()}")
+    rewrite(p, "\n\n".join([f"---\n{head}---\n{desc}", *rest]) + "\n")
+
+
 def description(text):
     """(the listing description's lines, its closing lines) of a listing file's text."""
     m = re.search(r"^## Listing description\n", text, re.M)
@@ -210,9 +242,7 @@ def edit_description(c, i, change):
     end = m.end() + (nxt.start() if nxt else len(text) - m.end())
     desc, closing = description(text)
     new = "\n".join(desc).rstrip("\n") + "\n" + ("\n" + "\n".join(change(closing)) + "\n" if change(closing) else "") + ("\n" if nxt else "")
-    tmp = p.with_name(f".{p.name}.{os.getpid()}")
-    tmp.write_text(text[:m.end()] + "\n" + new + text[end:])
-    tmp.replace(p)
+    rewrite(p, text[:m.end()] + "\n" + new + text[end:])
 
 
 def closing_lines(c, row, removed=None, estimated="", values=None, note=""):
@@ -223,7 +253,7 @@ def closing_lines(c, row, removed=None, estimated="", values=None, note=""):
     if note.strip():
         out.append(f"Reader's note: {note.strip()}")
     if c.is_copy(row):
-        out.append(f"Read as a copy at {row['url']}; its original has not yet been looked for.")
+        out.append(f"Read as a copy at {row['url']}.")
     return out
 
 
@@ -442,38 +472,43 @@ def prepare(c, a):
         emit(c, job, "sonnet", pre, items, header, max_n, max_c, a.batches)
     else:
         rows = [r for r in c.rows if r["alive"] != "no" and not r["removed_by"] and c.listing_path(r["id"]).exists()]
-        researched = {r["id"] for r in rows if "## Source background" in read_listing(c, r["id"])}
-        if job == "researcher":
-            rows = [r for r in rows if r["id"] not in researched]
-        else:
-            rows = [r for r in rows if r["id"] in researched and (not r["chance_base"].strip() or (a.fill and fill_needed(c, r)))]
         random.shuffle(rows)
-        items = [(r["id"], f"### {r['id']}\nListing file: {c.listing_path(r['id'])}") for r in rows]
-        tools = section("Tools", f"- The registry's program: {HERE / 'registry.py'}\n- The campaign directory: {c.d}")
+        researched = lambda r: BACKGROUND in read_listing(c, r["id"])
+        shown = lambda r: "\n\n".join(x for x in parts(read_listing(c, r["id"]).split("---\n", 2)[-1]) if not x.startswith("## Fit"))
         if job == "researcher":
+            header = ["key", "row", "source_account", "public", "notes", "removed_by", "words", "others", "note"]
+            cols = c.written_by("Sweep", "Investigate")
+            items = [(r["id"], block(r["id"], "listing file", r, cols, shown(r), c.is_copy(r))) for r in rows if not researched(r)]
             srcs = yml([{"name": s["name"], **({"republishes": True} if s.get("republishes") else {})} for s in c.cfg.get("sources") or []])
-            pre = ([settling()] + conditions_items(c, [x for st, x in c.conds if st == "score"]) + [section("The sources", srcs), columns_item(c)] + known(c) + [tools])
+            pre = ([settling()] + conditions_items(c, [x for st, x in c.conds if st == "score"]) + [section("The sources", srcs), columns_item(c)] + known(c))
         else:
+            header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["value", "judge"]
+            items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill)) and researched(r)]
             weighs, tags, other = (c.cfg.get("value") or {}).get("weighs"), (c.cfg.get("chance") or {}).get("tags"), c.cfg.get("other") or {}
             prof = entries(c, yaml.safe_dump([weighs, tags, other], allow_unicode=True))[1]
             paths = "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
             pre = [section("What the applicant weighs", yml(weighs)), section("The chance tags", yml(tags)), section("Other choices of the configuration", yml(other)),
                    section("Currency, rates and units", yml({k: c.cfg[k] for k in ("currency", "rates", "units") if k in c.cfg})),
-                   section("Applicant profile", paths + ("\n\n" + "\n\n".join(prof) if prof else "")), tools]
-        emit(c, job, "sonnet", pre, items, None, a.size or SIZE, 10 ** 9, a.batches)
+                   section("Applicant profile", paths + ("\n\n" + "\n\n".join(prof) if prof else ""))]
+        emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
 
 
-def fill_needed(c, r):
-    """A judged row Fit goes back to: it could still be shortlisted, and a place the applicant has agreed to is empty."""
-    weighs = (c.cfg.get("value") or {}).get("weighs") or []
-    places = r["value"].split(",") if r["value"].strip() else []
-    if not any(not w.get("retired") and w["name"] not in (c.cfg.get("unconfirmed") or []) and not (places[n].strip() if n < len(places) else "") for n, w in enumerate(weighs)):
-        return False
+def to_judge(c, r, fill):
+    """What there is to judge of a researched row: each thing weighed whose place is empty, and `chance` where `chance_base` is. Of a row
+    judged already, only with `fill`, and where it could still be shortlisted: the empty places of the things the applicant has agreed to."""
+    places, weighs = r["value"].split(","), (c.cfg.get("value") or {}).get("weighs") or []
+    empty = [w["name"] for n, w in enumerate(weighs) if not w.get("retired") and not "".join(places[n:n + 1]).strip()]
+    if not r["chance_base"].strip():
+        return empty + ["chance"]
+    agreed = [x for x in empty if x not in (c.cfg.get("unconfirmed") or [])]
+    if not fill or not agreed:
+        return []
     try:
         chance = min(95, int(float(r["chance_base"]) * (c.cfg.get("chance") or {}).get("factor", 1) ** len([t for t in r["chance_tags"].split(",") if t.strip()]) + 0.5))
     except ValueError:
-        return False
-    return all(chance >= x["floor"] for x in (c.cfg.get("shortlist") or {}).get("conditions") or [] if x.get("field") == "chance" and isinstance(x.get("floor"), (int, float)))
+        return []
+    floors = [x["floor"] for x in (c.cfg.get("shortlist") or {}).get("conditions") or [] if x.get("field") == "chance" and isinstance(x.get("floor"), (int, float))]
+    return agreed if all(chance >= f for f in floors) else []
 
 
 def found_with_page(c):
@@ -546,12 +581,12 @@ def drop_page(c, i):
 
 def apply(c, a):
     inp = Path(a.result).with_suffix(".md")
-    if a.job not in ("condition-checker", "reader") or not inp.exists():
-        sys.exit("apply takes the condition checker's or the reader's result file, with its input file beside it; the researcher and the scorer write with their own tools")
+    if not inp.exists():
+        sys.exit(f"apply takes a result file with its input file beside it; there is no {inp}")
     blocks, (got, bad) = parse_input(inp), reg.read_jsonl(a.result)
     sweep, kind = c.sweep_columns()
     fill = SEVEN + [x for x in kind if x in sweep]
-    ids, count, left, notes, stmts, after = {r["id"] for r in c.rows}, {}, [], [], [], {}
+    now, count, left, notes, stmts, after = {r["id"]: r for r in c.rows}, {}, [], [], [], {}
     for l in got:
         key = l["key"]
         if key not in blocks:
@@ -563,15 +598,20 @@ def apply(c, a):
             notes.append(f"{key}\t{l['note'].strip()}")
         pg = page(c, key) if b["text"] == "opened listing" else None
         try:
-            if key not in ids:
+            if key not in now:
                 label, sets, then = "find: entered by enter.py, which reads this file", None, None
             elif b["text"] == "opened listing" and pg is None:
                 raise ValueError("its page is no longer saved")
             elif a.job == "condition-checker":
                 label, sets, then = checker(c, row, b, l, pg)
-            else:
+            elif a.job == "reader":
                 label, sets, then = reader(c, row, b, l, fill, pg)
-        except ValueError as e:
+            elif a.job == "researcher":
+                notes += [f"{key}\tanother open listing of its publisher: " + " | ".join(one_line(x.get(k, "")) for k in ("url", "title", "source_name")) for x in json.loads(l.get("others") or "[]")]
+                label, sets, then = researcher(c, row, l, notes)
+            else:
+                label, sets, then = scorer(c, row, now[key], l)
+        except (ValueError, AttributeError, KeyError, TypeError) as e:
             left.append(f"{key}: {e}")
             continue
         count[label] = count.get(label, 0) + 1
@@ -598,10 +638,25 @@ def apply(c, a):
     print("conditions.py:", out.stdout.strip().split("\n")[-1], out.stderr.strip())
 
 
-def checker(c, row, b, l, pg):
-    removed, words, old = l.get("removed_by", "").strip(), l.get("words", "").strip(), row.get("removed_by", "")
+def one_line(v):
+    return re.sub(r"[\t\r\n]+", " ", str(v).strip())
+
+
+def removal(c, l):
+    """The condition a result line removes its listing by, or none."""
+    removed = l.get("removed_by", "").strip()
     if removed and removed not in [x["id"] for _, x in c.conds]:
         raise ValueError(f"removed_by {removed!r} is no condition of the configuration")
+    return removed
+
+
+def close(c, i, removed, words):
+    """Make a listing file's closing line name the condition that removes the listing, or drop the line where none does."""
+    edit_description(c, i, lambda cl: ([f"Removed by {removed}: {words}"] if removed else []) + [x for x in cl if not x.startswith("Removed by ")])
+
+
+def checker(c, row, b, l, pg):
+    removed, words, old = removal(c, l), l.get("words", "").strip(), row.get("removed_by", "")
     if b["text"] == "opened listing":
         if not removed:
             return "stands", None, None
@@ -612,11 +667,7 @@ def checker(c, row, b, l, pg):
     sets, path = {"removed_by": removed}, c.listing_path(row["id"])
     if removed and not path.exists():   # a row with no listing file keeps the words in its own notes
         sets["notes_sweep"] = "; ".join(x for x in (row.get("notes_sweep"), f"{today} removed by {removed}: {words}") if x)
-
-    def then():
-        if path.exists():
-            edit_description(c, row["id"], lambda cl: ([f"Removed by {removed}: {words}"] if removed else []) + [x for x in cl if not x.startswith("Removed by ")])
-    return ("removed" if removed else "cleared"), sets, then
+    return ("removed" if removed else "cleared"), sets, lambda: path.exists() and close(c, row["id"], removed, words)
 
 
 def reader(c, row, b, l, fill, pg):
@@ -626,16 +677,14 @@ def reader(c, row, b, l, fill, pg):
     if verdict == "not a listing":
         return "not a listing: row taken out, page deleted", {}, lambda: drop_page(c, row["id"])
     if verdict == "not the listing":
-        words = re.sub(r"[\t\r\n]+", " ", l.get("words", "").strip())
+        words = one_line(l.get("words", ""))
         return "not the listing: page deleted", {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} page was not the listing: {words}") if x)}, lambda: drop_page(c, row["id"])
     if verdict != "listing":
         raise ValueError(f"page is {verdict!r}, none of listing, closed, not a listing, not the listing")
-    sets = {k: re.sub(r"[\t\r\n]+", " ", l[k].strip()) for k in fill if l.get(k, "").strip()}
+    sets = {k: one_line(l[k]) for k in fill if l.get(k, "").strip()}
     sets["alive"] = "unverified" if b["copy"] else "yes"
-    removed = l.get("removed_by", "").strip()
+    removed = removal(c, l)
     if removed:
-        if removed not in [x["id"] for _, x in c.conds]:
-            raise ValueError(f"removed_by {removed!r} is no condition of the configuration")
         sets["removed_by"] = removed
     text, lim = pick(l.get("lines", ""), pg), l.get("limit", "").strip()
     m = re.fullmatch(r'(\d+)/(\d+) (".*")', lim)
@@ -648,6 +697,64 @@ def reader(c, row, b, l, fill, pg):
         if m:
             add_limit(c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})")
     return "listing read", sets, then
+
+
+def researcher(c, row, l, notes):
+    changes, removed, public = {k: one_line(v) for k, v in json.loads(l.get("row") or "{}").items()}, removal(c, l), l.get("public", "").strip()
+    if BACKGROUND in read_listing(c, row["id"]):
+        raise ValueError("another run has researched it meanwhile")
+    if wrong := [k for k in changes if k not in c.written_by("Sweep", "Investigate")]:
+        raise ValueError(f"research writes no column {', '.join(wrong)}")
+    if changes.get("url", row["url"]) != row["url"]:
+        held, doubt = enter.Identity(c.cfg, [r for r in c.rows if r["id"] != row["id"]]).find({**row, **changes})
+        if held:
+            raise ValueError(f"its original is the listing row {held} holds; the runner makes the two rows one")
+        if doubt:
+            notes.append(f"{row['id']}\tits original may be a listing the registry holds: {doubt}")
+    sets = {"alive": row.get("alive", ""), **changes, **({"removed_by": removed} if removed else {})}
+    if removed:
+        return "removed", sets, lambda: close(c, row["id"], removed, l.get("words", "").strip())
+    if sets["alive"] == "no":
+        return "closed", sets, None
+    if not public:
+        raise ValueError("its line says nothing of the publisher")
+    body = f"### Public\n\n{public}\n\n### Researcher notes\n\n{l.get('notes', '').strip()}"
+    return "researched", sets, lambda: put_section(c, row["id"], "Source background", body, source_account=one_line(l.get("source_account", "")))
+
+
+def scorer(c, row, now, l):
+    """The judgements as the row's columns. The Fit section is written here, ahead of the row, since `chance_base` puts the row in its next state."""
+    weighs, tags = (c.cfg.get("value") or {}).get("weighs") or [], (c.cfg.get("chance") or {}).get("tags") or {}
+    asked = [x for j in row["judge"].split(", ") for x in (CHANCE if j == "chance" else [j])]
+    got, chance = json.loads(l.get("judged") or "{}"), "chance_base" in asked
+    if any(now[k] != row.get(k, "") for k in ("alive", "removed_by", "value")) or (chance and now["chance_base"].strip()):
+        raise ValueError("the row changed meanwhile; what was prepared for it is dropped")
+    if absent := [x for x in asked if x not in got]:
+        raise ValueError(f"no judgement given on {', '.join(absent)}")
+    figure = {x: "" if str(got[x]["figure"]).strip().lower() == "none" else one_line(got[x]["figure"]) for x in asked}
+    places = (now["value"].split(",") + [""] * len(weighs))[:len(weighs)]
+    for n, w in enumerate(weighs):
+        if w["name"] in asked:
+            on = [str(k) for k in w["scale"] if float(k) == float(figure[w["name"]])]
+            if not on:
+                raise ValueError(f"{w['name']} {figure[w['name']]} is not on its scale")
+            places[n] = figure[w["name"]] = on[0]
+    sets = {"value": ",".join(places)}
+    if chance:
+        given = [t.strip() for t in figure["chance_tags"].split(",") if t.strip()]
+        if not 0 <= int(figure["chance_base"]) <= 100 or any(t not in tags for t in given):
+            raise ValueError(f"chance_base {figure['chance_base']} is not from 0 to 100, or one of the tags {given} is not the campaign's")
+        sets |= {"chance_base": figure["chance_base"], "chance_tags": ",".join(given), "unmet_requirements": figure["unmet_requirements"], "notes_fit": one_line(l.get("notes", ""))}
+    old = next((x for x in parts(read_listing(c, row["id"])) if x.startswith("## Fit")), "")
+    kept = {cells[1].strip(" `"): line for line in old.split("\n") if len(cells := line.split("|")) > 4}
+    names, cell = [w["name"] for w in weighs] + list(CHANCE), lambda v: one_line(v).replace("|", "\\|")
+    held = {w["name"]: p for w, p in zip(weighs, places)}
+    table = [f"| {x} | {cell(figure[x]) or 'none'} | {cell(got[x].get('why', ''))} |" if x in asked else kept.get(x) or (held.get(x) and f"| {x} | {held[x]} | |") for x in names]
+    by = [x for x in old.split("\n") if x.startswith("> ") and any(x not in asked and x in kept for x in names)] + [f"> Scored by {one_line(l.get('model', ''))} ({today}). Subject to audit."]
+    notes = [] if chance else [old.partition("### Notes")[2].strip()]
+    put_section(c, row["id"], "Fit", "\n".join([*by, "", "| Judged | Figure | Rationale |", "|---|---|---|", *filter(None, table), "", "### Notes", ""]) + "\n\n".join([*filter(None, notes), l.get("notes", "").strip()]), scored_by=one_line(l.get("model", "")))
+    row |= {k: now[k] for k in sets}
+    return "judged", sets, None
 
 
 def add_limit(c, row, n, days, stated):
@@ -676,6 +783,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     pr = sub.add_parser("prepare")
     pr.add_argument("job", choices=["condition-checker", "reader", "researcher", "scorer"])
+    pr.add_argument("--ids")
     pr.add_argument("--finds")
     pr.add_argument("--opened", action="store_true")
     pr.add_argument("--again")
@@ -690,6 +798,9 @@ def main():
     ap.add_argument("result")
     a = p.parse_args()
     c = Campaign(a.campaign)
+    if a.cmd == "prepare" and a.ids:
+        named = set(Path(a.ids).read_text().split())
+        c.rows = [r for r in c.rows if r["id"] in named]
     prepare(c, a) if a.cmd == "prepare" else apply(c, a)
 
 

@@ -41,7 +41,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
 | 12 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off |
-| 13 | chance_base | integer 0–100 | Fit | The shortlist, human review | How far the applicant meets the stated requirements. A row is through Fit where this is filled |
+| 13 | chance_base | integer 0–100 | Fit | The shortlist, human review | How likely the applicant is to be chosen if they submit, before the tags raise it. A row is through Fit where this is filled |
 | 14 | chance_tags | text | Fit | The shortlist | The campaign's tags that apply, comma-separated |
 | 15 | unmet_requirements | text | Fit | Human review | Requirements the listing states as required that the applicant does not meet, separated by semicolons. Empty if none. |
 | 16 | notes_fit | text | Fit | Human review | Free-text rationale for the judgements |
@@ -82,7 +82,7 @@ Where the kind's spec names one, a TSV beside the registry, one row per limit, w
 | Investigate | The source background in the listing file | The columns research corrects, and `removed_by` |
 | Fit | The listing file's Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
 | Target | The submission, in the files of what prepares it | notes_target: submission preparation |
-| Submit | The submission as sent, with the publisher's confirmation | `attempted_at`, `attempt`, `status`; notes_target: a question that stopped an attempt, earlier attempts |
+| Submit | The submission as sent, with the publisher's confirmation | `attempted_at`, `attempt` (its note holds a question that stopped it), `status`; notes_target: earlier attempts |
 
 ## Quality checklist
 
@@ -92,5 +92,5 @@ These assertions apply to the core columns. `bin/registry-check.py` runs them on
 2. Every row has a non-empty `url`.
 3. Every row has the expected number of tab-separated fields.
 4. No two rows that are not closed share the same `url`.
-5. Every row with a `value` also has a `chance_base` (both are Fit's; one should not exist without the other).
+5. Every row with a `chance_base` also has a `value`.
 6. Every row with an `attempt` has an `attempted_at`, and its `attempt` begins with `submitted`, `retry` or `failed`.

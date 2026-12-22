@@ -7,7 +7,7 @@ Everything you need is in this file: this brief, the section on settling a condi
 Say first, in `page`, what the page is:
 
 - `listing`: the listing's own page, or a copy of it.
-- `closed`: the page says the listing is closed, filled or no longer taking submissions. Quote it in `words` and fill nothing else.
+- `closed`: the page says the listing is closed, filled or no longer taking submissions. Quote it in `words` and fill nothing else. A copy's mark is the copier's: such a page is read as `listing`.
 - `not a listing`: a page with no need behind it, such as one that only invites people to register an interest; what is known of this kind of listing says which pages these are. Quote what shows it in `words` and fill nothing else.
 - `not the listing`: a page that is not this listing at all: an error, a sign-in wall, a check that you are a person, a list of search results, another listing. Say what it is in `words` and fill nothing else.
 

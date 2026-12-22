@@ -127,8 +127,8 @@ def check_registry(cfg, header, rows):
             find("url", rid, "url is shared with another row that is not closed")
 
         value, base = row.get("value", ""), row.get("chance_base", "")
-        if bool(value) != bool(base):
-            find("fit", rid, "one of value and chance_base is filled and the other is empty")
+        if base and not value:
+            find("fit", rid, "chance_base is filled and value is empty")
         if value:
             places = value.split(",")
             if len(places) > len(weighs):

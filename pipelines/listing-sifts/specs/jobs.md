@@ -16,7 +16,7 @@ A job campaign's registry carries these after the core columns, in this order.
 |---|---|---|---|
 | work_mode | enum: remote/hybrid/onsite/unknown | Sweep | Where the work is done, as the post states it |
 | seniority | enum | Sweep | Level of the post, on the ladder the configuration's `values.seniority` gives |
-| comp_estimate | string | Sweep; Investigate and Fit revise | Pay, in the notation below |
+| comp_estimate | string | Sweep; Investigate revises | Pay, in the notation below |
 | role_family | enum | Sweep | The kind of work, from the configuration's `values.role_family` |
 | commitment | enum: full-time/part-time/fractional/unknown | Sweep; Investigate corrects | How much of the applicant's time the post takes, as the post states it |
 | approach_channel | enum: cold-apply/warm-intro/recruiter/network | Sweep | How the employer is to be reached: a direct application, an introduction by someone the applicant knows, through a recruiter, or by building a relationship first. `recruiter` is recorded only where the post itself names a recruiter, and `cold-apply` otherwise, unless the applicant has added another |
@@ -24,7 +24,7 @@ A job campaign's registry carries these after the core columns, in this order.
 
 ## The pay notation
 
-`comp_estimate` holds base pay as the post states it: its currency's code where it is not the campaign's, the figure, and, where it is stated for less than a year, a slash and the unit, by the names the configuration's `units` gives (`AUD 250k`, `275-425/h`, `SGD 12k-24k/mo`). `45k-52k` is a stated range, `50k` a stated figure, `>60k` a stated floor, `<60k` a stated top ("up to"), and `~50k` an estimate, made where the post states no pay. A currency symbol is read as the campaign's currency; any other currency is given by its code. What counts as pay beyond the base is the configuration's `other` to say.
+`comp_estimate` holds pay as the post states it: its currency's code where it is not the campaign's, the figure, and, where it is stated for less than a year, a slash and the unit, by the names the configuration's `units` gives (`AUD 250k`, `275-425/h`, `SGD 12k-24k/mo`). `45k-52k` is a stated range, `50k` a stated figure, `>60k` a stated floor, `<60k` a stated top ("up to"), and `~50k` an estimate, made where the post states no pay. A currency symbol is read as the campaign's currency; any other currency is given by its code. What counts as pay beyond the salary is the configuration's `other` to say.
 
 ## The limits file
 

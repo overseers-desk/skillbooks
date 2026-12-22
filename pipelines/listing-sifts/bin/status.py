@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Print where a SIFTS campaign stands: how many listings are in each state, and the fetch runs still alive.
 
-Usage: status.py <campaign-directory>
+Usage: status.py <campaign-directory> [STATE ...]
+With states named (Found, Read, Researched, Judged, Closed, Removed), prints the ids of the rows in them, one a line, and nothing else.
 Reads the registry, the listing files and data/fetch.log, and writes nothing. Prints "state<TAB>count<TAB>what takes it next" for each state of
 the methodology's table (a found listing counted apart where its page is saved), then a line for each fetch.py run with no END line:
 alive where its pid is a running fetch.py on this host, "on another host" where that cannot be seen from here. A batch prepared and not
@@ -57,9 +58,12 @@ def standing(pid, text):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
+    if len(sys.argv) < 2 or sys.argv[1].startswith("-") or set(sys.argv[2:]) - {s.split(",")[0] for s in NEXT}:
         sys.exit(__doc__)
     c = Campaign(sys.argv[1])
+    if sys.argv[2:]:
+        print("\n".join(r["id"] for r in c.rows if state(c, r).split(",")[0] in sys.argv[2:]))
+        return
     n = Counter(state(c, r) for r in c.rows)
     for s, then in NEXT.items():
         print(s, n[s], then, sep="\t")

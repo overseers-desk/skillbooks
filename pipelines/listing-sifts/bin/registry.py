@@ -4,6 +4,7 @@
 Usage: registry.py <campaign-directory> < statements.sql
 The table is `registry` and every column is text. A SELECT prints its rows tab-separated. Any other statement prints how
 many rows it changed, so a write that restates its row's state prints 0 where the state no longer held.
+place(value, N, FIGURE) is `value` with its N-th place, counted from 1, holding FIGURE, or emptied by ''.
 A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
 """
 import fcntl, json, os, re, sqlite3, sys
@@ -61,6 +62,11 @@ def write(path, header, rows, ends):
     os.replace(tmp, path)
 
 
+def place(value, n, figure):
+    p = value.split(",") + [""] * (n - 1 - value.count(","))
+    return ",".join(p[:n - 1] + [str(figure)] + p[n:])
+
+
 def number(directory, header, rows):
     """Give each row with an empty id the next id in the campaign's format."""
     at = header.index("id")
@@ -87,6 +93,7 @@ def main():
     with nullcontext() if reading else locked(path):
         header, rows, ends = read(path)
         db = sqlite3.connect(":memory:")
+        db.create_function("place", 3, place)
         db.execute("CREATE TABLE registry (%s)" % ", ".join('"%s" TEXT' % c.replace('"', '""') for c in header))
         db.executemany("INSERT INTO registry VALUES (%s)" % ",".join("?" * len(header)), rows)
         try:

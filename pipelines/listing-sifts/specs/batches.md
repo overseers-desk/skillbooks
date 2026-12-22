@@ -1,6 +1,6 @@
 # Batches
 
-`bin/batches.py` prepares the input of the condition checker, the reader, the researcher and the scorer, and writes back what the condition checker and the reader return; the researcher and the scorer write with their own tools. This file gives the form of each input file and of the two result files, so that the jobs' prompts and the program agree. When the runner calls the program is in the methodology.
+`bin/batches.py` prepares the input of the condition checker, the reader, the researcher and the scorer, and writes back what they return. This file gives the form of the input and the result files, so that the jobs' prompts and the program agree. When the runner calls the program is in the methodology.
 
 ## Where batches are kept
 
@@ -12,7 +12,7 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 
 ## Which rows a batch takes
 
-`prepare <job>` draws the rows waiting for the job in random order from all that wait, so that two runs preparing at once seldom draw the same row, and fills one batch after another.
+`prepare <job>` draws the rows waiting for the job in random order from all that wait, so that two runs preparing at once seldom draw the same row, and fills one batch after another. With `--ids FILE` it draws only from the rows whose ids the file lists, which `bin/registry.py` can select by any of its columns and `bin/status.py` by state.
 
 | Job and argument | What it takes |
 |---|---|
@@ -33,21 +33,21 @@ Before an opened page goes into any batch, `prepare` settles the campaign's `rea
 
 1. The job's `prompt.md`, without its last line.
 2. The items its `handed.md` lists, each under a heading `## ` naming it, as they stand: a part of the configuration as its YAML; the applicant profile's entries a condition or a choice names, as the profile holds them; a file of the pipeline, such as the kind's knowledge file, whole. A file the agent reads with its own tools is given by its path.
-3. `## The listings`, and under it, for each listing, a heading `### {key}`, a line saying which text follows (`Text: result line`, `Text: opened listing` or `Text: listing description`; a row removed unopened is given as a result line), then:
+3. `## The listings`, and under it, for each listing, a heading `### {key}`, a line saying which text follows (`Text: result line`, `Text: opened listing`, `Text: listing description` or `Text: listing file`; a row removed unopened is given as a result line), then:
    - for a find: the values the source's results showed, a `column: value` line each;
    - for a row: its filled columns, a `column: value` line each, then, for an opened listing, the page with each line prefixed by its number and `| ` (`12| text`), a page saved as JSON being first written out as text, each field under its name, and numbered as written; and for a listing description, the listing file's "Listing description" section;
-   - for the researcher and the scorer: the row's id and the path of its listing file, in the order drawn;
+   - for the researcher and the scorer (`Text: listing file`): the row's filled columns, then the listing file's sections up to its Fit section; for the scorer also a line `judge:` naming what is asked, the things weighed whose place in `value` is empty and, where `chance_base` is, `chance`;
    - for a listing whose first source copies (the configuration's `republishes`), a line `Copy: found at a source that republishes listings published elsewhere`.
-4. For the condition checker and the reader, `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below.
+4. `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below.
 5. The prompt's last line, with `{RESULT}` replaced by the result file's path.
 
 ## The result files
 
-A result file is JSON Lines, in UTF-8: one JSON object on each line, one line for each listing of the batch, in any order, its keys the column names below, every value a string. `key` is the one every line has; a key with no value may be left out, and means the same as an empty one. `apply` and `bin/enter.py enter` read a line by its keys, so no value can stand in another column. A line that is not valid JSON, or has no `key`, is reported and its listing left as it was; a key the batch did not hold is ignored, and a listing with no line is left as it was. `apply` names the listings of the input that the file left out.
+A result file is JSON Lines, in UTF-8: one JSON object on each line, one line for each listing of the batch, in any order, its keys the names below, every value a string unless said otherwise. `key` is the one every line has; a key with no value may be left out, and means the same as an empty one. `apply` and `bin/enter.py enter` read a line by its keys, so no value can stand in another column. A line that is not valid JSON, or has no `key`, is reported and its listing left as it was; a key the batch did not hold is ignored, and a listing with no line is left as it was. `apply` names the listings of the input that the file left out.
 
 ### The condition checker's
 
-| Column | Holds |
+| Key | Holds |
 |---|---|
 | `key` | the listing's key as the batch gives it: the registry `id`, or the key of a find |
 | `removed_by` | the `id` of the first condition handed that the listing fails; empty where it fails none |
@@ -57,7 +57,7 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 
 ### The reader's
 
-| Column | Holds |
+| Key | Holds |
 |---|---|
 | `key` | the registry `id` |
 | `page` | `listing`, `closed`, `not a listing` or `not the listing` |
@@ -70,11 +70,33 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | `estimated` | for each value estimated to settle a condition, the column, `: ` and the basis in one sentence, several separated by ` ; ` |
 | `note` | anything a person should check, in one short line |
 
+### The researcher's
+
+| Key | Holds |
+|---|---|
+| `key` | the registry `id` |
+| `row` | an object of the columns the research changes, each with its new value, empty to empty it |
+| `source_account` | the publisher's page or account on the platform hosting the listing |
+| `public`, `notes` | the two parts of the source background, in Markdown |
+| `removed_by`, `words` | as the condition checker's |
+| `others` | a list of the publisher's other open listings met on the way, each with `url`, `title` and `source_name` |
+| `note` | anything a person should check, in one short line |
+
+### The scorer's
+
+| Key | Holds |
+|---|---|
+| `key` | the registry `id` |
+| `judged` | an object with an entry for each thing asked, by its name, `chance` standing for `chance_base`, `chance_tags` and `unmet_requirements`; each entry an object of `figure` (`none` where there is none to give) and `why` |
+| `notes` | the key judgements, with each open requirement and each estimate |
+| `model` | the id of the model that scored |
+| `note` | anything a person should check, in one short line |
+
 ## What `apply` writes
 
-`apply <job> <result file>` reads the result file and the input file beside it. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. Where the change reaches the row, its listing file is written after it, since the listing file puts the row in its next state, and none is written over one that exists. A row of the limits file goes through Miller by column name, under the file's lock. `apply` prints a count for each outcome, the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
+`apply <job> <result file>` reads the result file and the input file beside it. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. What puts a row in its next state is written last: the listing file or its source background after the row, and the row after the Fit section. A new listing file is not written over one that exists. A row of the limits file is written by column name, under the file's lock. `apply` prints a count for each outcome, the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
 
-The listing file it writes has its front matter from the row and the page (`fetched` and `fetch_method` from the `fetched:` and `fetched_by:` lines `bin/fetch.py` wrote into the page's head), the page's named lines as its listing description (the whole page where `lines` is empty), and its closing lines as `specs/listing-file.md` gives them: `Removed by {id}: {words}`, `Estimated {column} {value}: {basis}`, `Reader's note: {note}`, and for a copy `Read as a copy at {url}; its original has not yet been looked for.`
+The listing file it writes has its front matter from the row and the page (`fetched` and `fetch_method` from the `fetched:` and `fetched_by:` lines `bin/fetch.py` wrote into the page's head), the page's named lines as its listing description (the whole page where `lines` is empty), and its closing lines as `specs/listing-file.md` gives them: `Removed by {id}: {words}`, `Estimated {column} {value}: {basis}`, `Reader's note: {note}`, and for a copy `Read as a copy at {url}.`
 
 | Job | Result | What `apply` writes |
 |---|---|---|
@@ -87,3 +109,7 @@ The listing file it writes has its front matter from the row and the page (`fetc
 | | `closed` | `alive` `no` |
 | | `not a listing` | the row taken out of the registry, and its saved page deleted |
 | | `not the listing` | the saved page deleted and the words added to `notes_sweep`; the row waits to be opened again |
+| researcher | `public` given | the values given, then the source background, with `source_account` in the front matter |
+| | removed, or `alive` `no` | the values given, and for a removal the listing file's closing line for it |
+| | a new `url` whose listing another row holds | nothing; the pair is printed for the runner |
+| scorer | | the Fit section, its rows for what was not asked kept as they were; then the figures in their places in `value` and, where `chance` was asked, `chance_base`, `chance_tags`, `unmet_requirements` and `notes_fit` |

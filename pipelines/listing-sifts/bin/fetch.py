@@ -874,7 +874,7 @@ def cmd_search(campaign, args):
     if not op.have_serialiser:
         log(f"{op.command or 'no overseer command'} is not on PATH: the skill searches are skipped")
     regcols = (campaign / "registry.tsv").open().readline().rstrip("\n").split("\t")
-    held = None
+    held = stopped = None
     for src in camp.get("sources") or []:
         name, searches = src.get("name"), src.get("searches")
         if not searches or (args.source and name != args.source):
@@ -898,6 +898,8 @@ def cmd_search(campaign, args):
             continue
         if spec["type"] == "skill" and not op.have_serialiser:
             continue
+        if held and not held.startswith("HOLD"):   # a site that stopped stops its own source alone
+            held = None
         out = Search(campaign, name, [c for c in regcols if c in spec["columns"] or c == "source"])
         log(f"{name}: {len(searches)} searches into {out.base}")
         for n, e in enumerate(searches, 1):
@@ -910,20 +912,21 @@ def cmd_search(campaign, args):
                 op.check()
                 r, pg, why = KINDS[spec["type"]](op, site, spec, n, windowed(spec, e), out, name)
             except (SiteStop, Hold) as ex:
-                held = str(ex) or f"HOLD: {op.hold} exists"
+                held = stopped = str(ex) or f"HOLD: {op.hold} exists"
                 log(f"{name}: search {n} stopped: {held}")
                 r, pg, why = 0, 0, "held"
             out.report(n, r, pg, why)
             log(f"{name}: search {n}: {r} returned, {pg} pages, {why}")
-    if held:
-        print("STOP", held)
-        sys.exit(9 if held.startswith("HOLD") else 8 if "safe interval" in held else 3)
+    if stopped:
+        print("STOP", stopped)
+        sys.exit(9 if stopped.startswith("HOLD") else 8 if "safe interval" in stopped else 3)
 
 
 def cmd_open(campaign, args):
     if args.refresh and not args.ids:
         sys.exit("--refresh needs --ids: it fetches the listings named, whether or not a page is saved")
-    _, cfg = load_kind(campaign)
+    camp, cfg = load_kind(campaign)
+    copies = {s["name"] for s in camp.get("sources") or [] if s.get("republishes")}
     rows = load_rows(campaign, args)
     pages = campaign / "data" / "pages"
     op = Opener(cfg)
@@ -991,6 +994,12 @@ def cmd_open(campaign, args):
                 failures = 0
                 count(g, f"opened by {route}")
                 log(i, g, "opened by", route)
+            elif kind == "closed" and r["source"].split(",")[0].strip() in copies:   # the copier's mark says nothing of the original
+                note = f"{time.strftime('%Y-%m-%d')} closed where it was copied"
+                writes.add(r, {"notes_sweep": r["notes_sweep"] + "; " + note if r["notes_sweep"] else note})
+                failures = 0
+                count(g, "copy closed, not opened")
+                log(i, g, "copy closed:", res[2])
             elif kind == "closed":
                 writes.add(r, {"alive": "no"})
                 failures = 0

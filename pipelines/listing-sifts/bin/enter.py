@@ -2,7 +2,7 @@
 """Match what a source's searches returned against a SIFTS campaign's registry, and enter the new finds.
 
 Usage: enter.py <campaign-directory> match <searches file>
-       enter.py <campaign-directory> enter <finds file> <condition-checker result file (JSON Lines)>
+       enter.py <campaign-directory> enter <finds file> [<condition-checker result file (JSON Lines)>]
 `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
 rule: the url, then the posting id the url carries on a site resources/fetch/<kind>.yaml knows, then publisher with title and
 place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
@@ -11,7 +11,7 @@ goes into the run's report file as its `new` column (specs/searches.md). Printed
 line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
 `enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
 with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
-A find with no line is not entered.
+A find with no line is not entered. Without a result file, as where no condition is settled by reading, every find is entered.
 """
 import fcntl, re, subprocess, sys, time, unicodedata
 import urllib.parse
@@ -207,7 +207,7 @@ def match(directory, path):
 def enter(directory, finds_path, result_path):
     d, cfg, header, rows = load(directory)
     fh, finds = tsv(finds_path)
-    lines, bad = reg.read_jsonl(result_path)
+    lines, bad = reg.read_jsonl(result_path) if result_path else ([{"key": f["key"]} for f in finds], [])
     for b in bad:
         print(b)
     result = {l["key"]: l for l in lines}
@@ -271,8 +271,8 @@ def main():
     a = sys.argv[1:]
     if len(a) == 3 and a[1] == "match":
         match(a[0], a[2])
-    elif len(a) == 4 and a[1] == "enter":
-        enter(a[0], a[2], a[3])
+    elif len(a) in (3, 4) and a[1] == "enter":
+        enter(a[0], a[2], a[3] if a[3:] else None)
     else:
         sys.exit(__doc__)
 
