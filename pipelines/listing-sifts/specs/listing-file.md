@@ -27,15 +27,14 @@ scored_by: {model that scored, once Fit has}
 ## Source background
 
 ### Public
-(What any reader could learn of the publisher: what it does,
- its size and standing, where it is based, how it is funded.
- Brief for well-known names; essential research for unknowns.)
+(The day it was researched, then what holds for any listing of
+ the publisher: what it does, its size and standing, where it is
+ based, how it is funded, who is behind it, recent news. Brief
+ for well-known names; essential research for unknowns.)
 
 ### Researcher notes
-(What the research found beyond that and bearing on this
- listing: recent news, signs of growth or trouble, who is
- behind it, the original of a copy or that none was found.
- Cite sources.)
+(What concerns this listing alone: the original of a copy or
+ that none was found, the basis of an estimate. Cite sources.)
 
 ## Fit
 

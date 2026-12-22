@@ -20,7 +20,7 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 | `condition-checker --opened` | rows in the state Found with a page saved under `data/pages/` |
 | `condition-checker --again ID[,ID…]` | every row removed by one of the named conditions, and every row neither removed nor closed: each with its listing description, or with its columns where it has no listing file |
 | `reader` | rows in the state Found with a page saved; where `score.pre_reading` names a model, only those a first reading's result file, `--after FILE`, left standing, so that a row whose first reading did not come back is read first again |
-| `researcher` | rows in the state Read |
+| `researcher` | rows in the state Read; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
 | `scorer` | rows in the state Researched; with `--fill`, also the judged rows Fit goes back to (the methodology, Fit) |
 
 A batch of the condition checker or the reader ends at 50 listings or about 260,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`.
@@ -77,7 +77,8 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | `key` | the registry `id` |
 | `row` | an object of the columns the research changes, each with its new value, empty to empty it |
 | `source_account` | the publisher's page or account on the platform hosting the listing |
-| `public`, `notes` | the two parts of the source background, in Markdown |
+| `public` | what holds for any listing of the publisher, in Markdown, or `held` where the research its batch showed stands |
+| `notes` | what concerns this listing alone, in Markdown |
 | `removed_by`, `words` | as the condition checker's |
 | `others` | a list of the publisher's other open listings met on the way, each with `url`, `title` and `source_name` |
 | `note` | anything a person should check, in one short line |
@@ -109,7 +110,8 @@ The listing file it writes has its front matter from the row and the page (`fetc
 | | `closed` | `alive` `no` |
 | | `not a listing` | the row taken out of the registry, and its saved page deleted |
 | | `not the listing` | the saved page deleted and the words added to `notes_sweep`; the row waits to be opened again |
-| researcher | `public` given | the values given, then the source background, with `source_account` in the front matter |
+| researcher | `public` given | the values given, then the source background, `held` replaced by the text held, with `source_account` in the front matter |
+| | `public` given, whatever becomes of the listing | a line of `publishers.jsonl`; for `held`, only where the listing's account is new to it |
 | | removed, or `alive` `no` | the values given, and for a removal the listing file's closing line for it |
 | | a new `url` whose listing another row holds | nothing; the pair is printed for the runner |
 | scorer | | the Fit section, its rows for what was not asked kept as they were; then the figures in their places in `value` and, where `chance` was asked, `chance_base`, `chance_tags`, `unmet_requirements` and `notes_fit` |

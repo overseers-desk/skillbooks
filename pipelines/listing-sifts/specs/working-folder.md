@@ -9,6 +9,7 @@
   campaign.yaml               # the applicant's choices, and where the applicant profile is
   registry.tsv                # SIFTS registry
   {party}-limits.tsv          # publishers' limits on submissions, where the kind has them; the kind's spec names it
+  publishers.jsonl            # research on publishers, a line each time one is researched: name, account, researched (date), public
   listings/
     {id}.md                   # one per listing that was read, named by its registry id
   applicant-profile.md        # only if the profile lives here (the methodology, "The applicant profile")
@@ -21,7 +22,7 @@
 
 A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it but the submitter's accounts, where the configuration's `sending.records` names another folder.
 
-`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return. The record is the registry, the listing files and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. Anything else kept in the directory is the applicant's own.
+`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return. The record is the registry, the listing files, `publishers.jsonl` and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. Anything else kept in the directory is the applicant's own.
 
 ## Naming convention
 

@@ -73,6 +73,8 @@ class Campaign:
         self.kind = self.cfg.get("kind")
         self.header, cells, _ = reg.read(self.d / "registry.tsv")
         self.rows = [dict(zip(self.header, c)) for c in cells]
+        self.ident, name = enter.Identity(self.cfg, []), enter.publisher
+        self.acting = {name(r["source_name"]) for r in self.rows if r["on_behalf_of"] not in ("", r["source_name"]) and name(r["source_name"]) != name(r["on_behalf_of"])}
         self.copies = {s["name"] for s in self.cfg.get("sources") or [] if s.get("republishes")}
         self.conds = [(st, c) for st in ("read", "score") for c in (self.cfg.get(st) or {}).get("conditions") or [] if c and c.get("id")]
         pre = (self.cfg.get("score") or {}).get("pre_reading")
@@ -231,6 +233,38 @@ def description(text):
     while lines and CLOSING.match(lines[-1]):
         closing.insert(0, lines.pop())
     return lines, closing
+
+
+def account(c, r):
+    """The account a row's publisher lists under; empty for a copy and for a publisher that acts for others, whose record may not fit the row."""
+    own = enter.publisher(r["source_name"])
+    return "" if c.is_copy(r) or own in c.acting or own != enter.publisher(r["on_behalf_of"]) else c.ident.account(r["url"])
+
+
+def held(records, r, acc):
+    """What publishers.jsonl holds of a row's publisher: the newest line of its account, else of its name; None where there is none."""
+    own = enter.publisher(r["source_name"])
+    same = [p for p in reversed(records) if own and enter.publisher(p["name"]) == own]
+    return max(same, key=lambda p: (p["account"] == acc != "", p["researched"]), default=None)
+
+
+def hold(c, r, public, acc, batch):
+    """Add what research found of a row's publisher to publishers.jsonl, or, where it says `held`, that the text its batch showed serves this account too."""
+    with open(c.d / "publishers.jsonl", "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        records = [json.loads(l) for l in f]
+        p = held(records, r, acc) if public == "held" else {"researched": today, "public": public}
+        if not p or p["public"] not in batch and public == "held":
+            raise ValueError("it says `held`, and its batch showed no research, or other than is held now")
+        p = {"name": r["source_name"], "account": acc, "researched": p["researched"], "public": p["public"]}
+        if p not in records and (acc or public != "held"):
+            f.write(json.dumps(p, ensure_ascii=False) + "\n")
+    return p
+
+
+def background(p, notes=""):
+    return f"### Public\n\nResearched {p['researched']}.\n\n{p['public']}" + (f"\n\n### Researcher notes\n\n{notes}" if notes else "")
 
 
 def edit_description(c, i, change):
@@ -478,7 +512,21 @@ def prepare(c, a):
         if job == "researcher":
             header = ["key", "row", "source_account", "public", "notes", "removed_by", "words", "others", "note"]
             cols = c.written_by("Sweep", "Investigate")
-            items = [(r["id"], block(r["id"], "listing file", r, cols, shown(r), c.is_copy(r))) for r in rows if not researched(r)]
+            by, items, drawn, count, file = {}, [], set(), {"filled": 0, "waiting": 0}, c.d / "publishers.jsonl"
+            for p in map(json.loads, open(file) if file.exists() else []):
+                by.setdefault(enter.publisher(p["name"]), []).append(p)
+            for r in (r for r in rows if not researched(r)):
+                own, acc = enter.publisher(r["source_name"]), account(c, r)
+                p = held(by.get(own, []), r, acc)
+                if p and p["account"] == acc != "":
+                    put_section(c, r["id"], "Source background", background(p))
+                    count["filled"] += 1
+                elif (key := acc if p else own) and key in drawn:
+                    count["waiting"] += 1
+                else:
+                    drawn.add(key)
+                    items.append((r["id"], block(r["id"], "listing file", r, cols, shown(r) + (f"\n\n{BACKGROUND}\n\n{background(p)}" if p else ""), c.is_copy(r))))
+            print("{filled} listings given what is held of their publisher; {waiting} wait for the research of another listing of theirs".format(**count), file=sys.stderr)
             srcs = yml([{"name": s["name"], **({"republishes": True} if s.get("republishes") else {})} for s in c.cfg.get("sources") or []])
             pre = ([settling()] + conditions_items(c, [x for st, x in c.conds if st == "score"]) + [section("The sources", srcs), columns_item(c)] + known(c))
         else:
@@ -608,7 +656,7 @@ def apply(c, a):
                 label, sets, then = reader(c, row, b, l, fill, pg)
             elif a.job == "researcher":
                 notes += [f"{key}\tanother open listing of its publisher: " + " | ".join(one_line(x.get(k, "")) for k in ("url", "title", "source_name")) for x in json.loads(l.get("others") or "[]")]
-                label, sets, then = researcher(c, row, l, notes)
+                label, sets, then = researcher(c, row, l, notes, inp.read_text())
             else:
                 label, sets, then = scorer(c, row, now[key], l)
         except (ValueError, AttributeError, KeyError, TypeError) as e:
@@ -699,16 +747,18 @@ def reader(c, row, b, l, fill, pg):
     return "listing read", sets, then
 
 
-def researcher(c, row, l, notes):
+def researcher(c, row, l, notes, batch):
     changes, removed, public = {k: one_line(v) for k, v in json.loads(l.get("row") or "{}").items()}, removal(c, l), l.get("public", "").strip()
     if BACKGROUND in read_listing(c, row["id"]):
         raise ValueError("another run has researched it meanwhile")
     if wrong := [k for k in changes if k not in c.written_by("Sweep", "Investigate")]:
         raise ValueError(f"research writes no column {', '.join(wrong)}")
+    now = {**row, **changes}
+    p = hold(c, now, public, "" if removed else account(c, now), batch) if public else None
     if changes.get("url", row["url"]) != row["url"]:
-        held, doubt = enter.Identity(c.cfg, [r for r in c.rows if r["id"] != row["id"]]).find({**row, **changes})
-        if held:
-            raise ValueError(f"its original is the listing row {held} holds; the runner makes the two rows one")
+        other, doubt = enter.Identity(c.cfg, [r for r in c.rows if r["id"] != row["id"]]).find({**row, **changes})
+        if other:
+            raise ValueError(f"its original is the listing row {other} holds; the runner makes the two rows one")
         if doubt:
             notes.append(f"{row['id']}\tits original may be a listing the registry holds: {doubt}")
     sets = {"alive": row.get("alive", ""), **changes, **({"removed_by": removed} if removed else {})}
@@ -718,8 +768,7 @@ def researcher(c, row, l, notes):
         return "closed", sets, None
     if not public:
         raise ValueError("its line says nothing of the publisher")
-    body = f"### Public\n\n{public}\n\n### Researcher notes\n\n{l.get('notes', '').strip()}"
-    return "researched", sets, lambda: put_section(c, row["id"], "Source background", body, source_account=one_line(l.get("source_account", "")))
+    return "researched", sets, lambda: put_section(c, row["id"], "Source background", background(p, l.get("notes", "").strip()), source_account=one_line(l.get("source_account", "")))
 
 
 def scorer(c, row, now, l):

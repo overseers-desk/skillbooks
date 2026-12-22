@@ -54,6 +54,10 @@ def words(s):
     return re.findall(r"[^\W_]+", s)
 
 
+def publisher(name):
+    return tuple(sorted(set(words(name)) - SUFFIX))
+
+
 def url_key(u):
     p = urllib.parse.urlsplit(u.strip())
     q = sorted((k, v) for k, v in urllib.parse.parse_qsl(p.query) if not TRACKING.match(k))
@@ -83,10 +87,17 @@ class Identity:
                 return f"{s['name']}:{m.group(1)}" if m else None
         return None
 
+    def account(self, url):
+        """`<site>:<account>` where the url's site gives each publisher an account that the url carries; empty where not."""
+        name = (self.post_id(url) or "").split(":")[0]
+        match = next(((s.get("interface") or {}).get("match") for s in self.sites if s["name"] == name), None)
+        own = [v for k, v in re.search(match, url).groupdict().items() if k not in ("id", "slug")] if match else []
+        return f"{name}:{own[0].lower()}" if own else ""
+
     def names(self, r):
         """(publisher, title) keys of a row or find, one for each of its two publisher names."""
         t = tuple(sorted(words(r.get("title", ""))))
-        return [(tuple(sorted(set(words(r.get(c, ""))) - SUFFIX)), t) for c in ("source_name", "on_behalf_of") if r.get(c, "").strip()]
+        return [(publisher(r.get(c, "")), t) for c in ("source_name", "on_behalf_of") if r.get(c, "").strip()]
 
     def add(self, rid, r):
         if r.get("url"):

@@ -79,7 +79,7 @@ Where the kind's spec names one, a TSV beside the registry, one row per limit, w
 | Phase | Full artefact | Registry column |
 |---|---|---|
 | Sweep | Registry row; the listing description in the listing file, for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `removed_by` |
-| Investigate | The source background in the listing file | The columns research corrects, and `removed_by` |
+| Investigate | The source background in the listing file, and `publishers.jsonl` | The columns research corrects, and `removed_by` |
 | Fit | The listing file's Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
 | Target | The submission, in the files of what prepares it | notes_target: submission preparation |
 | Submit | The submission as sent, with the publisher's confirmation | `attempted_at`, `attempt` (its note holds a question that stopped it), `status`; notes_target: earlier attempts |

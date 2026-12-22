@@ -188,6 +188,8 @@ For each source: the searches made, each with its report; how many listings it f
 
 Investigate gives each listing in the state Read the background Fit judges from: who its publisher is and what is known of it. Without it, a judgement cannot be audited or reproduced. A researcher takes each batch: it finds a copy's original first, researches the publisher, corrects the row, and settles again any condition a corrected value turns on. A publisher is not researched before its listing has met every `read` and `score` condition, and Investigate judges nothing.
 
+A publisher is researched once and the research kept in `publishers.jsonl`. `prepare researcher`, run again as results come in, writes it into the file of each later listing of the same name and account. A copy, a listing of a publisher that acts for others and one on a new account go to a researcher, with what is held.
+
 When the results are written back, run `bin/registry-check.py`. Other open listings of the same publisher that a researcher met are entered as Sweep enters any listing, and two rows `apply` finds holding one listing are made one as "Listings and their identity" says.
 
 ## Fit
