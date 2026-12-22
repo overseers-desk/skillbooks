@@ -1,6 +1,6 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. No CV has been written under it. It runs last of the round's tests. h1 did not hold, so its base is the pipeline at `6b8455fb` and its control the baseline; its writer waits on h3.
+**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. No CV has been written under it. It runs last of the round's tests. h1 did not hold, so its base is the pipeline at `6b8455fb`. Its control is the second baseline. Its writer waits on h3.
 
 ## The question
 
@@ -31,7 +31,7 @@ An agent started in this repository is shown its latest five commit subjects. Un
 | Baseline 16, 23, 34, and h1's other seven | no | 2 of 10 (baseline 34, h1's 31) |
 | Round 4's rooms that kept a transcript, eighteen | no | none |
 
-So writers who were told nothing also vary in this round, and these counts are too small to say whether the telling added to it. The baseline's writer of post 01 had been shown the question itself, "the writer decides twice whether the opening is bullets or a paragraph". A baseline CV written without such subjects is the better control, and it was asked for.
+So writers who were told nothing also vary in this round, and these counts are too small to say whether the telling added to it. The baseline's writer of post 01 had been shown the question itself, "the writer decides twice whether the opening is bullets or a paragraph". So the control is the round's second baseline, whose writers are shown no such subject, and the first baseline stands beside it.
 
 ## The change
 
@@ -167,4 +167,4 @@ This test has one arm, so it cannot say whether the second asking adds anything 
 
 ## Where things are
 
-Outside folder: `/var/local/aesop/career-hire/round-5/h2-opening/`. `tree/` is the branch's worktree. `rooms.py` reads a room's record and the writer's transcript against the four conditions above, and writes out each asking with everything the writer did before the next message. `opening.py` names the form of an opening. `probe.py` makes the probe's CVs and checks them. `trial/` holds the trial's prompts and the script that rebuilt its rooms, and `checks/` the two typeset pages and the replay of the step command.
+Outside folder: `/var/local/aesop/career-hire/round-5/h2-opening/`. `tree/` is the branch's worktree. `rooms.py` reads a room's record and the writer's transcript against the four conditions above, and writes out each asking with everything the writer did before the next message. `opening.py` names the form of an opening. `shown.tsv` lists, writer by writer, the commit subjects shown at the start. `probe.py` makes the probe's CVs and checks them. `trial/` holds the trial's prompts and the script that rebuilt its rooms, and `checks/` the two typeset pages and the replay of the step command.
