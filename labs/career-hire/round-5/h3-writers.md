@@ -1,6 +1,6 @@
 # Round 5, h3: who writes the CV
 
-**State, 22 December 2026:** the test has started, on the round's start commit, since the judges' test (h1) did not hold. Its control is the baseline's eight CVs, one for each of posts 01, 29, 09, 31, 08, 23, 16 and 34, and each column writes the same eight. Nothing has come back yet.
+**State, 22 December 2026:** the test has started, on the round's start commit, since the judges' test (h1) did not hold. Its control is the baseline, eight CVs on the first writing and eight on a second, for posts 01, 29, 09, 31, 08, 23, 16 and 34, and each column writes one CV for each of the same eight. Nothing has come back yet.
 
 ## The question
 
@@ -61,7 +61,7 @@ If two columns pass, the one further ahead in the screener's seat writes h2.
 - **The route, for Codex.** The control's writer starts with the repository's notes for AI sessions and the index of the directing session's memory in its context, some of it on how CVs are judged. An agent asked on 22 December what it had been started with listed them. A Codex writer holds none of it, and has Codex's own standing instructions in their place. So these two columns measure a model together with the program that runs it. The Opus 4.8 writer is an agent as the control's is and starts with the same notes; its model and one line naming it differ, and its runner as said above.
 - **Effort.** "Medium" is each company's own word, and nothing says the two are alike.
 - **The readers' own taste.** Every judge, sentence reader and ranking judge is Opus 5.5, the control's own model. Round 4 looked for a judge's favour to its own vendor's writing on two posts and found none it could show: 0.50 of a place on one and 0.12 the other way on the other. A Codex column that ranks behind may owe part of that to its readers.
-- **Commit subjects.** An agent started in this repository is shown the latest five commit subjects, and the baseline's writers were shown some that told of the round's tests. From the start of this test's runs the subjects say nothing of them. A Codex writer is shown none.
+- **Commit subjects.** An agent started in this repository is shown the latest five commit subjects, and the baseline's writers on posts 01, 08, 09, 29 and 31 were shown some that told of the opening's form. From the start of this test's runs the subjects say nothing of the tests. A second baseline CV for each post is being written under the same clean subjects. Each column is set beside both baselines, and where the two differ the lines are read against the clean one, which was decided before any rank of this test existed. A Codex writer is shown no subjects.
 - **Judges who may know which CV is ours.** The ranking judges are agents of a session in this repository, and several wrote that one candidate of the ten is linked to the workspace. It is the same for every CV of the round, so it cancels between columns, but it may press all ranks toward one another.
 - **A CV already sent, in every column.** The row of the register of posts that each writer is handed says that this application was submitted, and writers build their brief on it. Every CV of the round is therefore written as a second document to a reader who holds a first.
 - **One CV a post.** How far two CVs by one writer for one post differ is not known, so a single post's difference says nothing.
