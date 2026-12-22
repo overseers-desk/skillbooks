@@ -96,7 +96,7 @@ Places among ten, 1 being first; eight judges a CV in each seat. A column is set
 | behind the baseline by | | 1.13 (0.29) | 1.32 (0.33) |
 | Manager's seat, mean place | 3.25 and 3.14 | 4.27 | 4.13 |
 | behind the baseline by | | 1.07 (0.16) | 0.93 (0.24) |
-| Judges with this CV among their first three, of 64, screener's and manager's | 46 and 41 | 29 and 22 | 29 and 25 |
+| Judges with this CV among their first three, of 64, screener's and manager's | 46 and 41, mean of two sets | 29 and 22 | 29 and 25 |
 
 Each column is behind by more than two of its standard errors in both seats, and behind each baseline set taken alone. Under this pipeline, read by these judges, both are worse writers of this CV than Opus 5.5 is.
 
