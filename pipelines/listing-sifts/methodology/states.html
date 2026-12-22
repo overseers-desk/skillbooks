@@ -37,7 +37,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
 <section>
   <h2>The ways between them</h2>
   <figure><div class="scroll">
-<svg viewBox="0 0 1000 392" role="img" aria-label="A listing goes from readable to scorable to shortlisted to submitted. It leaves as dismissed, unscorable, discarded or closed, and comes back when a condition or the shortlist changes.">
+<svg viewBox="0 0 1000 392" role="img" aria-label="A listing goes from readable to scorable to shortlisted to submitted. It leaves as dismissed, unscorable, shelved or closed, and comes back when a condition or the shortlist changes.">
   <defs>
     <marker id="go" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker>
     <marker id="back" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--out)"/></marker>
@@ -49,7 +49,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
   <rect class="way" x="810" y="38" width="160" height="88" rx="8"/><text class="s" x="890" y="65">submitted</text><text class="m" x="890" y="87">wait for the</text><text class="m" x="890" y="103">publisher's answer</text>
   <rect class="end" x="150" y="244" width="160" height="46" rx="8"/><text class="s" x="230" y="272">dismissed</text><text class="m" x="230" y="312">its title, or the check of</text><text class="m" x="230" y="328">its words, fails a condition</text>
   <rect class="end" x="370" y="244" width="160" height="46" rx="8"/><text class="s" x="450" y="272">unscorable</text><text class="m" x="450" y="312">what was read, or found on its</text><text class="m" x="450" y="328">publisher, fails a condition</text>
-  <rect class="end" x="590" y="244" width="160" height="46" rx="8"/><text class="s" x="670" y="272">discarded</text><text class="m" x="670" y="312">its stars or chance are too</text><text class="m" x="670" y="328">low, or another took its place</text>
+  <rect class="end" x="590" y="244" width="160" height="46" rx="8"/><text class="s" x="670" y="272">shelved</text><text class="m" x="670" y="312">its stars or chance are too</text><text class="m" x="670" y="328">low, or another took its place</text>
   <rect class="end" x="810" y="244" width="160" height="46" rx="8"/><text class="s" x="890" y="272">closed</text><text class="m" x="890" y="312">no longer open, from any</text><text class="m" x="890" y="328">state but submitted</text>
   <g fill="none" stroke="currentColor" stroke-width="1.4">
     <path d="M112 82H148" marker-end="url(#go)"/><path d="M310 82H368" marker-end="url(#go)"/><path d="M530 82H588" marker-end="url(#go)"/><path d="M750 82H808" marker-end="url(#go)"/>
@@ -78,12 +78,36 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr class="way"><td>submitted</td><td>Nothing. The publisher's answer goes in <code>status</code>.</td><td><code>attempt</code> begins <code>submitted</code>.</td></tr>
     <tr class="end"><td>dismissed</td><td>Nothing, unless the condition changes. Then it is readable.</td><td><code>removed_by</code> filled, and not read.</td></tr>
     <tr class="end"><td>unscorable</td><td>Nothing, unless the condition changes. Then it is scorable.</td><td><code>removed_by</code> filled, and read.</td></tr>
-    <tr class="end"><td>discarded</td><td>Nothing, unless the shortlist changes. It is computed anew each time.</td><td><code>chance_base</code> filled, and <code>bin/shortlist.py</code> does not list it.</td></tr>
+    <tr class="end"><td>shelved</td><td>Nothing, unless the shortlist changes. It is computed anew each time.</td><td><code>chance_base</code> filled, and <code>bin/shortlist.py</code> does not list it.</td></tr>
     <tr class="end"><td>closed</td><td>Nothing.</td><td><code>alive</code> is <code>no</code>.</td></tr>
     </tbody>
   </table></div>
   <p><strong>Read</strong> means that <code>submission_route</code> is filled. The reader fills it for every listing, with <code>other</code> where the listing names no route, and nothing fills it before. A listing that only a first reading by a cheaper model has read is not read yet.</p>
   <p class="muted">Where two predicates hold, <code>attempt</code> is looked at first, then <code>removed_by</code>, then <code>alive</code>.</p>
+</section>
+
+<section>
+  <h2>The transitions</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>From</th><th>To</th><th>What happens</th><th>Done by</th></tr></thead>
+    <tbody>
+    <tr><td>found by Sweep</td><td>readable</td><td>Its title line fails no condition.</td><td>Opus</td></tr>
+    <tr><td>found by Sweep</td><td>dismissed</td><td>Its title line, or a value shown with it, fails a condition.</td><td>Opus; a program for a value</td></tr>
+    <tr><td>readable</td><td>dismissed</td><td>Its page holds none of the words a <code>read</code> condition lists, or the first reading finds that it fails a condition.</td><td>a program; the model <code>score.pre_reading</code> names</td></tr>
+    <tr><td>readable</td><td>scorable</td><td>It is read, and fails no condition.</td><td>Sonnet</td></tr>
+    <tr><td>readable</td><td>unscorable</td><td>It is read, and fails a condition.</td><td>Sonnet; a program for a value</td></tr>
+    <tr><td>scorable</td><td>unscorable</td><td>The research on its publisher shows that it fails a condition.</td><td>Sonnet</td></tr>
+    <tr><td>scorable</td><td>shortlisted or shelved</td><td>It is scored, and the shortlist computed.</td><td>Sonnet scores; a program computes</td></tr>
+    <tr><td>shortlisted</td><td>shelved</td><td>The standard rises, its score is changed, or another listing takes its place.</td><td>a program</td></tr>
+    <tr><td>shelved</td><td>shortlisted</td><td>The standard is lowered, its score is changed, or a place comes free.</td><td>a program</td></tr>
+    <tr><td>shortlisted</td><td>submitted</td><td>Its submission is written and sent.</td><td>what the campaign names writes it; Sonnet sends it</td></tr>
+    <tr><td>shortlisted</td><td>unscorable</td><td>Its form shows that it fails a condition.</td><td>Sonnet</td></tr>
+    <tr><td>dismissed</td><td>readable</td><td>The condition that dismissed it is changed or dropped.</td><td>a program for a value or for words; Sonnet or Opus for the rest</td></tr>
+    <tr><td>unscorable</td><td>scorable</td><td>The condition it failed is changed or dropped.</td><td>a program for a value; Sonnet for the rest</td></tr>
+    <tr><td>any but submitted</td><td>closed</td><td>Its page is gone, or says that it no longer takes submissions.</td><td>a program that opens the page, or whichever job meets it</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">The model of each job is set in <code>sifts.md</code>, The jobs.</p>
 </section>
 
 <section>

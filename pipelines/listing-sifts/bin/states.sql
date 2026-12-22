@@ -14,13 +14,13 @@ CREATE TABLE state AS SELECT CASE
     WHEN removed_by <> ''                             THEN 'unscorable'
     WHEN alive = 'no'                                 THEN 'closed'
     WHEN chance_base <> '' AND id IN shortlist        THEN 'shortlisted'
-    WHEN chance_base <> ''                            THEN 'discarded'
+    WHEN chance_base <> ''                            THEN 'shelved'
     WHEN submission_route <> ''                       THEN 'scorable'
     ELSE                                                   'readable'
   END AS state FROM registry;
 
 .mode list
 .separator "\t" "\n"
-WITH names(n, state) AS (VALUES (1,'readable'), (2,'scorable'), (3,'shortlisted'), (4,'submitted'), (5,'dismissed'), (6,'unscorable'), (7,'discarded'), (8,'closed'))
+WITH names(n, state) AS (VALUES (1,'readable'), (2,'scorable'), (3,'shortlisted'), (4,'submitted'), (5,'dismissed'), (6,'unscorable'), (7,'shelved'), (8,'closed'))
   SELECT state, (SELECT count(*) FROM state WHERE state.state = names.state) FROM names ORDER BY n;
 .exit 0

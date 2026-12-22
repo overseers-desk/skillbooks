@@ -84,7 +84,7 @@ The registry, `registry.tsv`, has one row per listing: the core columns `specs/r
 | Submitted | `attempt` begins `submitted` | nothing; the publisher's answer goes in `status` |
 | Dismissed | `removed_by` is filled, and no AI has read it | nothing, unless the condition changes: then it is readable |
 | Unscorable | `removed_by` is filled, and it was read | nothing, unless the condition changes: then it is scorable |
-| Discarded | scored, and not on the shortlist | nothing, unless the shortlist changes, which is computed anew each time |
+| Shelved | scored, and not on the shortlist | nothing, unless the shortlist changes, which is computed anew each time |
 | Closed | `alive` is `no` | nothing |
 
 Every listing is in one state. `bin/states.sql` holds the predicate of each and counts them, and `methodology/states.html` draws the ways between them. `submission_route`, which the reader fills for every listing and nothing fills before, shows that an AI has read it. A listing only the first reading has read is not read yet.
