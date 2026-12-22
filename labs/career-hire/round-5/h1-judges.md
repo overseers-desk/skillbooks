@@ -188,6 +188,8 @@ Rank cannot settle a change of this size at a price worth paying: with two CVs o
 
 So the second and third parts could be kept with the baseline's choosing judges put back, one of them going on to read the first draft. That would save about 0.3 dollars a CV and whatever the runner saves by starting two agents fewer. It has not been run.
 
+A plainer way to do the same was not tried. The roadmap asks for "the question the common-sense reader is asked, put to the judge instead". Here it became a turn of its own for a judge kept on. It could be a sentence in the request the commenting judge is already sent, and the first draft would then go to the sentence readers alone. That saves the reader, 0.25 dollars a CV, and adds no turn. What it would lose is the common-sense reader's report between the first draft and the second version, whose worth has not been measured.
+
 ## Faults met that are not h1's
 
 - The candidate file gives no number of years, only dated posts. Writers whose post asks for one work it out, and differently: over 20 years in technology leadership, more than 20 building software, over ten leading teams, leading since 2003. The first says more than the dates do, since 2012 to 2015 was investing and consulting. A figure he has agreed to, in the candidate file, would end that.
@@ -197,6 +199,6 @@ So the second and third parts could be kept with the baseline's choosing judges 
 
 ## Where things are
 
-- Branch `round-5-h1-judges`, and `round-5-h1-h2`, which holds this change and the opening test's together, for the opening test to run on if h1 holds.
+- Branch `round-5-h1-judges`. A second branch, `round-5-h1-h2`, joined this change to a form of the opening test that has since been given up. Nothing was run on it and nothing is to be built on it.
 - The second judging: `/var/local/aesop/career-hire/round-5/all/rejudge/h1/`, with `RESULT.md`, the replies, and how the judges were started.
 - Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `years/` (the sentence on the years: `LINES.md`, `edits.tsv`, `build.py`, `read.py`), `choice-test/` (the way of choosing, asked both ways: `LINES.md`, `build.py`, `read.py`), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
