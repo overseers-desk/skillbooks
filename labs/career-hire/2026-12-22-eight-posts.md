@@ -23,7 +23,7 @@ A figure is the CV's place among ten, 1 being first, by judges who could not tel
 | Words in a bullet, median | 44.5 | 23 | 21 |
 | The word "I", median a CV | 15 | 0 | 0 |
 
-A run took 17 to 21 minutes with all eight going at once. At Opus 5.5's prices a CV would have cost 6.22 to 7.24 dollars; the lab holds no price for Opus 5.6.
+A run took 17 to 21 minutes with all eight going at once. A CV cost 6.22 to 7.24 dollars at Opus 5.6's API prices, 6.82 on average, and 134,700 tokens were generated for it.
 
 ## What the runs showed
 
@@ -32,4 +32,4 @@ A run took 17 to 21 minutes with all eight going at once. At Opus 5.5's prices a
 - **The writers left the same questions open.** The title of owner was named in all eight accounts of what remains, the degree's wording in six, the right to work in five and the hiring of engineers in four. An answer in the candidate file serves every later CV.
 - **The candidate file settles the degree's wording, and most writers departed from it**, because their readers took the plain form for a degree not finished.
 
-The faults of the program are in `HYPOTHESES.md` under "Repairs owed". The rooms, the judges' replies and the token counts are in `pilot-2026-12-22/` of the outside folder.
+The faults of the program are in `HYPOTHESES.md` under "Repairs owed". The rooms, the judges' replies and the token counts are in `pilot-2026-12-22/` of the outside folder, where `cost-by-step.py` counts each step's tokens and dollars into `cost-by-step.tsv`.
