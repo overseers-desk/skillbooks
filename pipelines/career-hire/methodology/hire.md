@@ -1,5 +1,7 @@
 # HIRE — writing a candidacy
 
+Version 0.5.0
+
 HIRE is a pipeline that writes the document putting one candidate forward for one post: a CV, and the written answers that travel with it. It starts from a post already judged worth answering. This text is for whoever runs it. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else. Paths are from the pipeline's folder.
 
 The name gives the four things a run settles. H, the hirer: who reads the document and what they lack. I, the inventory: what is true of the candidate and may be said. R, the reframing: each fact written as the answer to a question this reader has. E, the employer's eye: how readers who are not the writer take the document. The writer does the first three; the runner puts the document before the readers of the fourth.
@@ -25,7 +27,7 @@ Each folder's `handed.md` lists what the job is given. Build an agent's working 
 5. One judge comments on the second version (`bin/examine.py comments`): a fresh agent, since one that has read an earlier version comments on what changed and leaves out what it said before. The writer is given the comments, makes the third version, and checks its claims against their sources (step 5).
 6. The sentence readers read the third version. The writer makes the fourth version from their reports (step 6).
 
-The fourth version is the document sent, and the run stops there at the latest. A document that has stopped is not thereby right: the writer's last entry in `examine.md` says what remains, and whoever asked for the document is given that account in ten lines or fewer.
+The fourth version is the document sent, and the run stops there at the latest. `bin/examine.py stamp` ends the run: it writes into the document which version of HIRE and of prose-stethoscope made it, as a comment that readers' copies and the PDF leave out. A document that has stopped is not thereby right: the writer's last entry in `examine.md` says what remains, and whoever asked for the document is given that account in ten lines or fewer.
 
 ## Running the readers and judges
 

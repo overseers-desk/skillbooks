@@ -13,6 +13,7 @@ Usage:
   examine.py compare <document> <held document>... [--stands <file>...] [-o <file>]
   examine.py step <1|2|4|5|6> <application> [<document> | <top>...] [--advert <text>] [--party <name>] [--renderings <file>...]
              [--held <file>...] [--stands <file>...] [--skill <prose-stethoscope folder>] [--outline <file>] [--title <t>] [--where <w>] [--wait]
+  examine.py stamp <application> [<document>]
 
 advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
 path, or else its longest string, whose path it names), or text as it stands.
@@ -28,6 +29,8 @@ step does a step of methodology/hire.md outside the writer, in examine/<approach
 once, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each call's output, and once every reply
 is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
+stamp closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version of prose-stethoscope that the
+application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
 """
 import contextlib, difflib, html, io, json, re, shlex, subprocess, sys, time
 from datetime import datetime
@@ -35,6 +38,7 @@ from pathlib import Path
 
 BRIEFS = Path(__file__).resolve().parent.parent / "confinement"
 RUN, NEAR = 7, 2
+COMMENT = re.compile(r"<!--.*?-->", re.S)
 
 
 def split_options(args, *names):
@@ -73,6 +77,7 @@ def build(args):
 
 
 def rendered(t, renderings):
+    t = COMMENT.sub("", t)
     for f in renderings:
         for line in Path(f).read_text().splitlines():
             if "\t" in line and not line.startswith("#"):
@@ -176,6 +181,7 @@ def words(s):
 
 
 def sentences(t):
+    t = COMMENT.sub("\n", t)
     t = re.sub(r"```.*?```", "\n", t, flags=re.S)
     t = re.sub(r"`#\w+\[([^\]]*)\]\[([^\]]*)\]`\{=\w+\}", r"\n\1\n\2\n", t)
     t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t)
@@ -407,14 +413,19 @@ def shared(compare_txt):
     return "\n".join(out)
 
 
+def document(app, named):
+    """The document named, or the one dated document in the application's folder."""
+    dated = [p for p in app.glob("*.md") if re.search(r"\d{4}-\d{2}-\d{2}", p.name)]
+    if not named and len(dated) != 1:
+        sys.exit(f"Name the document after the application's folder: the folder holds {len(dated)} dated documents.")
+    return Path(named or dated[0])
+
+
 def reading(n, app, d, o, due, notes):
     """Steps 4, 5 and 6: the version's copy and its readers or judges. Returns the writer's next message once every reply is in."""
     if not (d / "copy.txt").exists():
-        dated = [p for p in app.glob("*.md") if re.search(r"\d{4}-\d{2}-\d{2}", p.name)]
-        if not o["doc"] and len(dated) != 1:
-            sys.exit(f"Name the version to be read after the application's folder: the folder holds {len(dated)} dated documents.")
-        doc = o["doc"] or dated[0]
-        text = rendered(Path(doc).read_text(), o["--renderings"])
+        doc = document(app, o["doc"])
+        text = rendered(doc.read_text(), o["--renderings"])
         left = [line for line in text.split("\n") if re.search(r"\{=\w+\}|^:::|<[a-z][\w-]*>|^#\w+\[", line)]
         if left:
             sys.exit("The reader's copy would still hold template markup; give a renderings file for it with --renderings and run this again:\n" + "\n".join(left))
@@ -496,15 +507,37 @@ def step(args):
         nxt = {2: 4, 4: 5, 5: 6}.get(n)
         out += [f"Step {n}: every reply is in.", head, "Send the writer this, by continuing the same agent:", "", message, ""]
         out += [f"When the writer has stopped, run: {shlex.join(me + [str(nxt), str(app)] + common)}" if nxt else
-                "When the writer has written the fourth version and its account, the run ends."]
+                f"When the writer has written the fourth version and its account, run: {shlex.join(me[:-1] + ['stamp', str(app)])}"]
     text = "\n".join(x for x in out if x is not None)
     with log.open("a") as f:
         f.write(f"$ {cmd}{' --wait' if wait else ''}\n{text}\n\n")
     print(text)
 
 
+def stethoscope_version(skill):
+    """An installed plugin's folder is named by its commit; a checkout is asked for the last commit that changed the skill."""
+    installed = skill.parents[1].name
+    if re.fullmatch(r"[0-9a-f]{12}", installed):
+        return installed
+    return subprocess.run(["git", "-C", str(skill), "log", "-1", "--format=%h", "--abbrev=12", "--", "."], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def stamp(args):
+    app = Path(args[0]).resolve()
+    doc = document(app, args[1] if len(args) > 1 else None)
+    hire = re.search(r"^Version (\S+)$", (BRIEFS.parent / "methodology" / "hire.md").read_text(), re.M).group(1)
+    logs = "".join(p.read_text() for p in (app / "examine").glob("*/commands.txt"))
+    skills = dict.fromkeys(re.findall(r"(/\S+)/stethoscope\.py", logs))
+    if not skills:
+        sys.exit(f"No commands.txt under {app / 'examine'} shows a run of prose-stethoscope.")
+    heard = " and ".join(dict.fromkeys(stethoscope_version(Path(s)) for s in skills))
+    text = re.sub(r"\n*<!-- Made with HIRE .*?-->\s*\Z", "", doc.read_text(), flags=re.S).rstrip()
+    doc.write_text(f"{text}\n\n<!-- Made with HIRE {hire}, prose-stethoscope {heard} -->\n")
+    print(f"{doc}: HIRE {hire}, prose-stethoscope {heard}")
+
+
 COMMANDS = {"advert": (advert, None), "build": (build, None), "copy": (copy, None), "judges": (judges, 5), "comments": (comments, 3), "common-sense": (common_sense, 3),
-            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None)}
+            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None), "stamp": (stamp, None)}
 
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in COMMANDS:
