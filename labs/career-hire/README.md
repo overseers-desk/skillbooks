@@ -12,7 +12,7 @@ A change came here, in round 1, when it has to stand beside other versions at th
 
 ## Layout
 
-`WORKBOOK.md` is read before a test is planned: what is taken from the owner beforehand, the entry a test fills in before it runs, and the signs of the faults that have cost rounds. `HYPOTHESES.md` lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the CV, and what the lab has measured of it.
+`WORKBOOK.md` describes how the rounds have come to be run and recorded, as conventions, and recounts the cases in which a session went on blindly and the owner had to steer it. `HYPOTHESES.md` lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the CV, and what the lab has measured of it.
 
 Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject.
 
