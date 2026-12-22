@@ -1,4 +1,4 @@
-The steps put to the writer, in order. Each is sent as it stands, with the words in angle brackets filled in. The first is sent after `prompt.md`, in one message.
+The steps put to the writer, in order. Each is sent as it stands, with the words in angle brackets filled in. The first is sent after `prompt.md`, in one message. Where a line `---` divides a step, what follows the line is a message of its own, sent once the writer has stopped.
 
 ## 1. The brief
 
@@ -10,13 +10,19 @@ An approach is what the document opens on and what it argues. Set out three that
 
 ## 3. The first full draft
 
-The approach to take is <approach>, <what was said for it and against it>. Enter the choice in the register. Write the first full draft of the CV on it, with `selection.md`.
+The approach to take is <approach>, <what was said for it and against it>. Enter the choice in the register.
+
+Decide, for this post and this reader, how the CV's opening section, which stands between the header and the first post, is divided: what goes into each of its paragraphs, and what is set as bullets. The form the approach's top was written in, and the form the page style has for it, leave this open. Write the division and its reason at the head of `selection.md`, and stop.
+
+---
+
+Write the first full draft of the CV on that approach, its opening section divided as you decided, with `selection.md`.
 
 ## 4. The second version
 
 Readers have read the first draft, and what they reported is in <where>. One set of reports scores each sentence for where a reader stumbles; those readers did not see the advertisement. The other is from a reader who had the advertisement and the draft.
 
-Make the second version from them. A report says how the document read, and what to do about it is yours to choose. Where a sentence needs to be shortened, split or reworded to ease the reader, first consider which of its parts do little for this reader and could go. In `examine.md`, say for each report what you did.
+Make the second version from them. A report says how the document read, and what to do about it is yours to choose. Where a sentence needs to be shortened, split or reworded to ease the reader, first consider which of its parts do little for this reader and could go. Decide whether the paragraphs in the opening section are better as bullets. In `examine.md`, say for each report what you did.
 
 <Where the draft shares wording with a document the same employer already holds: These sentences are shared with a document this employer already holds: <list>. Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands.>
 
