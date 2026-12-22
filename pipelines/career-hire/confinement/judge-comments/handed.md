@@ -1,7 +1,7 @@
-What a judge commenting on a version is handed.
+What the judge commenting on the second version is handed. It is a fresh agent, which has read no other version.
 
-- one of the two wordings, `comments-a.md` or `comments-b.md`
+- `comments.md`
 - the advertisement's text
-- the version
+- the version, as a reader's copy
 
-`bin/examine.py comments` writes these into one file for each wording.
+`bin/examine.py step` writes these into one file.

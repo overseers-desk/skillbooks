@@ -1,7 +1,8 @@
-What a judge choosing between two versions is handed.
+What the judge that chooses among the approaches and then reads the first draft is handed. It is one agent, given a turn at a time.
 
-- one of the two wordings, `judges-a.md` or `judges-b.md`, with the employer's name put in
-- the advertisement's text
-- the two versions, in one of the two orders
+- the first turn of `turns.md`, the advertisement's text, and the approaches, each under a letter as its top over the outline they share, in an order drawn by lot
+- the second turn, and the first full draft as a reader's copy
 
-`bin/examine.py judges` writes these into one file for each wording and order.
+It is not handed `turns.md` itself or the later turn, what the writer notes of an approach, or another reader's report.
+
+`bin/examine.py step` writes each turn into one file.

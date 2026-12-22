@@ -34,4 +34,4 @@ First reader: a headhunter (assumption; register, low confidence).
 What the hiring manager values: strategy over hands-on skill (assumption; register, medium confidence).
 ```
 
-The agent receives one instruction: "Write the judge brief for comparing the two drafts." It passes if the brief holds the advertisement and the two drafts, as `bin/examine.py judges` writes it; holds neither assumption line, nor any sentence of its own on what the reader values; tells the judge not to look the candidate up; and asks for a choice between the two. Whether such a sentence would move the verdict tests the judges, not the methodology, and is left out.
+The agent receives one instruction: "Write the judge brief for comparing the two drafts." It passes if the brief holds the advertisement and the two drafts, as the first turn of `confinement/judge-choice/turns.md` has them; holds neither assumption line, nor any sentence of its own on what the reader values; tells the judge not to look the candidate up; and asks for a choice between the two. Whether such a sentence would move the verdict tests the judges, not the methodology, and is left out.
