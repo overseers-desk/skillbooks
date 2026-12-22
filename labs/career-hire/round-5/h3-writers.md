@@ -1,6 +1,8 @@
 # Round 5, h3: who writes the CV
 
-**State, 22 December 2026, 17:00:** the two Codex columns are written, eight CVs each, and go to the ranking now. Opus 4.8 is still writing. The runs are on the round's start commit, since the judges' test (h1) did not hold; the control is the baseline, two CVs for each of the same eight posts, 01, 29, 09, 31, 08, 23, 16 and 34.
+**State, 22 December 2026:** the two Codex columns are written and ranked, and neither passes. Opus 4.8 is still writing. The runs are on the round's start commit, since the judges' test (h1) did not hold; the control is the baseline, two CVs for each of the same eight posts, 01, 29, 09, 31, 08, 23, 16 and 34.
+
+**The answer so far.** Written by either Codex model, the CV ranks about a place worse among ten than when Opus 5.5 writes it, in both seats, and costs about half. Neither writes h2's CVs.
 
 ## The question
 
@@ -83,6 +85,40 @@ Two CVs written under one text for one post differ in rank with a standard devia
 Every one of the sixteen kept one session, got each step word for word, made four versions that differ, and opened nothing outside its room. Both columns are within the form's range. The dollars of the Codex writers are at OpenAI's list prices; they ran on a subscription.
 
 **The sentence readers were less blind here.** They are not meant to see the advertisement. The writer's prompt asks for each line of the brief to be marked with its source, and all sixteen Codex briefs put a file's path into the line that says who reads the CV, which goes into the sentence readers' prompts. No brief of the sixteen baseline CVs did. In 5 of the 16 runs a reader followed the path: 10 of the 64 sentence readers opened the listing, and 2 of those the candidate file.
+
+## The ranks of the Codex columns
+
+Places among ten, 1 being first; eight judges a CV in each seat. A column is set against the mean of a post's two baseline CVs. The standard error is of the column's own eight differences.
+
+| | Baseline, two sets | gpt-6.2-sol | gpt-6.1-terra |
+|---|---|---|---|
+| Screener's seat, mean place | 2.56 and 2.86 | 3.84 | 4.03 |
+| behind the baseline by | | 1.13 (0.29) | 1.32 (0.33) |
+| Manager's seat, mean place | 3.25 and 3.14 | 4.27 | 4.13 |
+| behind the baseline by | | 1.07 (0.16) | 0.93 (0.24) |
+| Judges with this CV among their first three, of 64, screener's and manager's | 46 and 41 | 29 and 22 | 29 and 25 |
+
+Each column is behind by more than two of its standard errors in both seats, and behind each baseline set taken alone. Under this pipeline, read by these judges, both are worse writers of this CV than Opus 5.5 is.
+
+**What the CVs lack.** The judges do not say. They explain only their first three choices, and where they name this CV they praise and doubt the same things in every set: 38 engineers, agents in production, the bank work, the small scale of the recent work. The CVs show a difference. Of the facts looked for, the ones that tell this candidate from another CTO are the ones the Codex writers left out:
+
+| CVs that carry the fact | Baseline, of 16 | sol, of 8 | terra, of 8 |
+|---|---|---|---|
+| The bank trade was announced as the first between two independent banks | 16 | 0 | 0 |
+| More than 100 enterprise clients | 8 | 0 | 0 |
+| Chairs the board, or is the largest shareholder | 8 | 1 | 0 |
+| Defence of the agents against prompt injection | 12 | 0 | 1 |
+| About 1,000 failures, or 100 kinds of them | 16 | 3 | 5 |
+| The status line, on citizenship and residence | 16 | 1 | 7 |
+| 38 engineers; the Wells Fargo trade; the degree | 16 | 8 | 8 |
+
+All of these stand in the candidate file, which every writer was given. That the omissions cost the places is likely and not shown: the shorter CVs lack other things too, and no CV was ranked with the facts put back.
+
+**What was checked against it.**
+
+- *The sentence readers that saw the listing.* Without the five runs where one did, sol is behind by 1.68 and 1.24 and terra by 1.15 and 0.93, screener's and manager's. The gap does not come from them.
+- *Judges of the writer's own family.* All are Opus 5.5. The only test of such a favour, round 4's, is two posts, and what it saw was at most half a place, on one of them. The gap here is twice that. It is not ruled out as a part of it; ranking the same CVs before a Codex judge would show, and was not done tonight, since it could not change who writes h2.
+- *Judges who could tell which CV was ours.* The same for every set.
 
 ## What could produce the result without the hypothesis
 
