@@ -12,7 +12,7 @@ A change came here, in round 1, when it has to stand beside other versions at th
 
 ## Layout
 
-`WORKBOOK.md` describes how the rounds have come to be run and recorded, as conventions, and recounts the cases in which a session went on blindly and the owner had to steer it. `HYPOTHESES.md` lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the CV, and what the lab has measured of it.
+`WORKBOOK.md` describes how the rounds have come to be run and recorded, as conventions, and recounts the cases in which a session went on blindly and the owner had to steer it. `HYPOTHESES.md` says how a result is read and how large a test has to be, and lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the CV, and what the lab has measured of it.
 
 Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject.
 
@@ -30,6 +30,6 @@ A question put to a reader about the document is tested here as a module file, a
 
 ## What stays outside this repository
 
-What a round learns about the method is kept here: the roadmap, the worklog, the versions, and results with posts named by role. What a round works on is kept outside: the posts a real candidate applied to, the CVs written for them, the writers' folders, the judges' notes and answers, and any script that names a post. These name people and employers, and this repository is public.
+What a round learns about the method is kept here: `HYPOTHESES.md`, the worklog, the versions, and results with posts named by role. What a round works on is kept outside: the posts a real candidate applied to, the CVs written for them, the writers' folders, the judges' notes and answers, and any script that names a post. These name people and employers, and this repository is public.
 
 The outside material sits in one folder per series, with a key file that maps each role name used here to the real post and lists the tools. This series' folder is `/var/local/aesop/career-hire`; worklogs written before 10 December 2026 call it `/var/local/aesop/sales-voice`, its earlier name. Its scripts find it from their own place, so it can move without them changing. The folder is not under this repository's version control, so keeping a second copy of it is for whoever runs the round to arrange.
