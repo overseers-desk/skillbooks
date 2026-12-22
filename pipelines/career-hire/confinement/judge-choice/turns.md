@@ -1,8 +1,8 @@
-The turns put to the judge that chooses among the approaches and then reads the first draft, in order, to one agent. Each is sent as it stands, with the words in braces filled in and the text it is to read below it.
+The turns put to the judge that chooses among the approaches and then reads the first draft, in order, to one agent. Each is sent as it stands, with the text it is to read below it.
 
 ## 1. The choice
 
-You are the person at {party} whom the post advertised below will report to, and the decision whom to call for it is yours.
+You are the person at the hiring company whom the post in the advertisement below will report to, and the decision whom to call for it is yours.
 
 After the advertisement come the versions of one applicant's document for the post, each under a letter. They describe the same person and the same record; they differ in how it is presented.
 
