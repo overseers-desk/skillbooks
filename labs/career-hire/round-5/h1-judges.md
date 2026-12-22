@@ -131,7 +131,7 @@ Tested after the ranks, on the approaches of the sixteen rooms, with what each r
 | The baseline's judges, two a pair, on h1's approaches: does the one h1 took lose both votes to another? | On at least two of 01, 09 and 23, for the choosing to be a live cause | On none of the three. It does on 29 and 34, where the ranks differ by 0.12 |
 | h1's one judge, on the baseline's approaches in three reading orders, on the six posts where the baseline's judges were decided: does it name their winner? | 14 of 18 | 10 of 18. All six askings on 31 and 34, and 4 of 12 on 09, 16, 23 and 29 |
 
-So on the posts that were lost, the baseline's judges would not have thrown out h1's approach. The loss was made after the choice.
+So on the posts that were lost, the baseline's judges would not have thrown out h1's approach. The choice did not make the loss. The three approaches on offer were already different in the two sets, each written by its own writer before any judge read them.
 
 The second line fails, and it corrects the trial. The trial's rooms were mostly ones where four judges had agreed on every pair, so it asked for easy choices. On 09, 16 and 23, where the baseline's judges took the approach that opens on his record as a leader, the one judge mostly took the one that opens on AI at work. It is asked to list what the employer most needs before it chooses, and in its reasons it goes by the hardest of those needs. That may be the cause and has not been tested.
 
