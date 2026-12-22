@@ -31,3 +31,11 @@ Then check every claim of the third version against its source, the whole docume
 Readers have read the third version sentence by sentence, and their reports are in <where>. A sentence reported on the first draft and again now has been reported twice, not more strongly: these readers did not see the earlier reports. Make the fourth version from them.
 
 Then say in `examine.md` what remains: the reports left standing and why, and the decisions in the register that most deserve the candidate's eye. Tell me the same in ten lines or fewer.
+
+## 7. A fourth version that does not typeset
+
+The fourth version does not typeset. The typesetter said:
+
+<what it said>
+
+Mend the markup it names in the file as it stands, leave the words as they are, and stop.

@@ -13,7 +13,7 @@ Usage:
   examine.py compare <document> <held document>... [--stands <file>...] [-o <file>]
   examine.py step <1|2|4|5|6> <application> [<document> | <top>...] [--advert <text>] [--party <name>] [--renderings <file>...]
              [--held <file>...] [--stands <file>...] [--skill <prose-stethoscope folder>] [--outline <file>] [--title <t>] [--where <w>] [--wait]
-  examine.py stamp <application> [<document>]
+  examine.py finish <application> [<document>] [--head <file>]
 
 advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
 path, or else its longest string, whose path it names), or text as it stands.
@@ -29,8 +29,9 @@ step does a step of methodology/hire.md outside the writer, in examine/<approach
 once, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each call's output, and once every reply
 is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
-stamp closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version of prose-stethoscope that the
-application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
+finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup, printing what the
+writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version
+of prose-stethoscope that the application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
 """
 import contextlib, difflib, html, io, json, re, shlex, subprocess, sys, time
 from datetime import datetime
@@ -507,7 +508,7 @@ def step(args):
         nxt = {2: 4, 4: 5, 5: 6}.get(n)
         out += [f"Step {n}: every reply is in.", head, "Send the writer this, by continuing the same agent:", "", message, ""]
         out += [f"When the writer has stopped, run: {shlex.join(me + [str(nxt), str(app)] + common)}" if nxt else
-                f"When the writer has written the fourth version and its account, run: {shlex.join(me[:-1] + ['stamp', str(app)])}"]
+                f"When the writer has written the fourth version and its account, run: {shlex.join(me[:-1] + ['finish', str(app)])} --head <the candidate's page style, where there is one>"]
     text = "\n".join(x for x in out if x is not None)
     with log.open("a") as f:
         f.write(f"$ {cmd}{' --wait' if wait else ''}\n{text}\n\n")
@@ -522,9 +523,18 @@ def stethoscope_version(skill):
     return subprocess.run(["git", "-C", str(skill), "log", "-1", "--format=%h", "--abbrev=12", "--", "."], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def stamp(args):
-    app = Path(args[0]).resolve()
-    doc = document(app, args[1] if len(args) > 1 else None)
+def typeset(text):
+    """What the typesetter said against the text, or nothing."""
+    body = subprocess.run(["pandoc", "-f", "markdown", "-t", "typst"], input=text, capture_output=True, text=True, check=True).stdout
+    rule = "#let horizontalrule = line(length: 100%)\n"  # pandoc writes the name and defines it only in its own template
+    r = subprocess.run(["typst", "compile", "-", "-"], input=(rule + body).encode(), capture_output=True)
+    return r.stderr.decode() if r.returncode else ""
+
+
+def finish(args):
+    pos, opts = split_options(args, "--head")
+    app = Path(pos[0]).resolve()
+    doc = document(app, pos[1] if len(pos) > 1 else None)
     hire = re.search(r"^Version (\S+)$", (BRIEFS.parent / "methodology" / "hire.md").read_text(), re.M).group(1)
     logs = "".join(p.read_text() for p in (app / "examine").glob("*/commands.txt"))
     skills = dict.fromkeys(re.findall(r"(/\S+)/stethoscope\.py", logs))
@@ -532,12 +542,19 @@ def stamp(args):
         sys.exit(f"No commands.txt under {app / 'examine'} shows a run of prose-stethoscope.")
     heard = " and ".join(dict.fromkeys(stethoscope_version(Path(s)) for s in skills))
     text = re.sub(r"\n*<!-- Made with HIRE .*?-->\s*\Z", "", doc.read_text(), flags=re.S).rstrip()
+    for head in (Path(h).read_text().rstrip() for h in opts["--head"]):
+        if head.split("\n")[1] not in text:  # the line after the block's fence
+            text = f"{head}\n\n{text}"
+            print(f"{doc} lacked the page style, which is now at its top.")
+    if "{=typst}" in text and (said := typeset(text)):
+        doc.write_text(text + "\n")
+        sys.exit("Send the writer this, by continuing the same agent, and run this again when it has stopped:\n\n" + turn(7).replace("<what it said>", said.strip()))
     doc.write_text(f"{text}\n\n<!-- Made with HIRE {hire}, prose-stethoscope {heard} -->\n")
     print(f"{doc}: HIRE {hire}, prose-stethoscope {heard}")
 
 
 COMMANDS = {"advert": (advert, None), "build": (build, None), "copy": (copy, None), "judges": (judges, 5), "comments": (comments, 3), "common-sense": (common_sense, 3),
-            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None), "stamp": (stamp, None)}
+            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None), "finish": (finish, None)}
 
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in COMMANDS:

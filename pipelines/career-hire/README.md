@@ -8,6 +8,7 @@ HIRE writes a CV, and the written answers that travel with it, for one candidate
 |---|---|---|---|
 | `python3` | program | the pipeline's program, in every run | depends |
 | a command-line YAML tool | program | whoever writes the candidate file | depends |
+| `pandoc`, `typst` | program | the last step, where the document holds Typst markup | depends |
 | prose-stethoscope | skill | the sentence readers | depends |
 
 ## Starting a run
