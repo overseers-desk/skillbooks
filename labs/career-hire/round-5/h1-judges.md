@@ -1,8 +1,18 @@
 # Round 5, h1: two judges a CV in place of about seven
 
-**Answer, 22 December 2026: it does not hold.** Two judges a CV cost less than about eight (judges and runner together 2.17 dollars against 3.15) and every run went through unaided. The CVs rank level in the manager's seat. In the screener's seat they rank 0.48 of a place behind, where the line allowed 0.3. The difference has a standard error of 0.26 over eight posts with one CV a post, so it is not told apart from chance either. The two later tests run on the pipeline without this change.
+**Answer, 22 December 2026: by the line fixed beforehand it does not hold, and the line was finer than the test could see.** Two judges a CV in place of about eight cost less (judges and runner together 2.17 dollars against 3.15) and every run went through unaided. In the manager's seat the CVs rank level with the baseline's. In the screener's seat they do not keep within the 0.3 of a place allowed:
 
-The loss is in three posts, and it does not come from the approach the one judge chose there. But one judge choosing among three at once is also no stand-in for the baseline's judges: on the baseline's own approaches it named their winner in 10 of 18 askings.
+| h1 behind the baseline, screener's seat | Places | Standard error |
+|---|---|---|
+| Against the first baseline set, the one the test was set up on | 0.48 | 0.26 |
+| Against the second set | 0.19 | 0.33 |
+| Against the mean of the two | 0.34 | 0.25 |
+
+The two baseline sets were written under one text, and they differ from each other by 0.30 in that seat (standard error 0.30). Two CVs of one text for one post differ by 0.67 of a place on average. So h1 is not told apart from a third baseline set, and eight posts with one CV each could not have shown a loss of 0.3 if there was one: that takes about 32.
+
+**One part is not to be carried forward, whatever the ranks say.** One judge choosing among the three approaches at once is no stand-in for the baseline's judges. On the baseline's own approaches it named their winner in 10 of 18 askings. That was measured on the choice itself, and does not rest on the ranks.
+
+The two later tests run on the pipeline without this change.
 
 ## The question
 
@@ -83,23 +93,29 @@ Means over the eight posts, one CV a post in each set, priced from the transcrip
 
 ### The ranks
 
-Mean rank among ten, 1 being first, from eight reader agents a CV in each seat.
+Mean rank among ten, 1 being first, from eight reader agents a CV in each seat. "First" and "second" are the two baseline sets, both written on the pipeline at `6b8455fb`.
 
-| Post | Manager's seat: baseline | h1 | Screener's seat: baseline | h1 | h1 less baseline, screener's |
-|---|---|---|---|---|---|
-| 01 | 4.50 | 3.88 | 2.25 | 3.38 | +1.13 |
-| 29 | 3.50 | 4.62 | 4.38 | 4.50 | +0.12 |
-| 09 | 4.00 | 3.12 | 2.88 | 4.38 | +1.50 |
-| 31 | 3.62 | 3.12 | 3.00 | 2.38 | −0.62 |
-| 08 | 2.75 | 3.12 | 1.75 | 1.75 | 0.00 |
-| 23 | 2.12 | 2.50 | 1.00 | 2.25 | +1.25 |
-| 16 | 2.12 | 2.25 | 2.25 | 2.62 | +0.37 |
-| 34 | 3.38 | 3.12 | 3.00 | 3.12 | +0.12 |
-| Mean | 3.25 | 3.22 | 2.56 | 3.05 | +0.48 (s.e. 0.26) |
+| Post | Manager's: first | second | h1 | Screener's: first | second | h1 |
+|---|---|---|---|---|---|---|
+| 01 | 4.50 | 3.38 | 3.88 | 2.25 | 3.75 | 3.38 |
+| 29 | 3.50 | 4.75 | 4.62 | 4.38 | 3.75 | 4.50 |
+| 09 | 4.00 | 3.12 | 3.12 | 2.88 | 2.75 | 4.38 |
+| 31 | 3.62 | 2.12 | 3.12 | 3.00 | 2.25 | 2.38 |
+| 08 | 2.75 | 3.62 | 3.12 | 1.75 | 1.88 | 1.75 |
+| 23 | 2.12 | 2.25 | 2.50 | 1.00 | 1.25 | 2.25 |
+| 16 | 2.12 | 2.50 | 2.25 | 2.25 | 2.75 | 2.62 |
+| 34 | 3.38 | 3.38 | 3.12 | 3.00 | 4.50 | 3.12 |
+| Mean | 3.25 | 3.14 | 3.22 | 2.56 | 2.86 | 3.05 |
+
+In the manager's seat h1 is 0.02 behind the mean of the two sets (standard error 0.11).
+
+The second set was written after a fault in the first was found. An agent started in the repository is shown its latest five commit subjects, and that evening they named the tests. Five of the first set's eight writers were shown one about the opening of the CV, and of h1's writers only the one on post 01. The second set's writers were shown none.
 
 ### Where the screener's seat was lost
 
-**The cause is not found.** The loss is in three posts, 01, 09 and 23; over the other five the mean difference is 0.00. Three causes were looked into and none accounts for it: the approach the one judge chose, the form of the opening, and the years of experience missing from h1's openings. What is left is the writers' own spread from one CV to the next, the comments of one judge in place of two, and the judge's words sent whole to the writer. A second baseline CV a post, being written for the round, shows how large the first of these is, and so whether there is a cause to look for.
+**Two posts are left to explain, and no cause is found.** Against the first set the loss lay in posts 01, 09 and 23. The second set takes 01 away, where h1 ranks between the two baseline CVs. On 09 h1 is behind both by at least 1.50, and on 23 by at least 1.00. Two posts of eight may be chance too.
+
+Three causes were looked into while only the first set was ranked, and none accounts for the loss: the approach the one judge chose, the form of the opening, and the years of experience missing from h1's openings. The comments of one judge in place of two, and the judge's words sent whole to the writer, were not tested apart.
 
 **The seat repeats, and a small change of text still moves it.** Seven CVs were ranked again unchanged, by fresh judges. Each came within 0.25 of its first rank, 0.07 on average. So a difference between two CVs is not the judges' chance. It need not be a difference in quality either: one sentence added to a CV moved its rank by up to a whole place, on a post where no judge mentioned the sentence.
 
@@ -117,7 +133,7 @@ Mean rank among ten, 1 being first, from eight reader agents a CV in each seat.
 | Mean | | | +0.20 (s.e. 0.18) |
 
 - 0.35 or more would have shown that the years move this seat, and 0.15 or less that they do nothing. The result lies between, so it is not told.
-- They do not explain h1's loss. With the gains taken off, h1 is still 0.34 behind, where the line was 0.24.
+- They do not explain h1's loss. With the gains taken off, h1 is still 0.34 behind the first set, where the line was 0.24.
 - None of the sixteen judges who read the changed CVs of 09 and 16, where the gain was largest, speaks of the years. Two of the eight on 31 do. That the CVs with the years had ranked better on five posts of five is therefore not to be read as their doing.
 
 **The form of the opening.** On 01, 09 and 34 the baseline opens on bullets and h1 on a paragraph. The opening test's probe changed that form alone and moved the rank by 0.00 of a place over six posts.
@@ -144,9 +160,16 @@ The second line fails, and it corrects the trial. The trial's rooms were mostly 
 
 ## What would come next for the judges
 
-- The part of the change that did as well as what it replaced: the first draft read by a judge already in the run, and the writer sent the judge's own words. Neither was ranked apart from the rest.
-- The part that did not: one judge choosing among three. The baseline's choosing judges cost 0.50 dollars a CV, and one judge's choice about 0.10.
-- One commenting judge in place of two was not tested apart either. On the stored rooms it carries 81 in 100 of the writers' changes against 87.
+Rank cannot settle a change of this size at a price worth paying: with two CVs of one text as far apart as they are, 0.3 of a place in the screener's seat needs about 32 posts. What can be measured on the judging itself, on texts already on disk, cost 6 to 9 dollars a question here. The parts of the change, by what those measurements say:
+
+| Part | Measured | Dollars a CV |
+|---|---|---|
+| One judge chooses among three approaches | Not a stand-in: the baseline's winner in 10 of 18 askings | 0.11 against 0.50 |
+| The judge that chose reads the first draft | As much reported as by a fresh reader: 33 of 68 changes against 35 | 0.16 against 0.25 |
+| One fresh judge comments on the second version, not two | 81 in 100 of the writers' changes against 87 | 0.20 against 0.39 |
+| The writer is sent the judge's words and not a summary | Not measured | saves the runner a summary |
+
+So the second and third parts could be kept with the baseline's choosing judges put back, one of them going on to read the first draft. That would save about 0.3 dollars a CV and whatever the runner saves by starting two agents fewer. It has not been run.
 
 ## Faults met that are not h1's
 
