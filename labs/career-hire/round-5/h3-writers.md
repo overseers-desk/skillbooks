@@ -103,6 +103,8 @@ Every one of the sixteen kept one session, got each step word for word, made fou
 
 **Two writers read what no writer is handed.** Before writing the brief, on posts 01 and 09, the writer opened the live pipeline's files, which the repository's notes for AI sessions name: the forms of a run's files on both, and on 09 also the text for whoever runs HIRE, which says how a CV will be judged. No writer of the sixteen baseline CVs did. The ranks are given with these two posts and without them.
 
+**Two of the eight did not typeset as written.** The CVs for posts 16 and 34 each hold a horizontal rule that the candidate's page style does not define. The copies that were ranked carry one added line that defines it, and no word of either CV is changed.
+
 ## The ranks of the Codex columns
 
 Places among ten, 1 being first; eight judges a CV in each seat. A column is set against the mean of a post's two baseline CVs. The standard error is of the column's own eight differences.
