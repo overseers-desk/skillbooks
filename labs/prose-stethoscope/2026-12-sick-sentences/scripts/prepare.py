@@ -23,7 +23,7 @@ for name, draft, reader in ([l.rstrip("\n").split("\t") for l in open(a.texts)][
         if a.only and c not in a.only.split(","):
             continue
         subprocess.run([sys.executable, STETH, os.path.join(d, "draft.md"), "--prompts", folder, "--reader", reader, "--runs", str(a.runs),
-                        "--modules", cand + ",-faults", "--parallel"], check=True, capture_output=True)
+                        "--modules", cand + ",-faults,-construction", "--parallel"], check=True, capture_output=True)
         for f in sorted(os.listdir(folder)):
             if f.startswith("flow."):  # flow always runs; this test asks the candidate alone
                 os.remove(os.path.join(folder, f))

@@ -45,13 +45,4 @@ Vectors proposed and tested here but not shipped, grouped by the session that pr
 | Lab | [`2026-12-density-and-relevance-in-cvs`](2026-12-density-and-relevance-in-cvs/), [`2026-12-overload-and-long-winding`](2026-12-overload-and-long-winding/) | [`2026-12-overload-and-long-winding`](2026-12-overload-and-long-winding/) | [`2026-12-density-and-relevance-in-cvs`](2026-12-density-and-relevance-in-cvs/) |
 | Test result | Improves. Beside `long-winding` as then shipped it adds the most clearly improvable catches over the shipped set, 12 against 4, where both AI judgings agree. It flags few fine lines, 0.5 to 4 a run. It misses the owner's one ruled sentence (j2124 3.2), on which the AI comparer also disagrees with him. Not shipped: flow's `burden` holds this ground in the shipped skill, and whether `overload` would hear better in its place is #296. | Improves. It catches about as much as `overload`. It also hears padding and abstract self-praise (costello 12.1, 14.1, 26.1). It flags more long lines that read straight through. Not shipped: `stacked-statements` has the shipped vector's place in construction. | No verdict recorded; the work moved on to `overload`. The sibling session `77b33225` may share the proposal. |
 
-**`inhuam-sentence-without-is-but-with-works`** `0e7795ca-a230-4e64-8b0c-219f04def544`
-
-| | `unprompted-specificational` (reworded) |
-|---|---|
-| Module | flow |
-| Problem | A sentence tells how one described thing stands to another, where a person would say what somebody did, wants or asks for. The wording in the skill hears it only where the verb is "is". |
-| Lab | [`2026-12-specificational-without-is`](2026-12-specificational-without-is/) |
-| Test result | Improves. Renamed `turned-into-statement`, it flags 13 of 20 readings of sentences the owner found bad or that were revised, against 34 of 116 for the wording in the skill, and none of 93 sentences people wrote. It passes a rule written as a fact inside a page of rules. Not shipped: #315 asks the owner. |
-
 The tables above are an index of the candidates and end here. A test that changes what a cell says updates that cell. It adds no row, column or line: the tables do not grow with the number of tests, and no log of the work belongs here. What a test did and found is recorded in its lab and its issue.
