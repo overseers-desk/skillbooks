@@ -1,6 +1,6 @@
 # Round 5, h1: two judges a CV in place of about seven
 
-**State, 22 December 2026:** the change is written and has passed a trial on stored texts. No CV has been written under it.
+**State, 22 December 2026:** the change is written and has passed a trial on stored texts. The first CV is being written under it, at `58278d60`; the other seven wait on a reading of that room.
 
 ## The question
 
@@ -39,6 +39,8 @@ Nine rooms of round 4 keep their three approaches, first draft and second versio
 **What the two shares rest on.** One classifier read the replies under letters, once. It put the two fresh judges at 81 and 79 in 100, where round 4's hand count puts one judge at 81.
 
 **The one-sentence question finds less than it was kept for.** On the two drafts with a listed career, both the judge and the fresh reader still answered it well, from the body of the CV. What reported the fault was the question on each paragraph. All fourteen common-sense replies kept from round 4's last step answer it too.
+
+**One sentence differs from what was tried.** In the trial the choosing judge was "the person at" the employer, by name, whom the post reports to. Four of the round's eight posts are advertised by recruiters, where that sentence would seat the judge at the recruiter, and the trial's posts, all from employers themselves, could not show it. It now says "the person at the hiring company", as the commenting judge's prompt does. The correction went in before any judge of this test had started, and the nine rooms were not asked again.
 
 The trial cost about 9 dollars at API prices. Its judges ran on claude-opus-5-5.
 
