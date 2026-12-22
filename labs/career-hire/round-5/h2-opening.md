@@ -27,7 +27,7 @@ Both messages put the question in the same words, "for this post and this reader
 
 ## The wording tried, with no CV written
 
-Four of the nineteen rooms were rebuilt as they stood just before step 3, and again as they stood just before step 4. Eight fresh agents, on Opus 5.5 at medium effort, were each given one room and sent that step's first message.
+Four of the nineteen rooms were rebuilt as they stood just before step 3, and again as they stood just before step 4. Eight fresh agents, on Opus 5.5 at medium effort, were each given one room and sent that step's first message, and no other. Their transcripts show Opus 5.5 for every answer.
 
 | Post | Asked before the first draft | Asked after the readers' reports |
 |---|---|---|
