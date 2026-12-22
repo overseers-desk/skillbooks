@@ -85,4 +85,4 @@ In round 4's last step the choosing judges cost 0.34 dollars a CV, the commentin
 ## Where things are
 
 - Branch `round-5-h1-judges`, and `round-5-h1-h2`, which holds this change and the opening test's together, for the opening test to run on if h1 holds.
-- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each with a link to its room), `check-judging.py`, and `cost-run.py`, which prices a run by job from the transcripts.
+- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, and `cost-run.py`, which prices a run by job from the transcripts.
