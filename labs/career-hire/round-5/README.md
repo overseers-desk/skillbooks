@@ -28,7 +28,7 @@ A decision for the owner:
 
 A re-run that would firm every rank above:
 
-- **The same CVs before judges that cannot tell which is the candidate's** (the first condition below). Every batch is kept as prepared, under `round-5/all/rank-n2` in the series' outside folder.
+- **The same CVs before judges that cannot tell which is the candidate's** (the first condition below). Every batch is kept as prepared, under `round-5/all/rank-n2` in the series' outside folder. The git variable alone does not make a judge blind: it removes the git block, and a judge started here still holds the repository's notes, the memory index and the plugins' session-start text. A room that holds none of these does.
 
 A hypothesis the round met and did not test as a change to the pipeline:
 
