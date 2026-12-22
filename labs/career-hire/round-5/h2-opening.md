@@ -8,9 +8,18 @@ Whether a CV ranks better when its writer is asked to decide the form of the ope
 
 ## What happens without the question
 
-Nobody asks it, and the answer has always been the same. Round 4's last step left nineteen rooms, on four posts, whose writer worked from a prompt of its own. They hold 57 approaches' tops and 62 versions of a CV, and every one opens on a paragraph. In the versions it is 81 to 153 words long.
+Nobody asks it, and each writer settles it unasked. The answers were all alike in round 4 and are not in round 5's baseline.
 
-Two things in a writer's room lean that way. The candidate's page style calls the section "the opening paragraph" and sets it in a block of its own. The Genre Definition describes a summary as "a few lines of prose, or a few labelled lines". Whether either is the cause was not tested.
+| CVs | How they open |
+|---|---|
+| Round 4's last step, 62 versions of CVs on four posts | One paragraph, on every one |
+| Round 5's baseline, the eight final CVs | One paragraph on four (posts 08, 16, 23, 29); several paragraphs, most with a bold label, on one (31); bullets on one (09); prose and then bullets on two (01, 34) |
+
+The writer of post 23 changed form without being asked: prose with bullets in the first two versions, one paragraph in the last two.
+
+So what the change adds is a choice made on purpose, with its reason written, and made again after the readers have reported. It does not give the writer a freedom the control's writer lacked.
+
+Two things in a writer's room lean towards a paragraph. The candidate's page style calls the section "the opening paragraph" and sets it in a block of its own. The Genre Definition describes a summary as "a few lines of prose, or a few labelled lines".
 
 ## The change
 
@@ -27,7 +36,7 @@ Both messages put the question in the same words, "for this post and this reader
 
 ## The wording tried, with no CV written
 
-Four of the nineteen rooms were rebuilt as they stood just before step 3, and again as they stood just before step 4. Eight fresh agents, on Opus 5.5 at medium effort, were each given one room and sent that step's first message, and no other. Their transcripts show Opus 5.5 for every answer.
+Four of the rooms of round 4 were rebuilt as they stood just before step 3, and again as they stood just before step 4. Eight fresh agents, on Opus 5.5 at medium effort, were each given one room and sent that step's first message, and no other. Their transcripts show Opus 5.5 for every answer.
 
 | Post | Asked before the first draft | Asked after the readers' reports |
 |---|---|---|
@@ -36,7 +45,7 @@ Four of the nineteen rooms were rebuilt as they stood just before step 3, and ag
 | Director of AI engineering | a paragraph | a paragraph |
 | Software engineer | a paragraph | a paragraph |
 
-- The question changes the form. The same four posts had only paragraphs when nobody asked.
+- On these four posts the question changed the form. All 62 versions written unasked opened on a paragraph.
 - The answer went with the post, or with the approach chosen for it. The two agents asked about one post had not seen each other's work, and agreed on all four.
 - All eight wrote the decision where they were told to, and stopped. None drafted a CV or changed one.
 - One agent asked at step 4 gave the page style's slot for a paragraph as a reason. Only step 3's message had said that the page style leaves the question open. Step 4's says it now, and has not been tried again since.
@@ -61,17 +70,21 @@ Eight CVs, one a post, are set beside the control the round's plan names: the CV
 | More than 0.3 behind in either seat | It stays out |
 | Anything between | No gain shown at this size. It stays out, and the row in `HYPOTHESES.md` keeps the figures |
 
-**What the forms decide.** A difference in rank is put down to the form only if at least three of the eight final CVs open on bullets. With fewer, the two sets of CVs are nearly alike in form, and the difference between them shows chiefly how far two CVs for one post differ.
+**What the forms decide.** An opening counts as bullets if it holds any, and as prose if it holds none. A difference in rank is put down to the form only if the final opening is of another kind than the control's on at least three of the eight posts. With fewer, the two sets of CVs are nearly alike in form, and the difference between them shows chiefly how far two CVs for one post differ. This line was changed on 22 December, after the baseline's CVs had been read and before any CV of this test. It first asked for three final CVs on bullets, in the belief that the control would have none, and the baseline has three.
 
-The trial suggests that about half the posts will change form. If the form is all that matters, a mean gain of 0.49 over eight posts then needs a gain of about a whole place in the four that changed. A smaller gain from the form is likely to be missed by this test.
+How many posts will differ in form cannot be told beforehand, and it may be few. If the form is all that matters and four posts differ, a mean gain of 0.49 over eight posts needs a gain of about a whole place in those four. A smaller gain from the form is likely to be missed by this test.
 
 ## A probe first: what the form alone is worth
 
-Before the eight CVs are bought, the baseline's eight CVs are each made a second time with the opening's one paragraph set as bullets: the same facts in the same order, and every character outside that paragraph as it was. Both sets are ranked in the screener's seat in one batch. Nothing here is the writer's decision. The probe says how much a rank can move when only the form of the opening does.
+Before the eight CVs are bought, the baseline's eight CVs are each made a second time with the opening's facts set in the other form, in the same order, and every character outside the opening as it was. Both sets are ranked in the screener's seat in one batch, and the figure read is the rank with bullets less the rank with prose, post by post. Nothing here is the writer's decision. The probe says how much a rank can move when only the form of the opening does.
+
+Six openings go to bullets and two to a paragraph (09, 34), since those two had bullets already. Two of the six are weaker cases. Post 01 had four bullets under its paragraph, which stay. Post 31's opening is 330 words long, and the seat's 17 lines show only its beginning. The mean is read over all eight, and again without those two.
 
 It decides the order in which the night's work is cut if money or time runs short, fixed on 22 December before any baseline CV existed. If bullets move the mean rank by less than 0.2 of a place either way, this test goes behind a second baseline CV for each post. Otherwise it keeps its place. The probe does not decide whether the change enters the pipeline.
 
-Its bullets are not a writer's. A paragraph's facts, set one act to a bullet, came to five to seven bullets in the trials, where agents who had decided for bullets planned three to five. So a small movement here says little against bullets that a writer composes.
+Its bullets are not a writer's. A paragraph's facts, set one act to a bullet, came to between four and seven bullets on the four posts with a single paragraph, where the trial's agents who chose bullets planned three to five. So a small movement here says little against bullets that a writer composes.
+
+The eight were made on 22 December. Every figure, name and word of time in an opening is in its other form, and nothing outside an opening changed. On the typeset page the bullets take two to four lines more than the paragraph on those four posts. On post 16 that pushes the first post's heading past the 17 lines the seat sees; on the other three it stays in view.
 
 ## What could produce the result without the hypothesis
 
