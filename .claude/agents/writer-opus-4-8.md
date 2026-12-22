@@ -1,6 +1,6 @@
 ---
 name: writer-opus-4-8
-description: General-purpose agent on Claude Opus 4.8, for round 5's test of who writes the CV (labs/career-hire/round-5/h3-writers.md). Started only by a runner whose brief names it.
+description: General-purpose agent on Claude Opus 4.8. Started only where a brief names it.
 model: claude-opus-4-8
 effort: medium
 ---
