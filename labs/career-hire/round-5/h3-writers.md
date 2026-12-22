@@ -86,6 +86,23 @@ Every one of the sixteen kept one session, got each step word for word, made fou
 
 **The sentence readers were less blind here.** They are not meant to see the advertisement. The writer's prompt asks for each line of the brief to be marked with its source, and all sixteen Codex briefs put a file's path into the line that says who reads the CV, which goes into the sentence readers' prompts. No brief of the sixteen baseline CVs did. In 5 of the 16 runs a reader followed the path: 10 of the 64 sentence readers opened the listing, and 2 of those the candidate file.
 
+## What the Opus 4.8 column wrote, before its ranks
+
+| | Control, first set | Opus 4.8 |
+|---|---|---|
+| Words in the final CV, mean (range) | 663 (533 to 795) | 570 (488 to 643) |
+| "I", "my", "me", "myself", "mine" per 100 words | 0.09 | 0.13, all of it in post 01's CV |
+| CVs that speak of the candidate as "he" | 0 | 4 (08, 09, 16, 29) |
+| CVs that give a visa category, which the candidate file gives only where the employer asks or does not sponsor | 0 | 4 (01, 08, 16, 34) |
+| Dollars a CV (range) | 8.48 (7.22 to 9.27) | 12.22 (9.83 to 15.13) |
+| of which the writer | 4.06 | 7.34 |
+
+**The column is outside the form's range.** The line fixed before any CV allows one CV that says "he", and four do. So it does not pass, whatever its ranks. It is the fault round 4's study found in this writer.
+
+**Four of the eight runs finished with no hand in them.** Posts 08, 16, 23 and 34 did. Posts 09, 29 and 31 were carried on once and post 01 twice. Each time the cause was how this column's runner is started: an office hook that refuses a third reader at one time to the main session of a process, and a limit of ten minutes on waiting for an agent. Both were mended for the runs that had not started. The message that carried a run on was the same for all and said nothing of the CV.
+
+**Two writers read what no writer is handed.** Before writing the brief, on posts 01 and 09, the writer opened the live pipeline's files, which the repository's notes for AI sessions name: the forms of a run's files on both, and on 09 also the text for whoever runs HIRE, which says how a CV will be judged. No writer of the sixteen baseline CVs did. The ranks are given with these two posts and without them.
+
 ## The ranks of the Codex columns
 
 Places among ten, 1 being first; eight judges a CV in each seat. A column is set against the mean of a post's two baseline CVs. The standard error is of the column's own eight differences.
