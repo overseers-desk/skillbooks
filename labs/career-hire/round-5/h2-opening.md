@@ -1,13 +1,15 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**Answer, 22 December 2026: no gain is shown, and the change stays out of the pipeline.** CVs whose writers decided the form of the opening twice ranked level with the control in the manager's seat, and 0.19 of a place behind in the screener's, where the line asked for 0.49 ahead.
+**Answer, 22 December 2026: no gain is shown, and the change stays out of the pipeline.** Before judges who could not tell whose CV was whose, CVs whose writers decided the form of the opening twice ranked behind the control in both seats. The line asked for 0.49 ahead in the screener's.
 
-| Mean rank among ten, eight posts | This test | Control | Difference (standard error) |
-|---|---|---|---|
-| Manager's seat | 3.14 | 3.14 | 0.00 (0.20) |
-| Screener's seat | 3.05 | 2.86 | 0.19 behind (0.43) |
+| Eight posts | This test | Control | Difference (standard error) | The night's first judging |
+|---|---|---|---|---|
+| Manager's seat | 3.69 | 3.12 | 0.56 behind (0.47) | level, 0.00 (0.20) |
+| Screener's seat | 3.56 | 2.81 | 0.75 behind (0.55) | 0.19 behind (0.43) |
 
-No loss is shown either. The test is too small to rule out an effect in the screener's seat of more than half a place ahead or of a whole place behind.
+Being more than 0.3 behind keeps it out by the round's line. It is not shown to do harm, since neither difference is two standard errors from zero, and one post of the eight, 01, makes most of the first and two fifths of the second.
+
+The first three columns rest on two judges a seat for each CV, over two of the four piles. The last rests on eight judges, who could tell more than they should ("Judged again", below).
 
 **What the rooms do show.**
 
@@ -199,7 +201,7 @@ For post 16 the replies do not show a cause. Over the 24 CVs ranked by then (the
 
 Where the probe tried the form that the asked agents chose against the baseline's, that form ranked better on post 16, the same on 23 and worse on 08 and 31. That is no sign that the agents choose the form that ranks better.
 
-One condition holds for every rank of the round. Several judges noticed that the CV at place 5 is linked to the workspace they ran in, so the judges are not blind to which CV is the candidate's. It is the same for every CV compared here.
+The ranks in this section are from the round's first judges, who had been handed the repository's git block, from which some of them could tell whose CV one was.
 
 ## The eight rooms, read before any rank
 
@@ -235,7 +237,7 @@ The word "I" is in no final CV of either set.
 
 ## The ranks
 
-Eight judges a CV in each seat, all in one night. A minus sign means that this test's CV ranked nearer to first than the control's.
+The night's first judging: eight judges a CV in each seat. A minus sign means that this test's CV ranked nearer to first than the control's.
 
 | Post | Final opening, this test | Manager's: test, control, difference | Screener's: test, control, difference |
 |---|---|---|---|
@@ -259,6 +261,21 @@ The two groups, side by side as promised and with nothing concluded: in the scre
 - On 31 the replies give no such cause. Two judges of this test's CV held the single venue against him, and one of the control's.
 
 On the first two the ranks follow which facts the opening holds, whatever its form. These are two posts picked because they had moved, so this is a thing to test and not a finding.
+
+## Judged again, by judges who could not tell
+
+The owner asked for the round's CVs to be judged again on 22 December, because the first judges had been handed the repository's git block. It lists a file named after the candidate's business. All 128 judges of this test's CVs held it, and 26 of them wrote that it told them, or might tell them, whose CV one was.
+
+The new judges read the same prompts as the first judge of two piles, word for word, in both seats: 32 for this test, and as many for each baseline set, judged by h1's session. They were reader agents on Opus 5.5 at medium effort, started inside a `claude -p` process that had the git block turned off. The transcripts of this test's 32 show that none was handed the git block, an e-mail address or the owner's name, and none said it could tell. They cost 5.44 dollars.
+
+| Difference of this test, post by post | 01 | 08 | 09 | 16 | 23 | 29 | 31 | 34 | Mean (standard error) |
+|---|---|---|---|---|---|---|---|---|---|
+| Manager's seat | +3.5 | 0 | +0.5 | +0.5 | 0 | +1 | 0 | -1 | +0.56 (0.47) |
+| Screener's seat | +2.5 | 0 | +0.5 | 0 | +1 | +3 | +1 | -2 | +0.75 (0.55) |
+
+A plus sign means behind the control. Without post 01 the means are +0.14 (0.24) and +0.50 (0.57). Against the mean of both baselines they are +0.44 (0.33) and +0.84 (0.47).
+
+**What the leak did to the ranks.** Over the 64 prompts judged again in each seat, this test's and h1's, the new judges put the candidate's CV 0.42 of a place nearer to first in the screener's seat (standard error 0.14) and 0.08 nearer in the manager's (0.12). So there is no sign that knowing helped the candidate, and in the screener's seat it may have cost. The two judgings are hours apart, and a second night has moved ranks by 0.14 before, so not all of the 0.42 need be the leak. This test's own CVs hardly moved in the screener's seat (0.06) and both baselines did (0.56 and 0.50), which is why the test now looks further behind. Why the baselines moved and these did not is not known.
 
 ## What could produce the result without the hypothesis
 
