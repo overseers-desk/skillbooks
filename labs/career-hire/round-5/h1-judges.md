@@ -42,7 +42,7 @@ Nine rooms of round 4 keep their three approaches, first draft and second versio
 
 **One sentence differs from what was tried.** In the trial the choosing judge was "the person at" the employer, by name, whom the post reports to. Four of the round's eight posts are advertised by recruiters, where that sentence would seat the judge at the recruiter, and the trial's posts, all from employers themselves, could not show it. It now says "the person at the hiring company", as the commenting judge's prompt does. The correction went in before any judge of this test had started, and the nine rooms were not asked again.
 
-The trial cost about 9 dollars at API prices. Its judges ran on claude-opus-5-5.
+The trial cost about 9 dollars at API prices. Every turn of its judges and readers ran on claude-opus-5-5, checked turn by turn in their transcripts.
 
 ## The test
 
