@@ -57,6 +57,7 @@ Each runs on Python with PyYAML, with the campaign directory as its first argume
 - `bin/conditions.py` settles the conditions a recorded value decides, writing or clearing `removed_by`. Run it whenever values have been recorded and whenever a condition has changed.
 - `bin/registry-check.py` checks the registry against the configuration and the registry format. Run it after every phase that writes to the registry; a new finding stops that phase's writing until it is understood.
 - `bin/shortlist.py` prints the shortlist.
+- `bin/status.py` prints how many listings are in each state and which fetch runs are still alive: where a session that takes up a campaign begins.
 - `bin/attempt.py` records an attempt to submit.
 
 ## The campaign directory
