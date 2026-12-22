@@ -1,6 +1,21 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. Its eight CVs are written, on the pipeline at `6b8455fb` and by Opus 5.5, and their ranks are awaited. Its control is the second baseline.
+**Answer, 22 December 2026: no gain is shown, and the change stays out of the pipeline.** CVs whose writers decided the form of the opening twice ranked level with the control in the manager's seat, and 0.19 of a place behind in the screener's, where the line asked for 0.49 ahead.
+
+| Mean rank among ten, eight posts | This test | Control | Difference (standard error) |
+|---|---|---|---|
+| Manager's seat | 3.14 | 3.14 | 0.00 (0.20) |
+| Screener's seat | 3.05 | 2.86 | 0.19 behind (0.43) |
+
+No loss is shown either. The test is too small to rule out an effect in the screener's seat of more than half a place ahead or of a whole place behind.
+
+**What the rooms do show.**
+
+- Asked before the draft, six writers of eight chose bullets. No writer of the control, who was not asked, wrote any.
+- Asked again after the readers had reported, five of the six went back to a paragraph, and one writer who had begun with a paragraph went to bullets.
+- So two final CVs of eight differ in form from the control. That is fewer than the three the line asked for, and nothing in the ranks is put down to the form.
+
+A CV cost 9.26 dollars against the control's 8.39.
 
 ## The question
 
@@ -218,6 +233,33 @@ The word "I" is in no final CV of either set.
 
 **Hands in the runs.** Two runners stood still and were set going again, that of post 01 by the single word "Continue." and that of post 09 by a notice that its writer had stopped. Neither message spoke of the CV, and no writer received anything but its runner's eight messages. On posts 01 and 29 the runner sent the second message of step 3 early. It was held back until the writer had stopped, and in both rooms the decision was already written. The runner of post 29 also wrote a renderings file of its own, to take a mark out of the readers' copy.
 
+## The ranks
+
+Eight judges a CV in each seat, all in one night. A minus sign means that this test's CV ranked nearer to first than the control's.
+
+| Post | Final opening, this test | Manager's: test, control, difference | Screener's: test, control, difference |
+|---|---|---|---|
+| 01 | paragraph | 4.12, 3.38, +0.75 | 4.38, 3.75, +0.62 |
+| 08 | paragraph | 2.88, 3.62, -0.75 | 1.62, 1.88, -0.25 |
+| 09 | paragraph | 3.12, 3.12, 0.00 | 3.12, 2.75, +0.38 |
+| 16 | bullets | 2.50, 2.50, 0.00 | 2.50, 2.75, -0.25 |
+| 23 | paragraph | 2.12, 2.25, -0.12 | 1.88, 1.25, +0.62 |
+| 29 | paragraph | 4.25, 4.75, -0.50 | 5.12, 3.75, +1.38 |
+| 31 | paragraph | 3.00, 2.12, +0.88 | 3.62, 2.25, +1.38 |
+| 34 | bullets | 3.12, 3.38, -0.25 | 2.12, 4.50, -2.38 |
+
+Against the mean of both baselines the difference is 0.05 ahead in the manager's seat (standard error 0.09) and 0.34 behind in the screener's (0.34). It says the same.
+
+The two groups, side by side as promised and with nothing concluded: in the screener's seat the two posts that ended on bullets came 1.31 ahead on average, nearly all of it post 34, and the six that ended on a paragraph 0.69 behind.
+
+**The three posts that moved more than a place** were read with what the screeners had been shown.
+
+- On 34 this test's opening names the 38 engineers and the trade between two banks. The control's names neither. Seven of this test's eight judges cited the 38 engineers, and three of the control's called his teams small. This test's opening also fills the whole view, so the title "Owner" is not seen.
+- On 29 it is the control's opening that has more. It names the choice of model vendors, which the advertisement asks for and four of its judges cited. This test's does not.
+- On 31 the replies give no such cause. Two judges of this test's CV held the single venue against him, and one of the control's.
+
+On the first two the ranks follow which facts the opening holds, whatever its form. These are two posts picked because they had moved, so this is a thing to test and not a finding.
+
 ## What could produce the result without the hypothesis
 
 - **The extra turn.** The writer stops and thinks about its reader twice more than the control's does. Eight CVs cannot tell the turn's effect from the form's.
@@ -228,4 +270,4 @@ This test has one arm, so it cannot say whether the second asking adds anything 
 
 ## Where things are
 
-Outside folder: `/var/local/aesop/career-hire/round-5/h2-opening/`. `tree/` is the branch's worktree. `rooms.py` reads a room's record and the writer's transcript against the four conditions above, and writes out each asking with everything the writer did before the next message. `opening.py` names the form of an opening. `shown.tsv` lists, writer by writer, the commit subjects shown at the start. `probe.py` makes the probe's CVs and checks them. `trial/` holds the trial's prompts and the script that rebuilt its rooms, and `checks/` the two typeset pages and the replay of the step command.
+Outside folder: `/var/local/aesop/career-hire/round-5/h2-opening/`. `tree/` is the branch's worktree. `rooms.py` reads a room's record and the writer's transcript against the four conditions above, and writes out each asking with everything the writer did before the next message. `opening.py` names the form of an opening. `shown.tsv` lists, writer by writer, the commit subjects shown at the start. `rooms-read/` holds each room as `rooms.py` read it, the eight of this test and the eight of the control, and `trial/answers/` and `asked/answers/` the decisions of the two trials. `probe.py` makes the probe's CVs and checks them. `trial/` holds the trial's prompts and the script that rebuilt its rooms, and `checks/` the two typeset pages and the replay of the step command.
