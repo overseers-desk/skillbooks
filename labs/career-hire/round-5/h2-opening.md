@@ -1,6 +1,6 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. No CV has been written under it. It runs last of the round's tests, and its base and its writer are set by what the other two find.
+**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe found that the form alone, on the same facts, does not move the rank. No CV has been written under it. It runs last of the round's tests, and its base and its writer are set by what the other two find.
 
 ## The question
 
@@ -104,6 +104,46 @@ It decides the order in which the night's work is cut if money or time runs shor
 Its bullets are not a writer's. A paragraph's facts, set one act to a bullet, came to between four and seven bullets on the four posts with a single paragraph, where the trial's agents who chose bullets planned three to five. So a small movement here says little against bullets that a writer composes.
 
 The eight were made on 22 December. Every figure, name and word of time in an opening is in its other form, and nothing outside an opening changed. On the typeset page the bullets take two to four lines more than the paragraph on those four posts. On post 16 that pushes the first post's heading past the 17 lines the seat sees; on the other three it stays in view.
+
+### What the probe found
+
+Setting the same facts in the other form did not move the rank in either direction, apart from one post where it also changed what the judges were shown. Screener's seat, eight judges a CV, both sets in one batch, rank among ten.
+
+| Post | With prose | With bullets | Bullets less prose |
+|---|---|---|---|
+| 01 | 2.25 (prose and bullets) | 2.50 (all bullets) | +0.25 |
+| 08 | 1.75 | 2.00 | +0.25 |
+| 09 | 2.88 | 2.88 | 0.00 |
+| 16 | 2.25 | 1.62 | -0.62 |
+| 23 | 1.00 | 1.00 | 0.00 |
+| 29 | 4.38 | 4.12 | -0.25 |
+| 31 | 3.00 | 4.50 | +1.50 |
+| 34 | 2.38 | 3.00 | +0.62 |
+
+| Mean of | Bullets less prose | Standard error |
+|---|---|---|
+| All eight | +0.22 | 0.23 |
+| Without 31 | +0.04 | 0.15 |
+| Without 01 and 31, as fixed beforehand | 0.00 | 0.17 |
+
+**Post 31 shows the cut, not the form.** Its opening is 330 words and runs past the 17 lines either way. As prose, the view reached the measured result of the AI system and the first words on human oversight, and five of the eight judges gave one or both as a reason. As bullets the text takes more lines, and the probe's layout, which put each label on a line of its own, added to that. The view stopped before both, and no judge named either.
+
+**Post 34 shows it too, the other way round.** Under the bullets, the view ended on the title "Owner" and a line calling the business a tourism business, and five of eight judges held that against the candidate. The paragraph is two lines shorter, so two bullets on the AI work came into view below that line, and no judge raised it.
+
+For post 16 the replies do not show a cause. Over the 24 CVs ranked by then (the baseline's, h1's and the probe's), rank did not follow where the view ended, so this is said of posts 31 and 34 only.
+
+**What follows for the order of the night.** The mean over all eight is 0.22, which is not under 0.2, so by the rule this test keeps its place. The rule asked what the form is worth, and nearly all of the 0.22 is post 31's cut. If only one of the two can be bought, the second baseline CV is the better purchase, and the director was told so.
+
+**What follows for reading the eight CVs**, settled before any of them exists:
+
+- The form alone is unlikely to bring the gain asked for. On re-set facts it came to nothing, give or take a third of a place, and the posts that differ would each need 0.8 or more. A gain of that size would have to come from what the writer put in the opening after stopping to think, or from chance.
+- Each post's two CVs are read with the last lines the seat was shown, and the length of each opening in page lines. Where a fact the judges used in one CV is below the cut in the other, the difference is put down to the cut.
+- The manager's seat sees the whole CV, so where the two seats disagree about a change of form, the manager's is the one not touched by the cut.
+- Post 23 ranks first on all four piles, so by the round's plan it counts for a loss and not for a gain. The gain is the mean over the other seven.
+
+Where the probe tried the form that the asked agents chose against the baseline's, that form ranked better on post 16, the same on 23 and worse on 08 and 31. That is no sign that the agents choose the form that ranks better.
+
+One condition holds for every rank of the round. Several judges noticed that the CV at place 5 is linked to the workspace they ran in, so the judges are not blind to which CV is the candidate's. It is the same for every CV compared here.
 
 ## What could produce the result without the hypothesis
 
