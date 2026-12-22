@@ -205,7 +205,7 @@ Eight CVs were written on 22 December under the branch at `cb5d4cb2`, by Opus 5.
 - **The second asking mostly takes it back.** Six of eight gave another answer than their first, five of them returning to a paragraph.
 - **Two final CVs differ in form from the control.** The line asks for three. So no difference in rank is put down to the form, and it is not claimed that asking twice changes the form of the final CV.
 
-Several of the writers who went back to a paragraph gave one ground: the readers had concluded that the candidate left technology leadership for tourism, and only joined sentences could answer that. Whether the reports show the better form, or whether a writer given a list of faults blames the form in front of it, this test cannot tell. Two writers kept their form, one of each kind.
+All five writers who went back to a paragraph gave one ground among others: the readers had concluded, or might conclude, that the candidate left technology leadership for tourism, and joined sentences could answer that where separate bullets could not. That conclusion is one this candidate's file warns of, so the pull towards a paragraph may be this candidate's and not every candidate's. Whether the reports show the better form, or whether a writer given a list of faults blames the form in front of it, this test cannot tell. Two writers kept their form, one of each kind.
 
 | Mean of eight | Control | This test | Difference (standard error) |
 |---|---|---|---|
