@@ -20,7 +20,7 @@ Repository-wide invariants are in `INVARIANTS.md` beside this file, imported bel
 
 ## The git block an agent is handed
 
-Claude Code hands every agent it starts here the repository's git block (branch, status with untracked file names, git user, latest commit subjects), which tells a judge whose work it reads and a writer what is under test. `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` removes it when set on a `claude -p` command and cannot be given to a subagent of a session started without it, so where the work calls for an agent kept from the block, that is a reason for `claude -p` in place of a subagent.
+Claude Code hands every agent it starts here the repository's git block (branch, status with untracked file names, git user, latest commit subjects), from which an agent learns whose repository it is in and what is being worked on. `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` removes it when set on a `claude -p` command and cannot be given to a subagent of a session started without it, so where the work calls for an agent kept from the block, that is a reason for `claude -p` in place of a subagent.
 
 ## Authoring AESOPs
 
