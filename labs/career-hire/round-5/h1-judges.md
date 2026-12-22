@@ -1,18 +1,18 @@
 # Round 5, h1: two judges a CV in place of about seven
 
-**Answer, 22 December 2026: by the line fixed beforehand it does not hold, and the line was finer than the test could see.** Two judges a CV in place of about eight cost less (judges and runner together 2.17 dollars against 3.15) and every run went through unaided. In the manager's seat the CVs rank level with the baseline's. In the screener's seat they do not keep within the 0.3 of a place allowed:
+**Answer, 22 December 2026: two judges a CV in place of about eight cost less, and whether they cost any rank in the screener's seat is not settled.** Judges and runner together cost 2.17 dollars a CV against 3.15, and every run went through unaided. The line fixed beforehand allowed h1 to rank 0.3 of a place behind the baseline in each seat. In the manager's seat it is level. In the screener's seat the first ranking put it past the line, and a second ranking, by judges who could not tell whose CV was whose, puts it within:
 
-| h1 behind the baseline, screener's seat | Places | Standard error |
+| h1 behind the baseline, screener's seat (standard error) | First ranking, 8 judges a CV | Judged again, 2 judges a CV |
 |---|---|---|
-| Against the first baseline set, the one the test was set up on | 0.48 | 0.26 |
-| Against the second set | 0.19 | 0.33 |
-| Against the mean of the two | 0.34 | 0.25 |
+| Against the first baseline set, the one the test was set up on | 0.48 (0.26) | 0.25 (0.35) |
+| Against the second set | 0.19 (0.33) | 0.06 (0.48) |
+| Against the mean of the two | 0.34 (0.25) | 0.16 (0.36) |
 
-The two baseline sets were written under one text, and they differ from each other by 0.30 in that seat (standard error 0.30). Two CVs of one text for one post differ by 0.67 of a place on average. So h1 is not told apart from a third baseline set, and eight posts with one CV each could not have shown a loss of 0.3 if there was one: that takes about 32.
+Neither ranking can settle a line of 0.3. The two baseline sets were written under one text, and in the first ranking they differ from each other by 0.30 in that seat (standard error 0.30). Two CVs of one text for one post differ by 0.67 of a place on average. A loss of 0.3 takes about 32 posts to show, and there were eight.
 
 **One part is not to be carried forward, whatever the ranks say.** One judge choosing among the three approaches at once is no stand-in for the baseline's judges. On the baseline's own approaches it named their winner in 10 of 18 askings. That was measured on the choice itself, and does not rest on the ranks.
 
-The two later tests run on the pipeline without this change.
+The two later tests ran on the pipeline without this change, by the first ranking and the rule fixed before it.
 
 ## The question
 
@@ -111,6 +111,23 @@ In the manager's seat h1 is 0.02 behind the mean of the two sets (standard error
 
 The second set was written after a fault in the first was found. An agent started in the repository is shown its latest five commit subjects, and that evening they named the tests. Five of the first set's eight writers were shown one about the opening of the CV, and of h1's writers only the one on post 01. The second set's writers were shown none.
 
+### Judged again
+
+About a quarter of the first ranking's judges wrote that they could tell which CV was the candidate's. Claude Code hands every agent it starts in this repository the repository's status, and a file name there matches the present employer on the CV. The 24 CVs were therefore judged again, on the first two piles of each post, one judge a pile and seat, by judges not handed that status. Each had the prompt of the first ranking's first judge, byte for byte.
+
+| Mean rank | First baseline | Second | h1 |
+|---|---|---|---|
+| Manager's seat, first ranking | 3.25 | 3.14 | 3.22 |
+| Manager's seat, judged again | 3.38 | 3.12 | 3.31 |
+| Screener's seat, first ranking | 2.56 | 2.86 | 3.05 |
+| Screener's seat, judged again | 2.62 | 2.81 | 2.88 |
+
+- None of the 96 new judges could tell. The same count finds 25 among the first ranking's judges of the same 96 prompts.
+- Set beside the first ranking's judge of the same prompt, the new judges place his CVs higher, by 0.54 of a place in the screener's seat (standard error 0.19) and 0.23 in the manager's (0.13). In the screener's seat the three sets move alike, by 0.50 to 0.56, so the differences between the sets stand on equal ground in both rankings.
+- With two judges a CV the second ranking is the coarser of the two. Its merit is that the judges were blind.
+
+The sections below read the first ranking.
+
 ### Where the screener's seat was lost
 
 **Two posts are left to explain, and no cause is found.** Against the first set the loss lay in posts 01, 09 and 23. The second set takes 01 away, where h1 ranks between the two baseline CVs. On 09 h1 is behind both by at least 1.50, and on 23 by at least 1.00. Two posts of eight may be chance too.
@@ -181,4 +198,5 @@ So the second and third parts could be kept with the baseline's choosing judges 
 ## Where things are
 
 - Branch `round-5-h1-judges`, and `round-5-h1-h2`, which holds this change and the opening test's together, for the opening test to run on if h1 holds.
+- The second judging: `/var/local/aesop/career-hire/round-5/all/rejudge/h1/`, with `RESULT.md`, the replies, and how the judges were started.
 - Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `years/` (the sentence on the years: `LINES.md`, `edits.tsv`, `build.py`, `read.py`), `choice-test/` (the way of choosing, asked both ways: `LINES.md`, `build.py`, `read.py`), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
