@@ -12,8 +12,7 @@ A change came here, in round 1, when it has to stand beside other versions at th
 
 ## Layout
 
-`WORKBOOK.md` describes how the rounds have come to be run and recorded, as conventions, and recounts the cases in which a session went on blindly and the owner had to steer it. `HYPOTHESES.md` says how a result is read and how large a test has to be, and lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the CV, and what the lab has measured of it. `samples.py` makes the PDFs the owner reads a batch from: a page on the job, then the CV.
-
+`WORKBOOK.md` describes how the rounds have come to be run and recorded, as conventions, and recounts the cases in which a session went on blindly and the owner had to steer it. `HYPOTHESES.md` says how a result is read and how large a test has to be, and lists what could be tested next, each with its evidence, cost and what it waits on. `how-hire-writes-a-cv.html` says how the method writes one CV, what each part does to the CV, and what the lab has measured of it.
 Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject.
 
 - A version of the method under test is a commit, a branch or a tag of the repository, or a git worktree where two versions run side by side; no copy of the method's text is kept in the lab.
