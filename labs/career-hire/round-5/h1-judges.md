@@ -99,11 +99,28 @@ Mean rank among ten, 1 being first, from eight reader agents a CV in each seat.
 
 ### Where the screener's seat was lost
 
-The loss is in three posts, 01, 09 and 23. Over the other five the mean difference is 0.00. That seat reads the first 17 lines of a CV, so those lines were set side by side after the ranks were known. What follows is found by looking, and is not a test.
+**The cause is not found.** The loss is in three posts, 01, 09 and 23; over the other five the mean difference is 0.00. Three causes were looked into and none accounts for it: the approach the one judge chose, the form of the opening, and the years of experience missing from h1's openings. What is left is the writers' own spread from one CV to the next, the comments of one judge in place of two, and the judge's words sent whole to the writer. A second baseline CV a post, being written for the round, shows how large the first of these is, and so whether there is a cause to look for.
 
-- **Years of experience.** Six of the eight advertisements ask for a number of years. The baseline's opening gives his on four of the six (09, 16, 23, 29), h1's on one (31), and no post has them in both. On all five the CV that gives them ranks better, by 0.12 to 1.50. Screeners cite the years in placing the baseline's CV on 09 and 23, and do not mention them of h1's. In the h1 rooms of 08, 09 and 23 the years stood in an approach that was not chosen. On 09 the judge named that as what the other approach did better, and the writer did not take it over. No CV has been ranked with and without the years and nothing else changed, so this is the first thing to test and not a finding.
-- **What else shows.** Where the opening is short, the 17 lines reach the first post held, the ownership of a tourism venue. They do on 01 and 09 under h1 and not in the baseline.
-- **Not the form.** On 01, 09 and 34 the baseline opens on bullets and h1 on a paragraph. The opening test's probe changed that form alone and moved the rank by 0.00 of a place over six posts.
+**The seat repeats, and a small change of text still moves it.** Seven CVs were ranked again unchanged, by fresh judges. Each came within 0.25 of its first rank, 0.07 on average. So a difference between two CVs is not the judges' chance. It need not be a difference in quality either: one sentence added to a CV moved its rank by up to a whole place, on a post where no judge mentioned the sentence.
+
+**The years of experience, tested.** Six of the eight advertisements ask for a number of years. On five of those posts one CV of the two gives his at the top, and on all five that CV ranked better. Seven CVs that lacked them were given one sentence at the end of the opening's first paragraph, "Over 20 years in technology, since founding a first software company in 2003.", and ranked beside unchanged copies. What each result would mean was fixed before (`years/LINES.md` in the outside folder).
+
+| Post and CV | Unchanged | With the sentence | Gain |
+|---|---|---|---|
+| 08, h1 | 1.75 | 2.00 | −0.25 |
+| 09, h1 | 4.25 | 3.62 | +0.63 |
+| 16, h1 | 2.62 | 1.62 | +1.00 |
+| 23, h1 | 2.25 | 2.25 | 0.00 |
+| 29, h1 | 4.62 | 4.75 | −0.13 |
+| 08, baseline | 1.75 | 2.00 | −0.25 |
+| 31, baseline | 2.75 | 2.38 | +0.37 |
+| Mean | | | +0.20 (s.e. 0.18) |
+
+- 0.35 or more would have shown that the years move this seat, and 0.15 or less that they do nothing. The result lies between, so it is not told.
+- They do not explain h1's loss. With the gains taken off, h1 is still 0.34 behind, where the line was 0.24.
+- None of the sixteen judges who read the changed CVs of 09 and 16, where the gain was largest, speaks of the years. Two of the eight on 31 do. That the CVs with the years had ranked better on five posts of five is therefore not to be read as their doing.
+
+**The form of the opening.** On 01, 09 and 34 the baseline opens on bullets and h1 on a paragraph. The opening test's probe changed that form alone and moved the rank by 0.00 of a place over six posts.
 
 ### Whether the way of choosing made the loss
 
@@ -114,7 +131,7 @@ Tested after the ranks, on the approaches of the sixteen rooms, with what each r
 | The baseline's judges, two a pair, on h1's approaches: does the one h1 took lose both votes to another? | On at least two of 01, 09 and 23, for the choosing to be a live cause | On none of the three. It does on 29 and 34, where the ranks differ by 0.12 |
 | h1's one judge, on the baseline's approaches in three reading orders, on the six posts where the baseline's judges were decided: does it name their winner? | 14 of 18 | 10 of 18. All six askings on 31 and 34, and 4 of 12 on 09, 16, 23 and 29 |
 
-So on the posts that were lost, the baseline's judges would not have thrown out h1's approach. The loss was made after the choice, by the writer, by the comments of one judge in place of two, or by chance.
+So on the posts that were lost, the baseline's judges would not have thrown out h1's approach. The loss was made after the choice.
 
 The second line fails, and it corrects the trial. The trial's rooms were mostly ones where four judges had agreed on every pair, so it asked for easy choices. On 09, 16 and 23, where the baseline's judges took the approach that opens on his record as a leader, the one judge mostly took the one that opens on AI at work. It is asked to list what the employer most needs before it chooses, and in its reasons it goes by the hardest of those needs. That may be the cause and has not been tested.
 
@@ -133,6 +150,7 @@ The second line fails, and it corrects the trial. The trial's rooms were mostly 
 
 ## Faults met that are not h1's
 
+- The candidate file gives no number of years, only dated posts. Writers whose post asks for one work it out, and differently: over 20 years in technology leadership, more than 20 building software, over ten leading teams, leading since 2003. The first says more than the dates do, since 2012 to 2015 was investing and consulting. A figure he has agreed to, in the candidate file, would end that.
 - The outline handed to the choosing judges carries the writer's notes and the ids of the candidate file's facts. A judge wrote that "a real hiring manager would see these".
 - The candidate's renderings file has no rule for the label `<lead-en>`, which some writers put on the opening, so the step command stops there.
 - `--party`, the employer's name, is still asked for by the step command, and under h1 no prompt uses it.
@@ -140,4 +158,4 @@ The second line fails, and it corrects the trial. The trial's rooms were mostly 
 ## Where things are
 
 - Branch `round-5-h1-judges`, and `round-5-h1-h2`, which holds this change and the opening test's together, for the opening test to run on if h1 holds.
-- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `choice-test/` (the way of choosing, asked both ways: `LINES.md`, `build.py`, `read.py`), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
+- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `years/` (the sentence on the years: `LINES.md`, `edits.tsv`, `build.py`, `read.py`), `choice-test/` (the way of choosing, asked both ways: `LINES.md`, `build.py`, `read.py`), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each naming its room), `check-judging.py`, `cost-run.py`, which prices a run by job from the transcripts, `lengths.py`, and `finals/` (the sixteen CVs as a reader gets them, with the lab's form counts).
