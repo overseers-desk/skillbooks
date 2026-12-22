@@ -1,6 +1,6 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe found that the form alone, on the same facts, does not move the rank. No CV has been written under it. It runs last of the round's tests, and its base and its writer are set by what the other two find.
+**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. No CV has been written under it. It runs last of the round's tests, and its base and its writer are set by what the other two find.
 
 ## The question
 
@@ -107,7 +107,7 @@ The eight were made on 22 December. Every figure, name and word of time in an op
 
 ### What the probe found
 
-Setting the same facts in the other form did not move the rank in either direction, apart from one post where it also changed what the judges were shown. Screener's seat, eight judges a CV, both sets in one batch, rank among ten.
+Setting the same facts in the other form made no difference to the mean rank that can be told from chance. One post moved a long way, and there the form had also changed what the judges were shown. Screener's seat, eight judges a CV, both sets in one batch, rank among ten.
 
 | Post | With prose | With bullets | Bullets less prose |
 |---|---|---|---|
