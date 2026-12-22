@@ -1,6 +1,6 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**State, 22 December 2026:** the change is written, and its wording has been tried at both askings: agents chose bullets for two posts of four. No CV has been written under it. It runs last of the round's tests, and its base and its writer are set by what the other two find.
+**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. No CV has been written under it. It runs last of the round's tests, and its base and its writer are set by what the other two find.
 
 ## The question
 
@@ -51,6 +51,25 @@ Four of the rooms of round 4 were rebuilt as they stood just before step 3, and 
 - One agent asked at step 4 gave the page style's slot for a paragraph as a reason. Only step 3's message had said that the page style leaves the question open. Step 4's says it now, and has not been tried again since.
 - The reasons are more than a choice of form. Asked after the reports, an agent also settles what the opening should drop and how long it should be. So the extra turn may change the CV where the form stays the same.
 
+## The first asking put on the baseline's posts
+
+The control's writers choose a form unasked, so eight CVs could have shown nothing about the form if asked writers chose alike. The first asking was put to one fresh agent on each of the eight baseline rooms, rebuilt as it stood just before step 3. All ran on Opus 5.5, at 3.51 dollars in all. It was fixed beforehand that agreement with the baseline's final form on six posts or more would mean that this test could put nothing down to the form.
+
+| Post | The chosen approach's top | The baseline's first draft | The baseline's final CV | The agent asked |
+|---|---|---|---|---|
+| 01 | bullets | bullets | bullets | **prose** |
+| 08 | prose | prose | prose | **bullets** |
+| 09 | bullets | bullets | bullets | bullets |
+| 16 | prose | prose | prose | **bullets** |
+| 23 | bullets | bullets | prose | **bullets** |
+| 29 | prose | prose | prose | prose |
+| 31 | prose, labelled | prose, labelled | prose, labelled | **bullets**, labelled |
+| 34 | bullets | bullets | bullets | bullets |
+
+They agreed on three posts and differed on five. Against the baseline's first drafts they differed on four, since the writer of post 23 left bullets only at the third version.
+
+Unasked, a writer takes the form from the approach: all eight first drafts kept the form of the chosen top, and seven of the eight final CVs still had it. Asked, the agents left the top's form on four posts. So the question does change what is written, on enough posts for this test to bear on the form. These are single answers from agents that wrote no CV. A whole run asks again after the readers have reported, and judges and readers act on the opening after that, so the final CVs may differ on fewer posts or on more.
+
 ## Lines, fixed before any CV
 
 Eight CVs, one a post, are set beside the control the round's plan names: the CVs of the same posts, on the same base and by the same writer, without the change.
@@ -72,7 +91,7 @@ Eight CVs, one a post, are set beside the control the round's plan names: the CV
 
 **What the forms decide.** An opening counts as bullets if it holds any, and as prose if it holds none. A difference in rank is put down to the form only if the final opening is of another kind than the control's on at least three of the eight posts. With fewer, the two sets of CVs are nearly alike in form, and the difference between them shows chiefly how far two CVs for one post differ. This line was changed on 22 December, after the baseline's CVs had been read and before any CV of this test. It first asked for three final CVs on bullets, in the belief that the control would have none, and the baseline has three.
 
-How many posts will differ in form cannot be told beforehand, and it may be few. If the form is all that matters and four posts differ, a mean gain of 0.49 over eight posts needs a gain of about a whole place in those four. A smaller gain from the form is likely to be missed by this test.
+Four or five posts may differ in form, going by the answers above. If the form is all that matters, a mean gain of 0.49 over eight posts then needs a gain of 0.8 to a whole place in the posts that differ. A smaller gain from the form is likely to be missed by this test.
 
 ## A probe first: what the form alone is worth
 
