@@ -1,6 +1,6 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. No CV has been written under it. It runs last of the round's tests. h1 did not hold, so its base is the pipeline at `6b8455fb`. Its control is the second baseline. Its writer waits on h3.
+**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. Its eight CVs are written, on the pipeline at `6b8455fb` and by Opus 5.5, and their ranks are awaited. Its control is the second baseline.
 
 ## The question
 
@@ -185,6 +185,38 @@ For post 16 the replies do not show a cause. Over the 24 CVs ranked by then (the
 Where the probe tried the form that the asked agents chose against the baseline's, that form ranked better on post 16, the same on 23 and worse on 08 and 31. That is no sign that the agents choose the form that ranks better.
 
 One condition holds for every rank of the round. Several judges noticed that the CV at place 5 is linked to the workspace they ran in, so the judges are not blind to which CV is the candidate's. It is the same for every CV compared here.
+
+## The eight rooms, read before any rank
+
+Eight CVs were written on 22 December under the branch at `cb5d4cb2`, by Opus 5.5, and all eight rooms count: each meets the four conditions above, read from the writer's transcript.
+
+| Post | First asking, before the draft | Second asking, after the readers' reports | Final CV | The control's final CV |
+|---|---|---|---|---|
+| 01 | bullets | a paragraph | a paragraph | a paragraph |
+| 08 | bullets | a paragraph | a paragraph | a paragraph |
+| 09 | a paragraph | a paragraph | a paragraph | a paragraph |
+| 16 | a paragraph | bullets | bullets | a paragraph |
+| 23 | bullets | a paragraph | a paragraph | a paragraph |
+| 29 | bullets | a paragraph | a paragraph | a paragraph |
+| 31 | bullets | a paragraph | a paragraph | a paragraph |
+| 34 | bullets | bullets | bullets, under a line of prose | a paragraph |
+
+- **The first asking changes the first draft.** Six writers of eight chose bullets, and unasked none of the control's did.
+- **The second asking mostly takes it back.** Six of eight gave another answer than their first, five of them returning to a paragraph.
+- **Two final CVs differ in form from the control.** The line asks for three. So no difference in rank is put down to the form, and it is not claimed that asking twice changes the form of the final CV.
+
+Several of the writers who went back to a paragraph gave one ground: the readers had concluded that the candidate left technology leadership for tourism, and only joined sentences could answer that. Whether the reports show the better form, or whether a writer given a list of faults blames the form in front of it, this test cannot tell. Two writers kept their form, one of each kind.
+
+| Mean of eight | Control | This test | Difference (standard error) |
+|---|---|---|---|
+| Words, final CV | 660 | 605 | -55 (29) |
+| Words, opening of the final CV | 112 | 111 | -2 (13) |
+| Dollars a CV, in all | 8.39 | 9.26 | +0.87 |
+| of which the writer | 4.09 | 4.73 | +0.64 |
+
+The word "I" is in no final CV of either set.
+
+**Hands in the runs.** Two runners stood still and were set going again, that of post 01 by the single word "Continue." and that of post 09 by a notice that its writer had stopped. Neither message spoke of the CV, and no writer received anything but its runner's eight messages. On posts 01 and 29 the runner sent the second message of step 3 early. It was held back until the writer had stopped, and in both rooms the decision was already written. The runner of post 29 also wrote a renderings file of its own, to take a mark out of the readers' copy.
 
 ## What could produce the result without the hypothesis
 
