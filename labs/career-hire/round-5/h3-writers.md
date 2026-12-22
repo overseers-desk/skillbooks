@@ -5,15 +5,15 @@
 | Writer | Dollars a CV | Behind Opus 5.5 in the screener's seat | Behind it in the manager's seat | Passed |
 |---|---|---|---|---|
 | Opus 5.5, the control | 8.48 and 8.39, two sets | | | |
-| gpt-6.2-sol | 4.85 | 1.13 of a place (standard error 0.29) | 1.07 (0.16) | no: behind in both seats |
-| gpt-6.1-terra | 3.96 | 1.32 (0.33) | 0.93 (0.24) | no: behind in both seats |
-| Opus 4.8 | 12.22 | 0.16 (0.36) | 0.01 ahead (0.23) | no: four of eight runs were carried on by hand, and four CVs call the candidate "he" |
+| gpt-6.2-sol | 4.85 | 1.84 of a place (standard error 0.48); first ranking 1.13 (0.29) | 1.44 (0.31); 1.07 (0.16) | no: behind in both seats |
+| gpt-6.1-terra | 3.96 | 1.66 (0.41); 1.32 (0.33) | 1.31 (0.20); 0.93 (0.24) | no: behind in both seats |
+| Opus 4.8 | 12.22 | 0.28 (0.47); 0.16 (0.36) | 0.12 ahead (0.33); 0.01 ahead (0.23) | no: four of eight runs were carried on by hand, and four CVs call the candidate "he" |
 
-Places are among ten CVs, eight posts, one CV a post from each writer against two from Opus 5.5.
+Places are among ten CVs, eight posts, one CV a post from each writer against two from Opus 5.5. The CVs were ranked twice. The figure given first is from judges that could not tell which CV was the candidate's, two a CV in each seat. The one after it is from the first ranking, eight a CV in each seat, where some could.
 
-**The two Codex models.** Under this pipeline, read by these judges, each writes this CV about a place worse than Opus 5.5, for about half the money. This is said with confidence: it holds in both seats, against each set of control CVs alone, and by more than three standard errors. It is said of the model together with the Codex program that runs it. It is not said that they write other things worse, nor that another prompt would not close the gap: they left out, from caution, facts that the control's CVs carried.
+**The two Codex models.** Under this pipeline, read by these judges, each writes this CV between one and two places worse than Opus 5.5, for about half the money. This is said with confidence: it holds in both rankings, in both seats and against each set of control CVs alone, by more than three standard errors every time. It is said of the model together with the Codex program that runs it. It is not said that they write other things worse, nor that another prompt would not close the gap: they left out, from caution, facts that the control's CVs carried.
 
-**Opus 4.8.** No difference in rank from Opus 5.5 is shown, at nearly half as much again in dollars. It is not said that the two are level. By its own spread the column leaves room for a true place anywhere from half a place ahead to nearly a whole one behind in the screener's seat, and half a place either way in the manager's. It writes "he" in half its CVs, as it did in round 4, and that did not show in rank.
+**Opus 4.8.** No difference in rank from Opus 5.5 is shown, at nearly half as much again in dollars. It is not said that the two are level. By its own spread the column leaves room for a true place from over half a place ahead to more than a whole one behind in the screener's seat, and up to three quarters of a place either way in the manager's. It writes "he" in half its CVs, as it did in round 4, and that did not show in rank.
 
 ## The question
 
@@ -116,7 +116,7 @@ Every one of the sixteen kept one session, got each step word for word, made fou
 
 **Two of the eight did not typeset as written.** The CVs for posts 16 and 34 each hold a horizontal rule that the candidate's page style does not define. The copies that were ranked carry one added line that defines it, and no word of either CV is changed.
 
-## The ranks
+## The ranks, judged first
 
 Places among ten, 1 being first; eight judges a CV in each seat. A column is set against the mean of a post's two baseline CVs. The standard error is of the column's own eight differences.
 
@@ -167,7 +167,28 @@ The facts themselves are in `facts-by-column.md` in the outside folder. All stan
 
 - *The sentence readers that saw the listing.* Without the five runs where one did, sol is behind by 1.68 and 1.24 and terra by 1.15 and 0.93, screener's and manager's. The gap does not come from them.
 - *Judges of the writer's own family.* All are Opus 5.5. The only test of such a favour, round 4's, is two posts, and what it saw was at most half a place, on one of them. The gap here is twice that. It is not ruled out as a part of it; ranking the same CVs before a Codex judge would show, and was not done tonight, since it could not change who writes h2.
-- *Judges who could tell which CV was ours.* The same for every set.
+- *Judges who could tell which CV was ours.* The gap is wider, not narrower, before judges who could not (below).
+
+## The ranks, judged again by judges that could not tell
+
+About three in ten of the first ranking's judges wrote that they could tell which CV was the candidate's. Every agent started in this repository is handed its git block, and a file named there matched the CV's present employer. The owner asked on 22 December for the round's CVs to be judged again without it.
+
+The new judges had the first ranking's prompts byte for byte, for the first two piles of each post, one judge a pile in each seat, on the same model and effort. A `claude -p` process with the variable that removes the git block started them as its reader agents. A judge that is such a process itself would be told more, not less: it is handed the user's address and the office's own text. All three tests' judges were started this one way, and the control's new ranks are from h1's session.
+
+Of the first ranking's judges on these same 96 prompts, 16 said they had made the link. Of the new 96, none did.
+
+| | Baseline, two sets | gpt-6.2-sol | gpt-6.1-terra | Opus 4.8 |
+|---|---|---|---|---|
+| Screener's seat, mean place | 2.62 and 2.81 | 4.56 | 4.38 | 3.00 |
+| behind the baseline by | | 1.84 (0.48) | 1.66 (0.41) | 0.28 (0.47) |
+| by the first ranking's same two judges | | 1.00 (0.43) | 1.00 (0.33) | 0.06 (0.46) |
+| Manager's seat, mean place | 3.38 and 3.12 | 4.69 | 4.56 | 3.12 |
+| behind the baseline by | | 1.44 (0.31) | 1.31 (0.20) | -0.12 (0.33) |
+| by the first ranking's same two judges | | 0.94 (0.13) | 0.75 (0.38) | -0.19 (0.31) |
+
+No decision changes. Both Codex columns stay behind in both seats, by more than before, and Opus 4.8 stays untold from Opus 5.5. Without posts 01 and 09 Opus 4.8 is ahead by 0.12 and 0.17.
+
+The Codex columns' gap widened because both sides moved. On the same prompts, Opus 5.5's CVs came out better than before by 0.53 of a place in the screener's seat (0.21) and 0.31 in the manager's (0.21), and the Codex CVs worse by 0.12 to 0.31. Whether that is the link gone or the judges of another hour is not told: the two rankings differ in both, and no CV was judged both ways at one time.
 
 ## What could produce the result without the hypothesis
 
@@ -175,7 +196,7 @@ The facts themselves are in `facts-by-column.md` in the outside folder. All stan
 - **Effort.** "Medium" is each company's own word, and nothing says the two are alike.
 - **The readers' own taste.** Every judge, sentence reader and ranking judge is Opus 5.5, the control's own model. Round 4 looked for a judge's favour to its own vendor's writing on two posts and found none it could show: 0.50 of a place on one and 0.12 the other way on the other. A Codex column that ranks behind may owe part of that to its readers.
 - **Commit subjects.** An agent started in this repository is shown the latest five commit subjects, and the baseline's writers on posts 01, 08, 09, 29 and 31 were shown some that told of the opening's form. From the start of this test's runs the subjects say nothing of the tests. The second baseline CV for each post was written under the same clean subjects. The lines are read against the mean of each post's two baseline CVs, since what the first set's writers were shown concerns the opening and not who writes; each set is also reported apart. This was decided before any rank of this test existed. A Codex writer is shown no subjects.
-- **Judges who may know which CV is ours.** The ranking judges are agents of a session in this repository, and several wrote that one candidate of the ten is linked to the workspace. It is the same for every CV of the round, so it cancels between columns, but it may press all ranks toward one another.
+- **Judges who could tell which CV was ours.** In the first ranking about three in ten could. The second ranking took this away, and the result stands without it.
 - **A CV already sent, in every column.** The row of the register of posts that each writer is handed says that this application was submitted, and writers build their brief on it. Every CV of the round is therefore written as a second document to a reader who holds a first.
 - **One CV a post.** Two CVs by one writer for one post differ by nearly a place, so a single post's difference says nothing.
 
@@ -189,4 +210,4 @@ The facts themselves are in `facts-by-column.md` in the outside folder. All stan
 
 ## Where things are
 
-Outside folder: `/var/local/aesop/career-hire/round-5/h3-writers/`. `tree/` is the branch's worktree. `blocks/` holds the paragraph on the writer that each column's runner is given, made from the round's shared one by `make.py`. `check.py` prints a room's record as above, with its dollars; `compare.py` gives the ranks above from the ranking's own files. `build.py` builds the rooms, and `run-opus-4-8.sh` runs one CV of that column. `runs/` holds each run's launch text and, in `place`, the path of its room; a Codex writer's messages, events and replies are in a folder beside its room, `<room>-writer/`. The trials are the runs named `trial`, on a post that is not among the round's eight.
+Outside folder: `/var/local/aesop/career-hire/round-5/h3-writers/`. `tree/` is the branch's worktree. `blocks/` holds the paragraph on the writer that each column's runner is given, made from the round's shared one by `make.py`. `check.py` prints a room's record as above, with its dollars; `compare.py` gives the first ranking's figures from its own files. The second ranking is in `round-5/all/rejudge/h3/`, with `RESULT.md`, its replies and the script that started its judges. `build.py` builds the rooms, and `run-opus-4-8.sh` runs one CV of that column. `runs/` holds each run's launch text and, in `place`, the path of its room; a Codex writer's messages, events and replies are in a folder beside its room, `<room>-writer/`. The trials are the runs named `trial`, on a post that is not among the round's eight.
