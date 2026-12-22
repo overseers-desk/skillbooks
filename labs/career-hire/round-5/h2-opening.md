@@ -1,76 +1,46 @@
-# Round 5, h2: the writer decides whether the opening is bullets or a paragraph
+# Round 5, h2: how the pipeline gets an opening in bullets
 
-**Answer, 22 December 2026: asked in a turn of its own before the first draft, six writers of eight chose bullets, and all six kept them in the second version.** The two who chose a paragraph kept it when the second version's message had them decide whether bullets were better. Writers who are not asked open on a paragraph.
+**Answer, 22 December 2026: by saying so in the genre definition.** Three versions competed. The owner read the openings and chose this one, and it is in the pipeline at `6b77bbe2`.
 
-The CVs were taken as far as the second version and were not ranked. Judges do not hear the form of an opening ("What the form alone is worth", below), so whether the change is wanted is a choice about form and not about rank. It is on its branch and not in the pipeline.
-
-## The question
-
-The owner's hypothesis is that a CV may improve if its writer has to decide the form of the opening section, the text between the header and the first post: once before the first full draft, and once more when the draft has been read.
-
-## The change
-
-Branch `round-5-h2-opening` at `fea4b105`, from the pipeline at `6b8455fb`.
-
-- **Before the first draft, a turn.** The writer is told which approach was chosen, decides between bullets and a paragraph for this post and this reader, writes the decision and its reason at the head of `selection.md`, and stops. The next message asks for the draft. The question says that the form the approach's top was written in, and the form the page style has, leave the choice open.
-- **In the second version, a sentence.** The message that asks for the second version has it among the things to weigh: "Where the opening section is a paragraph, decide whether it is better as bullets." A writer whose opening is bullets has nothing to decide again.
-
-A writer gets seven messages where the pipeline sends six.
-
-## What the writers did
-
-Eight posts, one writer a post, Opus 5.5 at medium effort. No writer was shown a commit subject that speaks of the opening. Each second version was made by the writer of the first draft, continued from the end of that draft.
-
-| Post | Decided before the draft | First draft | Second version |
-|---|---|---|---|
-| 01 | bullets | bullets | bullets |
-| 08 | bullets | bullets | bullets |
-| 09 | a paragraph | a paragraph | a paragraph |
-| 16 | a paragraph | a paragraph | a paragraph |
-| 23 | bullets | bullets | bullets |
-| 29 | bullets | bullets | bullets |
-| 31 | bullets | bullets | bullets |
-| 34 | bullets | bullets | bullets |
-
-The eight second versions cost 14.72 dollars to write.
-
-## Two further versions, on four posts
-
-The owner read the two paragraphs of posts 09 and 16 and found each to be several paragraphs squeezed into one, better as bullets. Two ways of mending that were run on posts 01, 09, 16 and 31, to the second version. Neither was ranked.
-
-| | Bullets in the genre definition | The writer divides the opening |
+| Version | Change | Result |
 |---|---|---|
-| Branch | `opening-bullets` | `opening-divided` |
-| Change to the pipeline | The definition calls a summary a line saying what the candidate is, then three to five bullets. No turn, no added sentence | The turn before the draft asks what goes into each paragraph and what is set as bullets. The second version's message asks whether the paragraphs are better as bullets |
-| Openings of the first drafts | a line or two and four or five bullets, on all four | two or three paragraphs on 01 and 31; a paragraph with bullets on 09 and 16 |
-| Openings of the second versions | the same, on all four | a line or a short paragraph and three to five bullets, on all four |
-| Dollars for the four | 23.09, whole runs from the start | 33.41, writers continued from before the first decision |
+| 1, same turn | The message that asks for the first draft also has the writer decide between bullets and a paragraph | Did not work: 6 first drafts of 16 opened on bullets |
+| 2, new turn | The writer decides in a turn of its own before the first draft, and weighs its paragraphs against bullets once more in making the second version | Works: 6 writers of 8 chose bullets and kept them; asked how the opening is divided, 4 of 4 ended on bullets |
+| **3, genre definition** | The definition calls a summary a line saying what the candidate is, then three to five bullets | **Works better: bullets in every approach, first draft and second version, on 4 posts of 4, with no turn added** |
 
-Under the first, the writers' three approaches were already in that form. Under the second, both writers who had begun with paragraphs alone changed them to bullets at the second version. The typeset openings are in `compare/` in the outside folder.
+## The problem
 
-## What writers do when nobody asks
+The opening is the text between the header and the first post. Writers put it in one paragraph: every one of 62 versions in round 4's last step, and every one of 32 in round 5's second baseline (`not-asked/` in the outside folder). The owner read two such paragraphs, and found each to be several paragraphs squeezed into one, better as bullets.
 
-| CVs | How they open |
-|---|---|
-| Round 4's last step, 62 versions on four posts | One paragraph, on every one |
-| Round 5's second baseline, 32 versions on the same eight posts | One paragraph, on every one |
-| Round 5's first baseline, eight final CVs | Prose on five, bullets on three |
+In round 5's first baseline three final CVs of eight had bullets. Five of its eight writers had been shown commit subjects that spoke of the opening (`shown.tsv`), one of the three not among them. Why those three have bullets is not known.
 
-Five writers of the first baseline had been shown commit subjects that spoke of the opening (`shown.tsv` in the outside folder). Whether that is why three CVs there have bullets is not known: one of the three writers had been shown none.
+## Version 1: in the same turn
 
-## Why the first decision has a turn
+Branch `round-5-h2-same-turn`. Sixteen fresh writers each wrote a first draft, from sixteen rooms as they stood before it.
 
-The same decision was also tried without a turn, as a sentence in the message that asks for the first draft. Sixteen fresh writers were started from sixteen rooms as they stood before that message: the eight of this test and the eight of the first baseline.
-
-| Rooms | Bullets, asked in a turn | Bullets, asked inside the message |
+| Rooms | Bullets, asked in the draft's message | Bullets, the same rooms asked in a turn |
 |---|---|---|
-| This test's eight | 6 | 1 |
-| The first baseline's eight | 6 | 5 |
-| Together | 12 of 16, 75% | 6 of 16, 38% |
+| Version 2's eight | 1 | 6 |
+| The first baseline's eight | 5 | 6 |
+| Together | 6 of 16, 38% | 12 of 16, 75% |
 
-Asked inside the message, writers mostly kept the form of the approach they were given: all four whose approach opened on bullets, and two of the twelve whose approach opened on prose. The turn is not the only difference. Its wording also says that the approach's form and the page style leave the choice open, and the sentence did not. The sixteen drafts cost 18.34 dollars.
+Writers mostly kept the form of the approach they were given: all four whose approach opened on bullets, and two of the twelve whose approach opened on prose. It was not taken to a second version. 18.34 dollars.
 
-## What the form alone is worth
+## Version 2: in a new turn
+
+Two wordings were run. In both, the turn's message says that the approach's form and the page style leave the choice open, which version 1's sentence does not.
+
+**Bullets or a paragraph** (branch `round-5-h2-new-turn`), eight posts. The writers of 01, 08, 23, 29, 31 and 34 chose bullets, and kept them in the second version. Those of 09 and 16 chose a paragraph and kept it when asked whether it was better as bullets. The second versions cost 14.72 dollars.
+
+**How the opening is divided** (branch `round-5-h2-new-turn-divided`), posts 01, 09, 16 and 31. The turn asks what goes into each paragraph and what is set as bullets. Two first drafts opened on two or three paragraphs and two on a paragraph with bullets. All four second versions open on a line or a short paragraph and three to five bullets. Three of the four put a bold label on each bullet, and several bullets hold two or three sentences. 33.41 dollars.
+
+## Version 3: in the genre definition
+
+Posts 01, 09, 16 and 31, whole runs from the brief to the second version. One sentence of the definition changes and nothing else. The writer holds the definition from the start, so its three approaches are already in this form, and the judges choose between openings of the kind the CV will have. First drafts and second versions open on a line or two and four or five bullets, one act to a bullet. 23.09 dollars.
+
+On the same four posts, first drafts with bullets were 2 of 4 under version 2's first wording, 2 of 4 under its second, and 4 of 4 here.
+
+## Why rank did not choose
 
 The first baseline's eight CVs were each made a second time with the opening's facts set in the other form, in the same order, and nothing else changed. Eight reader agents a CV ranked both sets in the screener's seat, which reads the first 17 lines of the typeset page.
 
@@ -91,17 +61,18 @@ What moved posts 31 and 34 was the seventeenth line. On 31 the bullets took more
 
 The judges were handed the repository's git block, from which some of them could tell whose CV one was.
 
-## Not known
+## Limits
 
-- Whether the bullets last to the fourth version, since no third or fourth was made.
-- Whether a person prefers them.
-- What the sentence in the second version's message does for a writer whose paragraph is weak. Two writers met it, and both kept their paragraph and gave a reason.
+- The choice is the owner's, by reading. No line for choosing was fixed before the runs, and the numbers of posts differ: sixteen drafts, eight posts and four, and four posts.
+- No CV of the three versions was ranked or taken past its second version.
+- The genre definition otherwise describes what CVs commonly do. This sentence states a choice.
+- One opening of version 3 carried a stray `{#lead-en}` mark in its text.
 
 ## Where things are
 
 Outside folder: `/var/local/aesop/career-hire/round-5/h2-opening/`.
 
-- `runs/` names each post's first room, and `rewound/rooms.tsv` the room its second version is in; `rewound/` also holds the messages, the replies and `count.py`, which gives the forms.
-- `integrated/` holds the sixteen drafts' prompts and rooms.
-- `probe/` holds the eight CVs in the other form, made by `probe.py`.
-- `opening.py` names the form of an opening, and `rooms.py` reads a writer's transcript.
+- `1-same-turn/`, `2-new-turn/`, `3-genre-definition/`: the messages, replies and costs of each version. Each `rooms.tsv` names the rooms that hold the CVs. `methods/` has the pipeline each ran on.
+- `2-new-turn-beside-3-genre-definition/`: the eight openings the owner chose from, typeset.
+- `form-alone/`: the baseline's CVs with only the opening's form changed.
+- `forms.py` prints the form of every opening; `opening.py` and `rooms.py` read a CV and a writer's transcript.
