@@ -6,7 +6,7 @@ A rank here is a CV's place among the ten CVs of a pile, 1 being first, so a sma
 
 ## The answer
 
-No test produced a CV that ranks ahead of the baseline's by the judges' ranks. One change went into the pipeline on the owner's reading of the CVs and not on rank: the genre definition now gives a summary as a line and three to five bullets (`6b77bbe2`).
+The round closed on 22 December 2026 with two changes in the pipeline and one test that gave nothing to keep; the tag is `hire-improve-round-5`. No test produced a CV that ranks ahead of the baseline's by the judges' ranks, and neither change rests on rank. h2: the genre definition gives a summary as a line and three to five bullets (`6b77bbe2`), chosen by the owner on reading the openings. h1: a run has fewer judges (`9e034c3e`): the choosing judges stand, the first judge of the last pair goes on to read the first draft, and one fresh judge comments on the second version; accepted by the owner on its cost, with rank not told apart. The lab ranks with four judges a CV in place of sixteen. h3 found no writer to put in place of Opus 5.5.
 
 What eight posts can tell is the round's main finding. Two CVs written under the same text for the same post differ by nearly a whole place, so the mean of eight posts carries a standard error of about 0.3. A second baseline set of eight CVs ranked 0.11 ahead of the first in the manager's seat and 0.30 behind it in the screener's, with nothing changed. So over eight posts, with one CV a post, a difference under about 0.6 of a place cannot be told from chance, and the lines of 0.3 and 0.49 that were fixed beforehand were finer than the test could see.
 
@@ -19,12 +19,7 @@ What eight posts can tell is the round's main finding. Two CVs written under the
 
 Two findings would lower what a round costs. One judge a pile ranks a CV within 0.14 of a place (manager's seat) and 0.17 (screener's) of what two give, so the lab's ranking could use half its judges. And asked a second time, eight fresh judges repeat a CV's rank to about a tenth of a place: what separates two CVs is the CVs, so more posts help where more judges do not.
 
-## What is open
-
-A decision for the owner:
-
-- **Whether a cheaper judging goes into the pipeline on cost alone.** There are two candidates. h1 as it ran costs about a dollar less a CV; its rank is not told apart from the baseline's, and its one judge chose a different approach from the baseline's judges in 8 trials of 18. The smaller change h1 would keep (one choosing judge reads the first draft as well; one judge comments in place of two) saves about 0.3 dollars a CV and has not been run. Rank cannot settle either on eight posts: `HYPOTHESES.md` puts 0.3 of a place in the screener's seat at about 32 posts.
-- **Closing the round and its tag.** The tests' branches are pushed and unmerged; h2's chosen version is in the pipeline.
+## What stands beside the result
 
 A second judging, done the same night by each test's own session (`round-5/all/rejudge/` in the outside folder):
 
