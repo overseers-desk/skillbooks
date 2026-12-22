@@ -51,7 +51,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
 | 17 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
-| 18 | submission_route | text | Sweep | Submit | Where a submission is sent, by the kind's or the campaign's list of values where one is given |
+| 18 | submission_route | text | Sweep | Every phase, Submit | Where a submission is sent, by the kind's or the campaign's list of values where one is given, and `other` where the listing names none of them. The reader fills it for every listing and nothing fills it before, so it also shows that an AI has read the listing |
 | 19 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
 | 20 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
 | 21 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |

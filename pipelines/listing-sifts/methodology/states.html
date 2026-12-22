@@ -21,11 +21,12 @@ tr:last-child td {border-bottom:0}
 td:first-child {font-weight:600;white-space:nowrap}
 tr.way td:first-child {color:var(--accent)} tr.end td:first-child {color:var(--out)}
 code {font:.92em ui-monospace, Menlo, Consolas, monospace;background:var(--soft);padding:1px 4px;border-radius:3px}
-svg {display:block;min-width:900px;width:100%;height:auto}
-svg text {font:12.5px Inter, system-ui, sans-serif;fill:var(--muted);text-anchor:middle}
-svg .s {font-size:15px;font-weight:600;fill:var(--ink)}
+a {color:var(--accent)}
+figure {margin:0;display:flex;flex-direction:column;gap:10px} figcaption {max-width:76ch;color:var(--muted);font-size:14px}
+svg {display:block;min-width:900px;width:100%;height:auto;color:var(--ink)}
+svg text {font:12.5px Inter, system-ui, sans-serif;fill:currentColor;text-anchor:middle}
+svg .s {font-size:15px;font-weight:600} svg .m {fill:var(--muted)}
 svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out-soft);stroke:var(--out)}
-svg path {fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#a)} svg path.back {stroke:var(--out);stroke-dasharray:5 4;marker-end:url(#b)}
 </style>
 <main>
 <header>
@@ -35,30 +36,35 @@ svg path {fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#a)} svg
 
 <section>
   <h2>The ways between them</h2>
-  <div class="scroll">
-  <svg viewBox="0 0 980 330" role="img" aria-label="Readable leads to scorable, scorable to shortlisted, shortlisted to submitted. A listing leaves this way as dismissed, unscorable, discarded or closed.">
-    <defs>
-      <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted);stroke:none;marker-end:none"/></marker>
-      <marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--out);stroke:none;marker-end:none"/></marker>
-    </defs>
-    <text x="70" y="62" class="s">Sweep</text><text x="70" y="80">finds it and</text><text x="70" y="96">judges its title</text>
-    <rect class="way" x="190" y="50" width="130" height="48" rx="8"/><text class="s" x="255" y="79">readable</text>
-    <rect class="way" x="400" y="50" width="130" height="48" rx="8"/><text class="s" x="465" y="79">scorable</text>
-    <rect class="way" x="610" y="50" width="130" height="48" rx="8"/><text class="s" x="675" y="79">shortlisted</text>
-    <rect class="way" x="820" y="50" width="130" height="48" rx="8"/><text class="s" x="885" y="79">submitted</text>
-    <path d="M126 74H188"/><path d="M320 74H398"/><path d="M530 74H608"/><path d="M740 74H818"/>
-    <text x="359" y="64">read</text><text x="569" y="64">scored</text><text x="779" y="64">sent</text>
-    <rect class="end" x="190" y="210" width="130" height="48" rx="8"/><text class="s" x="255" y="239">dismissed</text>
-    <rect class="end" x="400" y="210" width="130" height="48" rx="8"/><text class="s" x="465" y="239">unscorable</text>
-    <rect class="end" x="610" y="210" width="130" height="48" rx="8"/><text class="s" x="675" y="239">discarded</text>
-    <rect class="end" x="820" y="210" width="130" height="48" rx="8"/><text class="s" x="885" y="239">closed</text>
-    <path d="M70 106V234H188"/><path d="M225 98V208"/><path d="M305 98L412 208"/><path d="M445 98V208"/><path d="M515 98L622 208"/><path d="M655 98V208"/>
-    <path class="back" d="M285 210V100"/><path class="back" d="M490 210V100"/><path class="back" d="M700 210V100"/>
-    <text x="885" y="278">from any state</text><text x="885" y="294">but submitted</text>
-    <text x="255" y="278">no AI read it</text><text x="465" y="278">read, and fails a condition</text><text x="675" y="278">scored, and not chosen</text>
-    <text x="465" y="318">Dashed: the way back, when a condition or the shortlist changes</text>
-  </svg>
+  <figure><div class="scroll">
+<svg viewBox="0 0 1000 392" role="img" aria-label="A listing goes from readable to scorable to shortlisted to submitted. It leaves as dismissed, unscorable, discarded or closed, and comes back when a condition or the shortlist changes.">
+  <defs>
+    <marker id="go" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker>
+    <marker id="back" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--out)"/></marker>
+  </defs>
+  <text class="s" x="62" y="70">Sweep</text><text class="m" x="62" y="88">finds it, judges</text><text class="m" x="62" y="104">its title</text>
+  <rect class="way" x="150" y="38" width="160" height="88" rx="8"/><text class="s" x="230" y="65">readable</text><text class="m" x="230" y="87">open its page,</text><text class="m" x="230" y="103">read it</text>
+  <rect class="way" x="370" y="38" width="160" height="88" rx="8"/><text class="s" x="450" y="65">scorable</text><text class="m" x="450" y="87">research its publisher,</text><text class="m" x="450" y="103">score it</text>
+  <rect class="way" x="590" y="38" width="160" height="88" rx="8"/><text class="s" x="670" y="65">shortlisted</text><text class="m" x="670" y="87">write the submission,</text><text class="m" x="670" y="103">send it</text>
+  <rect class="way" x="810" y="38" width="160" height="88" rx="8"/><text class="s" x="890" y="65">submitted</text><text class="m" x="890" y="87">wait for the</text><text class="m" x="890" y="103">publisher's answer</text>
+  <rect class="end" x="150" y="244" width="160" height="46" rx="8"/><text class="s" x="230" y="272">dismissed</text><text class="m" x="230" y="312">its title, or the check of</text><text class="m" x="230" y="328">its words, fails a condition</text>
+  <rect class="end" x="370" y="244" width="160" height="46" rx="8"/><text class="s" x="450" y="272">unscorable</text><text class="m" x="450" y="312">what was read, or found on its</text><text class="m" x="450" y="328">publisher, fails a condition</text>
+  <rect class="end" x="590" y="244" width="160" height="46" rx="8"/><text class="s" x="670" y="272">discarded</text><text class="m" x="670" y="312">its stars or chance are too</text><text class="m" x="670" y="328">low, or another took its place</text>
+  <rect class="end" x="810" y="244" width="160" height="46" rx="8"/><text class="s" x="890" y="272">closed</text><text class="m" x="890" y="312">no longer open, from any</text><text class="m" x="890" y="328">state but submitted</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M112 82H148" marker-end="url(#go)"/><path d="M310 82H368" marker-end="url(#go)"/><path d="M530 82H588" marker-end="url(#go)"/><path d="M750 82H808" marker-end="url(#go)"/>
+    <path d="M62 116V267H148" marker-end="url(#go)"/><path d="M190 126V242" marker-end="url(#go)"/><path d="M302 126L388 242" marker-end="url(#go)"/><path d="M430 126V242" marker-end="url(#go)"/><path d="M522 126L608 242" marker-end="url(#go)"/><path d="M650 126V242" marker-end="url(#go)"/>
+  </g>
+  <g fill="none" stroke="var(--out)" stroke-width="1.4" stroke-dasharray="5 4">
+    <path d="M250 244V128" marker-end="url(#back)"/><path d="M490 244V128" marker-end="url(#back)"/><path d="M710 244V128" marker-end="url(#back)"/>
+  </g>
+  <text x="339" y="73">read</text>
+  <text x="559" y="73">scored</text>
+  <text x="779" y="73">sent</text>
+  <text x="500" y="372" class="m">Dashed: the way back, when the condition or the shortlist changes</text>
+</svg>
   </div>
+  <figcaption>A state on the upper row names work to be done, and its box says what the work is. The lower row holds the listings with nothing to be done, with the reason under each.</figcaption></figure>
 </section>
 
 <section>
@@ -76,8 +82,13 @@ svg path {fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#a)} svg
     <tr class="end"><td>closed</td><td>Nothing.</td><td><code>alive</code> is <code>no</code>.</td></tr>
     </tbody>
   </table></div>
-  <p><strong>Read</strong> means that an AI has read the listing. The registry has no column for it. The listing file <code>listings/{id}.md</code> shows it, except where a <code>read</code> condition, which a program checks, removed the listing.</p>
-  <p class="muted">Where two predicates hold, <code>attempt</code> is looked at first, then <code>removed_by</code>, then <code>alive</code>. The predicates as they are run, and the count of listings in each state, are in <code>bin/states.sql</code>.</p>
+  <p><strong>Read</strong> means that <code>submission_route</code> is filled. The reader fills it for every listing, with <code>other</code> where the listing names no route, and nothing fills it before. A listing that only a first reading by a cheaper model has read is not read yet.</p>
+  <p class="muted">Where two predicates hold, <code>attempt</code> is looked at first, then <code>removed_by</code>, then <code>alive</code>.</p>
+</section>
+
+<section>
+  <h2>How many are in each state now</h2>
+  <p>Run <a href="../bin/states.sql"><code>bin/states.sql</code></a> inside the campaign directory. It prints the count for each state and writes nothing. The predicates above are its <code>WHEN</code> lines.</p>
 </section>
 
 <section>

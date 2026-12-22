@@ -87,7 +87,7 @@ The registry, `registry.tsv`, has one row per listing: the core columns `specs/r
 | Discarded | scored, and not on the shortlist | nothing, unless the shortlist changes, which is computed anew each time |
 | Closed | `alive` is `no` | nothing |
 
-Every listing is in one state. `bin/states.sql` holds the predicate of each and counts them, and `methodology/states.html` draws the ways between them. A listing file shows that an AI has read the listing, except where a `read` condition, which a program checks, removed it.
+Every listing is in one state. `bin/states.sql` holds the predicate of each and counts them, and `methodology/states.html` draws the ways between them. `submission_route`, which the reader fills for every listing and nothing fills before, shows that an AI has read it. A listing only the first reading has read is not read yet.
 
 A state is what is to be done with a listing next. A step inside that work is no state, though it leaves a file: a saved page, a first reading passed, the research on a publisher, a written submission. Work cut off inside a state is taken up from the start of that state, using the files that are there. What puts a row in its next state (the listing description, `chance_base`) is written last, so that no row shows a state whose work is unfinished. Whoever takes a row looks at its state again just before starting on it.
 

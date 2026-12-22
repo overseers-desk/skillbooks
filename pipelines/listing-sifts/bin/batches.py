@@ -506,7 +506,7 @@ def prepare(c, a):
         items = [(r["id"], block(r["id"], "opened listing", r, cols, numbered(page(c, r["id"])), c.is_copy(r))) for r in rows]
         emit(c, job, "sonnet", pre, items, header, max_n, max_c, a.batches)
     else:
-        rows = [r for r in c.rows if r["alive"] != "no" and not r["removed_by"] and c.listing_path(r["id"]).exists()]
+        rows = [r for r in c.rows if r["alive"] != "no" and not r["removed_by"] and r["submission_route"].strip() and c.listing_path(r["id"]).exists()]
         random.shuffle(rows)
         researched = lambda r: BACKGROUND in read_listing(c, r["id"])
         shown = lambda r: "\n\n".join(x for x in parts(read_listing(c, r["id"]).split("---\n", 2)[-1]) if not x.startswith("## Fit"))
@@ -561,7 +561,7 @@ def to_judge(c, r, fill):
 
 
 def found_with_page(c):
-    rows = [r for r in c.rows if not r["removed_by"] and r["alive"] != "no" and c.has_page(r["id"]) and not c.listing_path(r["id"]).exists()]
+    rows = [r for r in c.rows if not r["removed_by"] and r["alive"] != "no" and c.has_page(r["id"]) and not r["submission_route"].strip()]
     random.shuffle(rows)
     return rows
 
@@ -730,7 +730,7 @@ def reader(c, row, b, l, fill, pg):
         return "not the listing: page deleted", {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} page was not the listing: {words}") if x)}, lambda: drop_page(c, row["id"])
     if verdict != "listing":
         raise ValueError(f"page is {verdict!r}, none of listing, closed, not a listing, not the listing")
-    sets = {k: one_line(l[k]) for k in fill if l.get(k, "").strip()}
+    sets = {"submission_route": "other", **{k: one_line(l[k]) for k in fill if l.get(k, "").strip()}}   # filled, it marks the listing as read
     sets["alive"] = "unverified" if b["copy"] else "yes"
     removed = removal(c, l)
     if removed:
@@ -742,6 +742,7 @@ def reader(c, row, b, l, fill, pg):
 
     def then():
         now = {**row, **sets}
+        c.listing_path(row["id"]).unlink(missing_ok=True)   # one left by a condition that removed the listing unread
         write_listing(c, now, pg, text, closing_lines(c, now, (removed, l.get("words", "").strip()) if removed else None, l.get("estimated", ""), l, l.get("note", "")))
         if m:
             add_limit(c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})")

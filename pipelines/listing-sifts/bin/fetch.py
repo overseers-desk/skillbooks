@@ -3,7 +3,7 @@
 
 Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--refresh] [--limit N] [--dry-run]
        fetch.py <campaign-directory> search [--source NAME] [--search N] [--dry-run]
-`open` takes the rows waiting to be read (no listings/{id}.md, an empty removed_by, alive other than no), or the rows whose ids
+`open` takes the rows waiting to be read (an empty submission_route, an empty removed_by, alive other than no), or the rows whose ids
 --ids lists, one per line, optionally only those whose first source is NAME; --refresh, with --ids, fetches the listings again
 where a page is saved and replaces it. Each row is tried by the routes of its site in resources/fetch/<kind>.yaml (kind is the
 campaign configuration's `kind`), in order, until one returns the listing's text: the site's skill through the overseer command
@@ -127,8 +127,8 @@ class Writes:
 # ---- the rows
 
 def load_rows(campaign, args):
-    out = registry(campaign, "SELECT id, url, source, alive, removed_by, notes_sweep, title FROM registry;")
-    rows = [dict(zip(("id", "url", "source", "alive", "removed_by", "notes_sweep", "title"), line.split("\t"))) for line in out if line]
+    out = registry(campaign, "SELECT id, url, source, alive, removed_by, notes_sweep, title, submission_route FROM registry;")
+    rows = [dict(zip(("id", "url", "source", "alive", "removed_by", "notes_sweep", "title", "submission_route"), line.split("\t"))) for line in out if line]
     if args.ids:
         want = [x for x in Path(args.ids).read_text().split() if x]
         by = {r["id"]: r for r in rows}
@@ -137,7 +137,7 @@ def load_rows(campaign, args):
                 log(i, "is not in the registry")
         rows = [by[i] for i in dict.fromkeys(want) if i in by]
     else:
-        rows = [r for r in rows if r["removed_by"] == "" and r["alive"] != "no" and not (campaign / "listings" / f"{r['id']}.md").exists()]
+        rows = [r for r in rows if r["removed_by"] == "" and r["alive"] != "no" and not r["submission_route"].strip()]
     if args.source:
         rows = [r for r in rows if r["source"].split(",")[0].strip() == args.source]
     return rows[: args.limit] if args.limit else rows

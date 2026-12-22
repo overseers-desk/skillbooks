@@ -5,23 +5,19 @@
 .mode ascii
 .separator "\t" "\n"
 .import registry.tsv registry
-.import "|echo id; ls listings | sed 's/[.]md$//'" listing_file
 .import "|python3 \"$(dirname \"$(ps -o args= -p $PPID | sed 's/.* -init //')\")/shortlist.py\" . --all 2>/dev/null | cut -f1" shortlist
-.import "|python3 -c 'import yaml; print(\"id\", *[c[\"id\"] for c in (yaml.safe_load(open(\"campaign.yaml\")).get(\"read\") or {}).get(\"conditions\") or []], sep=chr(10))'" read_condition
 
--- Whether an AI has read the listing. The registry has no column for it: a listing file shows it, except where a `read` condition, which a program checks, removed the listing.
-CREATE TABLE listing AS SELECT *, id IN listing_file AND removed_by NOT IN read_condition AS been_read FROM registry;
-
+-- submission_route is filled by the reader alone, so it shows that an AI has read the listing.
 CREATE TABLE state AS SELECT CASE
-    WHEN attempt LIKE 'submitted%'                THEN 'submitted'
-    WHEN removed_by <> '' AND NOT been_read       THEN 'dismissed'
-    WHEN removed_by <> '' AND been_read           THEN 'unscorable'
-    WHEN alive = 'no'                             THEN 'closed'
-    WHEN chance_base <> '' AND id IN shortlist    THEN 'shortlisted'
-    WHEN chance_base <> ''                        THEN 'discarded'
-    WHEN been_read                                THEN 'scorable'
-    ELSE                                               'readable'
-  END AS state FROM listing;
+    WHEN attempt LIKE 'submitted%'                    THEN 'submitted'
+    WHEN removed_by <> '' AND submission_route = ''   THEN 'dismissed'
+    WHEN removed_by <> ''                             THEN 'unscorable'
+    WHEN alive = 'no'                                 THEN 'closed'
+    WHEN chance_base <> '' AND id IN shortlist        THEN 'shortlisted'
+    WHEN chance_base <> ''                            THEN 'discarded'
+    WHEN submission_route <> ''                       THEN 'scorable'
+    ELSE                                                   'readable'
+  END AS state FROM registry;
 
 .mode list
 .separator "\t" "\n"

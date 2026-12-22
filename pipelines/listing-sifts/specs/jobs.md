@@ -5,7 +5,7 @@ What every campaign whose listings are jobs (`kind: jobs`) adds to the general f
 ## The core columns in a job campaign
 
 - `on_behalf_of` is the employer: the same name as `source_name` where the employer publishes its own post, and the employer's where a recruiter or an agency publishes it. Where the recruiter leaves the employer unnamed, it is the recruiter.
-- `submission_route` is `platform` (the job board's own form), `employer-site` (the employer's or the recruiter's site or tracking system) or `contact` (an email or a message to a named person).
+- `submission_route` is `platform` (the job board's own form), `employer-site` (the employer's or the recruiter's site or tracking system) `contact` (an email or a message to a named person), or `other` (any other way, or none stated).
 - `status` runs `responded`, `screening`, `advanced`, `final`, `accepted`, `declined` (the employer turned the submission down), `closed`, `withdrawn`.
 
 ## The columns
