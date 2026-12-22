@@ -1,6 +1,6 @@
 # Round 5, h1: two judges a CV in place of about seven
 
-**State, 22 December 2026:** the change is written and has passed a trial on stored texts. The first CV is being written under it, at `58278d60`; the other seven wait on a reading of that room.
+**State, 22 December 2026:** the change is written and has passed a trial on stored texts. The first CV of eight has been written under it, at `58278d60`, and the other seven have been let start.
 
 ## The question
 
@@ -54,6 +54,24 @@ It holds when all three are true, fixed by the session that directs the round, s
 
 **What else is read**, beside rank: the judges' cost, the runner's and the writer's, each apart; the changes the writer made from each judge's reply, from `examine.md`; the form counts.
 
+### The first room
+
+Post 01, a chief technology officer's post advertised by a recruiter, beside the baseline's CV for the same post. One post shows whether the change runs, and not what it does.
+
+| Post 01 | Baseline | h1 |
+|---|---|---|
+| Judges, agents | 9 | 2 |
+| Judges, dollars | 1.15 | 0.40 |
+| Runner, dollars | 2.43 | 1.64 |
+| Writer, dollars | 4.18 | 3.22 |
+| Sentence readers, dollars | 1.51 | 1.22 |
+| In all, dollars | 9.27 | 6.47 |
+| Words, first full draft and final CV | 972 and 602 | 688 and 489 |
+| Bullets, final CV | 20 | 18 |
+| The word "I", final CV | 0 | 0 |
+
+The room passed every part of `check-judging.py`, made its four versions in 19 minutes, and its runner met nothing it could not follow. The h1 CV is the shorter, and was so from the first full draft, which no judge had read. Whether that comes of the judge's words on the approaches or of chance is to be read over the eight.
+
 ## What it can save
 
 In round 4's last step the choosing judges cost 0.34 dollars a CV, the commenting judges 0.38 and the common-sense reader 0.22: 0.94 in all, out of 7.89 to 13.08. The trial's prices put h1's two judges at about 0.42: 0.23 for the two turns, and 0.19 for one of round 4's commenting judges. That is about 0.5 dollars a CV, and whatever the agent that runs HIRE saves by starting two agents where it started about seven.
@@ -67,4 +85,4 @@ In round 4's last step the choosing judges cost 0.34 dollars a CV, the commentin
 ## Where things are
 
 - Branch `round-5-h1-judges`, and `round-5-h1-h2`, which holds this change and the opening test's together, for the opening test to run on if h1 holds.
-- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies) and `check-judging.py`.
+- Outside folder: `/var/local/aesop/career-hire/round-5/h1-judges/`, with `tree/` and `tree-h1-h2/` (the branches' worktrees), `pretest/` (the trial: `LINES.md`, `rooms/`, `choices.py`, `classify.py`, `cost.py`), `dry/` (the step command walked through with stored replies), `runs/` (a folder a post, each with a link to its room), `check-judging.py`, and `cost-run.py`, which prices a run by job from the transcripts.
