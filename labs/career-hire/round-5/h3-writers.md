@@ -1,6 +1,6 @@
 # Round 5, h3: who writes the CV
 
-**State, 22 December 2026:** the ways of reaching the three writers are built and are being tried on the writer's first two steps, on a post outside the test. No CV has been written.
+**State, 22 December 2026:** each of the three writers has been taken through its first two steps on a post outside the test, and waits for the base that the judges' test (h1) decides. No CV has been written.
 
 ## The question
 
@@ -11,7 +11,7 @@ Whether a CV ranks better, or as well for less money, when another model writes 
 | Control | Claude Opus 5.5, medium effort | an agent of the agent that runs HIRE (the runner) |
 | 1 | gpt-6.2-sol, medium effort | a Codex session, given a message at a time by `bin/writer.py` |
 | 2 | gpt-6.1-terra, medium effort | the same |
-| 3 | Claude Opus 4.8, medium effort | an agent of the runner, of a type whose definition names the model |
+| 3 | Claude Opus 4.8, medium effort | an agent of the runner, of a type whose definition names the model; the runner is a process of its own |
 
 The owner ruled out astra, OpenAI's dearest model, as a writer: "no astra is too expensive, choose another suitable for CV writing". The two Codex models are the directing session's choice. OpenAI's own price page, read on 22 December, gives gpt-6.2-sol at 2 dollars a million tokens in and 10 out, and gpt-6.1-terra at 1 and 5; Opus 5.5 is at 4 and 20, and Opus 4.8 at 5 and 25.
 
@@ -23,13 +23,20 @@ Branch `round-5-h3-writers` adds one file to the pipeline, `bin/writer.py`, and 
 
 - **What it can reach.** Its sandbox reads and writes the writer's room and reads the system's programs. The rest of the candidate's files, the lab and the pipeline are closed to it. It can search the web, as the control's writer can.
 - **What it is given.** The words the control's writer is given, with two differences. One sentence is added: Codex cuts the middle out of any output longer than about 40,000 characters, and the candidate file is longer, so the writer is told to read it in parts. In the first trial neither Codex writer had been shown the whole file by the time it wrote its brief, while the one Claude writer of round 4 that was looked at had read it whole. With the sentence, gpt-6.1-terra read all 1,325 lines. The block that the office requires at the head of a message to an agent is absent, because a Codex session is not started as an agent.
-- **What it is not handed.** The candidate's family file is cut, in every room of the round, to the three values the candidate file points to.
+- **What it is not handed.** In every room of the round the candidate's family file is cut to the three values the candidate file points to. In a Codex writer's room the description of the candidate is cut as well, since the room goes to another company. Its keys `calendar`, `email_conventions`, `naming_conventions`, `jerez_house`, `family` and `living_pattern` are left out whole; under `identity`, `lives_in`, `pypi_username` and `culture-background`; under each business, `directors`, `repositories`, `operating_entity`, `slug`, `mail_domain`, `database` and `role`; and under the present roles, `pitch_deck`. Its comments go too. Everything the candidate file points to in it stays. The description had gone whole to the four trial runs before this was seen, as it had to round 4's Codex writers.
 
 ## How the Opus 4.8 writer is run
 
-An agent can be started on Opus 4.8 only through an agent type whose definition names that version, since the call itself can say no more than "opus". The type is `writer-opus-4-8`, with the standing instructions of the general-purpose agent the control's writer is. Its runs are launched from this test's session and the other columns' from the directing session: that one runs on Fable, where an office rule refuses an agent start that names no model, and a model named in the call replaces the type's own.
+The writer is an agent of the runner, as the control's is. An agent can be started on Opus 4.8 only through an agent type whose definition names that version, since the call itself can say no more than "opus". The type is `writer-opus-4-8`, with the standing instructions of the general-purpose agent the control's writer is.
 
-"Opus" in a call means the version of the agent that makes the call, where that agent is itself an Opus, and Opus 5.5 where it is not. This was read off some fifty transcripts of the day. This test's session runs on Opus 5.6, so its launcher is a Sonnet agent, and the runner, the judges and the readers below it are then on Opus 5.5 as everywhere else. A wrong version would not show in a CV, so the record gives for every run of this column the model read from the transcripts of the runner, the writer and the readers.
+The runner of this column is a process of its own, `claude -p` held to Opus 5.5, where the other columns' runners are agents of the directing session. Both other ways were tried and failed:
+
+- **From the directing session.** It runs on Fable, where an office rule refuses an agent start that names no model, and a model named in the call replaces the type's own.
+- **From this test's session.** It runs on Opus 5.6. The runner began on 5.5, went on as 5.6 when it was woken after the writer's second step, and the four judges it then started ran on 5.6.
+
+Under the runner held to 5.5, a trial through the choice of approach had the writer on 4.8 and the runner and all four judges on 5.5, a resumed run included. A wrong version would not show in a CV, so the record gives, for every run of this column, the version read from the transcripts of the runner, the writer and the readers.
+
+A process of its own loads the office's session-start text, rules on prose among it, and an agent does not. So this column's runner has read that text and its writer has not. The runner writes one thing the writer reads, the sentence on what was said for and against the approach chosen.
 
 ## Lines, fixed before any CV
 
@@ -51,11 +58,12 @@ If two columns pass, the one further ahead in the screener's seat writes h2.
 
 ## What could produce the result without the hypothesis
 
-- **The route, for Codex.** The control's writer starts with the repository's notes for AI sessions and the index of the directing session's memory in its context, some of it on how CVs are judged. An agent asked on 22 December what it had been started with listed them. A Codex writer holds none of it, and has Codex's own standing instructions in their place. So these two columns measure a model together with the program that runs it. Opus 4.8 is reached as the control is, and only its model and one line naming it differ.
+- **The route, for Codex.** The control's writer starts with the repository's notes for AI sessions and the index of the directing session's memory in its context, some of it on how CVs are judged. An agent asked on 22 December what it had been started with listed them. A Codex writer holds none of it, and has Codex's own standing instructions in their place. So these two columns measure a model together with the program that runs it. The Opus 4.8 writer is an agent as the control's is and starts with the same notes; its model and one line naming it differ, and its runner as said above.
 - **Effort.** "Medium" is each company's own word, and nothing says the two are alike.
 - **The readers' own taste.** Every judge, sentence reader and ranking judge is Opus 5.5, the control's own model. Round 4 looked for a judge's favour to its own vendor's writing on two posts and found none it could show: 0.50 of a place on one and 0.12 the other way on the other. A Codex column that ranks behind may owe part of that to its readers.
+- **A CV already sent, in every column.** The row of the register of posts that each writer is handed says that this application was submitted, and writers build their brief on it. Every CV of the round is therefore written as a second document to a reader who holds a first.
 - **One CV a post.** How far two CVs by one writer for one post differ is not known, so a single post's difference says nothing.
 
 ## Where things are
 
-Outside folder: `/var/local/aesop/career-hire/round-5/h3-writers/`. `tree/` is the branch's worktree. `blocks/` holds the paragraph on the writer that each column's runner is given, made from the round's shared one by `make.py`. `check.py` prints a room's record as above, with its dollars. `runs/` holds each run's launch text and, in `place`, the path of its room; a Codex writer's messages, events and replies are in a folder beside its room, `<room>-writer/`. The trials are the runs named `trial`, on a post that is not among the round's eight.
+Outside folder: `/var/local/aesop/career-hire/round-5/h3-writers/`. `tree/` is the branch's worktree. `blocks/` holds the paragraph on the writer that each column's runner is given, made from the round's shared one by `make.py`. `check.py` prints a room's record as above, with its dollars. `build.py` builds the rooms, and `run-opus-4-8.sh` runs one CV of that column. `runs/` holds each run's launch text and, in `place`, the path of its room; a Codex writer's messages, events and replies are in a folder beside its room, `<room>-writer/`. The trials are the runs named `trial`, on a post that is not among the round's eight.
