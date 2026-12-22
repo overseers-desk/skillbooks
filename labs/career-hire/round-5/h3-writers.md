@@ -114,6 +114,8 @@ Each column is behind by more than two of its standard errors in both seats, and
 
 All of these stand in the candidate file, which every writer was given. That the omissions cost the places is likely and not shown: the shorter CVs lack other things too, and no CV was ranked with the facts put back.
 
+**Why they left them out.** The first two were absent from every first draft, so no reader or judge had them cut. The writers' own `selection.md` and checks of claims give reasons, on most posts, and the reason is caution. The count of enterprise clients is given for 2020 to 2025 and the candidate left the post in 2023, so they would not use it. Any claim to be first or largest they put aside as a superlative with no source a reader could open. For the bank trade the candidate file does name such a source, a newspaper's report of 2016, and every baseline CV used the claim. The writer's prompt says that a superlative needs a source a reader could open and that every claim is checked; the Codex writers read those sentences more strictly than Opus 5.5 does.
+
 **What was checked against it.**
 
 - *The sentence readers that saw the listing.* Without the five runs where one did, sol is behind by 1.68 and 1.24 and terra by 1.15 and 0.93, screener's and manager's. The gap does not come from them.
