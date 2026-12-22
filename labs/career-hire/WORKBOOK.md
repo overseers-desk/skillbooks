@@ -2,7 +2,7 @@
 
 Two kinds of knowledge for a session that takes up a round of the HIRE series, kept apart because the owner has had to steer sessions for two different reasons.
 
-Some of the time, how a round is run, how its record is kept and how a result is read was written nowhere, and a session worked it out afresh and got it wrong. The first part answers that. It describes how the rounds have come to be organised and recorded, as the practice stood when round 4 closed on 20 December 2026, and beside each practice what the earlier way cost. It is convention and not rule. The practice changed from round to round, the owner at times directs a round otherwise, and a case the conventions did not foresee is met with judgement.
+Some of the time, how a round is run, how its record is kept and how a result is read was written nowhere, and a session worked it out afresh and got it wrong. The first part answers that. It describes how the rounds have come to be organised and recorded, as the practice stood after round 5, run on 22 December 2026, and beside each practice what the earlier way cost. It is convention and not rule. The practice changed from round to round, the owner at times directs a round otherwise, and a case the conventions did not foresee is met with judgement.
 
 The rest of the time the fault was one that writing down had not stopped. The second part recounts those cases. They are told for what they show, and none is an order.
 
@@ -22,7 +22,7 @@ None of this was written down in the series' first days, and two things happened
 
 His words from then explain the shape. A measurement, a hand edit and work on the way CVs are judged have each had a place inside a round, as a probe on the way to a version, because "experimental method is a byproduct of rounds. It is not the purpose of round." A way of improving a CV that the pipeline cannot be made to carry he counts as nothing gained, "because I'm not going to hand edit everything". And of a round's end: "if testing are needed before release, then it's a sign that the round is not done."
 
-A round has not been one test. Round 4 had seven steps, each with its own question and record, and was reopened once for the last. A test that changes nothing in the pipeline has stood beside the rounds, filed by its date.
+A round has not been one test. Round 4 had seven steps, each with its own question and record, and was reopened once for the last. A test that changes nothing in the pipeline has stood beside the rounds, filed by its date. Round 5 opened with a baseline and set three tests beside it in one night, with the owner away. Each test was carried by a session of its own and a fourth directed the round. None put a question to him. By the directing session's account the three corrected it three times, each from a measurement of its own, as an agent's return would not have.
 
 `roadmap.html`, under "How a change is read", gives the way a result is read today. `HYPOTHESES.md` lists what could be tested next; a round takes up rows of it.
 
@@ -30,7 +30,7 @@ A round has not been one test. Round 4 had seven steps, each with its own questi
 
 A round compares its results with a baseline: CVs written and ranked under the pipeline as it stood before the round's change, on the same posts and under the same conditions. A baseline belongs to the start of a round. CVs already written have served as one where nothing had changed since they were written, as step 5's four CVs did for step 7 of round 4. Where the pipeline's text, the candidate's file or the way of judging has changed since, a comparison with the older CVs would show those changes mixed with the round's own, so the round makes a baseline of its own. Round 5 is in that case. The owner on 22 December 2026: "the next round round 5 must start its own baseline. because there are many changes before the start of round 5."
 
-A baseline that already ranks near first leaves a gain nowhere to show. At step 7 the baseline's mean rank among ten was 1.53 in one seat and 1.22 in the other, which suited a test that asked only whether anything was lost. The framing test of 10 December counted apart any room whose three CVs all ranked at 1.5 or nearer to first. For a test that looked for a gain, on 29 November, the owner chose other posts: "clearly those who already rank top after rewrite can't be used as a baseline versus improvement test, as our baseline is post-round1. I'd go for middle and rear CVs".
+A baseline that already ranks near first leaves a gain nowhere to show. At step 7 the baseline's mean rank among ten was 1.53 in one seat and 1.22 in the other, which suited a test that asked only whether anything was lost. The framing test of 10 December counted apart any room whose three CVs all ranked at 1.5 or nearer to first. For a test that looked for a gain, on 29 November, the owner chose other posts: "clearly those who already rank top after rewrite can't be used as a baseline versus improvement test, as our baseline is post-round1. I'd go for middle and rear CVs". Round 5 took posts that had stood worse than 2.0 in both seats, and its baseline ranked about third of ten, with room to move either way.
 
 ### Versions, and what reaches a writer
 
@@ -38,11 +38,13 @@ Round 1 kept each version as a copy of the text in the lab. On 28 November five 
 
 A writer under test has been given a copy of the pipeline's folder at the commit named, in a room outside every repository. What else a room holds has been looked at afresh for each new measure since 10 December. The rooms then held the candidate's earlier application to the same post, with the record of which opening had won. Both arms saw it, so it had cancelled out while the measure was a CV's rank. The framing test asked which openings a writer drafts, and there it decided the result: sixteen writers and about 72 dollars, void. A room also does not stop a writer's other tools. Writers have opened CVs already sent, the live repository and the web, and at step 7 that was the cause of every CV opening on "I".
 
+An agent is also handed things the directing session did not write, and round 5 met three. A writer started as an agent in a repository begins with that repository's latest five commit subjects. The sessions' own subjects told five of the first baseline's eight writers that the opening's form was under test, and a second baseline, written with one plain subject in view, became the control. A judge started in a repository is handed its status. About three in ten of round 5's judges wrote that a file name there matched the employer on one CV, so every rank of that round stands under that condition. And an agent asked for by a model's family name runs the version of whatever starts it, so every run of the round was started from one session. A room in round 5 at first also held the candidate's private reference file whole, and a writer run through another vendor's tool was handed it. Rooms since hold only the values the candidate's file points to.
+
 Whatever is to change how a CV is written has gone into the pipeline's text or the candidate's file, so that a later run can repeat it. A correction passed to a writer by message could not be repeated, and left two sources that disagreed.
 
 ### Choosing and sizing tests
 
-`HYPOTHESES.md` gives each candidate change with its evidence, its cost and what it waits on, and, under "How large a test has to be", the difference a test of a given size can show. Rounds 1 to 3 ran sixteen to thirty-four posts with about ten judges to a CV. Step 7 ran four posts, one writer a post and two judges to a pile, and asked only about loss. Round 1's worklog notes that one CV a post shows only an effect near a full rank.
+`HYPOTHESES.md` gives each candidate change with its evidence, its cost and what it waits on, and, under "How large a test has to be", the difference a test of a given size can show. Rounds 1 to 3 ran sixteen to thirty-four posts with about ten judges to a CV. Step 7 ran four posts, one writer a post and two judges to a pile, and asked only about loss. Round 1's worklog notes that one CV a post shows only an effect near a full rank. Round 5 measured it by writing its baseline twice. Two CVs of one text on one post differed with a standard deviation of 0.98 of a place in one seat and 0.85 in the other, so over eight posts with one CV a post a difference under about 0.6 could not be told from chance. Its lines of 0.3 and 0.49, fixed beforehand on the smaller spread then assumed, were finer than the night could see, and of its three tests only the largest difference, about a place, stood clear. Its record sizes a next test at sixteen posts or more, or two CVs a post.
 
 The lines of a test, meaning which result brings which decision, have been fixed before the run and kept with the test, in a file named `LINES.md` in later tests. Step 7's are in `roadmap.html`. Lines were redefined after a first return in the framing test and in step 6 of round 4, and those records say so.
 
@@ -129,6 +131,8 @@ The cases told in Part 1 came of something not written down. These are of anothe
 ### What was in hand was not read
 
 **Twelve changes of claim.** A checker reported twelve changes of claim in rewritten CVs, and a decision was built for him on them. Read where they stood they were rewordings. Two conflicts of dates and a question about mail handling, each put to him as his to settle, dissolved the same way on opening the file.
+
+**A remedy on file.** A setting made when the directing session starts keeps the repository's status from its judges. On 4 and 6 December the owner restarted a session himself to make it, and round 2's worklog and `KEY.md` both record it. Round 5's directing session read `KEY.md`, did not follow that line, and wrote that the block could not be changed, without checking. The owner asked why on his return.
 
 **A cost quoted, not measured.** On 4 December 320 judges were started on a quoted cost of about 30 dollars. The judges already returned showed the true figure, about a hundred.
 
