@@ -1,6 +1,6 @@
 # Round 5, h3: who writes the CV
 
-**State, 22 December 2026:** the test has started, on the round's start commit, since the judges' test (h1) did not hold. Its control is the baseline, eight CVs on the first writing and eight on a second, for posts 01, 29, 09, 31, 08, 23, 16 and 34, and each column writes one CV for each of the same eight. Nothing has come back yet.
+**State, 22 December 2026, 17:00:** the two Codex columns are written, eight CVs each, and go to the ranking now. Opus 4.8 is still writing. The runs are on the round's start commit, since the judges' test (h1) did not hold; the control is the baseline, two CVs for each of the same eight posts, 01, 29, 09, 31, 08, 23, 16 and 34.
 
 ## The question
 
@@ -55,6 +55,34 @@ If two columns pass, the one further ahead in the screener's seat writes h2.
 **Claims.** A CV can rank better by claiming more than is true, and the judges cannot see it. Before a column that passes writes anything further, its final CVs and its control's are read against the candidate file by fresh readers who are not told which is which. A column with more unsupported claims than its control does not pass.
 
 **A step not done is not a result.** `check.py` in the outside folder reads each room's own records: whether the writer got each step's words as written, in one session; which files it wrote in each step; whether the four versions differ from one another; the model its records name; and what it opened outside its room. A room that fails is run again once.
+
+### What eight CVs a column can say
+
+Written after the second baseline was ranked and before any CV of this test was.
+
+Two CVs written under one text for one post differ in rank with a standard deviation of 0.85 of a place in the screener's seat and 0.98 in the manager's. If a column's writer were exactly as good as the control's, its mean over eight posts, set against the mean of two baseline CVs a post, would still fall away from zero with a standard error of about 0.26 of a place in the screener's seat and 0.30 in the manager's. So:
+
+- **A pass is not proof.** A gain of 0.49 is about 1.9 standard errors. A writer no better than the control's would reach it about three times in a hundred, and one of three such columns nearly one time in ten. A column that passes writes h2's CVs, as the plan says, and will be called better only if its gain also stands two standard errors clear, counted from its own eight differences.
+- **A failure by the manager's line alone is not proof either.** The line of 0.3 is one standard error there, so an equal writer would fail it about one time in six.
+- **"Level" will not be claimed.** A mean near zero leaves room for a true loss of about half a place in either seat. It will be reported as no difference shown, with that room stated.
+- **One post says nothing.** The eight differences are given, and none is read alone.
+- **Length goes with the writer.** The Codex CVs are much shorter than the control's (below). The test cannot tell a rank owed to that from one owed to anything else in the writing.
+
+## What the Codex columns wrote, before their ranks
+
+| | Control, first set | gpt-6.2-sol | gpt-6.1-terra |
+|---|---|---|---|
+| Runs finished with no hand in them | 8 of 8 | 8 of 8 | 8 of 8 |
+| Words in the final CV, mean (range) | 663 (533 to 795) | 374 (348 to 420) | 500 (356 to 610) |
+| Words of the final CV as a share of the first draft's | 0.68 | 0.62 | 0.78 |
+| "I", "my", "me", "myself", "mine" per 100 words | 0.09 | 0 | 0.35, and 1.33 on post 08 |
+| CVs that speak of the candidate as "he" | 0 | 0 | 0 |
+| Dollars a CV | 8.48 | 4.85 | 3.96 |
+| of which the writer | 4.06 | 1.23 | 0.32 |
+
+Every one of the sixteen kept one session, got each step word for word, made four versions that differ, and opened nothing outside its room. Both columns are within the form's range. The dollars of the Codex writers are at OpenAI's list prices; they ran on a subscription.
+
+**The sentence readers were less blind here.** They are not meant to see the advertisement. The writer's prompt asks for each line of the brief to be marked with its source, and all sixteen Codex briefs put a file's path into the line that says who reads the CV, which goes into the sentence readers' prompts. No brief of the sixteen baseline CVs did. In 5 of the 16 runs a reader followed the path: 10 of the 64 sentence readers opened the listing, and 2 of those the candidate file.
 
 ## What could produce the result without the hypothesis
 
