@@ -7,8 +7,8 @@ This text is for whoever runs SIFTS: the jobs, the order of the work, and the ru
 SIFTS is a pipeline in five phases for evaluating published listings, choosing which to submit to, and sending the submissions. The name is an acronym:
 
 - **S** — Sweep. Find listings at every source, record each with what its source shows, and read each one no condition has yet removed.
-- **I** — Investigate. Research the publisher of each listing that still stands once it has been read.
-- **F** — Fit. Judge each listing still standing on two axes: its value to the applicant and the applicant's chance of being chosen.
+- **I** — Investigate. Research the publisher of each scorable listing: one that has been read and that no condition removed.
+- **F** — Fit. Judge each scorable listing on two axes: its value to the applicant and the applicant's chance of being chosen.
 - **T** — Target. Shortlist the listings to submit to from what Fit recorded, and hand each to the preparing of its submission.
 - **S** — Submit. Send each prepared submission to its publisher, and record what came of it.
 
@@ -57,7 +57,7 @@ Each runs on Python with PyYAML, with the campaign directory as its first argume
 - `bin/conditions.py` settles the conditions a recorded value decides, writing or clearing `removed_by`. Run it whenever values have been recorded and whenever a condition has changed.
 - `bin/registry-check.py` checks the registry against the configuration and the registry format. Run it after every phase that writes to the registry; a new finding stops that phase's writing until it is understood.
 - `bin/shortlist.py` prints the shortlist.
-- `bin/status.py` prints how many listings are in each state and which fetch runs are still alive: where a session that takes up a campaign begins.
+- `bin/states.sql`, run in the campaign directory, prints how many listings are in each state: where a session that takes up a campaign begins.
 - `bin/attempt.py` records an attempt to submit.
 
 ## The campaign directory
@@ -76,16 +76,20 @@ Before writing a profile, look for a description of the applicant that already e
 
 The registry, `registry.tsv`, has one row per listing: the core columns `specs/registry.md` gives, then the columns of the campaign's kind, so that every campaign of a kind has a registry of the same shape. How far a row has come is read from what it and its listing file hold, and no column states it:
 
-| State | The row holds | Taken by |
+| State | The listing | What is done with it next |
 |---|---|---|
-| Removed | `removed_by` | nobody, unless the condition changes |
-| Closed | `alive` = `no` | nobody |
-| Found | no listing file | Sweep, to open and read it |
-| Read | a listing file with the listing description alone | Investigate |
-| Researched | a listing file with a source background, and an empty `chance_base` | Fit |
-| Judged | `chance_base` | the shortlist, then Target and Submit |
+| Readable | no AI has read it | Sweep opens its page and reads it |
+| Scorable | read, and no condition removed it | Fit scores it, once Investigate has researched its publisher |
+| Shortlisted | scored, and on the shortlist | its submission is prepared and sent |
+| Submitted | `attempt` begins `submitted` | nothing; the publisher's answer goes in `status` |
+| Dismissed | `removed_by` is filled, and no AI has read it | nothing, unless the condition changes: then it is readable |
+| Unscorable | `removed_by` is filled, and it was read | nothing, unless the condition changes: then it is scorable |
+| Discarded | scored, and not on the shortlist | nothing, unless the shortlist changes, which is computed anew each time |
+| Closed | `alive` is `no` | nothing |
 
-Removed and Closed are looked for first. What puts a row in its next state (the listing description, the source background, `chance_base`) is written last, so that no row shows a state whose work is unfinished. Nothing else records how far a row has come: a page saved, a batch prepared or a result not yet written back leaves the row where it was, and a listing whose reading did not finish is unread. Whoever takes a row looks at its state again just before starting on it.
+Every listing is in one state. `bin/states.sql` holds the predicate of each and counts them, and `methodology/states.html` draws the ways between them. A listing file shows that an AI has read the listing, except where a `read` condition, which a program checks, removed it.
+
+A state is what is to be done with a listing next. A step inside that work is no state, though it leaves a file: a saved page, a first reading passed, the research on a publisher, a written submission. Work cut off inside a state is taken up from the start of that state, using the files that are there. What puts a row in its next state (the listing description, `chance_base`) is written last, so that no row shows a state whose work is unfinished. Whoever takes a row looks at its state again just before starting on it.
 
 ## Listings and their identity
 
@@ -155,7 +159,7 @@ The listing file is the permanent evidence base. When a listing closes (its addr
 
 ## Sweep
 
-Sweep finds every listing the applicant might submit to, records it with what its source shows, and reads each one no condition has yet removed, so that every listing found comes to be removed by a condition the registry names, found closed, or read and still standing. It leaves no listing out: a listing whose shown values already fail a condition is recorded like any other, with those values, because conditions change and a listing never recorded cannot be taken up again. It holds no listing back from being read for how it is likely to rank, and it does not research publishers, score listings or prepare submissions.
+Sweep finds every listing the applicant might submit to, records it with what its source shows, and reads each one no condition has yet removed, so that every listing found comes to be removed by a condition the registry names, found closed, or read and scorable. It leaves no listing out: a listing whose shown values already fail a condition is recorded like any other, with those values, because conditions change and a listing never recorded cannot be taken up again. It holds no listing back from being read for how it is likely to rank, and it does not research publishers, score listings or prepare submissions.
 
 ### The sources and their searches
 
@@ -176,17 +180,17 @@ For each source:
 3. **Check the result lines.** Where the configuration has `score` conditions that reading settles, the condition checker settles them on the new finds' result lines: `bin/batches.py prepare condition-checker --finds`, then a checker for each batch.
 4. **Enter.** `bin/enter.py enter` enters each new find as a row, in one write with the `removed_by` the checker's line gives: an empty `id`, numbered in the campaign's format as the row is written, every column the source's results show a value for, and `alive` as the source shows it, or `unverified` where it shows nothing. A find whose batch did not come back is not entered, and matching again finds it new; entering only after the check keeps a row the check removes from ever looking unread. A listing that reaches the applicant unsought, in the applicant's mail or passed on by a person, is entered the same way, with `source` saying how it came. Then `bin/conditions.py` settles the conditions the results' values decide.
 5. **Open.** `bin/fetch.py open` opens each row waiting to be read at its publisher's address; before starting a run, look in `data/fetch.log` for one still alive, and name a run left going unattended, with how to stop it, in the last message of the session that started it. Where the source's results carried a listing's whole text, `bin/enter.py enter` saved that text as the row's page, and nothing is fetched. A listing a route shows closed gets `alive` = `no`. One no route opens is neither closed nor removed for that: it stands unread, with `notes_sweep` saying what was tried, and is tried again when another means of opening is to hand.
-6. **Read.** `bin/batches.py prepare` settles the `read` conditions on each saved page by program. Where `score.pre_reading` names a model, the condition checker reads each opened listing first (`prepare condition-checker --opened`, then `apply`), and only the listings it left standing go to the reader (`prepare reader --after`, with the first reading's result file). The reader reads them (`prepare reader`, then `apply`). Then `bin/conditions.py` settles what the recorded values and estimates decide, and `bin/registry-check.py` checks the registry.
+6. **Read.** `bin/batches.py prepare` settles the `read` conditions on each saved page by program. Where `score.pre_reading` names a model, the condition checker reads each opened listing first (`prepare condition-checker --opened`, then `apply`), and only the listings it did not remove go to the reader (`prepare reader --after`, with the first reading's result file). The reader reads them (`prepare reader`, then `apply`). Then `bin/conditions.py` settles what the recorded values and estimates decide, and `bin/registry-check.py` checks the registry.
 
 A row that already has a listing description, its work resumed after a condition changed, is settled from the description, and opened again only for what the description lacks.
 
 ### What a sweep reports
 
-For each source: the searches made, each with its report; how many listings it found, how many of those the registry already held, how many a condition removed unopened, how many a `read` condition removed unread, how many were read, and how many of those still stand; and the rows left unread, with the reason. A source few of whose listings stand after reading is being searched for the wrong thing, and the report says so, with what its listings fell on. A later sweep that finds several times as many listings as the registry held shows that the search has changed or that listings already held are going unrecognised; the runner finds out which, and tells the applicant, before what was found is read. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture).
+For each source: the searches made, each with its report; how many listings it found, how many of those the registry already held, how many a condition removed unopened, how many a `read` condition removed unread, how many were read, and how many of those are scorable; and the rows left unread, with the reason. A source few of whose listings stand after reading is being searched for the wrong thing, and the report says so, with what its listings fell on. A later sweep that finds several times as many listings as the registry held shows that the search has changed or that listings already held are going unrecognised; the runner finds out which, and tells the applicant, before what was found is read. A source most of whose finds are new shows that the registry holds a small part of what is published. Two sources searched independently of each other estimate how much is published: where they found A and B listings, C of them the same, about A × B ÷ C exist (capture–recapture).
 
 ## Investigate
 
-Investigate gives each listing in the state Read the background Fit judges from: who its publisher is and what is known of it. Without it, a judgement cannot be audited or reproduced. A researcher takes each batch: it finds a copy's original first, researches the publisher, corrects the row, and settles again any condition a corrected value turns on. A publisher is not researched before its listing has met every `read` and `score` condition, and Investigate judges nothing.
+Investigate gives each scorable listing the background Fit judges from: who its publisher is and what is known of it. Without it, a judgement cannot be audited or reproduced. A researcher takes each batch: it finds a copy's original first, researches the publisher, corrects the row, and settles again any condition a corrected value turns on. A publisher is not researched before its listing has met every `read` and `score` condition, and Investigate judges nothing.
 
 A publisher is researched once and the research kept in `publishers.jsonl`. `prepare researcher`, run again as results come in, writes it into the file of each later listing of the same name and account. A copy, a listing of a publisher that acts for others and one on a new account go to a researcher, with what is held.
 
@@ -194,9 +198,9 @@ When the results are written back, run `bin/registry-check.py`. Other open listi
 
 ## Fit
 
-Fit judges every row in the state Researched, from its listing file, the applicant profile and the configuration alone. Each batch goes to a fresh scorer that neither read nor researched its listings. A scorer gives a figure and a reason for each thing weighed and for the chance, and computes nothing from them, since stars, chance and the `shortlist` conditions on them belong to the shortlist. A listing found closed before Fit keeps its row and its listing file and stays unjudged; one that closes after keeps what Fit recorded. When the results are written back, run `bin/registry-check.py`.
+Fit judges every scorable row whose publisher has been researched, from its listing file, the applicant profile and the configuration alone. Each batch goes to a fresh scorer that neither read nor researched its listings. A scorer gives a figure and a reason for each thing weighed and for the chance, and computes nothing from them, since stars, chance and the `shortlist` conditions on them belong to the shortlist. A listing found closed before Fit keeps its row and its listing file and stays unjudged; one that closes after keeps what Fit recorded. When the results are written back, run `bin/registry-check.py`.
 
-A judgement stands while the scale, the guidance and the rule it was made under stand. Something the applicant adds to weigh is an empty place in the `value` of every row judged before. Where a scale, its guidance or the rule for the chance is redrawn, the judgements made under the old one are emptied through `bin/registry.py` once the applicant agrees to the change; an emptied `chance_base` puts its row back in the state Researched. Fit goes back (`prepare scorer --fill` for an empty place) once the applicant has agreed, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be shortlisted on the judgements that stand. Going back reads the listing file again, so it is done once for everything agreed by then. A changed formula, factor or condition needs no going back.
+A judgement stands while the scale, the guidance and the rule it was made under stand. Something the applicant adds to weigh is an empty place in the `value` of every row judged before. Where a scale, its guidance or the rule for the chance is redrawn, the judgements made under the old one are emptied through `bin/registry.py` once the applicant agrees to the change; an emptied `chance_base` makes its row scorable again. Fit goes back (`prepare scorer --fill` for an empty place) once the applicant has agreed, which the configuration shows by its absence from `unconfirmed`, and only for rows that could still be shortlisted on the judgements that stand. Going back reads the listing file again, so it is done once for everything agreed by then. A changed formula, factor or condition needs no going back.
 
 ## Target
 

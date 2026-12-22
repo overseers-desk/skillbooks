@@ -15,7 +15,7 @@ SIFTS finds the published calls an applicant could answer (job postings, grant c
 
 ## Starting a run
 
-A campaign is a directory in the applicant's own files; `specs/working-folder.md` gives its layout. For a campaign already under way, `bin/status.py <campaign directory>` prints how many listings are in each state and which fetch runs are still alive.
+A campaign is a directory in the applicant's own files; `specs/working-folder.md` gives its layout. For a campaign already under way, `bin/states.sql`, run in that directory, prints how many listings are in each state, and `methodology/states.html` shows what the states are.
 
 `methodology/sifts.md` is ordered by phase. Its sections "The jobs", "The programs" and "The registry and the states of a row" serve every request; the rest depends on what was asked:
 
@@ -23,7 +23,7 @@ A campaign is a directory in the applicant's own files; `specs/working-folder.md
 |---|---|---|
 | start a campaign | set up the directory with the applicant, then sweep | The campaign directory |
 | find new listings (sweep) | each source's six steps | Sweep |
-| rank what has been found | research the listings in the state Read, score those in the state Researched, print the shortlist | Investigate, Fit, Shortlist |
+| rank what has been found | research the publishers of the scorable listings, score them, print the shortlist | Investigate, Fit, Shortlist |
 | find and rank | the two above side by side: a listing is researched and scored as soon as it is read | Sweep, Investigate, Fit, Shortlist |
 | prepare or send submissions | hand over a listing from the shortlist, then submit | Target, Submit |
 | apply a changed condition or weight | settle again, or go back to fill, only what the change touches | Conditions and the rule of work, Fit |

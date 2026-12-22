@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States of a listing</title>
+<style>
+:root {--bg:#f5f7f9;--surface:#fff;--ink:#1b2430;--muted:#566273;--line:#d7dde5;--soft:#edf1f5;--accent:#0d6b68;--accent-soft:#d9efed;--out:#96600f;--out-soft:#f7ecd9}
+@media (prefers-color-scheme:dark) {:root {--bg:#11151b;--surface:#191f27;--ink:#e5e9ef;--muted:#9ca8b7;--line:#2b3440;--soft:#1f2630;--accent:#56c4bb;--accent-soft:#173836;--out:#e0b05a;--out-soft:#33291a;color-scheme:dark}}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter, system-ui, sans-serif}
+main {max-width:1040px;margin:auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:32px}
+section, header {display:flex;flex-direction:column;gap:12px}
+h1, h2 {font-family:"Space Grotesk", Inter, system-ui, sans-serif;font-weight:600;line-height:1.2;margin:0}
+h1 {font-size:30px} h2 {font-size:21px}
+p {margin:0;max-width:72ch} .muted {color:var(--muted)}
+.scroll {overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table {border-collapse:collapse;width:100%}
+th, td {text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th {font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+tr:last-child td {border-bottom:0}
+td:first-child {font-weight:600;white-space:nowrap}
+tr.way td:first-child {color:var(--accent)} tr.end td:first-child {color:var(--out)}
+code {font:.92em ui-monospace, Menlo, Consolas, monospace;background:var(--soft);padding:1px 4px;border-radius:3px}
+svg {display:block;min-width:900px;width:100%;height:auto}
+svg text {font:12.5px Inter, system-ui, sans-serif;fill:var(--muted);text-anchor:middle}
+svg .s {font-size:15px;font-weight:600;fill:var(--ink)}
+svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out-soft);stroke:var(--out)}
+svg path {fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#a)} svg path.back {stroke:var(--out);stroke-dasharray:5 4;marker-end:url(#b)}
+</style>
+<main>
+<header>
+  <h1>States of a listing</h1>
+  <p>A state is what is to be done with a listing next. Every listing is in one state, and no column names it: the state follows from what the registry holds.</p>
+</header>
+
+<section>
+  <h2>The ways between them</h2>
+  <div class="scroll">
+  <svg viewBox="0 0 980 330" role="img" aria-label="Readable leads to scorable, scorable to shortlisted, shortlisted to submitted. A listing leaves this way as dismissed, unscorable, discarded or closed.">
+    <defs>
+      <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--muted);stroke:none;marker-end:none"/></marker>
+      <marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--out);stroke:none;marker-end:none"/></marker>
+    </defs>
+    <text x="70" y="62" class="s">Sweep</text><text x="70" y="80">finds it and</text><text x="70" y="96">judges its title</text>
+    <rect class="way" x="190" y="50" width="130" height="48" rx="8"/><text class="s" x="255" y="79">readable</text>
+    <rect class="way" x="400" y="50" width="130" height="48" rx="8"/><text class="s" x="465" y="79">scorable</text>
+    <rect class="way" x="610" y="50" width="130" height="48" rx="8"/><text class="s" x="675" y="79">shortlisted</text>
+    <rect class="way" x="820" y="50" width="130" height="48" rx="8"/><text class="s" x="885" y="79">submitted</text>
+    <path d="M126 74H188"/><path d="M320 74H398"/><path d="M530 74H608"/><path d="M740 74H818"/>
+    <text x="359" y="64">read</text><text x="569" y="64">scored</text><text x="779" y="64">sent</text>
+    <rect class="end" x="190" y="210" width="130" height="48" rx="8"/><text class="s" x="255" y="239">dismissed</text>
+    <rect class="end" x="400" y="210" width="130" height="48" rx="8"/><text class="s" x="465" y="239">unscorable</text>
+    <rect class="end" x="610" y="210" width="130" height="48" rx="8"/><text class="s" x="675" y="239">discarded</text>
+    <rect class="end" x="820" y="210" width="130" height="48" rx="8"/><text class="s" x="885" y="239">closed</text>
+    <path d="M70 106V234H188"/><path d="M225 98V208"/><path d="M305 98L412 208"/><path d="M445 98V208"/><path d="M515 98L622 208"/><path d="M655 98V208"/>
+    <path class="back" d="M285 210V100"/><path class="back" d="M490 210V100"/><path class="back" d="M700 210V100"/>
+    <text x="885" y="278">from any state</text><text x="885" y="294">but submitted</text>
+    <text x="255" y="278">no AI read it</text><text x="465" y="278">read, and fails a condition</text><text x="675" y="278">scored, and not chosen</text>
+    <text x="465" y="318">Dashed: the way back, when a condition or the shortlist changes</text>
+  </svg>
+  </div>
+</section>
+
+<section>
+  <h2>The states</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>State</th><th>What is done with it next</th><th>Predicate</th></tr></thead>
+    <tbody>
+    <tr class="way"><td>readable</td><td>Its page is opened and an AI reads it.</td><td>None of the others holds.</td></tr>
+    <tr class="way"><td>scorable</td><td>Its publisher is researched, where that is not done yet, and it is scored.</td><td>Read; <code>removed_by</code> and <code>chance_base</code> empty; <code>alive</code> not <code>no</code>.</td></tr>
+    <tr class="way"><td>shortlisted</td><td>Its submission is prepared and sent.</td><td><code>chance_base</code> filled, and <code>bin/shortlist.py</code> lists it.</td></tr>
+    <tr class="way"><td>submitted</td><td>Nothing. The publisher's answer goes in <code>status</code>.</td><td><code>attempt</code> begins <code>submitted</code>.</td></tr>
+    <tr class="end"><td>dismissed</td><td>Nothing, unless the condition changes. Then it is readable.</td><td><code>removed_by</code> filled, and not read.</td></tr>
+    <tr class="end"><td>unscorable</td><td>Nothing, unless the condition changes. Then it is scorable.</td><td><code>removed_by</code> filled, and read.</td></tr>
+    <tr class="end"><td>discarded</td><td>Nothing, unless the shortlist changes. It is computed anew each time.</td><td><code>chance_base</code> filled, and <code>bin/shortlist.py</code> does not list it.</td></tr>
+    <tr class="end"><td>closed</td><td>Nothing.</td><td><code>alive</code> is <code>no</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Read</strong> means that an AI has read the listing. The registry has no column for it. The listing file <code>listings/{id}.md</code> shows it, except where a <code>read</code> condition, which a program checks, removed the listing.</p>
+  <p class="muted">Where two predicates hold, <code>attempt</code> is looked at first, then <code>removed_by</code>, then <code>alive</code>. The predicates as they are run, and the count of listings in each state, are in <code>bin/states.sql</code>.</p>
+</section>
+
+<section>
+  <h2>What is no state</h2>
+  <p>A step inside a state's work is not a state, though it leaves a file. Work cut off there is taken up from the start of the state, using the files that are there.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Inside</th><th>Step</th><th>What it leaves</th></tr></thead>
+    <tbody>
+    <tr class="way"><td>readable</td><td>The page is fetched.</td><td>The page, in <code>data/pages/</code>.</td></tr>
+    <tr class="way"><td>readable</td><td>A first reading by a cheaper model passes it, where the campaign has one.</td><td>A line in the batch's result file.</td></tr>
+    <tr class="way"><td>scorable</td><td>Its publisher is researched.</td><td>The publisher's line in <code>publishers.jsonl</code>, which serves all of its listings.</td></tr>
+    <tr class="way"><td>shortlisted</td><td>Its submission is written.</td><td>The submission, in the files of what prepares it.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+</html>

@@ -12,16 +12,16 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 
 ## Which rows a batch takes
 
-`prepare <job>` draws the rows waiting for the job in random order from all that wait, so that two runs preparing at once seldom draw the same row, and fills one batch after another. With `--ids FILE` it draws only from the rows whose ids the file lists, which `bin/registry.py` can select by any of its columns and `bin/status.py` by state.
+`prepare <job>` draws the rows waiting for the job in random order from all that wait, so that two runs preparing at once seldom draw the same row, and fills one batch after another. With `--ids FILE` it draws only from the rows whose ids the file lists, which `bin/registry.py` can select by any of its columns.
 
 | Job and argument | What it takes |
 |---|---|
 | `condition-checker --finds FILE` | the new finds `bin/enter.py match` left in FILE, each by the key that file gives it; these are not rows yet |
-| `condition-checker --opened` | rows in the state Found with a page saved under `data/pages/` |
+| `condition-checker --opened` | readable rows whose page is saved |
 | `condition-checker --again ID[,ID…]` | every row removed by one of the named conditions, and every row neither removed nor closed: each with its listing description, or with its columns where it has no listing file |
-| `reader` | rows in the state Found with a page saved; where `score.pre_reading` names a model, only those a first reading's result file, `--after FILE`, left standing, so that a row whose first reading did not come back is read first again |
-| `researcher` | rows in the state Read; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
-| `scorer` | rows in the state Researched; with `--fill`, also the judged rows Fit goes back to (the methodology, Fit) |
+| `reader` | readable rows whose page is saved; where `score.pre_reading` names a model, only those a first reading's result file, `--after FILE`, did not remove, so that a row whose first reading did not come back is read first again |
+| `researcher` | scorable rows with no source background; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
+| `scorer` | scorable rows with a source background; with `--fill`, also the judged rows Fit goes back to (the methodology, Fit) |
 
 A batch of the condition checker or the reader ends at 50 listings or about 260,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`.
 
