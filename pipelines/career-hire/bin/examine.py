@@ -13,7 +13,7 @@ Usage:
   examine.py compare <document> <held document>... [--stands <file>...] [-o <file>]
   examine.py step <1|2|4|5|6> <application> [<document> | <top>...] [--advert <text>] [--party <name>] [--renderings <file>...]
              [--held <file>...] [--stands <file>...] [--skill <prose-stethoscope folder>] [--outline <file>] [--title <t>] [--where <w>] [--wait]
-  examine.py finish <application> [<document>] [--head <file>]
+  examine.py finish <application> [<document>] [--head <file>...]
 
 advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
 path, or else its longest string, whose path it names), or text as it stands.
