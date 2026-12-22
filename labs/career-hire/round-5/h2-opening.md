@@ -1,5 +1,7 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
+**This test did not try the owner's hypothesis as he meant it.** It gave each of the writer's two decisions a turn of its own: a message that asked only for the decision, and a stop. He had asked for two decisions kept apart, and the first draft and the second version are already asked for in separate messages, so a clause in each would have done. His words on 22 December: "every user requirement converted into a unit of something rather than optimizing the exist. This experiment has failed because I never intended to be a turn." What follows is what the test found of the turns.
+
 **Answer, 22 December 2026: no gain is shown, and the change stays out of the pipeline.** Before judges who could not tell whose CV was whose, CVs whose writers decided the form of the opening twice ranked behind the control in both seats. The line asked for 0.49 ahead in the screener's.
 
 | Eight posts | This test | Control | Difference (standard error) | The night's first judging |
