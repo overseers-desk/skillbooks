@@ -24,7 +24,7 @@ His words from then explain the shape. A measurement, a hand edit and work on th
 
 A round has not been one test. Round 4 had seven steps, each with its own question and record, and was reopened once for the last. A test that changes nothing in the pipeline has stood beside the rounds, filed by its date. Round 5 opened with a baseline and set three tests beside it in one night, with the owner away. Each test was carried by a session of its own and a fourth directed the round. None put a question to him. By the directing session's account the three corrected it three times, each from a measurement of its own, as an agent's return would not have.
 
-`roadmap.html`, under "How a change is read", gives the way a result is read today. `HYPOTHESES.md` lists what could be tested next; a round takes up rows of it.
+`HYPOTHESES.md`, under "How a change is read", gives the way a result is read today, and lists what could be tested next; a round takes up rows of it.
 
 ### The baseline
 
@@ -44,7 +44,7 @@ Whatever is to change how a CV is written has gone into the pipeline's text or t
 
 `HYPOTHESES.md` gives each candidate change with its evidence, its cost and what it waits on, and, under "How large a test has to be", the difference a test of a given size can show. Rounds 1 to 3 ran sixteen to thirty-four posts with about ten judges to a CV. Step 7 ran four posts, one writer a post and two judges to a pile; it asked only about loss, and its size was set for that. Round 1's worklog notes that one CV a post shows only an effect near a full rank. Until round 5 nobody had measured how far two CVs of one text differ on one post. Round 5 fixed its lines before any CV, at 0.3 and 0.49 of a place over eight posts, from an earlier round's line and the table then in `HYPOTHESES.md`. Its baseline came to be written twice, and the second set showed the spread: a standard deviation of 0.98 of a place in one seat and 0.85 in the other, so that 0.3 was about one standard error. One test missed its line by 0.04 on the first judging and was inside it on the second. The lines still decided the order of the night as fixed. Each session then held its own claims to two standard errors, stated before its ranks existed. The baseline was the first thing written and its spread the last thing learned. `HYPOTHESES.md` now sizes a test on the measured spread.
 
-The lines of a test, meaning which result brings which decision, have been fixed before the run and kept with the test, in a file named `LINES.md` in later tests. Step 7's are in `roadmap.html`. Lines were redefined after a first return in the framing test and in step 6 of round 4, and those records say so.
+The lines of a test, meaning which result brings which decision, have been fixed before the run and kept with the test, in a file named `LINES.md` in later tests. Step 7's are in `round-4/7-cleanup/2026-12-19-cleanup.md`. Lines were redefined after a first return in the framing test and in step 6 of round 4, and those records say so.
 
 Until 10 December the manager's seat was ranked first because the earlier tests had done so. In the framing test it took twenty-seven minutes and most of that wave's cost while the owner waited past midnight, and decided nothing. The screener's seat separated the openings. His remark then: "Screener optimisation is meaningful, per common sense." Since then the screener's seat has been ranked first, and the manager's where a result called for it.
 
