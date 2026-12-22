@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The computed parts of HIRE's E: the advertisement's text, copies for readers, the judge's turns, and the comparison.
+"""The computed parts of HIRE's E: the advertisement's text, copies for readers, the judges' inputs, and the comparison.
 
 Usage:
   examine.py advert <saved-posting> [--field <path>] [-o <file>]
@@ -20,7 +20,7 @@ readers summarises prose-stethoscope's table.
 compare sets each sentence of the document against every sentence of each held document named; a shared run found
 in a --stands file (a named source, or the record whose wording stands) is left out.
 step does a step of methodology/hire.md outside the writer, in examine/<approaches|draft-1|version-2|version-3>/: it writes the inputs
-once, the judge's turns into examine/judge/, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each
+once, the choosing judge's turns into examine/judge/, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each
 call's output, and once every reply is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
 """
@@ -244,12 +244,17 @@ def again(due, prompt):
     due["awaited" if late else "now"].append(("again", prompt, None))
 
 
+def under(words, *texts):
+    """A prompt: the words, then each text under its heading."""
+    return "\n\n".join([words] + [f"=== {head} ===\n\n{Path(text).read_text().strip()}" for head, text in texts]) + "\n"
+
+
 def judge(d, n, *texts, party=""):
-    """The judge's turn n, written once into examine/judge/: the turn's words, then each text under its heading. Returns the prompt."""
+    """The judge's turn n, written once into examine/judge/. Returns the prompt."""
     p = d.parent / "judge" / f"turn-{n}.prompt"
     if not p.exists():
         p.parent.mkdir(exist_ok=True)
-        p.write_text("\n\n".join([turn(n, "judge").replace("{party}", party)] + [f"=== {head} ===\n\n{Path(text).read_text().strip()}" for head, text in texts]) + "\n")
+        p.write_text(under(turn(n, "judge-choice").replace("{party}", party), *texts))
     return p
 
 
@@ -357,15 +362,17 @@ def reading(n, app, d, o, due, notes):
             notes.append(f"{d / 'compare.txt'}: {doc} against " + ", ".join(o["--held"]))
         elif n == 4:
             notes.append("No document this employer holds was named (--held), so compare was not run.")
-    if n in (4, 5):
-        p = judge(d, n - 2, ("THE DOCUMENT", d / "copy.txt"))
-        told, reply = ask(due, p, "send", p.with_name(f"turn-{n - 3}.prompt")), p.with_suffix(".reply")
     if n == 5:
-        return told and ("", turn(5).replace("<where>", f"`{reply}`"))
+        p = d / "comments.prompt"
+        if not p.exists():
+            p.write_text(under((BRIEFS / "judge-comments" / "comments.md").read_text().strip(), ("THE ADVERTISEMENT", o["--advert"][0]), ("THE DOCUMENT", d / "copy.txt")))
+        return ask(due, p) and ("", turn(5).replace("<where>", f"`{p.with_suffix('.reply')}`"))
     whole = sentence_readers(app, d, o, due, notes)
     if n == 6:
         return whole and ("", turn(6).replace("<where>", f"`{d / 'stethoscope' / 'readers.txt'}`, with the table in `{d / 'stethoscope' / 'table.tsv'}`"))
-    if not (told and whole):
+    p = judge(d, 2, ("THE DOCUMENT", d / "copy.txt"))
+    reply = p.with_suffix(".reply")
+    if not (ask(due, p, "send", p.with_name("turn-1.prompt")) and whole):
         return None
     text = turn(4).replace("<where>", f"`{d / 'stethoscope' / 'readers.txt'}` (the table is `{d / 'stethoscope' / 'table.tsv'}`) and `{reply}`")
     found = shared(d / "compare.txt") if (d / "compare.txt").exists() else ""
@@ -394,7 +401,7 @@ def step(args):
               "\n\n=== step 2, once the writer has stopped ===\n\n" + turn(2) + "\n\n=== once it has named its files, run ===\n\n" +
               shlex.join(me + ["2", str(app)]) + " <each approach's top, in order> --outline <the outline they share> " + shlex.join(common))
         return
-    need = {2: ("--advert", "--party", "--outline"), 4: ("--skill",), 5: (), 6: ("--skill",)}[n]
+    need = {2: ("--advert", "--party", "--outline"), 4: ("--skill",), 5: ("--advert",), 6: ("--skill",)}[n]
     if [k for k in need if not o[k]] or (n == 2 and len(pos) < 4):
         sys.exit(f"step {n} needs {', '.join(need)}" + (" and the approaches' top files" if n == 2 else ""))
     o["tops"], o["doc"] = [str(Path(p).resolve()) for p in pos[2:]], (str(Path(pos[2]).resolve()) if n > 2 and len(pos) > 2 else None)

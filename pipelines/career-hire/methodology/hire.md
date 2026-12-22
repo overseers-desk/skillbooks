@@ -9,28 +9,29 @@ The name gives the four things a run settles. H, the hirer: who reads the docume
 | Job | Input | Hands back |
 |---|---|---|
 | The writer, one agent kept through the run and given a step at a time | `confinement/writer/` | `brief.md`, the approaches, `selection.md`, each version of the document, its entries in `examine.md` and the register |
-| The judge, one agent kept through the run and given a turn at a time | `confinement/judge/` | what the employer needs and which approach serves it; how the first draft reads, and what the applicant works on; what should be different on the second version |
+| The judge that chooses, one agent given two turns | `confinement/judge-choice/` | what the employer needs and which approach serves it; then how the first draft reads, and what the applicant works on |
+| The judge that comments, a fresh agent | `confinement/judge-comments/` | what should be different on the second version |
 | The sentence readers, through the prose-stethoscope skill | `confinement/sentence-readers/` | a score for each sentence on each question |
 
-Each folder's `handed.md` lists what the job is given. Build an agent's working place from that list, so that the agent can reach what is on it and nothing else of the pipeline or of the candidate's repository. The judge and the sentence readers are the kind of agent that is handed a file to read and a place to answer. The judge is started at step 2 and continued for its later turns, so that it remembers what it read before; the readers are fresh agents each time. `bin/examine.py step <n>` does each step's work outside the writer: it writes the agents' inputs, names each agent due to be started or sent its next input, saves each command and its output, and once every reply is in prints the writer's next step with its brackets filled; run it again as it says. It starts no agent.
+Each folder's `handed.md` lists what the job is given. Build an agent's working place from that list, so that the agent can reach what is on it and nothing else of the pipeline or of the candidate's repository. Judges and readers are the kind of agent that is handed a file to read and a place to answer. The judge that chooses is started at step 2 and continued at step 4, so that it remembers what it said the employer needs. The judge that comments and the sentence readers are fresh agents. `bin/examine.py step <n>` does each step's work outside the writer: it writes the agents' inputs, names each agent due to be started or sent its next input, saves each command and its output, and once every reply is in prints the writer's next step with its brackets filled; run it again as it says. It starts no agent.
 
 ## The order of a run
 
 1. The writer writes `brief.md` (step 1 of its `turns.md`), then sets out three approaches (step 2).
-2. The judge reads the advertisement, says what the employer needs, and chooses among the approaches, all given at once in an order drawn by lot, each as its top over the body outline the three share, without the writer's note on what it argues. A score given to one text alone moves from run to run, so the judge is asked for a choice and not for scores.
+2. One judge reads the advertisement, says what the employer needs, and chooses among the approaches, all given at once in an order drawn by lot, each as its top over the body outline the three share, without the writer's note on what it argues. A score given to one text alone moves from run to run, so the judge is asked for a choice and not for scores.
 3. The writer is told the choice, with what the judge said of each approach in the judge's own words, and writes the first full draft (step 3).
-4. The sentence readers and the judge read the first draft. The draft is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter, since a reader holding both reads a sentence found twice as a template (`cases/faults/sentences-shared-between-documents-of-one-search.md`). The writer is given the reports and any shared sentences, and makes the second version (step 4).
-5. The judge says what should be different on the second version. The writer is given the comments, makes the third version, and checks its claims against their sources (step 5).
+4. The sentence readers and the same judge read the first draft. The draft is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter, since a reader holding both reads a sentence found twice as a template (`cases/faults/sentences-shared-between-documents-of-one-search.md`). The writer is given the reports and any shared sentences, and makes the second version (step 4).
+5. A fresh judge says what should be different on the second version. A judge that has read an earlier version comments on what changed and leaves out what it said before. The writer is given the comments, makes the third version, and checks its claims against their sources (step 5).
 6. The sentence readers read the third version. The writer makes the fourth version from their reports (step 6).
 
 The fourth version is the document sent, and the run stops there at the latest. A document that has stopped is not thereby right: the writer's last entry in `examine.md` says what remains, and whoever asked for the document is given that account in ten lines or fewer.
 
-## Running the readers and the judge
+## Running the readers and judges
 
 - **The sentence readers.** Run prose-stethoscope on a copy of the version with template markup replaced by the words a reader sees (`bin/examine.py copy`), with every module the skill lists for a CV, the brief's four sentences, and `confinement/sentence-readers/grain.md`. One run for each reading; the writer does not cut a line on one report alone. `bin/examine.py readers` summarises the table.
-- **The judge** says of the first draft, in one sentence, what the applicant works on. Where it cannot, the draft's opening lists a career and does not say what the candidate does (`cases/faults/an-opening-that-indexes-the-career.md`), and the writer is told so with its report.
+- **The judge that reads the first draft** says in one sentence what the applicant works on. Where it cannot, the draft's opening lists a career and does not say what the candidate does (`cases/faults/an-opening-that-indexes-the-career.md`), and the writer is told so with its report.
 - **One model judges in every application of a search**, named in `examine.md`: two models can reverse each other on a pair, and three agreeing are still one opinion.
-- **The judge's input holds the advertisement and the versions, as the program writes it, and nothing of anyone's view of the reader.** A judge told what the reader values will value it (`cases/faults/judges-briefed-with-the-writers-own-inference.md`).
+- **A judge's input holds the advertisement and the versions, as the program writes it, and nothing of anyone's view of the reader.** A judge told what the reader values will value it (`cases/faults/judges-briefed-with-the-writers-own-inference.md`).
 - **Judges do not hear dryness**, and they prefer the advertisement's own words and the cadence of machine-written prose (`cases/faults/machine-cadence-in-a-personal-document.md`). What they ask for is passed to the writer as it was said, and the writer weighs it.
 - **A version in another language** is read by readers of that language; a translation of a text that has been read has not.
 
