@@ -8,16 +8,17 @@ Whether a CV ranks better when its writer is asked to decide the form of the ope
 
 ## What happens without the question
 
-Nobody asks it, and each writer settles it unasked. The answers were all alike in round 4 and are not in round 5's baseline.
+Nobody asks it, and each writer settles it unasked. The answers were all alike in round 4 and in round 5's second baseline, and not in round 5's first.
 
 | CVs | How they open |
 |---|---|
 | Round 4's last step, 62 versions of CVs on four posts | One paragraph, on every one |
-| Round 5's baseline, the eight final CVs | One paragraph on four (posts 08, 16, 23, 29); several paragraphs, most with a bold label, on one (31); bullets on one (09); prose and then bullets on two (01, 34) |
+| Round 5's second baseline, 32 versions of CVs on eight posts | One paragraph, on every one |
+| Round 5's first baseline, the eight final CVs | One paragraph on four (posts 08, 16, 23, 29); several paragraphs, most with a bold label, on one (31); bullets on one (09); prose and then bullets on two (01, 34) |
 
-The writer of post 23 changed form without being asked: prose with bullets in the first two versions, one paragraph in the last two.
+The first baseline's writer of post 23 changed form without being asked: prose with bullets in the first two versions, one paragraph in the last two.
 
-So what the change adds is a choice made on purpose, with its reason written, and made again after the readers have reported. It does not give the writer a freedom the control's writer lacked.
+So what the change adds is a choice made on purpose, with its reason written, and made again after the readers have reported. The control's writer is free to choose too, and in the second baseline none used it.
 
 Two things in a writer's room lean towards a paragraph. The candidate's page style calls the section "the opening paragraph" and sets it in a block of its own. The Genre Definition describes a summary as "a few lines of prose, or a few labelled lines".
 
@@ -29,9 +30,10 @@ An agent started in this repository is shown its latest five commit subjects. Un
 |---|---|---|
 | Baseline 01, 08, 09, 29, 31, and h1's 01 | yes | 2 of 6 (baseline 01 and 09) |
 | Baseline 16, 23, 34, and h1's other seven | no | 2 of 10 (baseline 34, h1's 31) |
+| Second baseline, eight | no | none |
 | Round 4's rooms that kept a transcript, eighteen | no | none |
 
-So writers who were told nothing also vary in this round, and these counts are too small to say whether the telling added to it. The baseline's writer of post 01 had been shown the question itself, "the writer decides twice whether the opening is bullets or a paragraph". So the control is the round's second baseline, whose writers are shown no such subject, and the first baseline stands beside it.
+Why the first baseline and h1 hold four CVs with bullets and the second baseline none is not known. The subjects about the opening do not explain it, since two of the four writers had not been shown them. Round 4's writers had been shown subjects about their own round, and none wrote bullets. Chance could do it: with four such CVs among 24, all four fall outside a given eight about one time in six. The first baseline's writer of post 01 had been shown the question itself, "the writer decides twice whether the opening is bullets or a paragraph". So the control is the round's second baseline, whose writers are shown no such subject, and the first baseline stands beside it.
 
 ## The change
 
@@ -101,9 +103,36 @@ Eight CVs, one a post, are set beside the control the round's plan names: the CV
 | More than 0.3 behind in either seat | It stays out |
 | Anything between | No gain shown at this size. It stays out, and the row in `HYPOTHESES.md` keeps the figures |
 
-**What the forms decide.** An opening counts as bullets if it holds any, and as prose if it holds none. A difference in rank is put down to the form only if the final opening is of another kind than the control's on at least three of the eight posts. With fewer, the two sets of CVs are nearly alike in form, and the difference between them shows chiefly how far two CVs for one post differ. This line was changed on 22 December, after the baseline's CVs had been read and before any CV of this test. It first asked for three final CVs on bullets, in the belief that the control would have none, and the baseline has three.
+**What the forms decide.** An opening counts as bullets if it holds any, and as prose if it holds none. A difference in rank is put down to the form only if the final opening is of another kind than the control's on at least three of the eight posts. With fewer, the two sets of CVs are nearly alike in form, and the difference between them shows chiefly how far two CVs for one post differ. This line was changed on 22 December, after the baseline's CVs had been read and before any CV of this test. It first asked for three final CVs on bullets, in the belief that the control would have none, and the first baseline had three. The second baseline, which is the control, has none, so the two wordings come to the same: at least three final CVs with bullets.
 
-Four or five posts may differ in form, going by the answers above. If the form is all that matters, a mean gain of 0.49 over eight posts then needs a gain of 0.8 to a whole place in the posts that differ. A smaller gain from the form is likely to be missed by this test.
+## What eight CVs can show, and what will not be claimed from them
+
+Settled on 22 December, after the control was ranked and before any CV of this test existed.
+
+The round has two baseline CVs for each post, under one text and by one kind of writer, so it shows how far two such CVs differ. Between the two sets the difference has a standard deviation across posts of 0.85 of a place in the screener's seat and 0.98 in the manager's. Over eight posts that is a standard error of about 0.30 and 0.35. `HYPOTHESES.md` puts these at 0.7 and 0.35 to 0.5 across posts, so its table makes a test of eight posts look sharper than this one is.
+
+| If the change in truth does nothing | The eight CVs would still show |
+|---|---|
+| 0.49 or more ahead in the screener's seat | about one time in twenty |
+| more than 0.3 behind in at least one seat | about one time in three |
+
+If the change is in truth worth 0.49 in the screener's seat and nothing in the manager's, it passes both lines about two times in five. In the screener's seat alone it passes four times in five only where the true gain is about three quarters of a place.
+
+**What will be claimed.**
+
+- What the rooms show: that the writers were asked twice, what they decided, how often the second decision differed from the first, and how the final openings differ from the control's.
+- That asking changes the form, if at least three final CVs hold bullets where the control has none.
+- What the round's lines decide: whether the change goes in or stays out. The result is called a gain only if the mean is also two standard errors from zero by this test's own spread, which is likely to need about 0.6. Between 0.49 and that, it is reported as having passed the line on a difference that chance could give.
+
+**What will not be claimed.**
+
+- That the change does harm, because it landed more than 0.3 behind. It stays out by the line, and one time in three that would be chance.
+- That there is no effect, because no difference was found. A gain or a loss of up to about 0.6 would still be possible.
+- That a gain came from the form, or from the extra turn to think. Telling them apart would mean setting four posts against four, where only a difference of more than a place could be seen. The two groups are reported side by side and nothing is concluded from them.
+- Anything from one post. Two CVs under one text differed by up to a place and a half.
+- That asking twice is better than asking once.
+
+The figure that decides is the difference from the second baseline. The difference from the mean of both baselines is given beside it. It is the steadier of the two, but five writers of the first set had been shown that the opening was under test.
 
 ## A probe first: what the form alone is worth
 
@@ -151,7 +180,7 @@ For post 16 the replies do not show a cause. Over the 24 CVs ranked by then (the
 - The form alone is unlikely to bring the gain asked for. On re-set facts it came to nothing, give or take a third of a place, and the posts that differ would each need 0.8 or more. A gain of that size would have to come from what the writer put in the opening after stopping to think, or from chance.
 - Each post's two CVs are read with the last lines the seat was shown, and the length of each opening in page lines. Where a fact the judges used in one CV is below the cut in the other, the difference is put down to the cut.
 - The manager's seat sees the whole CV, so where the two seats disagree about a change of form, the manager's is the one not touched by the cut.
-- Post 23 ranks first on all four piles, so by the round's plan it counts for a loss and not for a gain. The gain is the mean over the other seven.
+- Post 23 ranked first on all four piles in the first baseline. In the second, which is the control, no post does, so all eight count for a gain.
 
 Where the probe tried the form that the asked agents chose against the baseline's, that form ranked better on post 16, the same on 23 and worse on 08 and 31. That is no sign that the agents choose the form that ranks better.
 
@@ -159,9 +188,9 @@ One condition holds for every rank of the round. Several judges noticed that the
 
 ## What could produce the result without the hypothesis
 
-- **The extra turn.** The writer stops and thinks about its reader twice more than the control's does. If posts where the form stayed a paragraph gain as much as posts where it changed, the gain is the turn's and not the form's.
+- **The extra turn.** The writer stops and thinks about its reader twice more than the control's does. Eight CVs cannot tell the turn's effect from the form's.
 - **The cut in the screener's seat.** That seat sees the first 17 lines of the typeset page. One opening of 130 words, set both ways, took 10 lines as a paragraph and 14 as bullets, and only the paragraph left room for the first post's heading. The manager's seat reads the whole CV and has no cut.
-- **One CV a post.** How far two CVs under one text differ is not known, so a single post's difference says nothing.
+- **One CV a post.** Two CVs under one text differ by nearly a place on a post, so chance alone can move a mean of eight by a third of a place.
 
 This test has one arm, so it cannot say whether the second asking adds anything to the first. It records how often the second decision differs from the first.
 
