@@ -1,6 +1,6 @@
 # Round 5, h2: the writer decides, twice, whether the opening is bullets or a paragraph
 
-**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. No CV has been written under it. It runs last of the round's tests, and its base and its writer are set by what the other two find.
+**State, 22 December 2026:** the change is written and its wording tried. Asked on the round's own eight posts, agents chose another form than the baseline's final CV on five. A probe that changed the form alone, on the same facts, found no gain or loss: 0.00 of a place over six posts, standard error 0.17. No CV has been written under it. It runs last of the round's tests. h1 did not hold, so its base is the pipeline at `6b8455fb` and its control the baseline; its writer waits on h3.
 
 ## The question
 
@@ -80,7 +80,7 @@ The control's writers choose a form unasked, so eight CVs could have shown nothi
 
 They agreed on three posts and differed on five. Against the baseline's first drafts they differed on four, since the writer of post 23 left bullets only at the third version.
 
-Unasked, a writer takes the form from the approach: all eight first drafts kept the form of the chosen top, and seven of the eight final CVs still had it. Asked, the agents left the top's form on four posts. So the question does change what is written, on enough posts for this test to bear on the form. These are single answers from agents that wrote no CV. A whole run asks again after the readers have reported, and judges and readers act on the opening after that, so the final CVs may differ on fewer posts or on more.
+Unasked, a writer takes the form from the approach: all eight first drafts kept the form of the chosen top, and seven of the eight final CVs still had it. Asked, the agents left the top's form on four posts. So the question does change what is written, on enough posts for this test to bear on the form. These are single answers from agents that wrote no CV. The eight had also been shown the commit subject "the baseline's writers already vary the opening's form unasked", which told them that the form was under study, though not what the baseline had chosen for their post. The four posts of the earlier trial were asked before any such subject existed. A whole run asks again after the readers have reported, and judges and readers act on the opening after that, so the final CVs may differ on fewer posts or on more.
 
 ## Lines, fixed before any CV
 
