@@ -274,7 +274,8 @@ def approaches(d, o, due, notes):
     if not m:
         again(due, p)
         return None
-    said = re.split(r"(?m)^\W*2\. CHOICE\b\W*", reply[:m.start()])[-1].strip(" \n*#`")
+    # a line of dashes in the judge's words would divide the writer's step into messages
+    said = re.split(r"(?m)^\W*2\. CHOICE\b\W*", re.sub(r"(?m)^[ \t]*-{3,}[ \t]*\n?", "", reply[:m.start()]))[-1].strip(" \n*#`")
     text = turn(3).replace("<approach>", m.group(1)).replace("<letters>", ", ".join(f"{x} is `{t}`" for x, t in zip(letters, tops)))
     return f"The judge chose approach {m.group(1)}.", text.replace("<what was said for it and against it>", said)
 
@@ -422,7 +423,9 @@ def step(args):
     else:
         head, message = done
         nxt = {2: 4, 4: 5, 5: 6}.get(n)
-        out += [f"Step {n}: every reply is in.", head, "Send the writer this, by continuing the same agent:", "", message, ""]
+        out += [f"Step {n}: every reply is in.", head]
+        for i, part in enumerate(message.rsplit("\n\n---\n\n", 1)):  # a step divided by a line --- is two messages
+            out += ["Once the writer has stopped, send it this, as a message of its own:" if i else "Send the writer this, by continuing the same agent:", "", part, ""]
         out += [f"When the writer has stopped, run: {shlex.join(me + [str(nxt), str(app)] + common)}" if nxt else
                 "When the writer has written the fourth version and its account, the run ends."]
     text = "\n".join(x for x in out if x is not None)
