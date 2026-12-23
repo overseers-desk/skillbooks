@@ -2,7 +2,7 @@
 
 Version 0.5.4
 
-HIRE is a pipeline that writes the document putting one candidate forward for one post: a CV, and the written answers that travel with it. It starts from a post already judged worth answering. This text is for whoever runs it. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else. Paths are from the pipeline's folder.
+HIRE is a pipeline that writes the document putting one candidate forward for one post: a CV, and the written answers that travel with it. It starts from a post already judged worth answering and seen to be open: whoever hands HIRE a post checks that first, since a run does not. This text is for whoever runs it. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else. Paths are from the pipeline's folder.
 
 The name gives the four things a run settles. H, the hirer: who reads the document and what they lack. I, the inventory: what is true of the candidate and may be said. R, the reframing: each fact written as the answer to a question this reader has. E, the employer's eye: how readers who are not the writer take the document. The writer does the first three; the runner puts the document before the readers of the fourth.
 
