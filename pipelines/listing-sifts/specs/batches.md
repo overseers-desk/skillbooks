@@ -64,7 +64,7 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | `key` | the registry `id` |
 | `page` | `listing`, `closed`, `not a listing` or `not the listing` |
 | `lines` | for a listing, the numbers of the page's lines that are the listing's own text, as ranges (`12-87`), separated by commas |
-| `title`, `source_name`, `on_behalf_of`, `date_posted`, `location`, `submission_route`, `submission_notes` | as `registry.md` and the kind's spec define them, from the page |
+| `title`, `source_name`, `on_behalf_of`, `date_posted`, `location`, `route` | as `registry.md` and the kind's spec define them, from the page |
 | the kind's columns its spec marks as written by Sweep, in the spec's order | as the spec defines them |
 | `limit` | a limit the listing states on submissions from one applicant: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`) |
 | `removed_by` | the `id` of the first condition reading settles that the listing fails; empty where it fails none |
@@ -82,6 +82,7 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | `public` | what holds for any listing of the publisher, in Markdown, or `held` where the research its batch showed stands |
 | `notes` | what concerns this listing alone, in Markdown |
 | `removed_by`, `words` | as the condition checker's |
+| `closed` | the words that show the listing closed at its publisher's own address; empty otherwise |
 | `others` | a list of the publisher's other open listings met on the way, each with `url`, `title` and `source_name` |
 | `note` | anything a person should check, in one short line |
 
@@ -106,7 +107,7 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 
 ## What `apply` writes
 
-`apply <job> <result file>...` reads the result files and the input file beside each, and changes the registry in one write for them all. A listing that two of their lines judge is written from the first. A line that repeats what the configuration withholds (`withheld`) is refused, and its listing left as it was. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. With `--redo` the figures a row holds are what is replaced, and are not compared; without it, a row that has a `fit` keeps it. What puts a row in its next state is written last: the listing file or its source background after the row, and the row after the Fit section. A new listing file is not written over one that exists. A row of the limits file is written by column name, under the file's lock. `apply` prints a count for each outcome, the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
+`apply <job> <result file>...` reads the result files and the input file beside each, and changes the registry in one write for them all. A listing that two of their lines judge is written from the first. A line that repeats what the configuration withholds (`withheld`) is refused, and its listing left as it was. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `submission`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. A batch that shows a column the registry no longer has is refused. With `--redo` the figures a row holds are what is replaced, and are not compared; without it, a row that has a `fit` keeps it. What puts a row in its next state is written last: the listing file or its source background after the row, and the row after the Fit section. A new listing file is not written over one that exists. A row of the limits file is written by column name, under the file's lock. `apply` prints a count for each outcome, the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
 
 The listing file it writes has its front matter from the row and the page (`fetched` and `fetch_method` from the `fetched:` and `fetched_by:` lines `bin/fetch.py` wrote into the page's head), the page's named lines as its listing description (the whole page where `lines` is empty), and its closing lines as `specs/listing-file.md` gives them: `Removed by {id}: {words}`, `Estimated {column} {value}: {basis}`, `Reader's note: {note}`, and for a copy `Read as a copy at {url}.`
 
@@ -115,13 +116,13 @@ The listing file it writes has its front matter from the row and the page (`fetc
 | condition checker, `--again` | removed | `removed_by`, where the row had none or one of the conditions handed; the listing file's closing line for it |
 | | stands | `removed_by` cleared where it named one of the conditions handed; that closing line taken out |
 | condition checker, `--finds` | | nothing: `bin/enter.py enter` reads the result file and enters each find with the `removed_by` its line gives |
-| reader | `listing` | the values given, `alive` `yes` (`unverified` for a copy), `removed_by` where given, a limit as a row of the limits file, then the listing file |
-| | `closed` | `alive` `no` |
+| reader | `listing` | the values given, `route` as `none stated` where none is, `removed_by` where given, a limit as a row of the limits file, then the listing file |
+| | `closed` | `submission` `closed`, its time and session, and `words` as `notes_submission` |
 | | `not a listing` | the row taken out of the registry, and its saved page deleted |
 | | `not the listing` | the saved page deleted and the words added to `notes_sweep`; the row waits to be opened again |
 | researcher | `public` given | the values given, then the source background, `held` replaced by the text held, with `source_account` in the front matter |
 | | `public` given, whatever becomes of the listing | a line of `publishers.jsonl`; for `held`, only where the listing's account is new to it |
-| | removed, or `alive` `no` | the values given, and for a removal the listing file's closing line for it |
+| | removed, or `closed` given | the values given; for a removal, the listing file's closing line for it, and for a closed listing the same four cells as the reader's |
 | | a new `url` whose listing another row holds | nothing; the pair is printed for the runner |
 | scorer | | the Fit section, its rows for what was not asked kept as they were; then the figures in their places in `value` and, where everything it judges was asked, `notes_fit` |
 | fit judge | | the Fit section's line for `fit`, the rest of the section kept as it was; then `fit` |

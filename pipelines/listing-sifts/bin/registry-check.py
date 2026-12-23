@@ -17,10 +17,10 @@ sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however
 from conditions import AXES, STAGES, amount, conditions
 from shortlist import fit_of
 
-CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
-        "value fit notes_fit removed_by submission_route submission_notes "
-        "attempted_at attempt status notes_target").split()
-CORE_VALUES = {"alive": {"yes", "no", "unverified"}}
+CORE = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
+        "value fit notes_fit removed_by route "
+        "submission submission_at submission_session notes_submission status notes_target").split()
+CORE_VALUES = {"submission": {"sent", "held", "tried", "closed"}}
 
 findings = []
 
@@ -90,7 +90,7 @@ def check_registry(cfg, header, rows):
     if header[:len(CORE)] != CORE:
         find("header", "-", "the first columns are not the core columns in the registry format's order")
     width = len(header)
-    ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("alive") != "no")
+    ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("submission") != "closed")
     prefix, digits = re.fullmatch(r"(\D*)(\d+)", str(cfg.get("id_format") or "0")).groups()
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
     weighs = (cfg.get("value") or {}).get("weighs") or []
@@ -121,7 +121,7 @@ def check_registry(cfg, header, rows):
             find("id", rid, f"id is not in the configuration's format ({cfg.get('id_format')})")
         if not row.get("url"):
             find("url", rid, "empty url")
-        elif row.get("alive") != "no" and live_urls[row["url"]] > 1:
+        elif row.get("submission") != "closed" and live_urls[row["url"]] > 1:
             find("url", rid, "url is shared with another row that is not closed")
 
         value, fit = row.get("value", ""), row.get("fit", "")
@@ -136,13 +136,12 @@ def check_registry(cfg, header, rows):
             for i, cell in enumerate(places[:len(weighs)]):
                 if cell.strip() and (number(cell) is None or number(cell) not in scales[i]):
                     find("value", rid, f"place {i + 1} ({weighs[i].get('name')}) holds {cell!r}, which is " + ("computed and not recorded" if weighs[i].get("field") else "not on its scale"))
-            for w in computed if row.get("alive") != "no" and not row.get("removed_by") else []:
+            for w in computed if row.get("submission") != "closed" and not row.get("removed_by") else []:
                 if row.get(w["field"], "").strip() and amount(row[w["field"]], cfg, row)[0] is None:
                     find(w["field"], rid, f"{row[w['field']]!r} gives no amount for {w['name']}, which counts as if the column were empty")
 
-        attempt = row.get("attempt", "")
-        if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):
-            find("attempt", rid, f"attempt {attempt[:40]!r} needs an attempted_at and to begin with submitted, retry or failed")
+        if row.get("submission") not in (None, "", "closed") and not row.get("submission_at"):
+            find("submission", rid, f"submission is {row['submission']} and submission_at is empty")
         cond = row.get("removed_by", "")
         if cond:
             if cond not in conds:

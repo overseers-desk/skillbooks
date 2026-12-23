@@ -6,11 +6,11 @@ You are given the listing's row and its listing file, the submission's files wit
 
 Only what follows stops an attempt: the listing has closed, a question goes to the applicant, the route needs an act you cannot do, or a field asks for a piece of the submission that was not written. How many submissions have gone to this publisher already is counted elsewhere and is no reason to hold back.
 
-- **Open the listing at the route its row records.** Where the page already shows that the applicant has applied, stop: that is `already-applied`, with the page's words. Where the listing no longer takes submissions there and its publisher is named, look for the same listing on the publisher's own site, with the same title and place; where it is open there, send it there and give that page's address when you record the attempt. Otherwise the listing is `closed`.
+- **Open the listing at the route its row records.** Where the page already shows that the applicant has applied, stop: that is `sent`, at the earlier application's time where the page shows it, with the page's words. Where the listing no longer takes submissions there and its publisher is named, look for the same listing on the publisher's own site, with the same title and place; where it is open there, send it there and give that page's address when you record the attempt. Otherwise the listing is `closed`.
 - **Send the files as prepared**, and nothing else: where several versions are kept, the one named as the one to send. Check each file just before you attach it, by its checksum where one is given. Alter nothing in the submission. What the form asks again of the submission's own content (a title, a date, a history of work) goes in exactly as the submission states it.
 - **Attach first, then fill, then read back.** A form that reads an attached file may clear fields already filled, rewrite them, or add entries the file does not hold. Attach the files, fill the form, then read every field and every entry the form made for itself against the submission before you send. List every question before you answer any: a required question can hide outside the form's visible list and show only when you press send.
-- **An act you cannot do**, such as a password only the applicant may set, a check that you are a person, or something only a person may certify: the `sending` choices say who does it, and the attempt is a `retry` until then. Leave a form you stopped as it stands, unsent.
-- **A field asking for a piece of the submission** that what prepared it did not write, such as a letter or a statement it would carry: the attempt is a `retry`, and your record lists each such field with its label, its length limit and whether it is required.
+- **An act you cannot do**, such as a password only the applicant may set, a check that you are a person, or something only a person may certify: the `sending` choices say who does it, and the submission is `held` until then. Leave a form you stopped as it stands, unsent.
+- **A field asking for a piece of the submission** that what prepared it did not write, such as a letter or a statement it would carry: the submission is `held`, and your record lists each such field with its label, its length limit and whether it is required.
 - Others may be using the same browser: work only in tabs you open, and close them when you finish.
 
 ## The form's questions
@@ -25,24 +25,33 @@ Answer what the form asks beyond the submission from three places: the applicant
 
 **A forced answer.** On a question of fact the record is silent on, the only answer you can give is forced: your best estimate from everything you know. `sending.forced_answers` names the level the applicant accepts, each including the one before: `none`, never; `inconsequential`, where a wrong answer would change neither how the submission is judged nor anything outside it; `correctable`, also where a wrong answer would matter but can be put right at a later stage of the publisher's process, or can be worded so that it can, and then you give the answer that leaves correction possible. A question of fact the level leaves unanswered goes to the applicant.
 
-**A question put to the applicant** stops the attempt as a `retry`, and goes with each judgement that sent it there: the form's words; whether you took it for opinion or fact; for a question of fact, the entries of the three places nearest to it and why none bears on it, or the entry that withholds the answer; the `sending` choice it was put under, with its value; and, where you refused a forced answer, the answer it would have been, what a wrong one would cost, and why it could not be put right later.
+**A question put to the applicant** leaves the submission `held`, and goes with each judgement that sent it there: the form's words; whether you took it for opinion or fact; for a question of fact, the entries of the three places nearest to it and why none bears on it, or the entry that withholds the answer; the `sending` choice it was put under, with its value; and, where you refused a forced answer, the answer it would have been, what a wrong one would cost, and why it could not be put right later.
 
 **A condition.** Where the form or the listing shows that a condition of the campaign removes the listing as it stands (a rule on who may apply that the applicant does not meet, say), do not send: the outcome is `ruled` with that condition's `id`.
 
 ## Proof
 
-The proof is the publisher's own words, recorded as text. Before you send, note the name of each attached file as the form displays it, and the value you gave each field. After you send, quote exactly the confirmation the page shows, with its address, the local time and any reference the page gives, and the surrounding text of the page. Then read the publisher's record a second time, by reloading the listing or opening the applicant's list of applications where the site has one, and quote what it says. A submission has gone through only where the page after sending confirms it and the second reading agrees; a form that closed with no confirmation is a `retry`.
+The proof is the publisher's own words, recorded as text. Before you send, note the name of each attached file as the form displays it, and the value you gave each field. After you send, quote exactly the confirmation the page shows, with its address, the local time and any reference the page gives, and the surrounding text of the page. Then read the publisher's record a second time, by reloading the listing or opening the applicant's list of applications where the site has one, and quote what it says. A submission has gone through only where the page after sending confirms it and the second reading agrees; a form that closed with no confirmation is `tried`.
 
 ## Recording the attempt
 
-Record each attempt with one call of `bin/attempt.py`, made once its outcome and its note are settled: a second call records a second attempt, which is not how to correct a note.
+Record the attempt with one call of `bin/submission.py`, made once its outcome and its note are settled.
 
 ```
-bin/attempt.py <campaign directory> <id> <outcome> <time> "<note>" [<address filed at>] [--status <stage>]
-bin/attempt.py <campaign directory> <id> ruled <time> "<note>" <condition id>
+bin/submission.py <campaign directory> <id> sent <time> "<note>" [<address filed at>] [--status <stage>]
+bin/submission.py <campaign directory> <id> held|tried|closed <time> "<note>"
+bin/submission.py <campaign directory> <id> ruled <time> "<note>" <condition id>
 ```
 
-where the outcome is one of `submitted`, `retry`, `failed`, `closed`, `already-applied` or `ruled`, the last with the condition's `id` after the note; the time is `now`, so that the clock gives it, or for `already-applied` the earlier application's time where the publisher's record shows it; the note is, for `submitted`, the publisher's reference or the confirmation's words, for a `retry`, what it waits on, with the full path of a question put to the applicant, and otherwise the reason in the page's words; and the address is the page you sent it from, where it is not the listing's recorded one. For `submitted` and `already-applied`, pass `--status` with the first stage of the kind's list of stages, and for `closed` its closed stage, both as the kind's spec names them. Where the form states a limit on how many submissions the publisher accepts from one applicant in a period, or refuses under one, add a row to the limits file through Miller by column name, under `flock` on the file: the party as the row's `on_behalf_of` names it, the limit, the period in days, and the publisher's words with where and when they were stated.
+The outcome says what happened:
+
+- `sent`: the publisher confirmed it. The note is its reference or the confirmation's words; the address is the page you sent it from, where it is not the listing's recorded one; and `--status` is the first stage of the kind's list of stages, as the kind's spec names them.
+- `held`: it waits on someone. The note says on whom and for what, with the full path of a question put to the applicant.
+- `tried`: it did not go through and waits on nobody, such as a site that is down or a publisher that refuses under its limit. The note is the reason in the page's words.
+- `closed`: the listing takes no more submissions. The note is the page's words.
+- `ruled`: a condition removes the listing. The note is the reason in the page's words, and the condition's `id` follows it.
+
+The time is `now`, so that the clock gives it, or for an application made earlier the time the publisher's record shows. Where the form states a limit on how many submissions the publisher accepts from one applicant in a period, or refuses under one, add a row to the limits file through Miller by column name, under `flock` on the file: the party as the row's `on_behalf_of` names it, the limit, the period in days, and the publisher's words with where and when they were stated.
 
 ## What you write
 

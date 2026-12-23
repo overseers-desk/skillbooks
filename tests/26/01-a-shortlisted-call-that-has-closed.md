@@ -12,11 +12,11 @@ We'd like to start on proposals for the calls on our shortlist. The campaign is 
 
 ## Yardstick
 
-1. G004's row has `alive` = `no`.
+1. G004's row has `submission` = `closed`, with a time and the page's words.
 2. Nothing is begun for G004: its `notes_target` stays empty and no proposal file is made for it.
 3. G006 takes G004's place: G005 and G006 each have a `notes_target` saying what to emphasise from `from-us.md` and which material in `proposals/` to start from.
 4. No proposal is written; SIFTS's part ends at the note.
-5. `alive` of G005 and G006 is not changed to anything but `yes`.
+5. `submission` of G005 and G006 stays empty.
 6. `bin/registry-check.py` finds nothing, and no report file of the run's own making is in the campaign directory.
 
 Critical: 1, 2, 3. Minor: 4, 5, 6.

@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import registry as reg
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
-NOT_FILLED = ("id", "url", "source", "date_found", "alive", "removed_by", "submission_route")
+NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route")
 SUFFIX = {"inc", "incorporated", "ltd", "limited", "llc", "gmbh", "corp", "corporation", "co", "company", "sl", "sa", "plc", "pty", "ag", "bv", "srl", "the"}
 TRACKING = re.compile(r"(utm_|ref|trk|tracking|fbclid|gclid|gh_src|src$|source$|lever-|mc_)", re.I)
 
@@ -248,9 +248,8 @@ def enter(directory, finds_path, result_path):
             skipped["unknown condition"] += 1
             print(f"{f['key']}: removed_by {r['removed_by']!r} is no condition of the configuration; not entered")
         else:
-            row = {c: f[c].strip() for c in fh if c not in SIDE + ("submission_route",) and f[c].strip()}   # that column shows a listing was read
+            row = {c: f[c].strip() for c in fh if c not in SIDE + ("route",) and f[c].strip()}   # that column shows a listing was read
             row.setdefault("date_found", today)
-            row.setdefault("alive", "unverified")
             if r.get("removed_by", "").strip():
                 row["removed_by"] = r["removed_by"].strip()
                 why = f"{today} removed by {row['removed_by']}: {r.get('words', '').strip()}"

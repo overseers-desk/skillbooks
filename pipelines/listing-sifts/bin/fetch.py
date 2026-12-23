@@ -3,7 +3,7 @@
 
 Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--refresh] [--limit N] [--dry-run]
        fetch.py <campaign-directory> search [--source NAME] [--search N] [--dry-run]
-`open` takes the rows waiting to be read (an empty submission_route, an empty removed_by, alive other than no), or the rows whose ids
+`open` takes the rows waiting to be read (an empty route, an empty removed_by, submission other than closed), or the rows whose ids
 --ids lists, one per line, optionally only those whose first source is NAME; --refresh, with --ids, fetches the listings again
 where a page is saved and replaces it. Each row is tried by the routes of its site in resources/fetch/<kind>.yaml (kind is the
 campaign configuration's `kind`), in order, until one returns the listing's text: the site's skill through the overseer command
@@ -11,7 +11,7 @@ campaign configuration's `kind`), in order, until one returns the listing's text
 of the url. Of a fetched page it saves the schema.org object the yaml names where the page carries one, else its <main> or
 <article>, else all of it. A route that is refused, comes back empty or gives a page without the listing's title hands the row to the next. The text is saved to
 <campaign>/data/pages/{id}.md (a skill's answer, as it came, to {id}.json); a row with a page saved there is skipped. A listing a
-route shows closed gets alive = no; one no route opened gets a line in notes_sweep. Both go through registry.py. Progress goes to
+route shows closed gets submission = closed, unless it was sent; one no route opened gets a line in notes_sweep. Both go through registry.py. Progress goes to
 stderr and a count per host to stdout at the end.
 `search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry; --source
 takes one source, and --search N one search of its list, so that a source searched as a visitor would is taken search by search.
@@ -33,6 +33,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import words
+from registry import submission
 
 HERE = Path(__file__).resolve().parent
 FETCH = HERE.parent / "resources" / "fetch"
@@ -105,7 +106,7 @@ class Writes:
         self.campaign, self.pending, self.lock, self.said = campaign, [], threading.Lock(), []
 
     def add(self, row, sets):
-        where = f"id = {lit(row['id'])} AND alive = {lit(row['alive'])} AND removed_by = {lit(row['removed_by'])}"
+        where = f"id = {lit(row['id'])} AND submission = {lit(row['submission'])} AND removed_by = {lit(row['removed_by'])}"
         if "notes_sweep" in sets:
             where += f" AND notes_sweep = {lit(row['notes_sweep'])}"
         sql = "UPDATE registry SET " + ", ".join(f"{k} = {lit(v)}" for k, v in sets.items()) + f" WHERE {where};"
@@ -127,8 +128,8 @@ class Writes:
 # ---- the rows
 
 def load_rows(campaign, args):
-    out = registry(campaign, "SELECT id, url, source, alive, removed_by, notes_sweep, title, submission_route FROM registry;")
-    rows = [dict(zip(("id", "url", "source", "alive", "removed_by", "notes_sweep", "title", "submission_route"), line.split("\t"))) for line in out if line]
+    out = registry(campaign, "SELECT id, url, source, submission, removed_by, notes_sweep, title, route FROM registry;")
+    rows = [dict(zip(("id", "url", "source", "submission", "removed_by", "notes_sweep", "title", "route"), line.split("\t"))) for line in out if line]
     if args.ids:
         want = [x for x in Path(args.ids).read_text().split() if x]
         by = {r["id"]: r for r in rows}
@@ -137,7 +138,7 @@ def load_rows(campaign, args):
                 log(i, "is not in the registry")
         rows = [by[i] for i in dict.fromkeys(want) if i in by]
     else:
-        rows = [r for r in rows if r["removed_by"] == "" and r["alive"] != "no" and not r["submission_route"].strip()]
+        rows = [r for r in rows if r["removed_by"] == "" and r["submission"] != "closed" and not r["route"].strip()]
     if args.source:
         rows = [r for r in rows if r["source"].split(",")[0].strip() == args.source]
     return rows[: args.limit] if args.limit else rows
@@ -1008,7 +1009,8 @@ def cmd_open(campaign, args):
                 count(g, "copy closed, not opened")
                 log(i, g, "copy closed:", res[2])
             elif kind == "closed":
-                writes.add(r, {"alive": "no"})
+                if r["submission"] != "sent":
+                    writes.add(r, submission("closed", str(res[2])))
                 failures = 0
                 count(g, "found closed")
                 log(i, g, "closed:", res[2])

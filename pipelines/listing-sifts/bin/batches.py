@@ -32,7 +32,7 @@ import enter
 import registry as reg
 import shortlist
 
-SEVEN = ["title", "source_name", "on_behalf_of", "date_posted", "location", "submission_route", "submission_notes"]
+PAGE_COLUMNS = ["title", "source_name", "on_behalf_of", "date_posted", "location", "route"]
 CHANGED = "the row changed meanwhile; what was prepared for it is dropped"
 SCORED, FITTED = "> Scored by ", "> Fit judged "   # how the lines of a Fit section that say who judged begin
 BACKGROUND = "## Source background"
@@ -67,8 +67,8 @@ def write_rows(d, stmts):
 
 
 def update(row, sets, also=()):
-    """UPDATE restating the row as the batch held it: alive, removed_by, each column it changes and those named in `also`."""
-    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["alive", "removed_by", *sets, *also]))
+    """UPDATE restating the row as the batch held it: submission, removed_by, each column it changes and those named in `also`."""
+    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["submission", "removed_by", *sets, *also]))
     body = ("UPDATE registry SET " + ", ".join(f"{k} = {lit(v)}" for k, v in sets.items())) if sets else "DELETE FROM registry"
     return (row["id"], f"{body} WHERE id = {lit(row['id'])}{where};")
 
@@ -499,7 +499,7 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="",
 def prepare(c, a):
     job, (sweep, kind) = a.job, c.sweep_columns()
     max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or MAX_CHARS
-    cols = sweep + ["removed_by"]
+    cols = sweep + ["submission", "removed_by"]
     if job == "condition-checker":
         if bool(a.finds) == bool(a.again):
             sys.exit("condition-checker takes one of --finds FILE, --again IDS")
@@ -515,21 +515,21 @@ def prepare(c, a):
             again(c, a, cols, header, max_n, max_c)
     elif job == "reader":
         rows = settle_read(c, found_with_page(c))
-        header = ["key", "page", "lines", *SEVEN, *[x for x in kind if x in sweep], "limit", "removed_by", "words", "estimated", "note"]
+        header = ["key", "page", "lines", *PAGE_COLUMNS, *[x for x in kind if x in sweep], "limit", "removed_by", "words", "estimated", "note"]
         field = [x for st, x in c.conds if st == "score" and x.get("field")]
         pre = ([settling()] + conditions_items(c, c.reading()) + [section("Conditions a program settles", yml(field)), columns_item(c),
                section("Values, currency and units", yml({k: c.cfg[k] for k in ("values", "currency", "units") if k in c.cfg}))] + known(c))
         items = [(r["id"], block(r["id"], "opened listing", r, cols, numbered(page(c, r["id"])), c.is_copy(r))) for r in rows]
         emit(c, job, "sonnet", pre, items, header, max_n, max_c, a.batches)
     else:
-        rows = [r for r in c.rows if r["alive"] != "no" and not r["removed_by"] and not r["attempt"].startswith("submitted")
-                and r["submission_route"].strip() and c.listing_path(r["id"]).exists()]
+        rows = [r for r in c.rows if r["submission"] not in ("closed", "sent") and not r["removed_by"]
+                and r["route"].strip() and c.listing_path(r["id"]).exists()]
         random.shuffle(rows)
         researched = lambda r: BACKGROUND in read_listing(c, r["id"])
         shown = lambda r: "\n\n".join(x for x in parts(read_listing(c, r["id"]).split("---\n", 2)[-1]) if not x.startswith("## Fit"))
         if job == "researcher":
             header = ["key", "row", "source_account", "public", "notes", "removed_by", "words", "others", "note"]
-            cols = c.written_by("Sweep", "Investigate")
+            cols = c.written_by("Sweep", "Investigate") + ["submission"]
             by, items, drawn, count, file = {}, [], set(), {"filled": 0, "waiting": 0}, c.d / "publishers.jsonl"
             for p in map(json.loads, open(file) if file.exists() else []):
                 by.setdefault(enter.publisher(p["name"]), []).append(p)
@@ -549,7 +549,7 @@ def prepare(c, a):
             pre = ([settling()] + conditions_items(c, [x for st, x in c.conds if st == "score"]) + [section("The sources", srcs), columns_item(c)] + known(c))
             emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
         elif job == "scorer":
-            header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["value"] * (not a.redo) + ["judge"]
+            header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["submission"] + ["value"] * (not a.redo) + ["judge"]
             items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill, a.redo)) and researched(r)]
             weighs, other = [w for w in (c.cfg.get("value") or {}).get("weighs") or [] if not w.get("field")], c.cfg.get("other") or {}
             prof = entries(c, yaml.safe_dump([weighs, other], allow_unicode=True))[1]
@@ -610,7 +610,7 @@ def to_fit(c, r, redo, stars_from):
 
 
 def found_with_page(c):
-    rows = [r for r in c.rows if not r["removed_by"] and r["alive"] != "no" and c.has_page(r["id"]) and not r["submission_route"].strip()]
+    rows = [r for r in c.rows if not r["removed_by"] and r["submission"] != "closed" and c.has_page(r["id"]) and not r["route"].strip()]
     random.shuffle(rows)
     return rows
 
@@ -626,7 +626,7 @@ def again(c, a, cols, header, max_n, max_c):
         sys.exit("a condition on a column's value is settled by conditions.py, not by reading")
     handed = [x for x in c.reading() if x["id"] in order[min(order.index(n) for n in named):]]
     read_named = [x for x in c.reading("read") if x["id"] in named]
-    live = [r for r in c.rows if r["alive"] != "no" and (not r["removed_by"] or r["removed_by"] in named)]
+    live = [r for r in c.rows if r["submission"] != "closed" and (not r["removed_by"] or r["removed_by"] in named)]
     random.shuffle(live)
     desc, lines, stmts, plan = [], [], [], {}
     for r in live:
@@ -682,7 +682,7 @@ def apply(c, a):
     if none := [str(inp) for _, inp in files if not inp.exists()]:
         sys.exit(f"apply takes result files, each with its input file beside it; there is no {', '.join(none)}")
     sweep, kind = c.sweep_columns()
-    fill = SEVEN + [x for x in kind if x in sweep]
+    fill = PAGE_COLUMNS + [x for x in kind if x in sweep]
     now, count, left, notes, stmts, after, given, taken = {r["id"]: r for r in c.rows}, {}, [], [], [], [], set(), set()
     lines = []
     for result, inp in files:
@@ -706,6 +706,8 @@ def apply(c, a):
         try:
             if held := [w for w in c.withheld if w.lower() in json.dumps(l, ensure_ascii=False).lower()]:
                 raise ValueError(f"it says {held[0]!r}, which the configuration withholds")
+            if odd := [k for k in b["row"] if k not in c.header and k != "judge"]:
+                raise ValueError(f"its batch shows {', '.join(odd)}, no column of the registry: it was prepared before the columns changed")
             if key not in now:
                 label, sets, then = "find: entered by enter.py, which reads this file", None, None
             elif b["text"] == "opened listing" and pg is None:
@@ -777,7 +779,7 @@ def checker(c, row, l):
 def reader(c, row, b, l, fill, pg):
     verdict = l.get("page", "").strip()
     if verdict == "closed":
-        return "closed", {"alive": "no"}, None
+        return "closed", reg.submission("closed", l.get("words", "")), None
     if verdict == "not a listing":
         return "not a listing: row taken out, page deleted", {}, lambda: drop_page(c, row["id"])
     if verdict == "not the listing":
@@ -785,8 +787,7 @@ def reader(c, row, b, l, fill, pg):
         return "not the listing: page deleted", {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} page was not the listing: {words}") if x)}, lambda: drop_page(c, row["id"])
     if verdict != "listing":
         raise ValueError(f"page is {verdict!r}, none of listing, closed, not a listing, not the listing")
-    sets = {"submission_route": "other", **{k: one_line(l[k]) for k in fill if l.get(k, "").strip()}}   # filled, it marks the listing as read
-    sets["alive"] = "unverified" if b["copy"] else "yes"
+    sets = {"route": "none stated", **{k: one_line(l[k]) for k in fill if l.get(k, "").strip()}}   # filled, it marks the listing as read
     removed = removal(c, l)
     if removed:
         sets["removed_by"] = removed
@@ -818,10 +819,11 @@ def researcher(c, row, l, notes, batch):
             raise ValueError(f"its original is the listing row {other} holds; the runner makes the two rows one")
         if doubt:
             notes.append(f"{row['id']}\tits original may be a listing the registry holds: {doubt}")
-    sets = {"alive": row.get("alive", ""), **changes, **({"removed_by": removed} if removed else {})}
+    shut = l.get("closed", "").strip()
+    sets = {**changes, **({"removed_by": removed} if removed else {}), **(reg.submission("closed", shut) if shut else {})}
     if removed:
         return "removed", sets, lambda: close(c, row["id"], removed, l.get("words", "").strip())
-    if sets["alive"] == "no":
+    if shut:
         return "closed", sets, None
     if not public:
         raise ValueError("its line says nothing of the publisher")
@@ -850,7 +852,7 @@ def scorer(c, row, now, l, redo):
     """The judgements as the row's columns. The Fit section is written here, ahead of the row, since `value` puts the row in its next state."""
     weighs = (c.cfg.get("value") or {}).get("weighs") or []
     asked, got = row["judge"].split(", "), json.loads(l.get("judged") or "{}")
-    if any(now[k] != row.get(k, "") for k in ("alive", "removed_by", *["value"] * (not redo))):
+    if any(now[k] != row.get(k, "") for k in ("submission", "removed_by", *["value"] * (not redo))):
         raise ValueError(CHANGED)
     if absent := [x for x in asked if x not in got]:
         raise ValueError(f"no judgement given on {', '.join(absent)}")
@@ -875,7 +877,7 @@ def scorer(c, row, now, l, redo):
 
 def fit_judge(c, row, now, l, redo):
     """The two judgements as the row's `fit`, "subject,role". The Fit section is written here, ahead of the row, since `fit` puts the row in its next state."""
-    if now["alive"] == "no" or now["removed_by"] or not now["value"].strip():
+    if now["submission"] == "closed" or now["removed_by"] or not now["value"].strip():
         raise ValueError(CHANGED)
     if shortlist.fit_of(now["fit"]) is not None and not redo:
         raise ValueError("it has a fit already, which --redo replaces")
@@ -886,7 +888,7 @@ def fit_judge(c, row, now, l, redo):
     names = [w["name"] for w in (c.cfg.get("value") or {}).get("weighs") or []]
     put_fit(c, row["id"], {**dict(itertools.zip_longest(names, now["value"].split(","), fillvalue="")), "fit": figure}, {"fit": l.get("why", "")}, kept,
             [x for x in by if not x.startswith(FITTED)] + [f"{FITTED}{today}. Subject to audit."], [notes])
-    row |= {k: now[k] for k in ("alive", "removed_by", "fit")}
+    row |= {k: now[k] for k in ("submission", "removed_by", "fit")}
     return "judged", {"fit": figure}, None
 
 

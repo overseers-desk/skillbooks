@@ -98,7 +98,7 @@ def settle(path, cfg, dry):
     if not any(s in cfg for s in STAGES):
         sys.exit("campaign.yaml has no `read`, `score` or `shortlist`")
     header, cells, ends = registry.read(path)
-    for need in ("id", "alive", "removed_by"):
+    for need in ("id", "submission", "removed_by"):
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
     col = {name: i for i, name in enumerate(header)}
@@ -113,7 +113,7 @@ def settle(path, cfg, dry):
 
     changes, unsettled = [], set()
     for row in cells:
-        if row[col["alive"]] == "no":
+        if row[col["submission"]] == "closed":
             continue
         rid, out = row[col["id"]], col["removed_by"]
         held = row[out]

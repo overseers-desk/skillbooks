@@ -9,6 +9,7 @@ A row inserted with an empty `id` is given the next one in the campaign's `id_fo
 """
 import fcntl, json, os, re, sqlite3, sys
 from contextlib import nullcontext
+from datetime import datetime
 from pathlib import Path
 
 
@@ -60,6 +61,12 @@ def write(path, header, rows, ends):
     with open(tmp, "w", newline="") as f:
         f.write("\n".join("\t".join(r) for r in [header] + rows) + ("\n" if ends else ""))
     os.replace(tmp, path)
+
+
+def submission(word, note="", at=None):
+    """The cells that record what happened last to a listing's submission: sent, held, tried or closed, at a time (now, where none is given)."""
+    return {"submission": word, "submission_at": at or datetime.now().astimezone().isoformat(timespec="seconds"),
+            "submission_session": os.environ.get("CLAUDE_CODE_SESSION_ID") or "user", "notes_submission": " ".join(note.split())}
 
 
 def place(value, n, figure):

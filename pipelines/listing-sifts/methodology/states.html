@@ -37,9 +37,9 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
 <section>
   <h2>The ways between them</h2>
   <figure><div class="scroll">
-<svg viewBox="0 0 1078 396" role="img" aria-label="A listing goes from readable to scorable to shortlisted to submittable to submitted. It leaves as dismissed, discarded, shelved or closed. It comes back as dismissed when a read condition, or a score condition on its title, changes, as discarded when the score condition it failed changes, and as shelved when the formula or the floors of the shortlist change.">
+<svg viewBox="0 -112 1078 508" role="img" aria-label="A listing goes from readable to scorable to shortlisted to submittable to submitted. From shortlisted or submittable it may be held, until what it waits for is settled. It leaves as dismissed, discarded, shelved or closed. It comes back as dismissed when a read condition, or a score condition on its title, changes, as discarded when the score condition it failed changes, and as shelved when the formula or the floors of the shortlist change.">
   <defs>
-    <marker id="go" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker>
+    <marker id="go" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker>
     <marker id="back" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--out)"/></marker>
   </defs>
   <text class="s" x="62" y="70">Sweep</text><text class="m" x="62" y="88">finds it, judges</text><text class="m" x="62" y="104">its title</text>
@@ -47,6 +47,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
   <rect class="way" x="334" y="38" width="148" height="88" rx="8"/><text class="s" x="408" y="65">scorable</text><text class="m" x="408" y="87">research its publisher,</text><text class="m" x="408" y="103">score it, judge its fit</text>
   <rect class="way" x="528" y="38" width="148" height="88" rx="8"/><text class="s" x="602" y="65">shortlisted</text><text class="m" x="602" y="87">write the submission</text>
   <rect class="way" x="722" y="38" width="148" height="88" rx="8" stroke-dasharray="2 3"/><text class="s" x="796" y="65">submittable</text><text class="m" x="796" y="87">send the submission</text>
+  <rect class="way" x="625" y="-100" width="148" height="70" rx="8"/><text class="s" x="699" y="-73">held</text><text class="m" x="699" y="-51">settle what it waits for</text>
   <rect class="way" x="916" y="38" width="148" height="88" rx="8"/><text class="s" x="990" y="65">submitted</text><text class="m" x="990" y="87">wait for the</text><text class="m" x="990" y="103">publisher's answer</text>
   <rect class="end" x="140" y="244" width="148" height="46" rx="8"/><text class="s" x="214" y="272">dismissed</text><text class="m" x="214" y="312">its title, or the check of</text><text class="m" x="214" y="328">its words, fails a condition</text><text class="b" x="214" y="360">back when a read condition,</text><text class="b" x="214" y="376">or one on its title, changes</text>
   <rect class="end" x="334" y="244" width="148" height="46" rx="8"/><text class="s" x="408" y="272">discarded</text><text class="m" x="408" y="312">what was read, or found on its</text><text class="m" x="408" y="328">publisher, fails a condition</text><text class="b" x="408" y="360">back when the score</text><text class="b" x="408" y="376">condition it failed changes</text>
@@ -54,6 +55,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
   <rect class="end" x="916" y="244" width="148" height="46" rx="8"/><text class="s" x="990" y="272">closed</text><text class="m" x="990" y="312">no longer open, from the</text><text class="m" x="990" y="328">states before submitted</text>
   <g fill="none" stroke="currentColor" stroke-width="1.4">
     <path d="M112 82H138" marker-end="url(#go)"/><path d="M288 82H332" marker-end="url(#go)"/><path d="M482 82H526" marker-end="url(#go)"/><path d="M676 82H720" marker-end="url(#go)"/><path d="M870 82H914" marker-end="url(#go)"/>
+    <path d="M610 36L648 -28" marker-start="url(#go)" marker-end="url(#go)"/><path d="M788 36L750 -28" marker-start="url(#go)" marker-end="url(#go)"/>
     <path d="M62 116V267H138" marker-end="url(#go)"/><path d="M190 126V242" marker-end="url(#go)"/><path d="M384 126V242" marker-end="url(#go)"/><path d="M578 126V242" marker-end="url(#go)"/><path d="M280 126L352 242" marker-end="url(#go)"/><path d="M474 126L546 242" marker-end="url(#go)"/>
   </g>
   <g fill="none" stroke="var(--out)" stroke-width="1.4" stroke-dasharray="5 4">
@@ -74,18 +76,19 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <thead><tr><th>State</th><th>What is done with it next</th><th>Predicate</th></tr></thead>
     <tbody>
     <tr class="way"><td>readable</td><td>Its page is opened and an AI reads it.</td><td>None of the others holds.</td></tr>
-    <tr class="way"><td>scorable</td><td>Its publisher is researched, where that is not done yet, it is scored, and its fit is judged where its stars meet the shortlist's conditions.</td><td>Read; <code>removed_by</code> empty; <code>alive</code> not <code>no</code>; <code>value</code> empty, or <code>bin/shortlist.py --unfitted</code> lists it.</td></tr>
+    <tr class="way"><td>scorable</td><td>Its publisher is researched, where that is not done yet, it is scored, and its fit is judged where its stars meet the shortlist's conditions.</td><td>Read; <code>removed_by</code> empty; <code>submission</code> not <code>closed</code>; <code>value</code> empty, or <code>bin/shortlist.py --unfitted</code> lists it.</td></tr>
     <tr class="way"><td>shortlisted</td><td>Its submission is written.</td><td><code>bin/shortlist.py</code> lists it.</td></tr>
+    <tr class="way"><td>held</td><td>What it waits for is settled. Its submission is written in the meantime, and not sent.</td><td><code>bin/shortlist.py</code> lists it, and <code>submission</code> is <code>held</code>.</td></tr>
     <tr class="way"><td>submittable</td><td>Its submission is sent. Until then it stays as it is.</td><td>Shortlisted, and the file of its submission exists where the applicant keeps them. The registry does not show it, and <code>bin/states.sql</code> counts it as shortlisted.</td></tr>
-    <tr class="way"><td>submitted</td><td>Nothing. The publisher's answer goes in <code>status</code>.</td><td><code>attempt</code> begins <code>submitted</code>.</td></tr>
+    <tr class="way"><td>submitted</td><td>Nothing. The publisher's answer goes in <code>status</code>.</td><td><code>submission</code> is <code>sent</code>.</td></tr>
     <tr class="end"><td>dismissed</td><td>Nothing, unless the condition changes. Then it is readable.</td><td><code>removed_by</code> filled, and not read.</td></tr>
     <tr class="end"><td>discarded</td><td>Nothing, unless the condition changes. Then it is scorable, or, if it was scored, shortlisted or shelved.</td><td><code>removed_by</code> filled, and read.</td></tr>
     <tr class="end"><td>shelved</td><td>Nothing, unless the shortlist changes. It is computed anew each time.</td><td><code>value</code> filled, and <code>bin/shortlist.py</code> lists it neither as shortlisted nor as waiting for its fit.</td></tr>
-    <tr class="end"><td>closed</td><td>Nothing.</td><td><code>alive</code> is <code>no</code>.</td></tr>
+    <tr class="end"><td>closed</td><td>Nothing.</td><td><code>submission</code> is <code>closed</code>.</td></tr>
     </tbody>
   </table></div>
-  <p><strong>Read</strong> means that <code>submission_route</code> is filled. The reader fills it for every listing, with <code>other</code> where the listing names no route, and nothing fills it before.</p>
-  <p class="muted">Where two predicates hold, <code>attempt</code> is looked at first, then <code>removed_by</code>, then <code>alive</code>.</p>
+  <p><strong>Read</strong> means that <code>route</code> is filled. The reader fills it for every listing, with <code>none stated</code> where the listing names no route, and nothing fills it before.</p>
+  <p class="muted">Where two predicates hold, <code>submission</code> <code>sent</code> is looked at first, then <code>removed_by</code>, then <code>submission</code> <code>closed</code>, then <code>held</code>.</p>
 </section>
 
 <section>
@@ -106,13 +109,15 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr><td>scorable, shortlisted or shelved</td><td>discarded</td><td>A condition is changed or added, and it fails it.</td><td>a program for a value; Sonnet for the rest</td></tr>
     <tr><td>shortlisted</td><td>submittable</td><td>Its submission is written.</td><td>what the campaign names in <code>submission_prepared_by</code></td></tr>
     <tr><td>submittable</td><td>submitted</td><td>Its submission is sent.</td><td>Sonnet</td></tr>
+    <tr><td>shortlisted or submittable</td><td>held</td><td>It has to wait on someone: an answer, a sign-in, a box only the applicant may tick.</td><td>Sonnet, or whoever learns of it</td></tr>
+    <tr><td>held</td><td>shortlisted; if its submission is written, submittable</td><td>What it waited for is settled, and the hold is released.</td><td>whoever settles it</td></tr>
     <tr><td>shortlisted</td><td>discarded</td><td>Its form shows that it fails a condition.</td><td>Sonnet</td></tr>
     <tr><td>dismissed</td><td>readable</td><td>The condition that dismissed it is changed or dropped: a <code>read</code> condition, or a <code>score</code> condition settled on its title line.</td><td>a program for a value or for words; Sonnet or Opus for the rest</td></tr>
     <tr><td>discarded</td><td>scorable; if it was scored, shortlisted or shelved</td><td>The <code>score</code> condition it failed is changed or dropped.</td><td>a program for a value; Sonnet for the rest</td></tr>
-    <tr><td>readable, scorable, shortlisted or shelved</td><td>closed</td><td>Its page is gone, or says that it no longer takes submissions.</td><td>a program that opens the page, or whichever job meets it</td></tr>
+    <tr><td>readable, scorable, shortlisted, held or shelved</td><td>closed</td><td>Its page is gone, or says that it no longer takes submissions.</td><td>a program that opens the page, or whichever job meets it</td></tr>
     </tbody>
   </table></div>
-  <p class="muted">The table under “The jobs” in <code>sifts.md</code> sets the model of each job. A submittable listing is still on the shortlist, and leaves it in the same ways.</p>
+  <p class="muted">The table under “The jobs” in <code>sifts.md</code> sets the model of each job. A submittable or a held listing is still on the shortlist, and leaves it in the same ways.</p>
 </section>
 
 <section>

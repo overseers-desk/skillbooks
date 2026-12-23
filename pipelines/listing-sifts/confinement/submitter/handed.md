@@ -9,7 +9,7 @@ What the submitter is handed, for one listing.
 - the campaign's limits file, where the kind has one
 - the kind's spec (`specs/{kind}.md`), for its stages of `status`
 - the folder for this submission's account: `{records}/{id}/` where `sending.records` names a folder, and `submissions/{id}/` in the campaign directory where it names none
-- `bin/attempt.py` and the campaign directory's path
+- `bin/submission.py` and the campaign directory's path
 - a browser, in which it works only in the tabs it opens, and access to the applicant's mail where a form sends a code to it
 
-Not handed: the methodology, what the applicant weighs and the rest of the configuration, the shortlist, other listings' files, and the other jobs' prompts. It changes no other file of the campaign, and writes nothing outside that folder but through `bin/attempt.py` and the limits file.
+Not handed: the methodology, what the applicant weighs and the rest of the configuration, the shortlist, other listings' files, and the other jobs' prompts. It changes no other file of the campaign, and writes nothing outside that folder but through `bin/submission.py` and the limits file.

@@ -33,30 +33,41 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 7 | location | text | Sweep | Fit | Where the work or the engagement takes place, as the listing gives it |
 | 8 | url | URL (mandatory) | Sweep; Investigate replaces a copy's | Whoever opens the listing | Primary URL: the listing at its publisher's, wherever one is known, and a republished copy only until then |
 | 9 | source | text | Sweep | Human review | How the listing was found, by a short name kept the same from sweep to sweep. Where several sources found it, each, comma-separated, the one whose URL is kept first; a later sweep that finds it again adds its source |
-| 10 | alive | enum: yes/no/unverified | Sweep; Investigate, Target and Submit update | Every phase | Whether the listing is confirmed live |
-| 11 | notes_sweep | text | Sweep | Investigate | Free-text observations from discovery |
+| 10 | notes_sweep | text | Sweep | Investigate | Free-text observations from discovery |
 
 ### Judgement (Fit)
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 12 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), as is that of a thing a column decides, and places at the end may be left off. A row is scored where this is filled |
-| 13 | fit | two integers 0–100, comma-separated | Fit | The shortlist, human review | `subject,role`: how far the listing's subject matter is something the applicant has worked in, and how well the applicant could carry out what the role has to do (`55,48`). Empty until it is judged, which it is only where the row's stars meet the `shortlist` conditions that rest on them alone |
-| 14 | notes_fit | text | Fit | Human review | Free-text rationale for the figures in `value` |
+| 11 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), as is that of a thing a column decides, and places at the end may be left off. A row is scored where this is filled |
+| 12 | fit | two integers 0–100, comma-separated | Fit | The shortlist, human review | `subject,role`: how far the listing's subject matter is something the applicant has worked in, and how well the applicant could carry out what the role has to do (`55,48`). Empty until it is judged, which it is only where the row's stars meet the `shortlist` conditions that rest on them alone |
+| 13 | notes_fit | text | Fit | Human review | Free-text rationale for the figures in `value` |
 
 ### Removal and submission
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 15 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
-| 16 | submission_route | text | Sweep | Every phase, Submit | Where a submission is sent, by the kind's or the campaign's list of values where one is given, and `other` where the listing names none of them. The reader fills it for every listing and nothing fills it before, so it also shows that an AI has read the listing |
-| 17 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
-| 18 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
-| 19 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
+| 14 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
+| 15 | route | text | Sweep | Every phase, Submit | Where a submission goes: a web address (the form's, or else the page a submission is made from), an email address or a telephone number; the page's own words where it names a person and gives no address; `none stated` where it says nothing. The reader fills it for every listing and nothing fills it before, so it also shows that an AI has read the listing |
+| 16 | submission | enum: sent/held/tried/closed | Submit; whoever finds a listing closed | Every phase | What happened last to the listing's submission, one of the four words below. Empty where nothing has |
+| 17 | submission_at | ISO date-time with its offset | With `submission` | The shortlist, human review | When that happened. A date alone where the time is not known, and empty only for a `closed` whose day is not known |
+| 18 | submission_session | text | With `submission` | Human review | The session that recorded it, by its id, or `user` where a person did |
+| 19 | notes_submission | text | With `submission` | Submit, human review | For `sent`, the reference the publisher gave or its words of confirmation; for `held`, on whom it waits and for what; for `tried`, what went wrong; for `closed`, the page's words |
 | 20 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first submission on, by the kind's list of stages. Empty before it |
 | 21 | notes_target | text | Target, Submit | Human review | Free-text notes on submission preparation and progress |
 
-Columns 12–21 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
+`submission` records what happened, and no column says what follows from it: whether a listing is submitted, may be sent or waits is computed from the row when someone looks.
+
+| `submission` | What happened | What follows |
+|---|---|---|
+| `sent` | The publisher confirmed the submission | It is submitted, and no other word replaces this one |
+| `held` | It waits on someone: an answer, a sign-in, a box only the applicant may tick | It is not sent until the hold is released, which empties the four cells. It keeps its place on the shortlist, and its submission is still written |
+| `tried` | It did not go through and waits on nobody, as when a site is down or a publisher's limit is reached | It is sent again when the shortlist lists it |
+| `closed` | The listing was found to take no more submissions | Nothing. Where it is found open again, the four cells are emptied |
+
+`bin/submission.py` writes the four cells, `submission` to `notes_submission`, together; `bin/fetch.py` and `bin/batches.py` do so where they find a listing closed. Each write replaces the one before.
+
+Columns 11–21 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
 
 ## The kind's columns
 
@@ -80,7 +91,7 @@ Where the kind's spec names one, a TSV beside the registry, one row per limit, w
 | Investigate | The source background in the listing file, and `publishers.jsonl` | The columns research corrects, and `removed_by` |
 | Fit | The listing file's Fit section (judgements with rationale) | `value`, `fit`; notes_fit: summary rationale |
 | Target | The submission, in the files of what prepares it | notes_target: submission preparation |
-| Submit | The submission as sent, with the publisher's confirmation | `attempted_at`, `attempt` (its note holds a question that stopped it), `status`; notes_target: earlier attempts |
+| Submit | The submission as sent, with the publisher's confirmation | `submission`, `submission_at`, `submission_session`; notes_submission: the confirmation, or what stopped it; `status` |
 
 ## Quality checklist
 
@@ -91,4 +102,4 @@ These assertions apply to the core columns. `bin/registry-check.py` runs them on
 3. Every row has the expected number of tab-separated fields.
 4. No two rows that are not closed share the same `url`.
 5. Every row with a `fit` also has a `value`.
-6. Every row with an `attempt` has an `attempted_at`, and its `attempt` begins with `submitted`, `retry` or `failed`.
+6. Every `submission` is one of its four words, and every one but `closed` has a `submission_at`.

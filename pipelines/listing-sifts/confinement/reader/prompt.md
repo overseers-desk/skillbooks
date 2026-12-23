@@ -20,7 +20,7 @@ For a listing, fill every column the listing gives a value for, in the notation 
 - `on_behalf_of`: whose need the listing states: the party an agent or an intermediary publishes for, or the publisher itself where it states its own need. Always filled.
 - `date_posted`: the date the listing was published; a date given only as an interval ("two weeks ago") is counted back from the date the page was saved.
 - `location`: where the work or the engagement takes place, every place the listing allows, separated by ` | `.
-- `submission_route` and `submission_notes`: where a submission is sent, by the values its description lists; and the address or form, what it asks for, and any other route the listing offers, briefly.
+- `route`: where a submission goes, as one address: the form's web address where the page gives it, the listing's own page where it is answered there, or the email address or telephone number a submission is asked to go to. Where the page names a person to write to and gives no address, the page's words; where it says nothing of how to submit, `none stated`. An address given for something else, such as questions or accommodation requests, is no route.
 - the columns of this kind of listing, as their descriptions say.
 - `limit`: where the listing states that its publisher accepts only so many submissions from one applicant within a period: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`).
 
