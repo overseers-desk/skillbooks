@@ -1,6 +1,6 @@
 # HIRE — writing a candidacy
 
-Version 0.5.2
+Version 0.5.3
 
 HIRE is a pipeline that writes the document putting one candidate forward for one post: a CV, and the written answers that travel with it. It starts from a post already judged worth answering. This text is for whoever runs it. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else. Paths are from the pipeline's folder.
 
