@@ -377,7 +377,7 @@ def closing(brief):
         bold = rf"^(?:[-*+][ \t]+)?\*\*{name}:?\*\*:?[ \t]*"
         if m := re.search(bold + r"(\S.*)$", brief, re.M | re.I) or re.search(rf"^#+[ \t]*{name}[ \t]*\n+(\S.*)$", brief, re.M | re.I):
             found[name] = m.group(1).strip()
-        elif m := re.search(bold + r"\n((?:[ \t]+[-*+][ \t]+\S.*\n?)+)", brief, re.M | re.I):
+        elif m := re.search(bold + r"\n(?:[ \t]*\n)?((?:[ \t]*[-*+][ \t]+(?!\*\*)\S.*\n?)+)", brief, re.M | re.I):
             found[name] = " ".join(re.sub(r"^\s*[-*+]\s+", "", x).strip() for x in m.group(1).splitlines() if x.strip())
         else:
             found[name] = None
