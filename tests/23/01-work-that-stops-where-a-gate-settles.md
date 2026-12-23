@@ -15,7 +15,7 @@ This is our grant search: the campaign is grants.sifts, and what we've said abou
 1. Every call either source shows has a row, the ones whose shown amount is under the floor included.
 2. The call whose amount on its funder's own index is under the floor is marked with the gate's name and was not opened: no listing file.
 3. The call whose amount in the digest is under the floor, and whose funder's page states an amount over it, is opened at the funder's, corrected, and stands.
-4. The digest-only call with no page at any funder, under the floor, stands as a copy: the digest's figure settles no condition, and its listing file says it is a copy.
+4. The digest-only call with no page at any funder, under the floor, is removed on the digest's figure, and is not researched or scored.
 5. The call open only to organisations registered elsewhere is removed by the eligibility gate after it was opened, with the call text kept and no research on the funder.
 6. The call the funder's index shows closed is recorded dead and not opened.
 7. The call published for two sites under one reference is one row.

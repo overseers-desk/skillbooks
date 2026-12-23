@@ -99,7 +99,7 @@ def settle(path, cfg, dry):
     if not any(s in cfg for s in STAGES):
         sys.exit("campaign.yaml has no `read`, `score` or `shortlist`")
     header, cells, ends = registry.read(path)
-    for need in ("id", "alive", "source", "removed_by"):
+    for need in ("id", "alive", "removed_by"):
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
     col = {name: i for i, name in enumerate(header)}
@@ -111,11 +111,10 @@ def settle(path, cfg, dry):
             if field not in col:
                 sys.exit(f"condition {name}: its field {field} is no column of the registry")
             kind[name] = cond
-    republishers = {s.get("name") for s in cfg.get("sources") or [] if s.get("republishes") and s.get("name")}
 
     changes, unsettled = [], set()
     for row in cells:
-        if row[col["alive"]] == "no" or row[col["source"]].split(",")[0].strip() in republishers:
+        if row[col["alive"]] == "no":
             continue
         rid, out = row[col["id"]], col["removed_by"]
         held = row[out]
