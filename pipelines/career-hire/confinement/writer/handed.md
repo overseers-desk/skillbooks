@@ -1,6 +1,6 @@
 What the writer is handed, and nothing else from the pipeline or from the candidate's repository.
 
-- `prompt.md`, then the steps of `turns.md` one at a time
+- `prompt.md` and `working-place.md` filled in, then the steps of `turns.md` one at a time
 - `genre-definition-cv.md`
 - the advertisement as saved, and the research on file about the post
 - the candidate file, and the description of the candidate it points to

@@ -1,0 +1,436 @@
+#!/usr/bin/env python3
+"""batch.py <folder> [-j N | --jobs N]
+
+Runs HIRE once for each post of <folder>/queue.tsv, N runs at a time (8 unless -j says otherwise), and returns when every post's run has
+ended. It can be stopped and started again: a post whose run has ended is passed over, and a run that was cut off starts again from
+step 1 in a fresh room, twice at most, a cut by a usage limit not counted.
+
+<folder>/settings.json holds what every run of the batch shares:
+  candidate, commit  the candidate's repository, and the commit every file is read from it at
+  candidate_file     the candidate file's path there; cut, the files it points to of which a room holds only the values pointed at
+  page_style         the page style's folder; page_head, the file of it that finish puts at the top of a CV
+  registry           the table with a row for each post, the post's identifier first
+  applications       the folder application folders sit in, there and in a room; destination, where an ended run's folder is copied
+  renderings         files of renderings for the readers' copies: a path in the repository, or an absolute path
+  advert             section, a regular expression whose group is the advertisement in a listing file; remove, expressions taken out of it
+  skill              prose-stethoscope's folder
+  model              the model of every agent of a run, by its full name
+  writer_type, reader_type  the agent types of the writer and of the judges and readers
+  rooms              the folder rooms are made in, outside any repository
+  ceremony           relay, writer, reader: lines this environment requires at the top of such an agent's first message
+<folder>/queue.tsv has a header line and a row for each post, with the columns
+  post  folder  title  party  listing  held  checked_open
+held being the paths of documents the employer already holds, separated by spaces, and checked_open when the post was last seen open.
+
+It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen. An attempt at a post is <folder>/runs/<post>/<n>/:
+run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
+has ended, or cut.txt where it was cut off. A run is one `claude -p` process in the pipeline's folder whose one agent, the relay, carries
+out what `examine.py next` prints. A run whose room, attempt folder and transcripts show no change for STALL seconds is ended with its
+process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
+"""
+import argparse, ctypes, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+PIPE = Path(__file__).resolve().parent.parent
+STALL, LONGEST, PASS, ATTEMPTS = 20 * 60, 2 * 3600, 30, 2
+COLUMNS = ("post", "folder", "title", "party", "listing", "held", "checked_open")
+
+# The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
+# questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
+RESET = re.compile(r"(?:resets|reinicia|restablece)\s+(\d{1,2}:\d{2}(?::\d{2})?|\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)", re.I)
+WINDOW = re.compile(r"usage limit|session limit|monthly limit|spend limit|fast limit|hour limit|límite de", re.I)
+
+
+class Unbuilt(Exception):
+    pass
+
+
+def reset_secs(text):
+    """Seconds until the reset a limit message states, two minutes over; None where it states none that reads."""
+    m = RESET.search(text)
+    if not m:
+        return None
+    t = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(?::\d{2})?([ap]m)?", re.sub(r"[.\s]", "", m.group(1).lower()))
+    zone = re.search(r"\(([^)]+)\)", text)
+    try:
+        now = datetime.now(ZoneInfo(zone.group(1))) if zone else datetime.now().astimezone()
+    except (KeyError, ValueError):
+        return None
+    if not t:
+        return None
+    h, minute = int(t.group(1)), int(t.group(2) or 0)
+    if t.group(3):
+        h = h % 12 + (12 if t.group(3) == "pm" else 0)
+    if h > 23 or minute > 59:
+        return None
+    at = now.replace(hour=h, minute=minute, second=0, microsecond=0)
+    at += timedelta(days=1) if at <= now else timedelta()
+    return max(60, int((at - now).total_seconds()) + 120)
+
+
+def limit(att):
+    """What a cut-off attempt's process said of the account: ("wait", seconds), ("halt", why), or None."""
+    try:
+        d = json.loads((att / "process.json").read_text())
+    except (OSError, ValueError):
+        d = {}
+    if d.get("terminal_reason") == "api_error" and str(d.get("api_error_status")) in ("401", "403"):
+        return "halt", f"the account was refused (HTTP {d.get('api_error_status')})"
+    text = f"{d.get('result', '')} {(att / 'process.err').read_text(errors='replace') if (att / 'process.err').exists() else ''}"
+    secs = reset_secs(text)
+    if secs and re.search(r"limit|límite", text, re.I):
+        return "wait", secs
+    if WINDOW.search(text):
+        return "halt", "a usage limit with no reset time that reads: " + " ".join(text.split())[:300]
+    return None
+
+
+def git(s, *args):
+    r = subprocess.run(["git", "-C", s["candidate"], *args], capture_output=True)
+    if r.returncode:
+        raise Unbuilt(f"git {' '.join(args)}: {r.stderr.decode().strip()}")
+    return r.stdout
+
+
+def show(s, path):
+    return git(s, "show", f"{s['commit']}:{path}")
+
+
+def tree(s, path=""):
+    return [p for p in git(s, "ls-tree", "-r", "--name-only", s["commit"], *([path.rstrip("/") + "/"] if path else [])).decode().split("\n") if p]
+
+
+def pointers(candidate, known):
+    """Each file of the repository the candidate file names, with the dotted paths of its `from:` pointers into it."""
+    found = {}
+    for m in re.finditer(r"([A-Za-z0-9_./-]+\.(?:yaml|md))(?:[ \t]+([A-Za-z0-9_.]+))?", candidate):
+        if m.group(1) not in known:
+            continue
+        found.setdefault(m.group(1), [])
+        line = candidate[candidate.rfind("\n", 0, m.start()) + 1:candidate.find("\n", m.end())]
+        if m.group(2) and re.match(r"^\s*from:\s*\S", line) and "." in m.group(2):
+            found[m.group(1)].append(m.group(2))
+    return found
+
+
+def cut_yaml(text, paths, name):
+    """The lines of a block-mapping YAML text that hold the values at the dotted paths, under their keys' names alone."""
+    lines = text.split("\n")
+    keyed = []
+    for i, line in enumerate(lines):
+        m = re.match(r"^( *)([A-Za-z_][A-Za-z0-9_]*):(\s|$)", line)
+        if m:
+            keyed.append((i, len(m.group(1)), m.group(2)))
+    ancestors, leaves = set(), set()
+    for path in paths:
+        lo, hi = 0, len(lines)
+        keys = path.split(".")
+        for depth, key in enumerate(keys):
+            inside = [(i, n, k) for i, n, k in keyed if lo <= i < hi]
+            level = min((n for _, n, _ in inside), default=None)
+            found = [(i, n) for i, n, k in inside if n == level and k == key]
+            if len(found) != 1:
+                raise Unbuilt(f"{name}: the candidate file's pointer {path} does not resolve (at {key})")
+            i, n = found[0]
+            end = min([hi] + [j for j, m, _ in keyed if j > i and m <= n])
+            if depth < len(keys) - 1:
+                ancestors.add(i)
+            else:
+                leaves.update(j for j in range(i, end) if lines[j].strip() and not lines[j].lstrip().startswith("#"))
+            lo, hi = i + 1, end
+    out = []
+    for i in sorted(ancestors | leaves):
+        if i in leaves:
+            out.append(lines[i])
+        else:
+            m = re.match(r"^( *)([A-Za-z_][A-Za-z0-9_]*):", lines[i])
+            out.append(f"{m.group(1)}{m.group(2)}:")
+    return "\n".join(out) + "\n"
+
+
+def build(folder, s, row, n, known):
+    """The room and the attempt folder of attempt n at a post."""
+    post = row["post"]
+    att = folder / "runs" / post / str(n)
+    room = Path(s["rooms"]) / ("place-" + hashlib.sha256(f"{folder}/{post}/{n}".encode()).hexdigest()[:8])
+    if room.exists() or att.exists():
+        raise Unbuilt(f"{room if room.exists() else att} exists already")
+    files = {"genre-definition-cv.md": (PIPE / "confinement" / "writer" / "genre-definition-cv.md").read_bytes()}
+    cand = show(s, s["candidate_file"])
+    files[s["candidate_file"]] = cand
+    for ref, paths in sorted(pointers(cand.decode(), known).items()):
+        if ref in s.get("cut", []):
+            if not paths:
+                raise Unbuilt(f"the candidate file names {ref} but points at no value in it")
+            files[ref] = cut_yaml(show(s, ref).decode(), paths, ref).encode()
+        else:
+            files[ref] = show(s, ref)
+    files.update({p: show(s, p) for p in tree(s, s["page_style"])})
+    files[row["listing"]] = show(s, row["listing"])
+    reg = show(s, s["registry"]).decode().split("\n")
+    rows = [line for line in reg[1:] if line.split("\t")[0] == post]
+    if not rows:
+        raise Unbuilt(f"no row for {post} in {s['registry']}")
+    files[s["registry"]] = ("\n".join([reg[0], *rows]) + "\n").encode()
+    held = [show(s, p) for p in row["held"].split()]
+    listing = files[row["listing"]].decode()
+    m = re.search(s["advert"]["section"], listing, re.S | re.M)
+    advert = m.group(1) if m else listing
+    for x in s["advert"].get("remove", []):
+        advert = re.sub(x, "", advert, flags=re.M)
+    advert = re.sub(r"\n{3,}", "\n\n", "\n".join(line.rstrip() for line in advert.split("\n"))).strip() + "\n"
+
+    for p, data in files.items():
+        (room / p).parent.mkdir(parents=True, exist_ok=True)
+        (room / p).write_bytes(data)
+    app = room / s["applications"] / row["folder"]
+    app.mkdir(parents=True)
+    att.mkdir(parents=True)
+    (att / "advert.txt").write_text(advert)
+    for i, data in enumerate(held, 1):
+        (att / f"held-{i}.md").write_bytes(data)
+    session = str(uuid.uuid4())
+    home = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+    run = {"post": post, "title": row["title"], "party": row["party"], "room": str(room), "app": str(app),
+           "app_in_room": str(app.relative_to(room)), "listing": row["listing"], "registry": s["registry"],
+           "candidate_file": s["candidate_file"], "page_style": s["page_style"], "page_head": str(room / s["page_head"]),
+           "renderings": [x if os.path.isabs(x) else str(room / x) for x in s["renderings"]],
+           "held": [str(att / f"held-{i}.md") for i in range(1, len(held) + 1)], "skill": s["skill"],
+           "writer_type": s["writer_type"], "reader_type": s["reader_type"], "ceremony": s["ceremony"], "model": s["model"],
+           "commit": s["commit"], "hire": re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1),
+           "session": session, "subagents": str(home / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(PIPE)) / session / "subagents")}
+    (att / "run.json").write_text(json.dumps(run, indent=1, ensure_ascii=False) + "\n")
+    command = shlex.join(["python3", str(PIPE / "bin" / "examine.py"), "next", str(att)])
+    (att / "relay.txt").write_text(s["ceremony"]["relay"].strip() + "\n\n" + (PIPE / "confinement" / "relay" / "prompt.md").read_text().replace("{command}", command))
+    return att
+
+
+def die_with_parent():
+    try:
+        ctypes.CDLL(None, use_errno=True).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG: the process ends when the batch does
+    except AttributeError:  # no prctl outside Linux; the batch's signal handler still ends its runs
+        pass
+
+
+def launch(att, s):
+    r = json.loads((att / "run.json").read_text())
+    prompt = (PIPE / "confinement" / "relay" / "start.md").read_text().replace("{relay}", str(att / "relay.txt")).replace("{end}", str(att / "end.txt"))
+    env = dict(os.environ, CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=str(LONGEST * 1000))
+    cmd = [shutil.which("claude") or sys.exit("claude is not on the PATH"), "-p", "--model", s["model"], "--permission-mode", "bypassPermissions",
+           "--output-format", "json", "--session-id", r["session"]]
+    with (att / "process.json").open("w") as out, (att / "process.err").open("w") as err:
+        p = subprocess.Popen(cmd, cwd=PIPE, env=env, stdin=subprocess.PIPE, stdout=out, stderr=err, text=True,
+                             start_new_session=True, preexec_fn=die_with_parent)
+    p.stdin.write(prompt)
+    p.stdin.close()
+    (att / "started").write_text(f"{time.time():.0f}\t{p.pid}\n")
+    return p
+
+
+def end_group(pid):
+    """Ends the process group a run's process leads: TERM, then KILL after ten seconds."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(pid, sig)
+        except ProcessLookupError:
+            return
+        for _ in range(20):
+            try:
+                os.killpg(pid, 0)
+            except ProcessLookupError:
+                return
+            time.sleep(0.5)
+
+
+def newest(att, r):
+    """The last time anything of the run changed: its room, its attempt folder, its transcripts."""
+    t = 0
+    sub = Path(r["subagents"])
+    for base in (Path(r["room"]), att, sub, sub.parent.with_suffix(".jsonl")):
+        for f in ([base] if base.is_file() else base.rglob("*") if base.exists() else []):
+            try:
+                t = max(t, f.stat().st_mtime)
+            except OSError:
+                pass
+    return t
+
+
+def attempts(folder, post):
+    d = folder / "runs" / post
+    return sorted((p for p in d.iterdir() if p.name.isdigit()), key=lambda p: int(p.name)) if d.exists() else []
+
+
+def cut(att, why):
+    (att / "cut.txt").write_text(why.rstrip() + "\n")
+
+
+def counted(folder, post):
+    """The attempts at a post that were cut off other than by a usage limit."""
+    return sum((a / "cut.txt").exists() and not (a / "cut.txt").read_text().startswith("usage limit") for a in attempts(folder, post))
+
+
+def final(folder, post):
+    """Why a post needs no further run, or None."""
+    atts = attempts(folder, post)
+    if atts and (atts[-1] / "end.txt").exists():
+        return (atts[-1] / "end.txt").read_text().split("\n")[0]
+    if counted(folder, post) >= ATTEMPTS:
+        return f"cut off {ATTEMPTS} times"
+    return None
+
+
+def copy_out(att, s, row, say):
+    """An ended run's application folder, copied to its destination unless something is there already."""
+    if (att / "copy.txt").exists() or not (att / "end.txt").read_text().startswith("done"):
+        return
+    app, dest = Path(json.loads((att / "run.json").read_text())["app"]), Path(s["destination"]) / row["folder"]
+    if dest.exists():
+        (att / "copy.txt").write_text(f"left in the room: {dest} exists\n")
+    else:
+        shutil.copytree(app, dest)
+        (att / "copy.txt").write_text(f"copied to {dest}\n")
+    say(f"{row['post']}: {(att / 'copy.txt').read_text().strip()}")
+
+
+def status(folder, queue, unbuilt, paused_until, halted):
+    rows = ["post\tattempt\tstate\tstep\tminutes\tdollars\tmodels\tchecked_open\tnote"]
+    for row in queue:
+        post, atts = row["post"], attempts(folder, row["post"])
+        if not atts:
+            rows.append(f"{post}\t\t{'not built' if post in unbuilt else 'queued'}\t\t\t\t\t{row['checked_open']}\t{unbuilt.get(post, '')}")
+            continue
+        att = atts[-1]
+        log = (att / "next.log").read_text().split("\n") if (att / "next.log").exists() else []
+        steps = [line.split("\t")[2].split(":")[2] for line in log if "\twriter:" in line]
+        try:
+            d = json.loads((att / "process.json").read_text())
+        except (OSError, ValueError):
+            d = {}
+        started = float((att / "started").read_text().split("\t")[0]) if (att / "started").exists() else time.time()
+        ended = [f for f in ("end.txt", "cut.txt") if (att / f).exists()]
+        stop = (att / ended[0]).stat().st_mtime if ended else time.time()
+        state = ("ended" if ended[0] == "end.txt" else "cut off") if ended else "running"
+        note = " ".join(((att / ended[0]).read_text().split("\n")[0] if ended else "",
+                         (att / "copy.txt").read_text().strip() if (att / "copy.txt").exists() else ""))
+        rows.append("\t".join([post, att.name, state, f"step {steps[-1]}" if steps else "", f"{(stop - started) / 60:.0f}",
+                               f"{d['total_cost_usd']:.2f}" if d.get("total_cost_usd") else "", " ".join(d.get("modelUsage", {})),
+                               row["checked_open"], " ".join(note.split())[:300]]))
+    if halted:
+        rows.append(f"# stopped: {halted}")
+    elif paused_until > time.time():
+        rows.append(f"# paused by a usage limit until {datetime.fromtimestamp(paused_until):%Y-%m-%d %H:%M}")
+    (folder / "status.tsv").write_text("\n".join(rows) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(usage=__doc__)
+    ap.add_argument("folder")
+    ap.add_argument("-j", "--jobs", type=int, default=8)
+    a = ap.parse_args()
+    folder = Path(a.folder).resolve()
+    s = json.loads((folder / "settings.json").read_text())
+    lines = [line.split("\t") for line in (folder / "queue.tsv").read_text().split("\n") if line.strip()]
+    if tuple(lines[0]) != COLUMNS:
+        sys.exit(f"queue.tsv's header is to read: {chr(9).join(COLUMNS)}")
+    queue = [dict(zip(COLUMNS, line + [""] * (len(COLUMNS) - len(line)))) for line in lines[1:]]
+    if len({r["post"] for r in queue}) != len(queue):
+        sys.exit("queue.tsv names a post twice")
+    rooms = Path(s["rooms"])
+    rooms.mkdir(parents=True, exist_ok=True)
+    if subprocess.run(["git", "-C", str(rooms), "rev-parse", "--git-dir"], capture_output=True).returncode == 0:
+        sys.exit(f"{rooms} is inside a git repository")
+    if rooms in folder.parents or folder == rooms:
+        sys.exit("the batch's folder is inside the rooms' folder, where a writer could read it")
+    known = set(tree(s))
+    logf = (folder / "batch.log").open("a")
+
+    def say(text):
+        line = f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}"
+        print(line, flush=True)
+        logf.write(line + "\n")
+        logf.flush()
+
+    procs, unbuilt, paused_until, halted = {}, {}, 0.0, None
+
+    def stop(signum, _):
+        for post, (att, p) in procs.items():
+            end_group(p.pid)
+            cut(att, "the batch was stopped while it ran")
+        status(folder, queue, unbuilt, paused_until, halted)
+        say(f"stopped by signal {signum}; {len(procs)} runs cut off")
+        sys.exit(130)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    for row in queue:  # an attempt left neither ended nor cut by an earlier batch was cut off when that batch ended
+        for att in attempts(folder, row["post"]):
+            if not (att / "end.txt").exists() and not (att / "cut.txt").exists():
+                pid = int((att / "started").read_text().split("\t")[1]) if (att / "started").exists() else 0
+                try:
+                    mine = json.loads((att / "run.json").read_text())["session"] in Path(f"/proc/{pid}/cmdline").read_text()
+                except (OSError, ValueError, KeyError):
+                    mine = False
+                if mine:
+                    end_group(pid)
+                cut(att, "the batch ended while it ran")
+            elif (att / "end.txt").exists():
+                copy_out(att, s, row, say)
+    hire = re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1)
+    say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire}, {s['model']}, the candidate's repository at {s['commit'][:9]}")
+    while True:
+        for post, (att, p) in list(procs.items()):
+            if p.poll() is None:
+                r = json.loads((att / "run.json").read_text())
+                idle, age = time.time() - newest(att, r), time.time() - float((att / "started").read_text().split("\t")[0])
+                if idle > STALL or age > LONGEST:
+                    end_group(p.pid)
+                    cut(att, f"stalled: nothing changed for {idle / 60:.0f} minutes" if idle > STALL else f"ran {age / 60:.0f} minutes")
+                    say(f"{post}: {(att / 'cut.txt').read_text().strip()}")
+                continue
+            end_group(p.pid)
+            del procs[post]
+            row = next(x for x in queue if x["post"] == post)
+            if (att / "end.txt").exists():
+                say(f"{post}: {(att / 'end.txt').read_text().split(chr(10))[0]}")
+                copy_out(att, s, row, say)
+                continue
+            if (att / "cut.txt").exists():
+                continue
+            why = limit(att)
+            if why and why[0] == "wait":
+                paused_until = max(paused_until, time.time() + why[1])
+                cut(att, f"usage limit, the batch paused until {datetime.fromtimestamp(paused_until):%H:%M}")
+            elif why:
+                halted = why[1]
+                cut(att, f"usage limit or refusal: {why[1]}")
+            else:
+                cut(att, f"the process ended, exit code {p.returncode}, without the run ending")
+            say(f"{post}: {(att / 'cut.txt').read_text().strip()}")
+        if not halted and time.time() >= paused_until:
+            for row in queue:
+                post = row["post"]
+                if len(procs) >= a.jobs:
+                    break
+                if post in procs or post in unbuilt or final(folder, post):
+                    continue
+                atts = attempts(folder, post)
+                try:
+                    att = build(folder, s, row, int(atts[-1].name) + 1 if atts else 1, known)
+                except Unbuilt as e:
+                    unbuilt[post] = str(e)
+                    say(f"{post}: not built: {e}")
+                    continue
+                procs[post] = (att, launch(att, s))
+                say(f"{post}: attempt {att.name} started, room {json.loads((att / 'run.json').read_text())['room']}")
+        status(folder, queue, unbuilt, paused_until, halted)
+        if not procs and (halted or all(r["post"] in unbuilt or final(folder, r["post"]) for r in queue)):
+            break
+        time.sleep(PASS)
+    say("stopped: " + halted if halted else "every post's run has ended")
+    sys.exit(3 if halted else 0)
+
+
+if __name__ == "__main__":
+    main()

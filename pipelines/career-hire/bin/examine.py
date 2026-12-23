@@ -14,6 +14,7 @@ Usage:
   examine.py step <1|2|4|5|6> <application> [<document> | <top>...] [--advert <text>] [--party <name>] [--renderings <file>...]
              [--held <file>...] [--stands <file>...] [--skill <prose-stethoscope folder>] [--outline <file>] [--title <t>] [--where <w>] [--wait]
   examine.py finish <application> [<document>] [--head <file>...]
+  examine.py next <run>
 
 advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
 path, or else its longest string, whose path it names), or text as it stands.
@@ -32,6 +33,10 @@ dated document in the application's folder. --wait watches for replies until an 
 finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup, printing what the
 writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version
 of prose-stethoscope that the application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
+next is what the relay of a run started by batch.py runs: it reads the run folder's run.json, its next.log, the agents' transcripts and the
+application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
+messages included, running step and finish itself; a run that has ended has end.txt, and next says so. A message whose agent leaves
+nothing is given again twice, and then the run stops.
 """
 import contextlib, difflib, html, io, json, re, shlex, subprocess, sys, time
 from datetime import datetime
@@ -348,10 +353,27 @@ def approaches(d, o, due, notes):
         elif votes.count("Y") == votes.count("X"):
             level.append(f"{pair.name} is level, so shows no preference: {win.upper()} went forward.")
     tallies = "\n".join(f"{t.parent.name}: " + t.read_text().strip().replace("\n", "; ") for t in sorted(d.glob("*/tally.txt")))
-    replies = "\n".join(f"  {r}" for r in sorted(d.glob("*/*.reply")))
-    return (f"Approach {win.upper()} has won.\n{tallies}\n" + "".join(x + "\n" for x in level) +
-            f"Fill <what was said for it and against it> from the judges' replies, saying where a pair was level:\n{replies}",
-            turn(3).replace("<approach>", f"{win.upper()}, `{tops[letters.index(win)]}`"))
+    app = d.parent.parent
+    top = {x: f"`{Path(t).relative_to(app)}`" for x, t in zip(letters, tops)}
+    replies = []
+    for pair in sorted(p for p in d.iterdir() if (p / "pair.txt").exists()):
+        x, y = pair.name.lower().split("-")
+        for r in sorted(pair.glob("*.reply")):
+            one, two = (x, y) if r.stem.endswith("XY") else (y, x)
+            replies.append(f"- `{r.relative_to(app)}`: Version 1 is {top[one]}, Version 2 is {top[two]}")
+        if f"{pair.name} is level" in " ".join(level):
+            replies.append(f"- The judges of {top[x]} against {top[y]} were split, so that pair shows no preference and {top[x]} went forward.")
+    text = turn(3)
+    if "<replies>" not in text:
+        sys.exit("Step 3 of confinement/writer/turns.md has no <replies> for the judges' replies to go in.")
+    return (f"Approach {win.upper()} has won.\n{tallies}\n" + "".join(x + "\n" for x in level),
+            text.replace("<approach>", top[win]).replace("<replies>", "\n".join(replies)))
+
+
+def closing(brief):
+    """Each of the brief's four closing sentences found under its name, or None."""
+    return {name: (m.group(1).strip() if (m := re.search(rf"^\*\*{name}:?\*\*:?[ \t]*(\S.*)$", brief, re.M | re.I)
+                                          or re.search(rf"^#+[ \t]*{name}[ \t]*\n+(\S.*)$", brief, re.M | re.I)) else None) for name in FACTS}
 
 
 def facts(app):
@@ -360,15 +382,14 @@ def facts(app):
     files = {v: d / f"{v}.txt" for v in FACTS.values()}
     if all(f.exists() for f in files.values()):
         return files
-    brief = (app / "brief.md").read_text()
+    found = closing((app / "brief.md").read_text())
     for name, v in FACTS.items():
-        m = re.search(rf"^\*\*{name}:?\*\*:?[ \t]*(\S.*)$", brief, re.M | re.I) or re.search(rf"^#+[ \t]*{name}[ \t]*\n+(\S.*)$", brief, re.M | re.I)
-        if not m:
+        if not found[name]:
             sys.exit(f"brief.md has no sentence under the name {name}. Write each of {', '.join(map(str, files.values()))} from the brief's closing "
                      "sentences, one sentence a file, and run this again.")
         d.mkdir(parents=True, exist_ok=True)
         if not files[v].exists():
-            files[v].write_text(m.group(1).strip() + "\n")
+            files[v].write_text(found[name] + "\n")
     return files
 
 
@@ -513,6 +534,7 @@ def step(args):
     with log.open("a") as f:
         f.write(f"$ {cmd}{' --wait' if wait else ''}\n{text}\n\n")
     print(text)
+    return due, done
 
 
 def stethoscope_version(skill):
@@ -551,10 +573,219 @@ def finish(args):
         sys.exit("Send the writer this, by continuing the same agent, and run this again when it has stopped:\n\n" + turn(7).replace("<what it said>", said.strip()))
     doc.write_text(f"{text}\n\n<!-- Made with HIRE {hire}, prose-stethoscope {heard} -->\n")
     print(f"{doc}: HIRE {hire}, prose-stethoscope {heard}")
+    return doc
+
+
+TRY = 2  # times an instruction is given again, where its agent left nothing, before the run stops
+SEEN = 60  # seconds a message sent may take to reach its agent
+
+
+def transcript(f):
+    """What next reads of an agent's transcript: each message given it (entry, time, text), and each end of a turn (entry, last words)."""
+    given, ends, words = [], [], {}
+    for i, line in enumerate(f.read_text(errors="replace").split("\n")):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        m, kind = e.get("message") or {}, e.get("type")
+        c = m.get("content")
+        if kind == "user":
+            t = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c or [] if isinstance(x, dict) and x.get("type") == "text")
+            if t.strip() and not t.lstrip().startswith("<system-reminder>"):
+                given.append((i, e.get("timestamp", ""), " ".join(t.split())))
+        elif kind == "assistant":
+            said = words.setdefault(e.get("requestId") or i, [])
+            said += [x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text"] if isinstance(c, list) else []
+            if m.get("stop_reason") == "end_turn" or e.get("isApiErrorMessage"):
+                ends.append((i, "\n".join(said).strip()))
+    return given, ends
+
+
+def holder(agents, fragment):
+    """The agent most recently given a message holding the fragment, the entry at which it was, and how many times any agent was given it."""
+    frag, found = " ".join(fragment.split()), []
+    for aid, (given, _) in agents.items():
+        found += [(t, aid, i) for i, t, text in given if frag in text]
+    if not found:
+        return None, None, 0
+    t, aid, i = max(found)
+    return aid, i, len(found)
+
+
+def answer(agents, aid, at):
+    """The last words of the agent's first turn ending after entry `at`; None while that turn goes on."""
+    return next((w for i, w in agents[aid][1] if i > at), None) if aid else None
+
+
+def dated(app):
+    return [p for p in app.glob("*.md") if re.search(r"\d{4}-\d{2}-\d{2}", p.name)]
+
+
+def approach_files(app):
+    """The approaches' tops, in order, and the outline they share; or what is wrong with the folder."""
+    files = sorted(p for p in (app / "approaches").glob("*.md") if p.name != "notes.md")
+    outline = [p for p in files if "outline" in p.name.lower()]
+    tops = [p for p in files if p not in outline]
+    if len(outline) != 1 or len(tops) < 2:
+        return None, f"approaches/ holds {len(tops)} tops and {len(outline)} outlines (a file whose name holds 'outline'), where 3 and 1 were asked for"
+    return (tops, outline[0]), None
+
+
+def made(app, s, since):
+    """What the writer's step s should have left, where it is there and newer than the message; else what is missing."""
+    if s == 1:
+        f = app / "brief.md"
+        return None if f.exists() and f.stat().st_mtime > since else "brief.md"
+    if s == 2:
+        found, wrong = approach_files(app)
+        return wrong or (None if max(p.stat().st_mtime for p in [*found[0], found[1]]) > since else "approaches newer than the message")
+    docs = dated(app)
+    return None if len(docs) == 1 and docs[0].stat().st_mtime > since else f"one dated document newer than the message (the folder holds {len(docs)})"
+
+
+def next_(args):
+    """Prints what the relay of a run does next, from what is on disk: the run's next.log, the agents' transcripts and the application's folder."""
+    if len(args) != 1:
+        sys.exit(__doc__)
+    run = Path(args[0]).resolve()
+    r = json.loads((run / "run.json").read_text())
+    log, end, until = run / "next.log", run / "end.txt", time.time() + WAIT
+    while not end.exists():
+        sent = [line.split("\t") for line in log.read_text().split("\n") if line] if log.exists() else []
+        agents = {f.stem[6:]: transcript(f) for f in sorted(Path(r["subagents"]).glob("agent-*.jsonl"))}
+        busy, unseen = [], []
+        for key in dict.fromkeys(x[2] for x in sent):
+            times = [float(x[0]) for x in sent if x[2] == key]
+            aid, at, count = holder(agents, fragment(run, key))
+            if count < len(times):
+                unseen.append(time.time() - times[-1])
+            elif answer(agents, aid, at) is None:
+                busy.append(key)
+        if not busy and all(age > SEEN for age in unseen) or time.time() > until:
+            break
+        time.sleep(5)
+    if not end.exists() and busy:
+        print("Agents are at work. Run the command again now.")
+        return
+    if not end.exists():
+        try:
+            acts = decide(run, r, sent, agents)
+        except SystemExit as e:
+            acts = finished(run, f"stopped: {e.code}")
+        with log.open("a") as f:
+            f.writelines(f"{time.time():.0f}\t{a[0]}\t{a[-1]}\t{a[1]}\n" for a in acts)
+        if acts:
+            out = [f"<<< {a[0]} {a[1]}\n{a[2]}\n>>>" for a in sorted(acts, key=lambda a: a[0] != "SEND")]
+            starts = any(a[0] == "START" for a in acts)
+            print("\n".join(out) + "\n" + ("Send each SEND block with SendMessage and start an agent for each START block, all in one message, each agent with "
+                                           "run_in_background false. When the agents have returned, run the command again." if starts else
+                                           "Send each SEND block with SendMessage, then run the command again at once."))
+            return
+    print(f"The run is over: {end.read_text().split(chr(10))[0]}\nReturn that line and nothing else.")
+
+
+def fragment(run, key):
+    """The words by which a message is found in a transcript: a reader's sentence naming its prompt, or the close of a message to the writer."""
+    if key.startswith("writer:"):
+        return " ".join((run / "writer" / f"{key.split(':')[1]}.txt").read_text().split())[-120:]
+    return f"Read the file {key} and write"
+
+
+def finished(run, line):
+    (run / "end.txt").write_text(line.rstrip() + "\n")
+    return []
+
+
+def decide(run, r, sent, agents):
+    """The actions due, each (verb, agent type or id, message, key); [] once the run has ended."""
+    app = Path(r["app"])
+    tries = lambda key: sum(x[2] == key for x in sent)
+    writes = [x for x in sent if x[2].startswith("writer:")]
+
+    def writer(k, s, text):
+        (run / "writer").mkdir(exist_ok=True)
+        (run / "writer" / f"{k}.txt").write_text(text.strip() + "\n")
+        key = f"writer:{k}:{s}"
+        if k == 1:
+            return [("START", f"{r['writer_type']} model opus effort medium", text.strip(), key)]
+        return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
+
+    if not writes:
+        listing = r["listing"]
+        place = (BRIEFS / "writer" / "working-place.md").read_text().strip()
+        for k in ("room", "listing", "registry", "candidate_file", "page_style", "app_in_room"):
+            place = place.replace("{" + k + "}", r[k])
+        return writer(1, 1, "\n\n".join([r["ceremony"]["writer"], (BRIEFS / "writer" / "prompt.md").read_text().strip(), place,
+                                          turn(1).replace("<title>", r["title"]).replace("<where>", str(Path(r["room"]) / listing))]))
+    _, _, key, _ = writes[-1]
+    k, s, since = int(key.split(":")[1]), int(key.split(":")[2]), float(writes[-1][0])
+    aid, at, _ = holder(agents, fragment(run, key))
+    words = answer(agents, aid, at)
+    missing = made(app, s, since) if words is not None else "a reply"
+    if missing:
+        if tries(key) > TRY:
+            return finished(run, f"stopped: the writer's step {s} left no {missing} after {tries(key)} messages")
+        text = (run / "writer" / f"{k}.txt").read_text()
+        if k == 1 and aid is None:
+            return [("START", f"{r['writer_type']} model opus effort medium", text.strip(), key)]
+        return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
+    (run / "writer" / f"{k}.reply").write_text(words + "\n")
+    common = ["--advert", str(run / "advert.txt"), "--party", r["party"], "--renderings", *r["renderings"], "--skill", r["skill"]]
+    common += ["--held", *r["held"]] if r["held"] else []
+    if s == 1:
+        found = closing((app / "brief.md").read_text())
+        if not any(found.values()):
+            return finished(run, "ended at step 1: " + " ".join(words.split()))
+        if not all(found.values()):
+            return finished(run, "stopped: brief.md does not give " + ", ".join(n for n, v in found.items() if not v) +
+                            " under its name in a form the step command reads")
+        return writer(k + 1, 2, turn(2))
+    if s in (2, 3, 4, 5):
+        n = {2: 2, 3: 4, 4: 5, 5: 6}[s]
+        if s == 2:
+            (tops, outline), _ = approach_files(app)
+            args = ["2", str(app), *map(str, tops), "--outline", str(outline)]
+        else:
+            args = [str(n), str(app)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            due, done = step(args + common)
+        if done:
+            return writer(k + 1, {2: 3, 4: 4, 5: 5, 6: 6}[n], done[1])
+        return readers_due(r, due, agents, tries)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            doc = finish([str(app), "--head", r["page_head"]])
+    except SystemExit as e:
+        said = str(e.code)
+        if not said.startswith("Send the writer this") or sum(x[2].endswith(":7") for x in writes) >= TRY:
+            raise
+        return writer(k + 1, 7, said.split("\n\n", 1)[1])
+    account = (run / "writer" / f"{max(int(x[2].split(':')[1]) for x in writes if x[2].endswith(':6'))}.reply").read_text()
+    return finished(run, f"done: {doc}\n\n{account}")
+
+
+def readers_due(r, due, agents, tries):
+    """A reader or judge for each prompt due: started, sent to the agent that answered the prompt before it, or given its prompt again."""
+    acts = []
+    for verb, p, after in due["now"] + due["awaited"]:
+        p = Path(p)
+        if tries(str(p)) > TRY:
+            sys.exit(f"{p} was given {tries(str(p))} times and has no complete reply")
+        text = f"{r['ceremony']['reader']}\n\nRead the file {p} and write your whole answer to the file {p.with_suffix('.reply')}."
+        aid = holder(agents, f"Read the file {p} and write")[0]
+        if not aid and verb == "send":
+            first = Path(after) if Path(str(after)).is_absolute() else p.parent / str(after)
+            aid = holder(agents, f"Read the file {first} and write")[0]
+            if not aid:
+                sys.exit(f"{p} goes to the agent that answered {first}, and no agent did")
+        acts.append(("SEND", aid, text, str(p)) if aid else ("START", f"{r['reader_type']} model opus", text, str(p)))
+    return acts
 
 
 COMMANDS = {"advert": (advert, None), "build": (build, None), "copy": (copy, None), "judges": (judges, 5), "comments": (comments, 3), "common-sense": (common_sense, 3),
-            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None), "finish": (finish, None)}
+            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None), "finish": (finish, None),
+            "next": (next_, None)}
 
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in COMMANDS:
