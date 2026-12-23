@@ -81,7 +81,8 @@ The registry, `registry.tsv`, has one row per listing: the core columns `specs/r
 |---|---|---|
 | Readable | no AI has read it | Sweep opens its page and reads it |
 | Scorable | read, no condition removed it, and Fit is not through with it: it has no stars yet, or stars that meet the shortlist's conditions and no fit | Fit scores it, once Investigate has researched its publisher, and then judges its fit |
-| Shortlisted | scored, its fit judged, and on the shortlist | its submission is prepared and sent |
+| Shortlisted | scored, its fit judged, and on the shortlist | its submission is written |
+| Submittable | shortlisted, and its submission is written: a file where the applicant keeps them, not shown in the registry | its submission is sent |
 | Submitted | `attempt` begins `submitted` | nothing; the publisher's answer goes in `status` |
 | Dismissed | `removed_by` is filled, and no AI has read it | nothing, unless the condition changes: then it is readable |
 | Discarded | `removed_by` is filled, and it was read | nothing, unless the condition changes: then it is scorable, or, scored already, shortlisted or shelved |
@@ -90,7 +91,7 @@ The registry, `registry.tsv`, has one row per listing: the core columns `specs/r
 
 Every listing is in one state: where two of these hold, `attempt` is looked at first, then `removed_by`, then `alive`. `bin/states.sql` holds the predicate of each and counts them, and `methodology/states.html` draws the ways between them. `submission_route`, which the reader fills for every listing and nothing fills before, shows that an AI has read it.
 
-A state is what is to be done with a listing next. A step inside that work is no state, though it leaves a file: a saved page, the research on a publisher, a written submission. Work cut off inside a state is taken up from the start of that state, using the files that are there. What puts a row in its next state (`submission_route`, `value`, `fit`) is written once the work is done, so that no row shows a state whose work is unfinished. Whoever takes a row looks at its state again just before starting on it.
+A state is what is to be done with a listing next. A step inside that work is no state, though it leaves a file: a saved page, the research on a publisher. Work cut off inside a state is taken up from the start of that state, using the files that are there. What puts a row in its next state (`submission_route`, `value`, `fit`) is written once the work is done, so that no row shows a state whose work is unfinished. Whoever takes a row looks at its state again just before starting on it.
 
 ## Listings and their identity
 
