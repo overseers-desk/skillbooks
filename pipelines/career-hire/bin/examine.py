@@ -445,10 +445,10 @@ def shared(compare_txt):
 
 def document(app, named):
     """The document named, or the one dated document in the application's folder."""
-    dated = [p for p in app.glob("*.md") if re.search(r"\d{4}-\d{2}-\d{2}", p.name)]
-    if not named and len(dated) != 1:
-        sys.exit(f"Name the document after the application's folder: the folder holds {len(dated)} dated documents.")
-    return Path(named or dated[0])
+    found = dated(app)
+    if not named and len(found) != 1:
+        sys.exit(f"Name the document after the application's folder: the folder holds {len(found)} dated documents.")
+    return Path(named or found[0])
 
 
 def reading(n, app, d, o, due, notes):
@@ -630,7 +630,7 @@ def answer(agents, aid, at):
 
 
 def dated(app):
-    return [p for p in app.glob("*.md") if re.search(r"\d{4}-\d{2}-\d{2}", p.name)]
+    return [p for p in app.glob("*.md") if re.search(r"\d{4}-?\d{2}-?\d{2}", p.name)]  # a version is named by its date, with hyphens or without
 
 
 def approach_files(app):
