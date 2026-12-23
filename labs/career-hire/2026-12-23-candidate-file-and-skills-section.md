@@ -32,3 +32,15 @@
 The seven sections were then read one by one. Two answer requirements the post states by name; three are right in part and padded, with tools assumed at that level (Linux, Git, CI) or with achievements said again as skills; one is harmless; and the director's reads a level low. Six of the seven have three or four categories whatever the post. The genre definition now says that a senior CV's section is short, often one line, holds what the post names, and does not repeat the bullets (0.5.3, on that reading and not on rank). Before the section is trusted or removed: the tools tied to posts in the candidate file, then the planned test, and a person reading two or three of the pairs.
 
 The rooms, pairs, replies and `results.tsv` are in `skills-section-2026-12-23/` of the outside folder.
+
+## Three wordings, on first drafts
+
+Fifteen first drafts were then written on the five posts not expected to gain by a section, a fresh writer each, from the same brief, approaches and judges' replies, under three wordings of the genre definition's paragraph (`skills-wording-2026-12-23/` in the outside folder; `build.py` there holds the three texts).
+
+| Wording | Drafts with a section, of 5 |
+|---|---|
+| 0.5.3 as it stands | 4, each of one line where the earlier CVs had three or four |
+| The question put: is a skill better shown through the work, or in a section of its own | 3 |
+| The example of a member of parliament who does not list public speaking | 3, one of them headed "Cloud" and one a block of three lines |
+
+One draft a cell, so the wordings are not told apart. What the remaining sections hold is mostly the list of AWS services, which the candidate file ties to no post. Where the file ties a tool to work, as it does Python, the drafts without a section name it inside a bullet; the product director's drafts name no tool under any wording, and need none. Which wording goes into the genre definition is the owner's choice, not yet made.
