@@ -4,7 +4,7 @@
 
 ## File format
 
-One TSV file per campaign. TSV, not CSV — registry fields contain URLs, free-text notes, and comma-separated tags that cause quoting problems with commas. With one row to a line and no quoting, the registry can also be filtered and sorted by line tools, with no parser.
+One TSV file per campaign. TSV, not CSV — registry fields contain URLs, free-text notes, and comma-separated lists that cause quoting problems with commas. With one row to a line and no quoting, the registry can also be filtered and sorted by line tools, with no parser.
 
 Every row must have an `id` and a `url`. A row without these is not a listing. The file is named `registry.tsv` and lives in the campaign root directory. Do not embed the campaign name in the filename — the directory already carries that context.
 
@@ -14,7 +14,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a condition or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (the methodology, "Shortlist"). `bin/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula and the chance, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and chance. No stored column holds any of these, so the same registry gives another list the moment the configuration changes.
+**The shortlist** is such a sort (the methodology, "Shortlist"). `bin/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and fit. No stored column holds the stars or a place on the list, so the same registry gives another list the moment the configuration changes.
 
 ## Core columns
 
@@ -40,29 +40,27 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 12 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off |
-| 13 | chance_base | integer 0–100 | Fit | The shortlist, human review | How likely the applicant is to be chosen if they submit, before the tags raise it. A row is through Fit where this is filled |
-| 14 | chance_tags | text | Fit | The shortlist | The campaign's tags that apply, comma-separated |
-| 15 | unmet_requirements | text | Fit | Human review | Requirements the listing states as required that the applicant does not meet, separated by semicolons. Empty if none. |
-| 16 | notes_fit | text | Fit | Human review | Free-text rationale for the judgements |
+| 12 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off. A row is scored where this is filled |
+| 13 | fit | integer 0–100 | Fit | The shortlist, human review | How well the applicant fits what the listing asks for. Empty until it is judged, which it is only where the row's stars meet the `shortlist` conditions that rest on them alone |
+| 14 | notes_fit | text | Fit | Human review | Free-text rationale for the figures in `value` |
 
 ### Removal and submission
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 17 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
-| 18 | submission_route | text | Sweep | Every phase, Submit | Where a submission is sent, by the kind's or the campaign's list of values where one is given, and `other` where the listing names none of them. The reader fills it for every listing and nothing fills it before, so it also shows that an AI has read the listing |
-| 19 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
-| 20 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
-| 21 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
-| 22 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first submission on, by the kind's list of stages. Empty before it |
-| 23 | notes_target | text | Target, Submit | Human review | Free-text notes on submission preparation and progress |
+| 15 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
+| 16 | submission_route | text | Sweep | Every phase, Submit | Where a submission is sent, by the kind's or the campaign's list of values where one is given, and `other` where the listing names none of them. The reader fills it for every listing and nothing fills it before, so it also shows that an AI has read the listing |
+| 17 | submission_notes | text | Sweep | Submit | The address or form, what it asks for, and any other route the listing offers |
+| 18 | attempted_at | ISO date-time with its offset | Submit | Human review | When the last attempt to submit ended, whether it went through or not. Empty until the first attempt |
+| 19 | attempt | text | Submit | Human review | The last attempt's outcome, then optionally a colon and a note: `submitted` (the note is the submission ID the publisher or platform gave, or what confirms the submission where none was given), `retry` (it could not be made this time and is to be tried again), or `failed` (it cannot be made, as when the listing has closed). Earlier attempts go in `notes_target` |
+| 20 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first submission on, by the kind's list of stages. Empty before it |
+| 21 | notes_target | text | Target, Submit | Human review | Free-text notes on submission preparation and progress |
 
-Columns 12–23 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
+Columns 12–21 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
 
 ## The kind's columns
 
-After column 23 come the columns of the campaign's kind of listing, as its spec lists them, so that every campaign of one kind has a registry of the same shape. A kind with no spec of its own defines its columns in the campaign configuration. Examples for such kinds:
+After column 21 come the columns of the campaign's kind of listing, as its spec lists them, so that every campaign of one kind has a registry of the same shape. A kind with no spec of its own defines its columns in the campaign configuration. Examples for such kinds:
 
 **Grant campaigns** might add: `programme`, `amount`, `deadline`, `eligibility_region`.
 
@@ -80,17 +78,17 @@ Where the kind's spec names one, a TSV beside the registry, one row per limit, w
 |---|---|---|
 | Sweep | Registry row; the listing description in the listing file, for a listing it read | notes_sweep: observations from discovery; the columns it fills, and `removed_by` |
 | Investigate | The source background in the listing file, and `publishers.jsonl` | The columns research corrects, and `removed_by` |
-| Fit | The listing file's Fit section (judgements with rationale) | `value`, `chance_base`, `chance_tags`; notes_fit: summary rationale |
+| Fit | The listing file's Fit section (judgements with rationale) | `value`, `fit`; notes_fit: summary rationale |
 | Target | The submission, in the files of what prepares it | notes_target: submission preparation |
 | Submit | The submission as sent, with the publisher's confirmation | `attempted_at`, `attempt` (its note holds a question that stopped it), `status`; notes_target: earlier attempts |
 
 ## Quality checklist
 
-These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, tags among the campaign's, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
+These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, `fit` a whole number from 0 to 100, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.
 3. Every row has the expected number of tab-separated fields.
 4. No two rows that are not closed share the same `url`.
-5. Every row with a `chance_base` also has a `value`.
+5. Every row with a `fit` also has a `value`.
 6. Every row with an `attempt` has an `attempted_at`, and its `attempt` begins with `submitted`, `retry` or `failed`.

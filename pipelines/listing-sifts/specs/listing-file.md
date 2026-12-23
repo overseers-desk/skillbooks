@@ -11,7 +11,7 @@ title: {listing title}
 url: {primary URL}
 fetched: {ISO date the page was saved: the page's `fetched:`}
 fetch_method: skill | interface | plain | dump | page | results
-scored_by: {model that scored, once Fit has}
+scored_by: {model that scored it, once Fit has}
 ---
 
 ## Listing description
@@ -39,17 +39,16 @@ scored_by: {model that scored, once Fit has}
 ## Fit
 
 > Scored by {model} ({date}). Subject to audit.
+> Fit judged {date}. Subject to audit.
 
 | Judged | Figure | Rationale |
 |---|---|---|
 | {each thing the campaign weighs, by its name} | ... | ... |
-| chance_base | {value} | (requirement by requirement) |
-| chance_tags | {tags} | (which apply and why) |
-| unmet_requirements | {unmet requirements, or none} | ... |
+| fit | {0 to 100, once it is judged} | ... |
 
 ### Notes
-(Free-text rationale for the key judgements, and each estimate
- a judgement rests on, with its basis.)
+(The scorer's rationale for the key judgements, and each
+ estimate one rests on, with its basis.)
 ```
 
 `bin/fetch.py` writes into the head of each page it saves the date (`fetched:`) and the route that opened it (`fetched_by:`, one of `skill`, `interface`, `plain` or `dump` for the route that opened it, `results` where a find's text from a search was saved by `bin/enter.py`; the search's own page files say `skill`, `interface` or `page`, by how the search read the site), and the listing file carries them as `fetched` and `fetch_method`. A condition settled by a program on a value the registry records gets no closing line: the row holds both the condition and the value.

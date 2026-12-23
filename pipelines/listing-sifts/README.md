@@ -1,6 +1,6 @@
 # SIFTS
 
-SIFTS finds the published calls an applicant could answer (job postings, grant calls, calls for papers, tenders) and records every one it finds. It reads those that meet the applicant's conditions, researches their publishers, and scores each on what it is worth to the applicant and how likely the applicant is to be chosen. It then computes a shortlist and submits to it. Every judgement can be traced to a saved copy of the listing, and a change of the applicant's mind is answered by recomputing, not by reading again. The campaign's files stay in the applicant's own repository.
+SIFTS finds the published calls an applicant could answer (job postings, grant calls, calls for papers, tenders) and records every one it finds. It reads those that meet the applicant's conditions, researches their publishers, and judges what each is worth to the applicant and how well the applicant fits it. It then computes a shortlist and submits to it. Every judgement can be traced to a saved copy of the listing, and a change of the applicant's mind is answered by recomputing, not by reading again. The campaign's files stay in the applicant's own repository.
 
 ## Requirements
 
@@ -23,7 +23,7 @@ A campaign is a directory in the applicant's own files; `specs/working-folder.md
 |---|---|---|
 | start a campaign | set up the directory with the applicant, then sweep | The campaign directory |
 | find new listings (sweep) | each source's six steps | Sweep |
-| rank what has been found | research the publishers of the scorable listings, score them, print the shortlist | Investigate, Fit, Shortlist |
+| rank what has been found | research the publishers of the scorable listings, score them, judge the fit of those whose stars let them through, print the shortlist | Investigate, Fit, Shortlist |
 | find and rank | the two above side by side: a listing is researched and scored as soon as it is read | Sweep, Investigate, Fit, Shortlist |
 | prepare or send submissions | hand over a listing from the shortlist, then submit | Target, Submit |
-| apply a changed condition or weight | settle again, or go back to fill, only what the change touches | Conditions and the rule of work, Fit |
+| apply a changed condition, weight or prompt | settle again, go back to fill, or judge one turn again, only what the change touches | Conditions and the rule of work, Fit |
