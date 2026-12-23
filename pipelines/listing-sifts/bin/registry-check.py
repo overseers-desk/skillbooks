@@ -14,13 +14,12 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
-from conditions import STAGES, conditions
+from conditions import AXES, STAGES, conditions
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
-        "value chance_base chance_tags unmet_requirements notes_fit removed_by submission_route submission_notes "
+        "value fit notes_fit removed_by submission_route submission_notes "
         "attempted_at attempt status notes_target").split()
 CORE_VALUES = {"alive": {"yes", "no", "unverified"}}
-COMPUTED = {"stars", "chance"}
 
 findings = []
 
@@ -45,7 +44,7 @@ def plain(value):
 def check_configuration(cfg, directory):
     if not any(s in cfg for s in STAGES):
         find("configuration", "-", "no `read`, `score` or `shortlist`")
-    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "shortlist", "chance"]:
+    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "shortlist"]:
         if not cfg.get(key):
             find("configuration", "-", f"`{key}` is missing or empty")
     for path in cfg.get("applicant_profile") or []:
@@ -76,12 +75,6 @@ def check_configuration(cfg, directory):
     for name, n in Counter(names).items():
         if n > 1:
             find("configuration", "-", f"value.weighs {name} is listed {n} times")
-    chance = cfg.get("chance") or {}
-    if cfg.get("chance"):
-        if not isinstance(chance.get("factor"), (int, float)):
-            find("configuration", "-", "`chance` has no numeric `factor`")
-        if not chance.get("tags"):
-            find("configuration", "-", "`chance` has no `tags`")
     known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(conditions(cfg)) | set(cfg.get("sending") or {}) | {f"sources.{x['name']}.searches" for x in cfg.get("sources") or [] if isinstance(x, dict) and x.get("name")}
     for key in cfg.get("unconfirmed") or []:
         if key not in known:
@@ -100,7 +93,6 @@ def check_registry(cfg, header, rows):
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
     weighs = (cfg.get("value") or {}).get("weighs") or []
     scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float))} for w in weighs]
-    tags = set((cfg.get("chance") or {}).get("tags") or {})
     conds = conditions(cfg)
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
@@ -126,9 +118,11 @@ def check_registry(cfg, header, rows):
         elif row.get("alive") != "no" and live_urls[row["url"]] > 1:
             find("url", rid, "url is shared with another row that is not closed")
 
-        value, base = row.get("value", ""), row.get("chance_base", "")
-        if base and not value:
-            find("fit", rid, "chance_base is filled and value is empty")
+        value, fit = row.get("value", ""), row.get("fit", "")
+        if fit and not value:
+            find("fit", rid, "fit is filled and value is empty")
+        if fit and not (re.fullmatch(r"\d{1,3}", fit) and int(fit) <= 100):
+            find("fit", rid, f"fit holds {fit!r}, which is no whole number from 0 to 100")
         if value:
             places = value.split(",")
             if len(places) > len(weighs):
@@ -136,9 +130,6 @@ def check_registry(cfg, header, rows):
             for i, cell in enumerate(places[:len(weighs)]):
                 if cell.strip() and (number(cell) is None or number(cell) not in scales[i]):
                     find("value", rid, f"place {i + 1} ({weighs[i].get('name')}) holds {cell!r}, which is not on its scale")
-        for tag in [t.strip() for t in row.get("chance_tags", "").split(",") if t.strip()]:
-            if tag not in tags:
-                find("chance_tags", rid, f"tag {tag!r} is not among `chance.tags`")
 
         attempt = row.get("attempt", "")
         if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):
@@ -147,8 +138,8 @@ def check_registry(cfg, header, rows):
         if cond:
             if cond not in conds:
                 find("removed_by", rid, f"{cond!r} is not the id of a condition")
-            elif (conds[cond] or {}).get("field") in COMPUTED:
-                find("removed_by", rid, f"{cond!r} is a condition on a computed figure, which is applied by the shortlist and not written to a row")
+            elif (conds[cond] or {}).get("field") in AXES:
+                find("removed_by", rid, f"{cond!r} is a condition on stars or fit, which is applied by the shortlist and not written to a row")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")

@@ -96,6 +96,7 @@ def main():
         db.create_function("place", 3, place)
         db.execute("CREATE TABLE registry (%s)" % ", ".join('"%s" TEXT' % c.replace('"', '""') for c in header))
         db.executemany("INSERT INTO registry VALUES (%s)" % ",".join("?" * len(header)), rows)
+        db.execute("CREATE INDEX by_id ON registry (id)")   # a write of many rows names each by its id
         try:
             for s in sql:
                 cur = db.execute(s)

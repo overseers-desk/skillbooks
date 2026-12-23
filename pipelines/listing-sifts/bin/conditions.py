@@ -3,7 +3,7 @@
 
 Usage: conditions.py <campaign-directory> [--dry-run]
 Reads campaign.yaml and registry.tsv. Prints "id<TAB>condition<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose
-currency or unit the configuration does not give, then a count. Conditions on stars or chance are not its own.
+currency or unit the configuration does not give, then a count. Conditions on stars or fit are the shortlist's.
 """
 import re, sys
 from pathlib import Path
@@ -13,7 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 import registry
 
-COMPUTED = {"stars", "chance"}
+AXES = {"stars", "fit"}   # what a `shortlist` condition is on; bin/shortlist.py applies it, and nothing marks a row for it
 AMOUNT = re.compile(r"(?:[~>]|<=?)?(\d+(?:\.\d+)?)([km]?)(?:[-–—](\d+(?:\.\d+)?)([km]?))?(?:/([a-z]+))?")
 MAGNITUDE = {"": 1, "k": 1e3, "m": 1e6}
 STAGES = ("read", "score", "shortlist")
@@ -107,7 +107,7 @@ def settle(path, cfg, dry):
     kind = {}
     for name, cond in conds.items():
         field = (cond or {}).get("field")
-        if field and field not in COMPUTED:
+        if field and field not in AXES:
             if field not in col:
                 sys.exit(f"condition {name}: its field {field} is no column of the registry")
             kind[name] = cond

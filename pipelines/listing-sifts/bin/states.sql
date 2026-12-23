@@ -5,8 +5,9 @@
 .mode ascii
 .separator "\t" "\n"
 .import registry.tsv registry
--- The ids shortlist.py, which lies beside this file, prints; the file's own path is read from the command that runs it.
+-- The ids shortlist.py, which lies beside this file, prints: the shortlist, and the listings waiting for the fit judge; the file's own path is read from the command that runs it.
 .import "|python3 \"$(dirname \"$(ps -o args= -p $PPID | sed 's/.* -init //')\")/shortlist.py\" . --all | cut -f1" shortlist
+.import "|python3 \"$(dirname \"$(ps -o args= -p $PPID | sed 's/.* -init //')\")/shortlist.py\" . --unfitted 2>/dev/null" unfitted
 
 -- submission_route is filled by the reader alone, so it shows that an AI has read the listing.
 CREATE TABLE state AS SELECT CASE
@@ -14,8 +15,8 @@ CREATE TABLE state AS SELECT CASE
     WHEN removed_by <> '' AND submission_route = ''   THEN 'dismissed'
     WHEN removed_by <> ''                             THEN 'unscorable'
     WHEN alive = 'no'                                 THEN 'closed'
-    WHEN chance_base <> '' AND id IN shortlist        THEN 'shortlisted'
-    WHEN chance_base <> ''                            THEN 'shelved'
+    WHEN id IN shortlist                              THEN 'shortlisted'
+    WHEN value <> '' AND id NOT IN unfitted           THEN 'shelved'
     WHEN submission_route <> ''                       THEN 'scorable'
     ELSE                                                   'readable'
   END AS state FROM registry;
