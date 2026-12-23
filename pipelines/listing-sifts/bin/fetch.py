@@ -275,10 +275,11 @@ class Opener:
         return (site or {}).get("pace", self.cfg.get("pace", 2.0))
 
     def closed_phrase(self, text, site):
-        for rx in (site or {}).get("closed", []) + self.cfg.get("closed", []):
-            m = re.search(rx, text, re.I)
-            if m:
-                return one(m.group(0))[:80]
+        own = (site or {}).get("closed", [])
+        for rx in own + self.cfg.get("closed", []):
+            for m in re.finditer(rx, text, re.I):
+                if rx in own or not re.search(self.cfg["not_yet"], text[max(0, m.start() - 60):m.start()], re.I):
+                    return one(m.group(0))[:80]
         return None
 
     def refused_phrase(self, text):

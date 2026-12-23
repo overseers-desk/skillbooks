@@ -82,6 +82,9 @@ closed:
   - oferta (?:finalizada|caducada|cerrada)
   - cette offre n.est plus disponible
 
+# What stands before one of these phrases where it says when the listing will close, and not that it has ("until the position is filled").
+not_yet: '\b(?:until|till|when|once|unless|if|as soon as|before|after)\b[^.,;:!?]{0,40}\Z'
+
 sites:
   - name: linkedin
     hosts: [linkedin.com, au.linkedin.com, es.linkedin.com, uk.linkedin.com, ca.linkedin.com, de.linkedin.com, fr.linkedin.com]
