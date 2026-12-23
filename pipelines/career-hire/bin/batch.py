@@ -431,7 +431,7 @@ def main():
                 line = (att / "end.txt").read_text().split("\n")[0]
                 say(f"{post}: {line}")
                 copy_out(att, s, row, say)
-                if not line.startswith(("done", "ended")):
+                if not line.startswith("done"):
                     failed.append((time.time(), f"{post} {line}"))
             elif not (att / "cut.txt").exists():
                 why = limit(att)
