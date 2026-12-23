@@ -372,7 +372,7 @@ def approaches(d, o, due, notes):
 
 def closing(brief):
     """Each of the brief's closing sentences found under its name, or None."""
-    return {name: (m.group(1).strip() if (m := re.search(rf"^\*\*{name}:?\*\*:?[ \t]*(\S.*)$", brief, re.M | re.I)
+    return {name: (m.group(1).strip() if (m := re.search(rf"^(?:[-*+][ \t]+)?\*\*{name}:?\*\*:?[ \t]*(\S.*)$", brief, re.M | re.I)
                                           or re.search(rf"^#+[ \t]*{name}[ \t]*\n+(\S.*)$", brief, re.M | re.I)) else None) for name in FACTS}
 
 
@@ -737,8 +737,9 @@ def decide(run, r, sent, agents):
     common = ["--advert", str(run / "advert.txt"), "--party", r["party"], "--renderings", *r["renderings"], "--skill", r["skill"]]
     common += ["--held", *r["held"]] if r["held"] else []
     if s == 1:
-        found = closing((app / "brief.md").read_text())
-        if not any(found.values()):
+        brief = (app / "brief.md").read_text()
+        found = closing(brief)
+        if not any(re.search(re.escape(name), brief, re.I) for name in FACTS):  # a writer that stops at step 1 writes none of them
             return finished(run, "ended at step 1: " + " ".join(words.split()))
         if not all(found.values()):
             return finished(run, "stopped: brief.md does not give " + ", ".join(n for n, v in found.items() if not v) +
