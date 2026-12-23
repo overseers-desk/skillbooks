@@ -2,6 +2,7 @@
 """Open the listings a SIFTS campaign has found and not yet read, and make the searches its sources list.
 
 Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--refresh] [--limit N] [--dry-run]
+       fetch.py <campaign-directory> check <id>
        fetch.py <campaign-directory> search [--source NAME] [--search N] [--dry-run]
 `open` takes the rows waiting to be read (an empty route, an empty removed_by, submission other than closed), or the rows whose ids
 --ids lists, one per line, optionally only those whose first source is NAME; --refresh, with --ids, fetches the listings again
@@ -13,6 +14,8 @@ of the url. Of a fetched page it saves the schema.org object the yaml names wher
 <campaign>/data/pages/{id}.md (a skill's answer, as it came, to {id}.json); a row with a page saved there is skipped. A listing a
 route shows closed gets submission = closed, unless it was sent; one no route opened gets a line in notes_sweep. Both go through registry.py. Progress goes to
 stderr and a count per host to stdout at the end.
+`check` opens one listing again, as `open --refresh` does, for whoever is about to write its submission; the last line it prints is
+`open`, `closed`, or `not opened`, where no route could tell.
 `search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry; --source
 takes one source, and --search N one search of its list, so that a source searched as a visitor would is taken search by search.
 --dry-run lists the searches and makes none.
@@ -130,8 +133,8 @@ class Writes:
 def load_rows(campaign, args):
     out = registry(campaign, "SELECT id, url, source, submission, removed_by, notes_sweep, title, route FROM registry;")
     rows = [dict(zip(("id", "url", "source", "submission", "removed_by", "notes_sweep", "title", "route"), line.split("\t"))) for line in out if line]
-    if args.ids:
-        want = [x for x in Path(args.ids).read_text().split() if x]
+    if args.ids or args.want:
+        want = args.want or [x for x in Path(args.ids).read_text().split() if x]
         by = {r["id"]: r for r in rows}
         for i in want:
             if i not in by:
@@ -931,7 +934,7 @@ def cmd_search(campaign, args):
 
 
 def cmd_open(campaign, args):
-    if args.refresh and not args.ids:
+    if args.refresh and not (args.ids or args.want):
         sys.exit("--refresh needs --ids: it fetches the listings named, whether or not a page is saved")
     camp, cfg = load_kind(campaign)
     copies = {s["name"] for s in camp.get("sources") or [] if s.get("republishes")}
@@ -1044,7 +1047,18 @@ def cmd_open(campaign, args):
         sys.exit(9 if any(w.startswith("HOLD") for w in reasons) else 8 if any("overseer" in w for w in reasons) else 3)
 
 
-COMMANDS = {"open": cmd_open, "search": cmd_search}
+def cmd_check(campaign, args):
+    since, i = time.time(), args.want[0]
+    try:
+        cmd_open(campaign, args)
+    except SystemExit as e:
+        print("the opening stopped:", e.code)
+    now = registry(campaign, f"SELECT submission FROM registry WHERE id = {lit(i)};")[0]
+    saved = [p for e in ("md", "json") if (p := campaign / "data" / "pages" / f"{i}.{e}").exists() and p.stat().st_mtime >= since - 1]
+    print("closed" if now == "closed" else "open" if saved else "not opened")
+
+
+COMMANDS = {"open": cmd_open, "check": cmd_check, "search": cmd_search}
 
 
 def main():
@@ -1057,6 +1071,10 @@ def main():
     o.add_argument("--refresh", action="store_true", help="with --ids: fetch again where a page is saved, replacing it")
     o.add_argument("--limit", type=int, help="at most this many rows")
     o.add_argument("--dry-run", action="store_true", help="say which route each row tries first; write nothing")
+    c = sub.add_parser("check", help="open one listing again and say whether it is open")
+    c.add_argument("want", nargs=1, metavar="id")
+    c.set_defaults(source=None, ids=None, refresh=True, limit=None, dry_run=False)
+    o.set_defaults(want=None)
     q = sub.add_parser("search", help="make the searches the campaign's sources list")
     q.add_argument("--source", help="only this source")
     q.add_argument("--search", type=int, help="only this search of the source's list, counted from 1")

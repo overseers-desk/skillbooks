@@ -19,11 +19,14 @@ counted. BREAK runs failing close together stop the batch from starting more.
   model              the model of a run's process, by its full name: an Opus, since its agents are started as "opus", which gives them
                      the version of the agent that starts them
   writer_type, reader_type  the agent types of the writer and of the judges and readers
+  open_check         a command, as a list, that opens a post's page: run with the post's identifier after it as the first act of a run. Where
+                     the last line it prints is `closed`, the post gets no document and <folder>/runs/<post>/closed.txt; with any other
+                     the run goes on
   rooms              the folder rooms are made in, outside any repository
   ceremony           relay, writer, reader: lines this environment requires at the top of such an agent's first message
 <folder>/queue.tsv has a header line and a row for each post, with the columns
-  post  folder  title  party  listing  held  checked_open
-held being the paths of documents the employer already holds, separated by spaces, and checked_open when the post was last seen open.
+  post  folder  title  party  listing  held
+held being the paths of documents the employer already holds, separated by spaces.
 
 It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen. An attempt at a post is <folder>/runs/<post>/<n>/:
 run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
@@ -39,7 +42,7 @@ from zoneinfo import ZoneInfo
 PIPE = Path(__file__).resolve().parent.parent
 STALL, LONGEST, PASS, ATTEMPTS = 20 * 60, 2 * 3600, 30, 2
 BREAK = (4, 15 * 60)  # this many runs failing within this many seconds stop the batch: at a limit no reset names, every run fails at once
-COLUMNS = ("post", "folder", "title", "party", "listing", "held", "checked_open")
+COLUMNS = ("post", "folder", "title", "party", "listing", "held")
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
 # questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
@@ -241,6 +244,13 @@ def launch(att, s):
     return p
 
 
+def check_open(folder, s, post):
+    """The process that opens a post's page before its run is built."""
+    (folder / "runs" / post).mkdir(parents=True, exist_ok=True)
+    with (folder / "runs" / post / "open-check.txt").open("w") as out:
+        return subprocess.Popen([*s["open_check"], post], stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True, preexec_fn=die_with_parent)
+
+
 def end_group(pid):
     """Ends the process group a run's process leads: TERM, then KILL after ten seconds."""
     for sig in (signal.SIGTERM, signal.SIGKILL):
@@ -289,6 +299,8 @@ def counted(folder, post):
 
 def final(folder, post):
     """Why a post needs no further run, or None."""
+    if (folder / "runs" / post / "closed.txt").exists():
+        return "closed"
     atts = attempts(folder, post)
     if atts and (atts[-1] / "end.txt").exists():
         return (atts[-1] / "end.txt").read_text().split("\n")[0]
@@ -311,11 +323,11 @@ def copy_out(att, s, row, say):
 
 
 def status(folder, queue, unbuilt, paused_until, halted):
-    rows = ["post\tattempt\tstate\tstep\tminutes\tdollars\tmodels\thire\tpipeline\tchecked_open\tnote"]
+    rows = ["post\tattempt\tstate\tstep\tminutes\tdollars\tmodels\thire\tpipeline\tnote"]
     for row in queue:
         post, atts = row["post"], attempts(folder, row["post"])
         if not atts:
-            rows.append(f"{post}\t\t{'not built' if post in unbuilt else 'queued'}\t\t\t\t\t\t\t{row['checked_open']}\t{unbuilt.get(post, '')}")
+            rows.append(f"{post}\t\t{'not built' if post in unbuilt else 'closed' if (folder / 'runs' / post / 'closed.txt').exists() else 'queued'}\t\t\t\t\t\t\t{unbuilt.get(post, '')}")
             continue
         att = atts[-1]
         made = json.loads((att / "run.json").read_text())
@@ -333,7 +345,7 @@ def status(folder, queue, unbuilt, paused_until, halted):
                          (att / "copy.txt").read_text().strip() if (att / "copy.txt").exists() else ""))
         rows.append("\t".join([post, att.name, state, f"step {steps[-1]}" if steps else "", f"{(stop - started) / 60:.0f}",
                                f"{d['total_cost_usd']:.2f}" if d.get("total_cost_usd") else "", " ".join(d.get("modelUsage", {})),
-                               made["hire"], made.get("pipeline", ""), row["checked_open"], " ".join(note.split())[:300]]))
+                               made["hire"], made.get("pipeline", ""), " ".join(note.split())[:300]]))
     if halted:
         rows.append(f"# stopped: {halted}")
     elif paused_until > time.time():
@@ -379,9 +391,11 @@ def main():
         logf.write(line + "\n")
         logf.flush()
 
-    procs, unbuilt, paused_until, halted, failed = {}, {}, 0.0, None, []
+    procs, checks, unbuilt, paused_until, halted, failed = {}, {}, {}, 0.0, None, []
 
     def stop(signum, _):
+        for p, _ in checks.values():
+            end_group(p.pid)
         for post, (att, p) in procs.items():
             end_group(p.pid)
             cut(att, "the batch was stopped while it ran")
@@ -458,10 +472,23 @@ def main():
         if not halted and time.time() >= paused_until:
             for row in queue:
                 post = row["post"]
-                if len(procs) >= jobs:
-                    break
                 if post in procs or post in unbuilt or final(folder, post):
                     continue
+                if post not in checks:
+                    if len(procs) + len(checks) < jobs:
+                        checks[post] = (check_open(folder, s, post), time.time())
+                    continue
+                p, since = checks[post]
+                if p.poll() is None and time.time() - since < STALL:
+                    continue
+                end_group(p.pid)
+                del checks[post]
+                seen = (folder / "runs" / post / "open-check.txt").read_text().strip().split("\n")[-1]
+                if seen == "closed":
+                    (folder / "runs" / post / "closed.txt").write_text(f"{datetime.now():%Y-%m-%d %H:%M}\n")
+                    say(f"{post}: closed, no document written")
+                    continue
+                say(f"{post}: the page's check says: {seen[:200]}")
                 atts = attempts(folder, post)
                 try:
                     att = build(folder, s, row, int(atts[-1].name) + 1 if atts else 1, known, text)
@@ -472,7 +499,7 @@ def main():
                 procs[post] = (att, launch(att, s))
                 say(f"{post}: attempt {att.name} started, room {json.loads((att / 'run.json').read_text())['room']}")
         status(folder, queue, unbuilt, paused_until, halted)
-        if not procs and (halted or all(r["post"] in unbuilt or final(folder, r["post"]) for r in queue)):
+        if not procs and (halted or not checks and all(r["post"] in unbuilt or final(folder, r["post"]) for r in queue)):
             break
         time.sleep(PASS)
     say("stopped: " + halted if halted else "every post's run has ended")
