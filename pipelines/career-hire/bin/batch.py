@@ -11,10 +11,12 @@ step 1 in a fresh room, twice at most, a cut by a usage limit not counted.
   page_style         the page style's folder; page_head, the file of it that finish puts at the top of a CV
   registry           the table with a row for each post, the post's identifier first
   applications       the folder application folders sit in, there and in a room; destination, where an ended run's folder is copied
-  renderings         files of renderings for the readers' copies: a path in the repository, or an absolute path
+  renderings         the files examine.py takes as --renderings, which replace template markup in the copies readers and judges are
+                     shown: a path in the repository, or an absolute path
   advert             section, a regular expression whose group is the advertisement in a listing file; remove, expressions taken out of it
   skill              prose-stethoscope's folder
-  model              the model of every agent of a run, by its full name
+  model              the model of a run's process, by its full name: an Opus, since its agents are started as "opus", which gives them
+                     the version of the agent that starts them
   writer_type, reader_type  the agent types of the writer and of the judges and readers
   rooms              the folder rooms are made in, outside any repository
   ceremony           relay, writer, reader: lines this environment requires at the top of such an agent's first message
@@ -25,8 +27,8 @@ held being the paths of documents the employer already holds, separated by space
 It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen. An attempt at a post is <folder>/runs/<post>/<n>/:
 run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
 has ended, or cut.txt where it was cut off. A run is one `claude -p` process in the pipeline's folder whose one agent, the relay, carries
-out what `examine.py next` prints. A run whose room, attempt folder and transcripts show no change for STALL seconds is ended with its
-process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
+out what `examine.py next` prints. A run whose room, attempt folder and transcripts show no change for STALL seconds, or that has run
+LONGEST seconds, is ended with its process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
 """
 import argparse, ctypes, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
 from datetime import datetime, timedelta
@@ -103,7 +105,7 @@ def tree(s, path=""):
 
 
 def pointers(candidate, known):
-    """Each file of the repository the candidate file names, with the dotted paths of its `from:` pointers into it."""
+    """Each file of the repository the candidate file names, with the dotted paths its `from: <file> <dotted.path>` lines point at in it."""
     found = {}
     for m in re.finditer(r"([A-Za-z0-9_./-]+\.(?:yaml|md))(?:[ \t]+([A-Za-z0-9_.]+))?", candidate):
         if m.group(1) not in known:
@@ -224,6 +226,7 @@ def die_with_parent():
 def launch(att, s):
     r = json.loads((att / "run.json").read_text())
     prompt = (PIPE / "confinement" / "relay" / "start.md").read_text().replace("{relay}", str(att / "relay.txt")).replace("{end}", str(att / "end.txt"))
+    # claude -p stops its agents ten minutes after its own last turn unless the ceiling is raised; a run's agents work for longer
     env = dict(os.environ, CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=str(LONGEST * 1000))
     cmd = [shutil.which("claude") or sys.exit("claude is not on the PATH"), "-p", "--model", s["model"], "--permission-mode", "bypassPermissions",
            "--output-format", "json", "--session-id", r["session"]]

@@ -371,13 +371,13 @@ def approaches(d, o, due, notes):
 
 
 def closing(brief):
-    """Each of the brief's four closing sentences found under its name, or None."""
+    """Each of the brief's closing sentences found under its name, or None."""
     return {name: (m.group(1).strip() if (m := re.search(rf"^\*\*{name}:?\*\*:?[ \t]*(\S.*)$", brief, re.M | re.I)
                                           or re.search(rf"^#+[ \t]*{name}[ \t]*\n+(\S.*)$", brief, re.M | re.I)) else None) for name in FACTS}
 
 
 def facts(app):
-    """The brief's four closing sentences, a file each in examine/facts/, taken from brief.md unless they are there already."""
+    """The brief's closing sentences, a file each in examine/facts/, taken from brief.md unless they are there already."""
     d = app / "examine" / "facts"
     files = {v: d / f"{v}.txt" for v in FACTS.values()}
     if all(f.exists() for f in files.values()):
@@ -631,7 +631,7 @@ def approach_files(app):
     outline = [p for p in files if "outline" in p.name.lower()]
     tops = [p for p in files if p not in outline]
     if len(outline) != 1 or len(tops) < 2:
-        return None, f"approaches/ holds {len(tops)} tops and {len(outline)} outlines (a file whose name holds 'outline'), where 3 and 1 were asked for"
+        return None, f"approaches/ holds {len(tops)} tops and {len(outline)} outlines (a file whose name holds 'outline')"
     return (tops, outline[0]), None
 
 
