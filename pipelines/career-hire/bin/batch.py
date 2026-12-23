@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """batch.py <folder> [-j N | --jobs N]
 
-Runs HIRE once for each post of <folder>/queue.tsv, N runs at a time (8 unless -j says otherwise), and returns when every post's run has
-ended. It can be stopped and started again: a post whose run has ended is passed over, and a run that was cut off starts again from
-step 1 in a fresh room, twice at most, a cut by a usage limit not counted.
+Runs HIRE once for each post of <folder>/queue.tsv, N runs at a time (8 unless -j says otherwise, or a file <folder>/jobs holding a
+number, read on each pass), and returns when every post's run has ended. It can be stopped and started again: a post whose run has
+ended is passed over, and a run that was cut off starts again from step 1 in a fresh room, twice at most, a cut by a usage limit not
+counted. BREAK runs failing close together stop the batch from starting more.
 
 <folder>/settings.json holds what every run of the batch shares:
   candidate, commit  the candidate's repository, and the commit every file is read from it at
@@ -37,6 +38,7 @@ from zoneinfo import ZoneInfo
 
 PIPE = Path(__file__).resolve().parent.parent
 STALL, LONGEST, PASS, ATTEMPTS = 20 * 60, 2 * 3600, 30, 2
+BREAK = (4, 15 * 60)  # this many runs failing within this many seconds stop the batch: at a limit no reset names, every run fails at once
 COLUMNS = ("post", "folder", "title", "party", "listing", "held", "checked_open")
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
@@ -373,7 +375,7 @@ def main():
         logf.write(line + "\n")
         logf.flush()
 
-    procs, unbuilt, paused_until, halted = {}, {}, 0.0, None
+    procs, unbuilt, paused_until, halted, failed = {}, {}, 0.0, None, []
 
     def stop(signum, _):
         for post, (att, p) in procs.items():
@@ -422,25 +424,37 @@ def main():
             del procs[post]
             row = rows[post]
             if (att / "end.txt").exists():
-                say(f"{post}: {(att / 'end.txt').read_text().split(chr(10))[0]}")
+                line = (att / "end.txt").read_text().split("\n")[0]
+                say(f"{post}: {line}")
                 copy_out(att, s, row, say)
-                continue
-            if (att / "cut.txt").exists():
-                continue
-            why = limit(att)
-            if why and why[0] == "wait":
-                paused_until = max(paused_until, time.time() + why[1])
-                cut(att, f"usage limit, the batch paused until {datetime.fromtimestamp(paused_until):%H:%M}")
-            elif why:
-                halted = why[1]
-                cut(att, f"usage limit or refusal: {why[1]}")
-            else:
-                cut(att, f"the process ended, exit code {p.returncode}, without the run ending")
-            say(f"{post}: {(att / 'cut.txt').read_text().strip()}")
+                if not line.startswith(("done", "ended")):
+                    failed.append((time.time(), f"{post} {line}"))
+            elif not (att / "cut.txt").exists():
+                why = limit(att)
+                if why and why[0] == "wait":
+                    paused_until = max(paused_until, time.time() + why[1])
+                    cut(att, f"usage limit, the batch paused until {datetime.fromtimestamp(paused_until):%H:%M}")
+                elif why:
+                    halted = why[1]
+                    cut(att, f"usage limit or refusal: {why[1]}")
+                else:
+                    cut(att, f"the process ended, exit code {p.returncode}, without the run ending")
+                say(f"{post}: {(att / 'cut.txt').read_text().strip()}")
+            if (att / "cut.txt").exists() and not (att / "cut.txt").read_text().startswith("usage limit"):
+                failed.append((time.time(), f"{post} {(att / 'cut.txt').read_text().strip()}"))
+            recent = [f for t, f in failed if t > time.time() - BREAK[1]]
+            if len(recent) >= BREAK[0] and not halted:
+                halted = f"{len(recent)} runs failed within {BREAK[1] // 60} minutes, the last: {recent[-1]}"
+                say(f"stopping: {halted}")
+        jobs = a.jobs
+        try:
+            jobs = int((folder / "jobs").read_text())
+        except (OSError, ValueError):
+            pass
         if not halted and time.time() >= paused_until:
             for row in queue:
                 post = row["post"]
-                if len(procs) >= a.jobs:
+                if len(procs) >= jobs:
                     break
                 if post in procs or post in unbuilt or final(folder, post):
                     continue
