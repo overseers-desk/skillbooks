@@ -15,8 +15,11 @@ The name gives the four things a run settles. H, the hirer: who reads the docume
 | A judge commenting on a version | `confinement/judge-comments/` | what should be different on it |
 | The common-sense reader, one of the judges that chose, continued | `confinement/common-sense-reader/` | what the employer needs, and where the draft shows it |
 | The sentence readers, through the prose-stethoscope skill | `confinement/sentence-readers/` | a score for each sentence on each question |
+| The relay, in a run a program drives: it starts and continues the other agents as the program says | `confinement/relay/` | nothing of its own |
 
 Each folder's `handed.md` lists what the job is given. Build an agent's working place from that list, so that the agent can reach what is on it and nothing else of the pipeline or of the candidate's repository. Judges and readers are fresh agents each time, but for the common-sense reader: start the kind of agent that is handed a file to read and a place to answer. `bin/examine.py step <n>` does each step's work outside the writer: it writes the agents' inputs, names each agent due to be started or sent its next input, tallies their replies, saves each command and its output, and once every reply is in prints the writer's next step with its brackets filled; run it again as it says. It starts no agent.
+
+Many posts are run by `bin/batch.py`, which takes a queue of posts, runs several at a time and needs nobody to run each: for each post it builds the working places, and a relay does what `bin/examine.py next` prints, one instruction at a time, until the run ends. The program makes every decision of the order below, and waits on the files a step leaves and never on an agent's word. Its header gives the queue, the settings and the status file it keeps.
 
 ## The order of a run
 
