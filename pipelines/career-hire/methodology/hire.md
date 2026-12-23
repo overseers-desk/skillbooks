@@ -1,6 +1,6 @@
 # HIRE — writing a candidacy
 
-Version 0.5.1
+Version 0.5.2
 
 HIRE is a pipeline that writes the document putting one candidate forward for one post: a CV, and the written answers that travel with it. It starts from a post already judged worth answering. This text is for whoever runs it. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else. Paths are from the pipeline's folder.
 
@@ -22,7 +22,7 @@ Each folder's `handed.md` lists what the job is given. Build an agent's working 
 
 1. The writer writes `brief.md` (step 1 of its `turns.md`). Where it reports that the post has closed, or that a rule of the employer's excludes the candidate, the run ends and whoever asked for the document is told. Otherwise it sets out three approaches (step 2).
 2. Judges choose among the approaches, each given as its top over the body outline the three share, without the writer's note on what it argues. Each pair goes to two judges, one of each wording, in opposite orders: `bin/examine.py judges` writes a pair's four inputs, of which `a-XY` and `b-YX` are answered first, and `tally` reads the replies present. Where the two agree, the pair is decided. Where they differ, the other two are answered. A pair still level shows no preference, the judges having followed the order (`cases/faults/judges-whose-verdict-followed-the-model-or-the-order.md`); take either forward and say so. The winner of a pair meets the next approach. A score given to one text alone moves from run to run, so a choice is always between two.
-3. The writer is told the choice and writes the first full draft (step 3).
+3. The writer is told the choice and pointed at the judges' replies, each with the approaches it calls Version 1 and Version 2, and writes the first full draft (step 3). Nobody sums the replies up for it.
 4. The sentence readers read the first draft, and so does the common-sense reader, who is the first judge of the last pair and is continued. The draft is also compared by script (`bin/examine.py compare`) with what the candidate has already sent the same employer or recruiter, since a reader holding both reads a sentence found twice as a template (`cases/faults/sentences-shared-between-documents-of-one-search.md`). The writer is given the reports and any shared sentences, and makes the second version (step 4).
 5. One judge comments on the second version (`bin/examine.py comments`): a fresh agent, since one that has read an earlier version comments on what changed and leaves out what it said before. The writer is given the comments, makes the third version, and checks its claims against their sources (step 5).
 6. The sentence readers read the third version. The writer makes the fourth version from their reports (step 6).

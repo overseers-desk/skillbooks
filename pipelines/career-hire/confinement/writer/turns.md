@@ -10,7 +10,11 @@ An approach is what the document opens on and what it argues. Set out three that
 
 ## 3. The first full draft
 
-The approach to take is <approach>, <what was said for it and against it>. Enter the choice in the register. Write the first full draft of the CV on it, with `selection.md`.
+The approach to take is <approach>. The judges' replies say what they found for each approach and against it. Each reply speaks of Version 1 and Version 2, which are the approaches named beside it:
+
+<replies>
+
+Enter the choice in the register. Write the first full draft of the CV on it, with `selection.md`.
 
 ## 4. The second version
 
