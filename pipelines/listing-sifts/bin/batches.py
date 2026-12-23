@@ -461,10 +461,10 @@ def block(key, kind, row, cols, body=None, copy=False):
     return "\n".join(lines + ([""] + [body] if body is not None else []))
 
 
-def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record=""):
+def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="", prompt=None):
     """Write the batches of `blocks` [(key, text)] and print each one's path; max_n is None where the characters alone end a batch.
-    `record` stands where the prompt has {RECORD}."""
-    prompt = (PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
+    `record` stands where the prompt has {RECORD}; `prompt` is the path of a prompt other than the job's own."""
+    prompt = Path(prompt or PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
     made, cur, size, stamp = 0, [], 0, time.strftime("%Y%m%d-%H%M%S")
     groups = []
     for b in blocks:
@@ -527,7 +527,6 @@ def prepare(c, a):
         random.shuffle(rows)
         researched = lambda r: BACKGROUND in read_listing(c, r["id"])
         shown = lambda r: "\n\n".join(x for x in parts(read_listing(c, r["id"]).split("---\n", 2)[-1]) if not x.startswith("## Fit"))
-        paths = "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
         if job == "researcher":
             header = ["key", "row", "source_account", "public", "notes", "removed_by", "words", "others", "note"]
             cols = c.written_by("Sweep", "Investigate")
@@ -556,12 +555,21 @@ def prepare(c, a):
             prof = entries(c, yaml.safe_dump([weighs, other], allow_unicode=True))[1]
             pre = [section("What the applicant weighs", yml(weighs)), section("Other choices of the configuration", yml(other)),
                    section("Currency, rates and units", yml({k: c.cfg[k] for k in ("currency", "rates", "units") if k in c.cfg})),
-                   section("Applicant profile", paths + ("\n\n" + "\n\n".join(prof) if prof else ""))]
+                   section("Applicant profile", profile_paths(c) + ("\n\n" + "\n\n".join(prof) if prof else ""))]
             emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
         else:
-            text = lambda r: "\n".join(description(read_listing(c, r["id"]))[0]).strip()
-            items = [(r["id"], block(r["id"], "listing description", r, ["title", "on_behalf_of", "location"], text(r))) for r in rows if to_fit(c, r, a.redo, a.stars_from)]
-            emit(c, job, "sonnet", [], items, None, a.size or FIT_SIZE, max_c, a.batches, record=paths)
+            fit_batches(c, [r for r in rows if to_fit(c, r, a.redo, a.stars_from)], a.size or FIT_SIZE, max_c, a.batches)
+
+
+def profile_paths(c):
+    return "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
+
+
+def fit_batches(c, rows, size=FIT_SIZE, max_c=MAX_CHARS, limit=None, job="fit-judge", prompt=None):
+    """Write the fit judge's batches for the rows, in the order given; under another name and with another prompt where they are given."""
+    text = lambda r: "\n".join(description(read_listing(c, r["id"]))[0]).strip()
+    items = [(r["id"], block(r["id"], "listing description", r, ["title", "on_behalf_of", "location"], text(r))) for r in rows]
+    emit(c, job, "sonnet", [], items, None, size, max_c, limit, record=profile_paths(c), prompt=prompt)
 
 
 def to_judge(c, r, fill, redo):

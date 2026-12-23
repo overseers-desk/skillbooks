@@ -8,6 +8,7 @@ The pipeline that finds published listings, judges them and submits to the best 
 - `knowledge/` describes each kind of listing as it is, whether or not SIFTS exists.
 - `resources/fetch/` holds what `bin/fetch.py` loads about each platform.
 - `bin/` holds the programs a run uses: `registry.py` is the one way the registry is written; `fetch.py` makes a source's searches and opens listings; `enter.py` matches what a search returned against the registry and enters the new finds; `batches.py` prepares agents' inputs and writes back their results; `conditions.py` settles the conditions a recorded value decides; `registry-check.py` checks a registry; `shortlist.py` prints the shortlist; `states.sql` holds the predicate of each state of a listing and counts them, and changes together with the table of states in `methodology/sifts.md` and `methodology/states.html`; `attempt.py` records an attempt to submit.
+- `scripts/` holds what is no step of a run: `try-fit-prompt.py` tries wordings of the fit judge's prompt on a few listings and sets them beside the applicant's own answers.
 
 Rules for changing SIFTS:
 
