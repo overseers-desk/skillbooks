@@ -78,7 +78,7 @@ def ended(code):
     if code == 9:
         return "HOLD"
     if code == 8:
-        return "a site stopped for its pace"
+        return "a site stopped: the overseer does not run it, or not at a safe pace"
     if code == 3:
         return "a site stopped for failures"
     return f"error: {code}"
@@ -318,8 +318,9 @@ class Opener:
             except subprocess.TimeoutExpired:
                 return None, f"timed out after {timeout} s"
         br = self.cfg.get("breaker", {})
-        if p.returncode in br.get("exit", []) or (br.get("text") and br["text"] in p.stdout.decode(errors="replace") + p.stderr.decode(errors="replace")):
-            raise SiteStop(f"the overseer's breaker holds {gate} (exit {p.returncode})")
+        said = p.stderr.decode(errors="replace").strip()   # stdout carries the page, whose own words may be the breaker's
+        if p.returncode in br.get("exit", []) or (p.returncode and br.get("text") and br["text"] in said):
+            raise SiteStop(f"the overseer does not run {gate} (exit {p.returncode}): {said[:200]}")
         return p, None
 
     def skill(self, row, site):

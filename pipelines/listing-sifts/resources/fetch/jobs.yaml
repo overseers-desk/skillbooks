@@ -32,7 +32,8 @@ overseer_command: browser-serialiser
 # than the site tolerates); a site with none is not checked, its calls wait.
 overseer: http://127.0.0.1:11402/health
 
-# What the overseer command says when the overseer's breaker holds a site (an exit status, or text in what it printed): the site is stopped at once.
+# What the overseer command says when it does not run a site, held by its breaker, signed out or challenged (an exit status, or text on
+# its error stream with any status but 0): the site is stopped at once.
 breaker: {exit: [66, 77], text: "held:"}
 
 # The page a plain GET or a dump brings is cut to the listing: the schema.org object of this type where the page carries it
