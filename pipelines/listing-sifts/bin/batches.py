@@ -12,7 +12,7 @@ for each batch and prints its path, the model its job takes and its size. `apply
 changes the registry through registry.py (one write for the file; each change restates the row as the batch held it, and a row that
 changed meanwhile is left alone), writes the listing files, then runs conditions.py.
 """
-import argparse, fcntl, json, os, random, re, subprocess, sys, time
+import argparse, fcntl, functools, json, os, random, re, subprocess, sys, time
 from pathlib import Path
 
 import yaml
@@ -78,6 +78,10 @@ class Campaign:
         self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
         self.copies = {s["name"] for s in self.cfg.get("sources") or [] if s.get("republishes")}
         self.conds = [(st, c) for st in ("read", "score") for c in (self.cfg.get(st) or {}).get("conditions") or [] if c and c.get("id")]
+
+    @functools.cached_property
+    def index(self):
+        return enter.Identity(self.cfg, self.rows)
 
     def is_copy(self, row):
         return row["source"].split(",")[0].strip() in self.copies
@@ -741,7 +745,7 @@ def researcher(c, row, l, notes, batch):
     now = {**row, **changes}
     p = hold(c, now, public, "" if removed else account(c, now), batch) if public else None
     if changes.get("url", row["url"]) != row["url"]:
-        other, doubt = enter.Identity(c.cfg, [r for r in c.rows if r["id"] != row["id"]]).find({**row, **changes})
+        other, doubt = c.index.find({**row, **changes}, but=row["id"])
         if other:
             raise ValueError(f"its original is the listing row {other} holds; the runner makes the two rows one")
         if doubt:

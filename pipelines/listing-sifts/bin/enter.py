@@ -112,17 +112,20 @@ class Identity:
         for n in self.names(r):
             self.by_name.setdefault(n, []).append((rid, r.get("location", "")))
 
-    def find(self, f):
-        """(row id, how) where the registry holds the find; (None, '') where it does not; (None, reason) where a pair is unsettled."""
-        if f.get("url") and url_key(f["url"]) in self.by_url:
-            return self.by_url[url_key(f["url"])][0], "url"
+    def find(self, f, but=None):
+        """(row id, how) where a row other than `but` holds the find; (None, '') where it does not; (None, reason) where a pair is unsettled."""
+        first = lambda ids: next((i for i in ids if i != but), None)
+        if f.get("url") and (rid := first(self.by_url.get(url_key(f["url"]), []))):
+            return rid, "url"
         for t in (f.get("url") and self.post_id(f["url"]), f.get("key")):
-            if t in self.by_post:
-                return self.by_post[t][0], "posting id"
+            if rid := first(self.by_post.get(t, [])):
+                return rid, "posting id"
         doubt = ""
         mine = set(words(f.get("location", "")))
         for n in self.names(f):
             for rid, place in self.by_name.get(n, []):
+                if rid == but:
+                    continue
                 theirs = set(words(place))
                 if mine and theirs and (mine <= theirs or theirs <= mine):
                     return rid, "publisher, title and place"
