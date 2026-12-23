@@ -30,8 +30,8 @@ step does a step of methodology/hire.md outside the writer, in examine/<approach
 once, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each call's output, and once every reply
 is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
-finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup, printing what the
-writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version
+finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup into the PDF of
+the same name beside it, printing what the writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version
 of prose-stethoscope that the application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
 next is what the relay of a run started by batch.py runs: it reads the run folder's run.json, its next.log, the agents' transcripts and the
 application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
@@ -545,12 +545,15 @@ def stethoscope_version(skill):
     return subprocess.run(["git", "-C", str(skill), "log", "-1", "--format=%h", "--abbrev=12", "--", "."], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def typeset(text):
-    """What the typesetter said against the text, or nothing."""
+def typeset(text, pdf):
+    """What the typesetter said against the text, or nothing once it has written the PDF."""
     body = subprocess.run(["pandoc", "-f", "markdown", "-t", "typst"], input=text, capture_output=True, text=True, check=True).stdout
     rule = "#let horizontalrule = line(length: 100%)\n"  # pandoc writes the name and defines it only in its own template
     r = subprocess.run(["typst", "compile", "-", "-"], input=(rule + body).encode(), capture_output=True)
-    return r.stderr.decode() if r.returncode else ""
+    if r.returncode:
+        return r.stderr.decode()
+    pdf.write_bytes(r.stdout)
+    return ""
 
 
 def finish(args):
@@ -568,7 +571,7 @@ def finish(args):
         if head.split("\n")[1] not in text:  # the line after the block's fence
             text = f"{head}\n\n{text}"
             print(f"{doc} lacked the page style, which is now at its top.")
-    if "{=typst}" in text and (said := typeset(text)):
+    if "{=typst}" in text and (said := typeset(text, doc.with_suffix(".pdf"))):
         doc.write_text(text + "\n")
         sys.exit("Send the writer this, by continuing the same agent, and run this again when it has stopped:\n\n" + turn(7).replace("<what it said>", said.strip()))
     doc.write_text(f"{text}\n\n<!-- Made with HIRE {hire}, prose-stethoscope {heard} -->\n")
