@@ -747,7 +747,7 @@ def decide(run, r, sent, agents):
     if s == 1:
         brief = (app / "brief.md").read_text()
         found = closing(brief)
-        if not any(found.values()):  # a writer that stops at step 1 gives none of them, though it may name them as not written
+        if not any(found.values()):  # a writer that stops at step 1 gives no closing sentence, though its brief may name them as not written
             named = any(re.search(re.escape(name), brief, re.I) for name in FACTS)
             return finished(run, "ended at step 1" + (" (its brief names the closing sentences and gives none)" if named else "") +
                             ": " + " ".join(words.split()))
