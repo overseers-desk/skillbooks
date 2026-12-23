@@ -44,12 +44,12 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
   </defs>
   <text class="s" x="62" y="70">Sweep</text><text class="m" x="62" y="88">finds it, judges</text><text class="m" x="62" y="104">its title</text>
   <rect class="way" x="150" y="38" width="160" height="88" rx="8"/><text class="s" x="230" y="65">readable</text><text class="m" x="230" y="87">open its page,</text><text class="m" x="230" y="103">read it</text>
-  <rect class="way" x="370" y="38" width="160" height="88" rx="8"/><text class="s" x="450" y="65">scorable</text><text class="m" x="450" y="87">research its publisher,</text><text class="m" x="450" y="103">score it</text>
+  <rect class="way" x="370" y="38" width="160" height="88" rx="8"/><text class="s" x="450" y="65">scorable</text><text class="m" x="450" y="87">research its publisher,</text><text class="m" x="450" y="103">score it, judge its fit</text>
   <rect class="way" x="590" y="38" width="160" height="88" rx="8"/><text class="s" x="670" y="65">shortlisted</text><text class="m" x="670" y="87">write the submission,</text><text class="m" x="670" y="103">send it</text>
   <rect class="way" x="810" y="38" width="160" height="88" rx="8"/><text class="s" x="890" y="65">submitted</text><text class="m" x="890" y="87">wait for the</text><text class="m" x="890" y="103">publisher's answer</text>
   <rect class="end" x="150" y="244" width="160" height="46" rx="8"/><text class="s" x="230" y="272">dismissed</text><text class="m" x="230" y="312">its title, or the check of</text><text class="m" x="230" y="328">its words, fails a condition</text>
   <rect class="end" x="370" y="244" width="160" height="46" rx="8"/><text class="s" x="450" y="272">unscorable</text><text class="m" x="450" y="312">what was read, or found on its</text><text class="m" x="450" y="328">publisher, fails a condition</text>
-  <rect class="end" x="590" y="244" width="160" height="46" rx="8"/><text class="s" x="670" y="272">shelved</text><text class="m" x="670" y="312">its stars or chance are too</text><text class="m" x="670" y="328">low, or its place is taken</text>
+  <rect class="end" x="590" y="244" width="160" height="46" rx="8"/><text class="s" x="670" y="272">shelved</text><text class="m" x="670" y="312">its stars or its fit are too</text><text class="m" x="670" y="328">low, or its place is taken</text>
   <rect class="end" x="810" y="244" width="160" height="46" rx="8"/><text class="s" x="890" y="272">closed</text><text class="m" x="890" y="312">no longer open, from the</text><text class="m" x="890" y="328">states before submitted</text>
   <g fill="none" stroke="currentColor" stroke-width="1.4">
     <path d="M112 82H148" marker-end="url(#go)"/><path d="M310 82H368" marker-end="url(#go)"/><path d="M530 82H588" marker-end="url(#go)"/><path d="M750 82H808" marker-end="url(#go)"/>
@@ -73,12 +73,12 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <thead><tr><th>State</th><th>What is done with it next</th><th>Predicate</th></tr></thead>
     <tbody>
     <tr class="way"><td>readable</td><td>Its page is opened and an AI reads it.</td><td>None of the others holds.</td></tr>
-    <tr class="way"><td>scorable</td><td>Its publisher is researched, where that is not done yet, and it is scored.</td><td>Read; <code>removed_by</code> and <code>chance_base</code> empty; <code>alive</code> not <code>no</code>.</td></tr>
-    <tr class="way"><td>shortlisted</td><td>Its submission is prepared and sent.</td><td><code>chance_base</code> filled, and <code>bin/shortlist.py</code> lists it.</td></tr>
+    <tr class="way"><td>scorable</td><td>Its publisher is researched, where that is not done yet, it is scored, and its fit is judged where its stars meet the shortlist's conditions.</td><td>Read; <code>removed_by</code> empty; <code>alive</code> not <code>no</code>; <code>value</code> empty, or <code>bin/shortlist.py --unfitted</code> lists it.</td></tr>
+    <tr class="way"><td>shortlisted</td><td>Its submission is prepared and sent.</td><td><code>bin/shortlist.py</code> lists it.</td></tr>
     <tr class="way"><td>submitted</td><td>Nothing. The publisher's answer goes in <code>status</code>.</td><td><code>attempt</code> begins <code>submitted</code>.</td></tr>
     <tr class="end"><td>dismissed</td><td>Nothing, unless the condition changes. Then it is readable.</td><td><code>removed_by</code> filled, and not read.</td></tr>
     <tr class="end"><td>unscorable</td><td>Nothing, unless the condition changes. Then it is scorable, or, if it was scored, shortlisted or shelved.</td><td><code>removed_by</code> filled, and read.</td></tr>
-    <tr class="end"><td>shelved</td><td>Nothing, unless the shortlist changes. It is computed anew each time.</td><td><code>chance_base</code> filled, and <code>bin/shortlist.py</code> does not list it.</td></tr>
+    <tr class="end"><td>shelved</td><td>Nothing, unless the shortlist changes. It is computed anew each time.</td><td><code>value</code> filled, and <code>bin/shortlist.py</code> lists it neither as shortlisted nor as waiting for its fit.</td></tr>
     <tr class="end"><td>closed</td><td>Nothing.</td><td><code>alive</code> is <code>no</code>.</td></tr>
     </tbody>
   </table></div>
@@ -97,9 +97,10 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr><td>readable</td><td>scorable</td><td>It is read, and fails no condition.</td><td>Sonnet</td></tr>
     <tr><td>readable</td><td>unscorable</td><td>It is read, and fails a condition.</td><td>Sonnet; a program for a value</td></tr>
     <tr><td>scorable</td><td>unscorable</td><td>The research on its publisher shows that it fails a condition.</td><td>Sonnet</td></tr>
-    <tr><td>scorable</td><td>shortlisted or shelved</td><td>It is scored, and the shortlist computed.</td><td>Sonnet scores; a program computes</td></tr>
+    <tr><td>scorable</td><td>shortlisted or shelved</td><td>It is scored, its fit is judged where its stars meet the shortlist's conditions, and the shortlist computed.</td><td>Sonnet judges; a program computes</td></tr>
     <tr><td>shortlisted</td><td>shelved</td><td>The standard rises, its score is changed, another listing takes its place, or its publisher's limit on submissions is reached.</td><td>a program</td></tr>
     <tr><td>shelved</td><td>shortlisted</td><td>The standard is lowered, its score is changed, or a place comes free.</td><td>a program</td></tr>
+    <tr><td>shelved</td><td>scorable</td><td>Its stars come to meet the shortlist's conditions, and its fit is not judged yet.</td><td>a program</td></tr>
     <tr><td>scorable, shortlisted or shelved</td><td>unscorable</td><td>A condition is changed or added, and it fails it.</td><td>a program for a value; Sonnet for the rest</td></tr>
     <tr><td>shortlisted</td><td>submitted</td><td>Its submission is written and sent.</td><td>what the campaign names writes it; Sonnet sends it</td></tr>
     <tr><td>shortlisted</td><td>unscorable</td><td>Its form shows that it fails a condition.</td><td>Sonnet</td></tr>
@@ -124,6 +125,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tbody>
     <tr class="way"><td>readable</td><td>The page is fetched.</td><td>The page, in <code>data/pages/</code>.</td></tr>
     <tr class="way"><td>scorable</td><td>Its publisher is researched.</td><td>The publisher's line in <code>publishers.jsonl</code>, which serves all of its listings.</td></tr>
+    <tr class="way"><td>scorable</td><td>It is scored, and its stars meet the shortlist's conditions.</td><td>The figures in <code>value</code>, and their reasons in its listing file.</td></tr>
     <tr class="way"><td>shortlisted</td><td>Its submission is written.</td><td>The submission, in the files of what prepares it.</td></tr>
     </tbody>
   </table></div>

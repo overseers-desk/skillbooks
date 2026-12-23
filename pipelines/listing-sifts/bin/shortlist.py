@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Print a SIFTS campaign's shortlist, computed from its registry and configuration.
 
-Usage: shortlist.py <campaign-directory> [--all]
+Usage: shortlist.py <campaign-directory> [--all | --unfitted]
 Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
-"id<TAB>title<TAB>stars<TAB>chance" followed by the `shortlist.group_by` columns, best first. Without
+"id<TAB>title<TAB>stars<TAB>fit" followed by the `shortlist.group_by` columns, the highest stars × fit first. Without
 --all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
 A party's listings not yet submitted to beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
+--unfitted prints instead, under the header `id`, the ids of the listings that wait for the fit judge: not
+submitted to, `fit` empty, and the stars meeting every `shortlist` condition that rests on them alone.
 """
 import re, sys
 from datetime import datetime, timezone
@@ -14,9 +16,8 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
-from conditions import STAGES, conditions
+from conditions import AXES, STAGES, conditions
 
-CAP = 95
 TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
 
 
@@ -107,6 +108,11 @@ def evaluate(tree, figures):
     return a / b
 
 
+def names_in(tree):
+    """The names a formula's tree uses."""
+    return {tree[1]} if tree[0] == "name" else set().union(*(names_in(t) for t in tree[1:] if isinstance(t, tuple)))
+
+
 def number(cell):
     try:
         return float(cell.strip().replace("−", "-"))
@@ -155,67 +161,61 @@ def sent_at(text):
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def main():
-    args = [a for a in sys.argv[1:] if a != "--all"]
-    if len(args) != 1:
-        sys.exit(__doc__)
-    show_all = "--all" in sys.argv[1:]
-    directory = Path(args[0])
-    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
-    weighs = (cfg.get("value") or {}).get("weighs") or []
-    names = [w["name"] for w in weighs]
-    formula = (cfg.get("value") or {}).get("formula")
-    tree = parse_formula(formula) if formula is not None else None
-    used, stack = set(), [tree] if tree else []
-    while stack:
-        t = stack.pop()
-        if t[0] == "name":
-            used.add(t[1])
-        elif t[0] == "neg":
-            stack.append(t[1])
-        elif t[0] != "num":
-            stack += [t[1], t[2]]
-    for n in sorted(used - set(names)):
-        sys.exit(f"formula {str(formula)!r}: {n} is not a name under value.weighs")
-    summed = [w["name"] for w in weighs if not w.get("retired")]
-    factor = (cfg.get("chance") or {}).get("factor")
-    if not isinstance(factor, (int, float)):
-        sys.exit("`chance.factor` is missing or not a number")
-    stage = cfg.get("shortlist") or {}
-    size, group_by = stage.get("size"), stage.get("group_by") or []
+def standard(cfg):
+    """Two functions, by the configuration: stars(row), the row's stars, a ValueError where it has none; and meets(figures), whether
+    the figures given, of `stars` and `fit`, meet every `shortlist` condition that rests on them alone."""
     if not any(s in cfg for s in STAGES):
         sys.exit("campaign.yaml has no `read`, `score` or `shortlist`")
-    conds = [(n, r) for n, r in conditions(cfg).items()
-               if (r or {}).get("field") in ("stars", "chance")]
+    value = cfg.get("value") or {}
+    weighs, formula = value.get("weighs") or [], value.get("formula")
+    tree = parse_formula(formula) if formula is not None else None
+    for n in sorted((names_in(tree) if tree else set()) - {w["name"] for w in weighs}):
+        sys.exit(f"formula {str(formula)!r}: {n} is not a name under value.weighs")
+    summed = [w["name"] for w in weighs if not w.get("retired")]
     limits = []
-    for n, r in conds:
+    for n, r in conditions(cfg).items():
         for side in ("floor", "ceiling"):
-            v = r.get(side)
-            if v is None:
-                continue
-            tree_ = ("num", float(v)) if isinstance(v, (int, float)) else parse_formula(str(v))
-            stack_, names_ = [tree_], set()
-            while stack_:
-                t = stack_.pop()
-                if t[0] == "name":
-                    names_.add(t[1])
-                elif t[0] == "neg":
-                    stack_.append(t[1])
-                elif t[0] != "num":
-                    stack_ += [t[1], t[2]]
-            if names_ - {"stars", "chance"}:
-                sys.exit(f"condition {n}: its {side} may name only stars and chance")
-            limits.append((r["field"], side, tree_))
+            if r.get("field") in AXES and r.get(side) is not None:
+                bound = parse_formula(r[side])
+                if names_in(bound) - AXES:
+                    sys.exit(f"condition {n}: its {side} may name only stars and fit")
+                limits.append((r["field"], side, bound, names_in(bound) | {r["field"]}))
+
+    def stars(row):
+        fig = figures_of(row, weighs)
+        if tree is not None:
+            return evaluate(tree, fig)
+        if any(fig[n] is None for n in summed):
+            raise ValueError("an empty place has no `unscored`")
+        return sum(fig[n] for n in summed)
+
+    def meets(figures):
+        return not any((figures[f] < evaluate(t, figures)) if side == "floor" else (figures[f] > evaluate(t, figures))
+                       for f, side, t, needs in limits if needs <= set(figures))
+
+    return stars, meets
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a not in ("--all", "--unfitted")]
+    if len(args) != 1:
+        sys.exit(__doc__)
+    show_all, unfitted = "--all" in sys.argv[1:], "--unfitted" in sys.argv[1:]
+    directory = Path(args[0])
+    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+    stars_of, meets = standard(cfg)
+    stage = cfg.get("shortlist") or {}
+    size, group_by = stage.get("size"), stage.get("group_by") or []
 
     with open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
     header = lines[0].split("\t")
-    for need in ["id", "title", "alive", "value", "chance_base", "chance_tags", "removed_by", "attempt"] + group_by:
+    for need in ["id", "title", "alive", "value", "fit", "removed_by", "attempt"] + group_by:
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
 
     caps, sent = read_caps(directory), {}
-    candidates, submitted = [], set()
+    candidates, waiting, submitted = [], [], set()
     for line in lines[1:]:
         if not line:
             continue
@@ -226,39 +226,32 @@ def main():
         if row["attempt"].startswith("submitted"):
             submitted.add(key)
             sent.setdefault(row["on_behalf_of"].strip().lower(), []).append(sent_at(row.get("attempted_at", "")))
-        if row["alive"] == "no" or row["removed_by"] or not row["chance_base"].strip():
+        if row["alive"] == "no" or row["removed_by"] or not row["value"].strip():
             continue
         try:
-            fig = figures_of(row, weighs)
-            if tree is not None:
-                stars = evaluate(tree, fig)
-            else:
-                if any(fig[n] is None for n in summed):
-                    raise ValueError("an empty place has no `unscored`")
-                stars = sum(fig[n] for n in summed)
+            stars = stars_of(row)
         except ValueError as e:
             print(f"{row['id']}: no stars ({e})", file=sys.stderr)
             continue
-        base = number(row["chance_base"])
-        if base is None:
-            print(f"{row['id']}: no chance (chance_base {row['chance_base']!r})", file=sys.stderr)
-            continue
-        tags = [t for t in row["chance_tags"].split(",") if t.strip()]
-        chance = min(CAP, int(base * factor ** len(tags) + 0.5))
-        both = {"stars": stars, "chance": chance}
-        if any((both[f] < evaluate(t, both)) if side == "floor" else (both[f] > evaluate(t, both))
-               for f, side, t in limits):
-            continue
-        candidates.append((stars, chance, row, key))
+        fit = number(row["fit"])
+        if row["fit"].strip() and fit is None:
+            print(f"{row['id']}: no fit (it holds {row['fit']!r})", file=sys.stderr)
+        elif fit is not None and meets({"stars": stars, "fit": fit}):
+            candidates.append((stars, fit, row, key))
+        elif fit is None and not row["attempt"].startswith("submitted") and meets({"stars": stars}):
+            waiting.append(row["id"])
+    if unfitted:
+        print("\n".join(["id", *waiting]))
+        return
 
-    best = {}
+    rank, best = lambda item: (item[0] * item[1], item[0]), {}
     for item in candidates:
-        stars, chance, row, key = item
+        row, key = item[2:]
         if key in submitted and not row["attempt"].startswith("submitted"):
             continue
-        if key not in best or (stars, chance) > best[key][:2]:
+        if key not in best or rank(item) > rank(best[key]):
             best[key] = item
-    chosen = sorted(best.values(), key=lambda t: (-t[0], -t[1], t[2]["id"]))
+    chosen = sorted(best.values(), key=lambda t: (-t[0] * t[1], -t[0], t[2]["id"]))
     now = datetime.now(timezone.utc)
     # A sent submission with no time read is counted as within every period.
     room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)
@@ -274,9 +267,9 @@ def main():
     chosen = kept
     if not show_all and size:
         chosen = chosen[:int(size)]
-    print("\t".join(["id", "title", "stars", "chance"] + group_by))
-    for stars, chance, row, _ in chosen:
-        print("\t".join([row["id"], row["title"], f"{stars:.2f}", str(chance)] + [row[c] for c in group_by]))
+    print("\t".join(["id", "title", "stars", "fit"] + group_by))
+    for stars, fit, row, _ in chosen:
+        print("\t".join([row["id"], row["title"], f"{stars:.2f}", f"{fit:g}"] + [row[c] for c in group_by]))
 
 
 if __name__ == "__main__":

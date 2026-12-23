@@ -87,7 +87,7 @@ value:
 # (the methodology, "Conditions and the rule of work"). Each stage holds its
 # list of `conditions` and its own settings: `read`, what an opened listing has
 # to meet before anyone reads it; `score`, what a listing has to meet to be
-# researched and scored; `shortlist`, what it has to meet on its computed figures
+# researched and scored; `shortlist`, what its stars and its fit have to meet for it
 # to be shortlisted. A condition's `id` is what the registry's `removed_by` column
 # holds for a listing it removed; a `shortlist` condition is applied when the
 # shortlist is computed and never written to a row.
@@ -122,20 +122,10 @@ shortlist:
   # conditions:
   #   - id: ...
   #     removes: ...
-  #     field: ...           # `stars` or `chance`
+  #     field: ...           # `stars` or `fit`; a listing's fit is judged only where its stars
+  #                          # meet every condition that rests on them alone
   #     # floor: ...         # as under `score`; it may be a formula over the two figures, as
   #     # ceiling: ...       # `value.formula` is (`50 - 10 * stars`)
-
-# ---------------------------------------------------------------------------
-# CHANCE — circumstances that raise the applicant's odds
-#
-# (the methodology, "Chance")
-# ---------------------------------------------------------------------------
-
-chance:
-  factor: ...                # what one tag multiplies chance_base by
-  tags:
-    ...: ...                 # the tag, and the circumstance it stands for
 
 # ---------------------------------------------------------------------------
 # REGISTRY — what the campaign settles in its registry
@@ -209,6 +199,19 @@ chance:
 
 # other:
 #   {name}: ...              # the choice, in a sentence or two
+
+# ---------------------------------------------------------------------------
+# WITHHELD — what is said of the applicant nowhere in the campaign's files
+#
+# Entries of the applicant profile that an agent reads and that nothing written
+# of a listing may repeat. A result that repeats one, whatever its capitals, is
+# refused with its listing named, and the listing is left as it was. An entry is
+# pointed to, so that this file does not say it either.
+# ---------------------------------------------------------------------------
+
+# withheld:
+#   - profile: ...           # the profile's file, as `applicant_profile` lists it
+#     entry: ...             # where the words stand in it, its keys joined by dots (a.b.c)
 
 # ---------------------------------------------------------------------------
 # UNCONFIRMED — what the applicant has not yet agreed to

@@ -3,16 +3,20 @@
 
 Usage: batches.py <campaign-directory> prepare condition-checker (--finds FILE | --again ID[,ID...]) [limits]
        batches.py <campaign-directory> prepare reader [limits]
-       batches.py <campaign-directory> prepare researcher|scorer [--fill] [--size N] [limits]
-       batches.py <campaign-directory> apply JOB RESULT-FILE
+       batches.py <campaign-directory> prepare researcher [--size N] [limits]
+       batches.py <campaign-directory> prepare scorer [--fill | --redo] [--size N] [limits]
+       batches.py <campaign-directory> prepare fit-judge [--redo] [--stars-from N] [--size N] [limits]
+       batches.py <campaign-directory> apply JOB [--redo] RESULT-FILE...
 limits: --ids FILE (draw only from the rows whose ids the file lists), --batches N (stop after N batches), and for the condition
-checker and the reader --max-listings N, --max-chars N.
+checker, the reader and the fit judge --max-chars N, for the first two also --max-listings N.
+--redo draws the rows the job has judged already too, and lets `apply` put the new judgement in place of the one a row holds.
+--stars-from draws the rows from that many stars up, in place of those whose stars the shortlist's conditions let through.
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
-for each batch and prints its path, the model its job takes and its size. `apply` reads the result file and the input file beside it,
-changes the registry through registry.py (one write for the file; each change restates the row as the batch held it, and a row that
+for each batch and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
+changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
 changed meanwhile is left alone), writes the listing files, then runs conditions.py.
 """
-import argparse, fcntl, functools, json, os, random, re, subprocess, sys, time
+import argparse, fcntl, functools, itertools, json, os, random, re, subprocess, sys, time
 from pathlib import Path
 
 import yaml
@@ -22,12 +26,15 @@ PIPE = HERE.parent
 MAX_LISTINGS = 50    # a batch of the condition checker or the reader: the reading batches of 7 December held 50 posts
 MAX_CHARS = 260000   # a default for the same batch; nothing measured sets it
 SIZE = 5             # a researcher's or scorer's batch, where the runner names none; a default
+FIT_SIZE = 40        # a fit judge's, where the runner names none: its prompt was tried on batches of 39, of about 257,000 characters
 sys.path.insert(0, str(HERE))
 import enter
 import registry as reg
+import shortlist
 
 SEVEN = ["title", "source_name", "on_behalf_of", "date_posted", "location", "submission_route", "submission_notes"]
-CHANCE = ("chance_base", "chance_tags", "unmet_requirements")   # what `chance` stands for in a listing's `judge` line
+CHANGED = "the row changed meanwhile; what was prepared for it is dropped"
+SCORED, FITTED = "> Scored by ", "> Fit judged "   # how the lines of a Fit section that say who judged begin
 BACKGROUND = "## Source background"
 AFTER = r"^## (Source background|Fit)\s*$"   # the sections that follow the listing description; the description itself may hold headings of its own
 CLOSING = re.compile(r"(Removed by |Estimated |Reader's note: |Read as a (?:republished )?copy at )")
@@ -78,6 +85,22 @@ class Campaign:
         self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
         self.copies = {s["name"] for s in self.cfg.get("sources") or [] if s.get("republishes")}
         self.conds = [(st, c) for st in ("read", "score") for c in (self.cfg.get(st) or {}).get("conditions") or [] if c and c.get("id")]
+
+    @functools.cached_property
+    def standard(self):
+        """(stars, meets): a row's stars, and whether figures meet the `shortlist` conditions, as shortlist.py computes them."""
+        return shortlist.standard(self.cfg)
+
+    @functools.cached_property
+    def withheld(self):
+        """The words nothing written of a listing may hold: what the profile entries named under the configuration's `withheld` say."""
+        out = []
+        for w in self.cfg.get("withheld") or []:
+            node = yaml.safe_load((self.d / w["profile"]).read_text())
+            for k in str(w["entry"]).split("."):
+                node = node[k]
+            out.append(str(node))
+        return out
 
     @functools.cached_property
     def index(self):
@@ -438,9 +461,10 @@ def block(key, kind, row, cols, body=None, copy=False):
     return "\n".join(lines + ([""] + [body] if body is not None else []))
 
 
-def emit(c, job, model, preface, blocks, header, max_n, max_c, limit):
-    """Write the batches of `blocks` [(key, text)] and print each one's path; max_n is None where the characters alone end a batch."""
-    prompt = (PIPE / "confinement" / job / "prompt.md").read_text().rstrip("\n").split("\n")
+def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record=""):
+    """Write the batches of `blocks` [(key, text)] and print each one's path; max_n is None where the characters alone end a batch.
+    `record` stands where the prompt has {RECORD}."""
+    prompt = (PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
     made, cur, size, stamp = 0, [], 0, time.strftime("%Y%m%d-%H%M%S")
     groups = []
     for b in blocks:
@@ -498,10 +522,12 @@ def prepare(c, a):
         items = [(r["id"], block(r["id"], "opened listing", r, cols, numbered(page(c, r["id"])), c.is_copy(r))) for r in rows]
         emit(c, job, "sonnet", pre, items, header, max_n, max_c, a.batches)
     else:
-        rows = [r for r in c.rows if r["alive"] != "no" and not r["removed_by"] and r["submission_route"].strip() and c.listing_path(r["id"]).exists()]
+        rows = [r for r in c.rows if r["alive"] != "no" and not r["removed_by"] and not r["attempt"].startswith("submitted")
+                and r["submission_route"].strip() and c.listing_path(r["id"]).exists()]
         random.shuffle(rows)
         researched = lambda r: BACKGROUND in read_listing(c, r["id"])
         shown = lambda r: "\n\n".join(x for x in parts(read_listing(c, r["id"]).split("---\n", 2)[-1]) if not x.startswith("## Fit"))
+        paths = "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
         if job == "researcher":
             header = ["key", "row", "source_account", "public", "notes", "removed_by", "words", "others", "note"]
             cols = c.written_by("Sweep", "Investigate")
@@ -522,34 +548,52 @@ def prepare(c, a):
             print("{filled} listings given what is held of their publisher; {waiting} wait for the research of another listing of theirs".format(**count), file=sys.stderr)
             srcs = yml([{"name": s["name"], **({"republishes": True} if s.get("republishes") else {})} for s in c.cfg.get("sources") or []])
             pre = ([settling()] + conditions_items(c, [x for st, x in c.conds if st == "score"]) + [section("The sources", srcs), columns_item(c)] + known(c))
-        else:
-            header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["value", "judge"]
-            items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill)) and researched(r)]
-            weighs, tags, other = (c.cfg.get("value") or {}).get("weighs"), (c.cfg.get("chance") or {}).get("tags"), c.cfg.get("other") or {}
-            prof = entries(c, yaml.safe_dump([weighs, tags, other], allow_unicode=True))[1]
-            paths = "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
-            pre = [section("What the applicant weighs", yml(weighs)), section("The chance tags", yml(tags)), section("Other choices of the configuration", yml(other)),
+            emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
+        elif job == "scorer":
+            header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["value"] * (not a.redo) + ["judge"]
+            items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill, a.redo)) and researched(r)]
+            weighs, other = (c.cfg.get("value") or {}).get("weighs"), c.cfg.get("other") or {}
+            prof = entries(c, yaml.safe_dump([weighs, other], allow_unicode=True))[1]
+            pre = [section("What the applicant weighs", yml(weighs)), section("Other choices of the configuration", yml(other)),
                    section("Currency, rates and units", yml({k: c.cfg[k] for k in ("currency", "rates", "units") if k in c.cfg})),
                    section("Applicant profile", paths + ("\n\n" + "\n\n".join(prof) if prof else ""))]
-        emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
+            emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
+        else:
+            text = lambda r: "\n".join(description(read_listing(c, r["id"]))[0]).strip()
+            items = [(r["id"], block(r["id"], "listing description", r, ["title", "on_behalf_of", "location"], text(r))) for r in rows if to_fit(c, r, a.redo, a.stars_from)]
+            emit(c, job, "sonnet", [], items, None, a.size or FIT_SIZE, max_c, a.batches, record=paths)
 
 
-def to_judge(c, r, fill):
-    """What there is to judge of a researched row: each thing weighed whose place is empty, and `chance` where `chance_base` is. Of a row
-    judged already, only with `fill`, and where it could still be shortlisted: the empty places of the things the applicant has agreed to."""
-    places, weighs = r["value"].split(","), (c.cfg.get("value") or {}).get("weighs") or []
-    empty = [w["name"] for n, w in enumerate(weighs) if not w.get("retired") and not "".join(places[n:n + 1]).strip()]
-    if not r["chance_base"].strip():
-        return empty + ["chance"]
-    agreed = [x for x in empty if x not in (c.cfg.get("unconfirmed") or [])]
-    if not fill or not agreed:
+def to_judge(c, r, fill, redo):
+    """The things weighed that the scorer is asked of a researched row: all of them where it is not scored yet, and with `redo` whether it
+    is or not. Of a row scored already, with `fill`, those whose place is empty and that the applicant has agreed to, where some figure
+    for them would let the row on to the shortlist."""
+    places, weighs = r["value"].split(","), [w for w in (c.cfg.get("value") or {}).get("weighs") or []]
+    if redo or not r["value"].strip():
+        return [w["name"] for w in weighs if not w.get("retired")]
+    at = {w["name"]: "".join(places[n:n + 1]).strip() for n, w in enumerate(weighs)}
+    asked = [w for w in weighs if not w.get("retired") and not at[w["name"]] and w["name"] not in (c.cfg.get("unconfirmed") or [])]
+    if not fill or not asked:
         return []
+    stars, meets = c.standard
+    for figures in itertools.product(*(w["scale"] for w in asked)):
+        filled = {**at, **{w["name"]: str(f) for w, f in zip(asked, figures)}}
+        try:
+            if meets({"stars": stars({"value": ",".join(filled.values())}), **({"fit": float(r["fit"])} if r["fit"].strip() else {})}):
+                return [w["name"] for w in asked]
+        except ValueError:   # another place is still empty, or `fit` holds no figure
+            continue
+    return []
+
+
+def to_fit(c, r, redo, stars_from):
+    """Whether the fit judge takes a row: its stars meet the `shortlist` conditions that rest on them alone, or are `stars_from` or more
+    where that is given, and it has no `fit`, or `redo` is given."""
+    stars, meets = c.standard
     try:
-        chance = min(95, int(float(r["chance_base"]) * (c.cfg.get("chance") or {}).get("factor", 1) ** len([t for t in r["chance_tags"].split(",") if t.strip()]) + 0.5))
+        return bool(r["value"].strip()) and (redo or not r["fit"].strip()) and (meets({"stars": stars(r)}) if stars_from is None else stars(r) >= stars_from)
     except ValueError:
-        return []
-    floors = [x["floor"] for x in (c.cfg.get("shortlist") or {}).get("conditions") or [] if x.get("field") == "chance" and isinstance(x.get("floor"), (int, float))]
-    return agreed if all(chance >= f for f in floors) else []
+        return False
 
 
 def found_with_page(c):
@@ -621,17 +665,25 @@ def drop_page(c, i):
 
 
 def apply(c, a):
-    inp = Path(a.result).with_suffix(".md")
-    if not inp.exists():
-        sys.exit(f"apply takes a result file with its input file beside it; there is no {inp}")
-    blocks, (got, bad) = parse_input(inp), reg.read_jsonl(a.result)
+    files = [(Path(f), Path(f).with_suffix(".md")) for f in a.results]
+    if none := [str(inp) for _, inp in files if not inp.exists()]:
+        sys.exit(f"apply takes result files, each with its input file beside it; there is no {', '.join(none)}")
     sweep, kind = c.sweep_columns()
     fill = SEVEN + [x for x in kind if x in sweep]
-    now, count, left, notes, stmts, after = {r["id"]: r for r in c.rows}, {}, [], [], [], {}
-    for l in got:
+    now, count, left, notes, stmts, after, given, taken = {r["id"]: r for r in c.rows}, {}, [], [], [], [], set(), set()
+    lines = []
+    for result, inp in files:
+        blocks, (got, bad) = parse_input(inp), reg.read_jsonl(result)
+        given |= set(blocks)
+        left += bad
+        lines += [(l, blocks, inp) for l in got]
+    for l, blocks, inp in lines:
         key = l["key"]
         if key not in blocks:
             count["ignored: key not in the batch"] = count.get("ignored: key not in the batch", 0) + 1
+            continue
+        if key in taken:
+            left.append(f"{key}: an earlier line was taken for it")
             continue
         b = blocks[key]
         row = {"id": key, **b["row"]}
@@ -639,6 +691,8 @@ def apply(c, a):
             notes.append(f"{key}\t{l['note'].strip()}")
         pg = page(c, key) if b["text"] == "opened listing" else None
         try:
+            if held := [w for w in c.withheld if w.lower() in json.dumps(l, ensure_ascii=False).lower()]:
+                raise ValueError(f"it says {held[0]!r}, which the configuration withholds")
             if key not in now:
                 label, sets, then = "find: entered by enter.py, which reads this file", None, None
             elif b["text"] == "opened listing" and pg is None:
@@ -650,26 +704,27 @@ def apply(c, a):
             elif a.job == "researcher":
                 notes += [f"{key}\tanother open listing of its publisher: " + " | ".join(one_line(x.get(k, "")) for k in ("url", "title", "source_name")) for x in json.loads(l.get("others") or "[]")]
                 label, sets, then = researcher(c, row, l, notes, inp.read_text())
+            elif a.job == "scorer":
+                label, sets, then = scorer(c, row, now[key], l, a.redo)
             else:
-                label, sets, then = scorer(c, row, now[key], l)
+                label, sets, then = fit_judge(c, row, now[key], l, a.redo)
         except (ValueError, AttributeError, KeyError, TypeError) as e:
             left.append(f"{key}: {e}")
             continue
+        taken.add(key)
         count[label] = count.get(label, 0) + 1
         if sets is not None:
             stmts.append(update(row, sets, also=() if sets else ("url", "source", "notes_sweep")))
-            after[key] = (label, then)
-    for key, ok in write_rows(c.d, stmts):
-        label, then = after[key]
+            after.append((label, then))
+    for (key, ok), (label, then) in zip(write_rows(c.d, stmts), after):
         if ok:
             then and then()
         else:
             count[label] -= 1
-            left.append(f"{key}: the row changed meanwhile; what was prepared for it is dropped")
-    if missing := [k for k in blocks if k not in {l["key"] for l in got}]:
+            left.append(f"{key}: {CHANGED}")
+    if missing := sorted(given - {l["key"] for l, _, _ in lines}):
         count["no line: left as it was"] = len(missing)
-        left.append("no line in the result file for: " + ", ".join(missing))
-    left += bad
+        left.append("no line in the result files for: " + ", ".join(missing))
     for k, v in sorted(count.items()):
         print(f"{v}\t{k}")
     for kind_, items in (("left", left), ("note", notes)):
@@ -760,39 +815,64 @@ def researcher(c, row, l, notes, batch):
     return "researched", sets, lambda: put_section(c, row["id"], "Source background", background(p, l.get("notes", "").strip()), source_account=one_line(l.get("source_account", "")))
 
 
-def scorer(c, row, now, l):
-    """The judgements as the row's columns. The Fit section is written here, ahead of the row, since `chance_base` puts the row in its next state."""
-    weighs, tags = (c.cfg.get("value") or {}).get("weighs") or [], (c.cfg.get("chance") or {}).get("tags") or {}
-    asked = [x for j in row["judge"].split(", ") for x in (CHANCE if j == "chance" else [j])]
-    got, chance = json.loads(l.get("judged") or "{}"), "chance_base" in asked
-    if any(now[k] != row.get(k, "") for k in ("alive", "removed_by", "value")) or (chance and now["chance_base"].strip()):
-        raise ValueError("the row changed meanwhile; what was prepared for it is dropped")
+def fit_section(c, i):
+    """What a listing file's Fit section holds: (the lines saying who judged, {thing judged: its line}, the notes); empty where there is none."""
+    head, _, notes = next((x for x in parts(read_listing(c, i)) if x.startswith("## Fit")), "").partition("### Notes")
+    lines = head.split("\n")
+    return [x for x in lines if x.startswith("> ")], {cells[1].strip(" `"): x for x in lines if len(cells := x.split("|")) > 4}, notes.strip()
+
+
+def put_fit(c, i, figures, judged, kept, by, notes, **front):
+    """Write a listing file's Fit section, a line for each thing of `figures`, {name: figure}: from `judged`, {name: its reason}, else the
+    line kept, else the figure alone where there is one."""
+    cell = lambda v: one_line(v).replace("|", "\\|")
+    table = [f"| {x} | {f} | {cell(judged[x])} |" if x in judged else kept.get(x) or (f and f"| {x} | {f} | |") for x, f in figures.items()]
+    put_section(c, i, "Fit", "\n".join([*sorted(by, key=lambda x: x.startswith(FITTED)), "", "| Judged | Figure | Rationale |", "|---|---|---|",
+                                        *filter(None, table), "", "### Notes", "", "\n\n".join(filter(None, notes))]), **front)
+
+
+def scorer(c, row, now, l, redo):
+    """The judgements as the row's columns. The Fit section is written here, ahead of the row, since `value` puts the row in its next state."""
+    weighs = (c.cfg.get("value") or {}).get("weighs") or []
+    asked, got = row["judge"].split(", "), json.loads(l.get("judged") or "{}")
+    if any(now[k] != row.get(k, "") for k in ("alive", "removed_by", *["value"] * (not redo))):
+        raise ValueError(CHANGED)
     if absent := [x for x in asked if x not in got]:
         raise ValueError(f"no judgement given on {', '.join(absent)}")
-    figure = {x: "" if str(got[x]["figure"]).strip().lower() == "none" else one_line(got[x]["figure"]) for x in asked}
-    places = (now["value"].split(",") + [""] * len(weighs))[:len(weighs)]
-    for n, w in enumerate(weighs):
-        if w["name"] in asked:
-            on = [str(k) for k in w["scale"] if float(k) == float(figure[w["name"]])]
+    figures = dict(zip((w["name"] for w in weighs), (now["value"].split(",") + [""] * len(weighs))))
+    for w in weighs:
+        if (name := w["name"]) in asked:
+            figure = one_line(got[name]["figure"])
+            on = [str(k) for k in w["scale"] if float(k) == float(figure)]
             if not on:
-                raise ValueError(f"{w['name']} {figure[w['name']]} is not on its scale")
-            places[n] = figure[w["name"]] = on[0]
-    sets = {"value": ",".join(places)}
-    if chance:
-        given = [t.strip() for t in figure["chance_tags"].split(",") if t.strip()]
-        if not 0 <= int(figure["chance_base"]) <= 100 or any(t not in tags for t in given):
-            raise ValueError(f"chance_base {figure['chance_base']} is not from 0 to 100, or one of the tags {given} is not the campaign's")
-        sets |= {"chance_base": figure["chance_base"], "chance_tags": ",".join(given), "unmet_requirements": figure["unmet_requirements"], "notes_fit": one_line(l.get("notes", ""))}
-    old = next((x for x in parts(read_listing(c, row["id"])) if x.startswith("## Fit")), "")
-    kept = {cells[1].strip(" `"): line for line in old.split("\n") if len(cells := line.split("|")) > 4}
-    names, cell = [w["name"] for w in weighs] + list(CHANCE), lambda v: one_line(v).replace("|", "\\|")
-    held = {w["name"]: p for w, p in zip(weighs, places)}
-    table = [f"| {x} | {cell(figure[x]) or 'none'} | {cell(got[x].get('why', ''))} |" if x in asked else kept.get(x) or (held.get(x) and f"| {x} | {held[x]} | |") for x in names]
-    by = [x for x in old.split("\n") if x.startswith("> ") and any(x not in asked and x in kept for x in names)] + [f"> Scored by {one_line(l.get('model', ''))} ({today}). Subject to audit."]
-    notes = [] if chance else [old.partition("### Notes")[2].strip()]
-    put_section(c, row["id"], "Fit", "\n".join([*by, "", "| Judged | Figure | Rationale |", "|---|---|---|", *filter(None, table), "", "### Notes", ""]) + "\n\n".join([*filter(None, notes), l.get("notes", "").strip()]), scored_by=one_line(l.get("model", "")))
+                raise ValueError(f"{name} {figure} is not on its scale")
+            figures[name] = on[0]
+    by, kept, notes = fit_section(c, row["id"])
+    whole, new = all(w["name"] in asked for w in weighs if not w.get("retired")), l.get("notes", "").strip()
+    sets = {"value": ",".join(figures.values()), **({"notes_fit": one_line(new)} if whole else {})}
+    others = any(x in kept and x not in asked for x in figures)   # judged by whoever an earlier line names
+    model = one_line(l.get("model", ""))
+    put_fit(c, row["id"], {**figures, "fit": now["fit"]}, {x: got[x].get("why", "") for x in asked}, kept,
+            [x for x in by if others or not x.startswith(SCORED)] + [f"{SCORED}{model} ({today}). Subject to audit."], [new] if whole else [notes, new], scored_by=model)
     row |= {k: now[k] for k in sets}
     return "judged", sets, None
+
+
+def fit_judge(c, row, now, l, redo):
+    """The judgement as the row's `fit`. The Fit section is written here, ahead of the row, since `fit` puts the row in its next state."""
+    if now["alive"] == "no" or now["removed_by"] or not now["value"].strip():
+        raise ValueError(CHANGED)
+    if now["fit"].strip() and not redo:
+        raise ValueError("it has a fit already, which --redo replaces")
+    figure = l.get("fit", "").strip()
+    if not re.fullmatch(r"\d{1,3}", figure) or int(figure) > 100:
+        raise ValueError(f"fit {figure!r} is no whole number from 0 to 100")
+    by, kept, notes = fit_section(c, row["id"])
+    names = [w["name"] for w in (c.cfg.get("value") or {}).get("weighs") or []]
+    put_fit(c, row["id"], {**dict(itertools.zip_longest(names, now["value"].split(","), fillvalue="")), "fit": figure}, {"fit": l.get("why", "")}, kept,
+            [x for x in by if not x.startswith(FITTED)] + [f"{FITTED}{today}. Subject to audit."], [notes])
+    row |= {k: now[k] for k in ("alive", "removed_by", "fit")}
+    return "judged", {"fit": str(int(figure))}, None
 
 
 def add_limit(c, row, n, days, stated):
@@ -815,24 +895,33 @@ def add_limit(c, row, n, days, stated):
             f.write(("" if text else "\t".join(head) + "\n") + ("\n" * (text != "" and not text.endswith("\n"))) + "\t".join(new.get(h, "") for h in head) + "\n")
 
 
+JOBS = ["condition-checker", "reader", "researcher", "scorer", "fit-judge"]
+
+
 def main():
     p = argparse.ArgumentParser(usage=__doc__)
     p.add_argument("campaign")
     sub = p.add_subparsers(dest="cmd", required=True)
     pr = sub.add_parser("prepare")
-    pr.add_argument("job", choices=["condition-checker", "reader", "researcher", "scorer"])
+    pr.add_argument("job", choices=JOBS)
     pr.add_argument("--ids")
     pr.add_argument("--finds")
     pr.add_argument("--again")
-    pr.add_argument("--fill", action="store_true")
+    back = pr.add_mutually_exclusive_group()
+    back.add_argument("--fill", action="store_true")
+    back.add_argument("--redo", action="store_true")
+    pr.add_argument("--stars-from", type=float)
     pr.add_argument("--size", type=int)
     pr.add_argument("--batches", type=int)
     pr.add_argument("--max-listings", type=int)
     pr.add_argument("--max-chars", type=int)
     ap = sub.add_parser("apply")
-    ap.add_argument("job", choices=["condition-checker", "reader", "researcher", "scorer"])
-    ap.add_argument("result")
+    ap.add_argument("job", choices=JOBS)
+    ap.add_argument("--redo", action="store_true")
+    ap.add_argument("results", nargs="+")
     a = p.parse_args()
+    if a.redo and a.job not in ("scorer", "fit-judge"):
+        p.error("--redo is for the scorer and the fit judge")
     c = Campaign(a.campaign)
     if a.cmd == "prepare" and a.ids:
         named = set(Path(a.ids).read_text().split())

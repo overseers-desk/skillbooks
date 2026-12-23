@@ -1,6 +1,6 @@
 # Batches
 
-`bin/batches.py` prepares the input of the condition checker, the reader, the researcher and the scorer, and writes back what they return. This file gives the form of the input and the result files, so that the jobs' prompts and the program agree. When the runner calls the program is in the methodology.
+`bin/batches.py` prepares the input of the condition checker, the reader, the researcher, the scorer and the fit judge, and writes back what they return. This file gives the form of the input and the result files, so that the jobs' prompts and the program agree. When the runner calls the program is in the methodology.
 
 ## Where batches are kept
 
@@ -20,9 +20,12 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 | `condition-checker --again ID[,ID…]` | every row removed by one of the named conditions, and every row neither removed nor closed: each with its listing description, or with its columns where it has no listing file |
 | `reader` | readable rows whose page is saved |
 | `researcher` | scorable rows with no source background; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
-| `scorer` | scorable rows with a source background; with `--fill`, also the judged rows Fit goes back to (the methodology, Fit) |
+| `scorer` | scorable rows with no `value` and with a source background; with `--fill`, also the scored rows Fit goes back to (the methodology, Fit); with `--redo`, also every scored row |
+| `fit-judge` | rows with a `value` and no `fit` whose stars meet every `shortlist` condition that rests on them alone, or, with `--stars-from N`, are N or more; with `--redo`, also those that have a `fit` |
 
-A batch of the condition checker or the reader ends at 50 listings or about 260,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`.
+No row that is removed, closed or submitted to is drawn for the researcher, the scorer or the fit judge.
+
+A batch of the condition checker or the reader ends at 50 listings or about 260,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`. A batch of the fit judge ends at 40 listings, or the number `--size` names, or at about 260,000 characters.
 
 ## The `read` conditions
 
@@ -35,9 +38,10 @@ Before an opened page goes into any batch, `prepare` settles the campaign's `rea
 3. `## The listings`, and under it, for each listing, a heading `### {key}`, a line saying which text follows (`Text: result line`, `Text: opened listing`, `Text: listing description` or `Text: listing file`; a row removed unopened is given as a result line), then:
    - for a find: the values the source's results showed, a `column: value` line each;
    - for a row: its filled columns, a `column: value` line each, then, for an opened listing, the page with each line prefixed by its number and `| ` (`12| text`), a page saved as JSON being first written out as text, each field under its name, and numbered as written; and for a listing description, the listing file's "Listing description" section;
-   - for the researcher and the scorer (`Text: listing file`): the row's filled columns, then the listing file's sections up to its Fit section; for the scorer also a line `judge:` naming what is asked, the things weighed whose place in `value` is empty and, where `chance_base` is, `chance`;
-   - for a listing whose first source copies (the configuration's `republishes`), a line `Copy: found at a source that republishes listings published elsewhere`.
-4. `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below.
+   - for the researcher and the scorer (`Text: listing file`): the row's filled columns, then the listing file's sections up to its Fit section; for the scorer also a line `judge:` naming what is asked, the things weighed whose place in `value` is empty, and with `--redo` all of them, the `value` the row holds then being left out;
+   - for the fit judge (`Text: listing description`): `title`, `on_behalf_of` and `location`, then the listing file's "Listing description" section without its closing lines;
+   - for a listing whose first source copies (the configuration's `republishes`), except in the fit judge's batches, a line `Copy: found at a source that republishes listings published elsewhere`.
+4. `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below; none for the fit judge, whose prompt gives them.
 5. The prompt's last line, with `{RESULT}` replaced by the result file's path.
 
 ## The result files
@@ -86,14 +90,22 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | Key | Holds |
 |---|---|
 | `key` | the registry `id` |
-| `judged` | an object with an entry for each thing asked, by its name, `chance` standing for `chance_base`, `chance_tags` and `unmet_requirements`; each entry an object of `figure` (`none` where there is none to give) and `why` |
-| `notes` | the key judgements, with each open requirement and each estimate |
+| `judged` | an object with an entry for each thing asked, by its name; each entry an object of `figure` and `why` |
+| `notes` | the key judgements, with each estimate and its basis |
 | `model` | the id of the model that scored |
 | `note` | anything a person should check, in one short line |
 
+### The fit judge's
+
+| Key | Holds |
+|---|---|
+| `key` | the registry `id` |
+| `fit` | a whole number from 0 to 100 |
+| `why` | what decides it, in one or two sentences |
+
 ## What `apply` writes
 
-`apply <job> <result file>` reads the result file and the input file beside it. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. What puts a row in its next state is written last: the listing file or its source background after the row, and the row after the Fit section. A new listing file is not written over one that exists. A row of the limits file is written by column name, under the file's lock. `apply` prints a count for each outcome, the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
+`apply <job> <result file>...` reads the result files and the input file beside each, and changes the registry in one write for them all. A listing that two of their lines judge is written from the first. A line that repeats what the configuration withholds (`withheld`) is refused, and its listing left as it was. Every change to the registry goes through `bin/registry.py`, and restates the values the row held when the batch was prepared, in `alive`, `removed_by` and every column it changes: a row another run changed meanwhile is left alone, and what was prepared for it is dropped. With `--redo` the figures a row holds are what is replaced, and are not compared; without it, a row that has a `fit` keeps it. What puts a row in its next state is written last: the listing file or its source background after the row, and the row after the Fit section. A new listing file is not written over one that exists. A row of the limits file is written by column name, under the file's lock. `apply` prints a count for each outcome, the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
 
 The listing file it writes has its front matter from the row and the page (`fetched` and `fetch_method` from the `fetched:` and `fetched_by:` lines `bin/fetch.py` wrote into the page's head), the page's named lines as its listing description (the whole page where `lines` is empty), and its closing lines as `specs/listing-file.md` gives them: `Removed by {id}: {words}`, `Estimated {column} {value}: {basis}`, `Reader's note: {note}`, and for a copy `Read as a copy at {url}.`
 
@@ -110,4 +122,5 @@ The listing file it writes has its front matter from the row and the page (`fetc
 | | `public` given, whatever becomes of the listing | a line of `publishers.jsonl`; for `held`, only where the listing's account is new to it |
 | | removed, or `alive` `no` | the values given, and for a removal the listing file's closing line for it |
 | | a new `url` whose listing another row holds | nothing; the pair is printed for the runner |
-| scorer | | the Fit section, its rows for what was not asked kept as they were; then the figures in their places in `value` and, where `chance` was asked, `chance_base`, `chance_tags`, `unmet_requirements` and `notes_fit` |
+| scorer | | the Fit section, its rows for what was not asked kept as they were; then the figures in their places in `value` and, where everything weighed was asked, `notes_fit` |
+| fit judge | | the Fit section's line for `fit`, the rest of the section kept as it was; then `fit` |
