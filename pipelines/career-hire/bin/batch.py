@@ -250,6 +250,10 @@ def end_group(pid):
             return
         for _ in range(20):
             try:
+                os.waitpid(pid, os.WNOHANG)  # a run that has exited stays in its group until reaped
+            except ChildProcessError:
+                pass
+            try:
                 os.killpg(pid, 0)
             except ProcessLookupError:
                 return
