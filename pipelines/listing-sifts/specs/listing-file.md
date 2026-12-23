@@ -43,7 +43,7 @@ scored_by: {model that scored it, once Fit has}
 
 | Judged | Figure | Rationale |
 |---|---|---|
-| {each thing the campaign weighs, by its name} | ... | ... |
+| {each thing the scorer judges, by its name} | ... | ... |
 | fit | {subject},{role}, each 0 to 100, once they are judged | ... |
 
 ### Notes

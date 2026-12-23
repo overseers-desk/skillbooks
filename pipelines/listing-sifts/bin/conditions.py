@@ -24,8 +24,8 @@ def conditions(cfg):
     return {c["id"]: c for s in STAGES for c in (cfg.get(s) or {}).get("conditions") or [] if c and c.get("id")}
 
 
-def amount(text, cfg, row, convert=True):
-    """The figure a value is judged by (a range's top, an estimate's figure), in the campaign's currency
+def amount(text, cfg, row, convert=True, of=max):
+    """The figure a value is judged by (what `of` makes of a range's ends, an estimate's figure), in the campaign's currency
     and for the whole; or (None, reason) where the configuration lacks the currency or unit, or (None, None)
     where the text is no amount."""
     t = re.sub(r"[\s,$€£¥']", "", str(text))
@@ -35,17 +35,16 @@ def amount(text, cfg, row, convert=True):
     if not m:
         return None, None
     lo, lo_m, hi, hi_m, unit = m.groups()
-    top = float(lo) * MAGNITUDE[lo_m or hi_m or ""]
-    if hi is not None:
-        # "45-52k" is 45k-52k: a figure with no magnitude takes the magnitude of the other end
-        top = max(top, float(hi) * MAGNITUDE[hi_m or ""])
+    # "45-52k" is 45k-52k: a figure with no magnitude takes the magnitude of the other end
+    ends = [float(lo) * MAGNITUDE[lo_m or hi_m or ""]] + ([] if hi is None else [float(hi) * MAGNITUDE[hi_m or ""]])
+    figure = of(ends)
     if not convert:
-        return top, None
+        return figure, None
     if code and code != str(cfg.get("currency")):
         rate = (cfg.get("rates") or {}).get(code)
         if not isinstance(rate, (int, float)):
             return None, f"no rate for {code}"
-        top *= rate
+        figure *= rate
     if unit:
         n = (cfg.get("units") or {}).get(unit)
         if isinstance(n, dict):
@@ -57,8 +56,8 @@ def amount(text, cfg, row, convert=True):
                 return None, f"no figure for unit {unit} where {by} is {row[by].strip()!r}"
         elif not isinstance(n, (int, float)):
             return None, f"no unit {unit}"
-        top *= n
-    return top, None
+        figure *= n
+    return figure, None
 
 
 def fails(cond, value, cfg, row):

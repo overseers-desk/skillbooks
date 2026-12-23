@@ -551,7 +551,7 @@ def prepare(c, a):
         elif job == "scorer":
             header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["value"] * (not a.redo) + ["judge"]
             items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill, a.redo)) and researched(r)]
-            weighs, other = (c.cfg.get("value") or {}).get("weighs"), c.cfg.get("other") or {}
+            weighs, other = [w for w in (c.cfg.get("value") or {}).get("weighs") or [] if not w.get("field")], c.cfg.get("other") or {}
             prof = entries(c, yaml.safe_dump([weighs, other], allow_unicode=True))[1]
             pre = [section("What the applicant weighs", yml(weighs)), section("Other choices of the configuration", yml(other)),
                    section("Currency, rates and units", yml({k: c.cfg[k] for k in ("currency", "rates", "units") if k in c.cfg})),
@@ -572,22 +572,27 @@ def fit_batches(c, rows, size=FIT_SIZE, max_c=MAX_CHARS, limit=None, job="fit-ju
     emit(c, job, "sonnet", [], items, None, size, max_c, limit, record=profile_paths(c), prompt=prompt)
 
 
+def judged(c):
+    """The things weighed that the scorer judges: neither retired nor computed from a column."""
+    return [w for w in (c.cfg.get("value") or {}).get("weighs") or [] if not w.get("retired") and not w.get("field")]
+
+
 def to_judge(c, r, fill, redo):
-    """The things weighed that the scorer is asked of a researched row: all of them where it is not scored yet, and with `redo` whether it
+    """The things weighed that the scorer is asked of a researched row: all it judges where the row is not scored yet, and with `redo` whether it
     is or not. Of a row scored already, with `fill`, those whose place is empty and that the applicant has agreed to, where some figure
     for them would let the row on to the shortlist."""
     places, weighs = r["value"].split(","), [w for w in (c.cfg.get("value") or {}).get("weighs") or []]
     if redo or not r["value"].strip():
-        return [w["name"] for w in weighs if not w.get("retired")]
+        return [w["name"] for w in judged(c)]
     at = {w["name"]: "".join(places[n:n + 1]).strip() for n, w in enumerate(weighs)}
-    asked = [w for w in weighs if not w.get("retired") and not at[w["name"]] and w["name"] not in (c.cfg.get("unconfirmed") or [])]
+    asked = [w for w in judged(c) if not at[w["name"]] and w["name"] not in (c.cfg.get("unconfirmed") or [])]
     if not fill or not asked:
         return []
     (stars, meets), fit = c.standard, shortlist.fit_of(r["fit"])
     for figures in itertools.product(*(w["scale"] for w in asked)):
         filled = {**at, **{w["name"]: str(f) for w, f in zip(asked, figures)}}
         try:
-            if meets({"stars": stars({"value": ",".join(filled.values())}), **({} if fit is None else {"fit": fit})}):
+            if meets({"stars": stars({**r, "value": ",".join(filled.values())}), **({} if fit is None else {"fit": fit})}):
                 return [w["name"] for w in asked]
         except ValueError:   # another place is still empty
             continue
@@ -824,10 +829,12 @@ def researcher(c, row, l, notes, batch):
 
 
 def fit_section(c, i):
-    """What a listing file's Fit section holds: (the lines saying who judged, {thing judged: its line}, the notes); empty where there is none."""
+    """What a listing file's Fit section holds: (the lines saying who judged, {thing judged: its line}, the notes); empty where there is none.
+    A thing computed from a column is not judged, and its line goes."""
+    computed = {w["name"] for w in (c.cfg.get("value") or {}).get("weighs") or [] if w.get("field")}
     head, _, notes = next((x for x in parts(read_listing(c, i)) if x.startswith("## Fit")), "").partition("### Notes")
     lines = head.split("\n")
-    return [x for x in lines if x.startswith("> ")], {cells[1].strip(" `"): x for x in lines if len(cells := x.split("|")) > 4}, notes.strip()
+    return [x for x in lines if x.startswith("> ")], {k: x for x in lines if len(cells := x.split("|")) > 4 and (k := cells[1].strip(" `")) not in computed}, notes.strip()
 
 
 def put_fit(c, i, figures, judged, kept, by, notes, **front):
@@ -856,7 +863,7 @@ def scorer(c, row, now, l, redo):
                 raise ValueError(f"{name} {figure} is not on its scale")
             figures[name] = on[0]
     by, kept, notes = fit_section(c, row["id"])
-    whole, new = all(w["name"] in asked for w in weighs if not w.get("retired")), l.get("notes", "").strip()
+    whole, new = all(w["name"] in asked for w in judged(c)), l.get("notes", "").strip()
     sets = {"value": ",".join(figures.values()), **({"notes_fit": one_line(new)} if whole else {})}
     others = any(x in kept and x not in asked for x in figures)   # judged by whoever an earlier line names
     model = one_line(l.get("model", ""))

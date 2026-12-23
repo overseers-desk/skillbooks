@@ -38,7 +38,7 @@ Before an opened page goes into any batch, `prepare` settles the campaign's `rea
 3. `## The listings`, and under it, for each listing, a heading `### {key}`, a line saying which text follows (`Text: result line`, `Text: opened listing`, `Text: listing description` or `Text: listing file`; a row removed unopened is given as a result line), then:
    - for a find: the values the source's results showed, a `column: value` line each;
    - for a row: its filled columns, a `column: value` line each, then, for an opened listing, the page with each line prefixed by its number and `| ` (`12| text`), a page saved as JSON being first written out as text, each field under its name, and numbered as written; and for a listing description, the listing file's "Listing description" section;
-   - for the researcher and the scorer (`Text: listing file`): the row's filled columns, then the listing file's sections up to its Fit section; for the scorer also a line `judge:` naming what is asked, the things weighed whose place in `value` is empty, and with `--redo` all of them, the `value` the row holds then being left out;
+   - for the researcher and the scorer (`Text: listing file`): the row's filled columns, then the listing file's sections up to its Fit section; for the scorer also a line `judge:` naming what is asked, the things it judges whose place in `value` is empty, and with `--redo` all of them, the `value` the row holds then being left out;
    - for the fit judge (`Text: listing description`): `title`, `on_behalf_of` and `location`, then the listing file's "Listing description" section without its closing lines;
    - for a listing whose first source copies (the configuration's `republishes`), except in the fit judge's batches, a line `Copy: found at a source that republishes listings published elsewhere`.
 4. `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below; none for the fit judge, whose prompt gives them.
@@ -123,5 +123,5 @@ The listing file it writes has its front matter from the row and the page (`fetc
 | | `public` given, whatever becomes of the listing | a line of `publishers.jsonl`; for `held`, only where the listing's account is new to it |
 | | removed, or `alive` `no` | the values given, and for a removal the listing file's closing line for it |
 | | a new `url` whose listing another row holds | nothing; the pair is printed for the runner |
-| scorer | | the Fit section, its rows for what was not asked kept as they were; then the figures in their places in `value` and, where everything weighed was asked, `notes_fit` |
+| scorer | | the Fit section, its rows for what was not asked kept as they were; then the figures in their places in `value` and, where everything it judges was asked, `notes_fit` |
 | fit judge | | the Fit section's line for `fit`, the rest of the section kept as it was; then `fit` |

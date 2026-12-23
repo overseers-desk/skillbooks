@@ -2,7 +2,7 @@ What the scorer is handed, in one input file that `bin/batches.py prepare scorer
 
 
 - `prompt.md`, its last line naming the result file
-- the configuration's `value.weighs`, each thing with its guidance and scale, in the configuration's order and with its retired places marked
+- the configuration's `value.weighs`, each thing with its guidance and scale, in the configuration's order and with its retired places marked, those a column decides left out
 - the configuration's `currency`, `rates` and `units`, its `other`, and the applicant profile entries these name
 - the paths of the applicant profile's files
 - its listings, in the order drawn, each with what is asked to be judged of it, its row's values, its description and its source background

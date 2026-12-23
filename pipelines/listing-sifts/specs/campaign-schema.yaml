@@ -59,6 +59,10 @@ sources:
 # list and has no other key, so the list is added to at its end and is never
 # reordered. Something no longer weighed stays in the list with `retired: true`.
 #
+# A thing with a `field` is not judged. Its figure is the highest whose `from`
+# the amount in that column reaches, converted by `rates` and `units`, a stated
+# range by its middle, and its place in `value` stays empty.
+#
 # `formula` computes a listing's stars from the figures, by their names. It is
 # arithmetic (+ - * / and brackets) and is the applicant's own; without it the
 # stars are the figures added up.
@@ -75,9 +79,11 @@ value:
       #   (Prose.)           # settle it
       scale:                 # each figure it can take, with its anchor
         ...: ...
-      # unscored: ...        # what an empty place counts as in the formula; without it a row
-                             # with the place empty has no stars, unless the formula does not
-                             # use the name
+      # field: ...           # with `from`, in place of `guidance` and `scale`: the registry
+      # from: {...: ...}     # column that decides it, and each figure with its least amount
+      # unscored: ...        # what an empty place, or a `field` with no amount, counts as in the
+                             # formula; without it such a row has no stars, unless the formula
+                             # does not use the name
       # retired: true        # no longer weighed; its place is kept
   # formula: ...             # for example  a + b * c
 
@@ -147,7 +153,7 @@ shortlist:
 # ---------------------------------------------------------------------------
 
 # currency: ...              # the currency a condition's figures are in; an amount is recorded as
-                             # the listing states it and converted when a condition is settled
+                             # the listing states it and converted when it is compared
 
 # rates:                     # what one unit of another currency is worth in it
 #   as_of: ...               # the date the rates were taken

@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
-from conditions import AXES, STAGES, conditions
+from conditions import AXES, STAGES, amount, conditions
 from shortlist import fit_of
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
@@ -70,9 +70,10 @@ def check_configuration(cfg, directory):
         names.append(name)
         if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
             find("configuration", "-", f"value.weighs name {name!r} is not lowercase words joined by underscores")
-        scale = entry.get("scale") or {}
+        key = "from" if entry.get("field") else "scale"
+        scale = entry.get(key) or {}
         if not scale or any(not isinstance(k, (int, float)) or isinstance(k, bool) or v is None or v == "" for k, v in scale.items()):
-            find("configuration", "-", f"value.weighs {name}: `scale` needs each figure as a number with its anchor")
+            find("configuration", "-", f"value.weighs {name}: `{key}` needs each figure as a number with its anchor")
     for name, n in Counter(names).items():
         if n > 1:
             find("configuration", "-", f"value.weighs {name} is listed {n} times")
@@ -93,7 +94,7 @@ def check_registry(cfg, header, rows):
     prefix, digits = re.fullmatch(r"(\D*)(\d+)", str(cfg.get("id_format") or "0")).groups()
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
     weighs = (cfg.get("value") or {}).get("weighs") or []
-    scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float))} for w in weighs]
+    scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float)) and not w.get("field")} for w in weighs]
     conds = conditions(cfg)
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
@@ -103,6 +104,10 @@ def check_registry(cfg, header, rows):
     for column in (cfg.get("shortlist") or {}).get("group_by") or []:
         if column not in header:
             find("header", "-", f"`shortlist.group_by` names {column}, which is no column of the registry")
+    computed = [w for w in weighs if w.get("field")]
+    for w in computed:
+        if w["field"] not in header:
+            find("header", "-", f"value.weighs {w.get('name')} names {w['field']}, which is no column of the registry")
 
     for row in rows:
         rid = row.get("id") or f"line {row['_line']}"
@@ -130,7 +135,10 @@ def check_registry(cfg, header, rows):
                 find("value", rid, f"{len(places)} places where the configuration lists {len(weighs)}")
             for i, cell in enumerate(places[:len(weighs)]):
                 if cell.strip() and (number(cell) is None or number(cell) not in scales[i]):
-                    find("value", rid, f"place {i + 1} ({weighs[i].get('name')}) holds {cell!r}, which is not on its scale")
+                    find("value", rid, f"place {i + 1} ({weighs[i].get('name')}) holds {cell!r}, which is " + ("computed and not recorded" if weighs[i].get("field") else "not on its scale"))
+            for w in computed if row.get("alive") != "no" and not row.get("removed_by") else []:
+                if row.get(w["field"], "").strip() and amount(row[w["field"]], cfg, row)[0] is None:
+                    find(w["field"], rid, f"{row[w['field']]!r} gives no amount for {w['name']}, which counts as if the column were empty")
 
         attempt = row.get("attempt", "")
         if attempt and not (row.get("attempted_at") and attempt.split(":")[0].strip() in ("submitted", "retry", "failed")):

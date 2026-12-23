@@ -12,11 +12,12 @@ submitted to, `fit` without its two judgements, and the stars meeting every `sho
 import re, sys
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import fmean
 
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
-from conditions import AXES, STAGES, conditions
+from conditions import AXES, STAGES, amount, conditions
 
 TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
 
@@ -128,22 +129,27 @@ def fit_of(cell):
     return (two[0] * two[1]) ** 0.5 if two and max(two) <= 100 else None
 
 
-def figures_of(row, weighs):
-    """Name -> figure for each entry of `weighs`: the place, else `unscored`, else None."""
+def reached(entry, row, cfg):
+    """The figure of a thing weighed that a column decides: the highest whose `from` the column's amount reaches, a range by its middle.
+    None where the column holds no amount."""
+    n, _ = amount(row[entry["field"]], cfg, row, of=fmean)
+    return None if n is None else max((float(f) for f, least in entry["from"].items() if n >= least), default=None)
+
+
+def figures_of(row, cfg):
+    """Name -> figure for each thing weighed: what its `field` reaches where it has one, else its place in `value`; else `unscored`, else None."""
+    weighs = (cfg.get("value") or {}).get("weighs") or []
     places = row.get("value", "").split(",") if row.get("value", "").strip() else []
     if len(places) > len(weighs):
         raise ValueError(f"value holds {len(places)} places and the configuration lists {len(weighs)}")
     out = {}
     for i, entry in enumerate(weighs):
         cell = places[i].strip() if i < len(places) else ""
-        if cell:
-            n = number(cell)
-            if n is None:
-                raise ValueError(f"value place {i + 1} ({entry['name']}) holds {cell!r}")
-            out[entry["name"]] = n
-        else:
-            u = entry.get("unscored")
-            out[entry["name"]] = None if u is None else float(u)
+        n = reached(entry, row, cfg) if entry.get("field") else number(cell) if cell else None
+        if n is None and cell and not entry.get("field"):
+            raise ValueError(f"value place {i + 1} ({entry['name']}) holds {cell!r}")
+        u = entry.get("unscored")
+        out[entry["name"]] = n if n is not None or u is None else float(u)
     return out
 
 
@@ -190,7 +196,7 @@ def standard(cfg):
                 limits.append((r["field"], side, bound, names_in(bound) | {r["field"]}))
 
     def stars(row):
-        fig = figures_of(row, weighs)
+        fig = figures_of(row, cfg)
         if tree is not None:
             return evaluate(tree, fig)
         if any(fig[n] is None for n in summed):

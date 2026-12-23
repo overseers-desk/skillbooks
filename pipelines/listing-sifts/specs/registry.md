@@ -14,7 +14,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a condition or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (the methodology, "Shortlist"). `bin/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, applies the formula, computes the fit from the two figures `fit` holds, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and fit. No stored column holds the stars, the computed fit or a place on the list, so the same registry gives another list the moment the configuration changes.
+**The shortlist** is such a sort (the methodology, "Shortlist"). `bin/shortlist.py` computes it from the registry and the configuration: it reads each row's `value` by the configuration's order, computes what a column decides, applies the formula, computes the fit from the two figures `fit` holds, drops the rows a condition removes, keeps the best of each group, and prints the top of the list with its stars and fit. No stored column holds the stars, the computed fit or a place on the list, so the same registry gives another list the moment the configuration changes.
 
 ## Core columns
 
@@ -40,7 +40,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 12 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), and places at the end may be left off. A row is scored where this is filled |
+| 12 | value | numbers, comma-separated | Fit | The shortlist | What Fit judged the listing to be worth on each thing the configuration weighs, in the configuration's order. A place Fit has not judged is empty (`0.5,,1`), as is that of a thing a column decides, and places at the end may be left off. A row is scored where this is filled |
 | 13 | fit | two integers 0–100, comma-separated | Fit | The shortlist, human review | `subject,role`: how far the listing's subject matter is something the applicant has worked in, and how well the applicant could carry out what the role has to do (`55,48`). Empty until it is judged, which it is only where the row's stars meet the `shortlist` conditions that rest on them alone |
 | 14 | notes_fit | text | Fit | Human review | Free-text rationale for the figures in `value` |
 
@@ -84,7 +84,7 @@ Where the kind's spec names one, a TSV beside the registry, one row per limit, w
 
 ## Quality checklist
 
-These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, `fit` two whole numbers from 0 to 100, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
+These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, a column that decides a thing weighed holding an amount on every open row, `fit` two whole numbers from 0 to 100, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.
