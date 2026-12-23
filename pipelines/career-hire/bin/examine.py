@@ -371,9 +371,17 @@ def approaches(d, o, due, notes):
 
 
 def closing(brief):
-    """Each of the brief's closing sentences found under its name, or None."""
-    return {name: (m.group(1).strip() if (m := re.search(rf"^(?:[-*+][ \t]+)?\*\*{name}:?\*\*:?[ \t]*(\S.*)$", brief, re.M | re.I)
-                                          or re.search(rf"^#+[ \t]*{name}[ \t]*\n+(\S.*)$", brief, re.M | re.I)) else None) for name in FACTS}
+    """Each of the brief's closing sentences found under its name, or None; where a list is nested under the name, its items joined."""
+    found = {}
+    for name in FACTS:
+        bold = rf"^(?:[-*+][ \t]+)?\*\*{name}:?\*\*:?[ \t]*"
+        if m := re.search(bold + r"(\S.*)$", brief, re.M | re.I) or re.search(rf"^#+[ \t]*{name}[ \t]*\n+(\S.*)$", brief, re.M | re.I):
+            found[name] = m.group(1).strip()
+        elif m := re.search(bold + r"\n((?:[ \t]+[-*+][ \t]+\S.*\n?)+)", brief, re.M | re.I):
+            found[name] = " ".join(re.sub(r"^\s*[-*+]\s+", "", x).strip() for x in m.group(1).splitlines() if x.strip())
+        else:
+            found[name] = None
+    return found
 
 
 def facts(app):
