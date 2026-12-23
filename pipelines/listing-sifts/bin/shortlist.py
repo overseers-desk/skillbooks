@@ -110,7 +110,6 @@ def evaluate(tree, figures):
 
 
 def names_in(tree):
-    """The names a formula's tree uses."""
     return {tree[1]} if tree[0] == "name" else set().union(*(names_in(t) for t in tree[1:] if isinstance(t, tuple)))
 
 

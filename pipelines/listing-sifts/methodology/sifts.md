@@ -36,7 +36,7 @@ SIFTS answers the first by recording every listing found, whatever it shows; the
 
 Each folder's `handed.md` lists what the job is given. Build the agent's input from that list, so that the agent reaches what is on it and nothing else of the pipeline or of the applicant's files. `bin/batches.py prepare` writes the input of the condition checker, the reader, the researcher, the scorer and the fit judge (`specs/batches.md`): give the agent that file's path and nothing more. The scorer and the fit judge need no tool but reading and writing files, which is what the agent type `sifts-judge` has, where the session offers it. Each of these writes a result file, and `bin/batches.py apply` writes the registry and the listing files from it. Every agent is a fresh one, of its job's model. A prompt's last line names the file the agent writes its result to: for a batch, the result file `prepare` names beside the input; for the planner, a path the runner gives under `data/`; for the submitter, a file named by the attempt's date and time in the listing's folder for its account (Submit, below).
 
-The models follow from the work. A condition settled before opening rests on a line or two, and a listing it removes is never read, so that judgement takes the stronger model; it costs little, since there is little to read. The scorer applies a rubric the configuration supplies with its anchors, which Sonnet does reliably; drawing a rubric up, or settling what it leaves ambiguous, is the applicant's work with the runner, not the scorer's. The fit judge was tried twice with Sonnet on the same 39 listings, and the two runs put them in nearly the same order. A search plan is made seldom, and decides what every later sweep can find.
+The models follow from the work. A condition settled before opening rests on a line or two, and a listing it removes is never read, so that judgement takes the stronger model; it costs little, since there is little to read. The scorer applies a rubric the configuration supplies with its anchors, which Sonnet does reliably; drawing a rubric up, or settling what it leaves ambiguous, is the applicant's work with the runner, not the scorer's. A search plan is made seldom, and decides what every later sweep can find.
 
 In running the jobs:
 
@@ -130,7 +130,7 @@ Families of things an applicant may weigh, for example: strategic value (access,
 
 ### The applicant's fit
 
-Fit is how well the applicant fits a listing. It is judged in two figures from 0 to 100, on the listing's description against the applicant's record: `subject`, how far the listing's subject matter is something the applicant has worked in, and `role`, how well the applicant could carry out what the role has to do. The registry's `fit` field holds the two, separated by a comma, and the listing file their reason. What the record does not mention is judged by whether it is likely, or can reasonably be expected, of a person with such a record.
+Fit is how well the applicant fits a listing. It is judged in two figures from 0 to 100, on the listing's description against the applicant profile: `subject`, how far the listing's subject matter is something the applicant has worked in, and `role`, how well the applicant could carry out what the role has to do. The registry's `fit` field holds the two, separated by a comma, and the listing file their reason. What the record does not mention is judged by whether it is likely, or can reasonably be expected, of a person with such a profile.
 
 A listing's fit is computed from the two: the square root of `subject` multiplied by `role`, so that neither makes up for the want of the other. They are asked for apart because a single figure marks a listing down as far for a title the applicant has not held as for a subject the applicant does not know.
 
@@ -197,7 +197,7 @@ When the results are written back, run `bin/registry-check.py`. Other open listi
 
 ## Fit
 
-Fit judges the two axes in two turns, each by its own job, so that one can be judged again and the other left as it stands.
+Fit judges the two axes in two turns, each a pass over the rows by its own job, so that one can be judged again and the other left as it stands.
 
 1. **Stars.** The scorer takes the rows not scored yet whose publisher has been researched (`prepare scorer`), and judges each from its listing file, the applicant profile and the configuration alone. Each batch goes to a fresh scorer that neither read nor researched its listings. A scorer gives a figure and a reason for each thing it is asked and computes nothing from them, since the stars and the `shortlist` conditions belong to the shortlist.
 2. **Fit.** The fit judge takes the scored rows with no fit whose stars meet every `shortlist` condition that rests on them alone (`prepare fit-judge`), and judges each from its description and the applicant profile, without its stars. A row whose stars fall short is shelved with no fit, since none could put it on the shortlist. `--stars-from` draws from another number of stars for one run, such as a lower one while the stars are being judged again.

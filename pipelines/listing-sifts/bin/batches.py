@@ -26,7 +26,7 @@ PIPE = HERE.parent
 MAX_LISTINGS = 50    # a batch of the condition checker or the reader: the reading batches of 7 December held 50 posts
 MAX_CHARS = 260000   # a default for the same batch; nothing measured sets it
 SIZE = 5             # a researcher's or scorer's batch, where the runner names none; a default
-FIT_SIZE = 40        # a fit judge's, where the runner names none: its prompt was tried on batches of 30 and of 55, the larger of about 374,000 characters
+FIT_SIZE = 40        # a fit judge's batch, where the runner names no size; a default
 sys.path.insert(0, str(HERE))
 import enter
 import registry as reg
@@ -88,7 +88,7 @@ class Campaign:
 
     @functools.cached_property
     def standard(self):
-        """(stars, meets): a row's stars, and whether figures meet the `shortlist` conditions, as shortlist.py computes them."""
+        """The (stars, meets) pair of `shortlist.standard` for this campaign."""
         return shortlist.standard(self.cfg)
 
     @functools.cached_property
