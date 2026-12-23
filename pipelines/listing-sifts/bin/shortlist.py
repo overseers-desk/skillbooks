@@ -3,7 +3,7 @@
 
 Usage: shortlist.py <campaign-directory> [--all | --unfitted]
 Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
-"id<TAB>title<TAB>stars<TAB>fit" followed by the `shortlist.group_by` columns, best first. Without
+"id<TAB>title<TAB>stars<TAB>fit" followed by the `shortlist.group_by` columns, the highest stars × fit first. Without
 --all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
 A party's listings not yet submitted to beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
 --unfitted prints instead, under the header `id`, the ids of the listings that wait for the fit judge: not
@@ -244,14 +244,14 @@ def main():
         print("\n".join(["id", *waiting]))
         return
 
-    best = {}
+    rank, best = lambda item: (item[0] * item[1], item[0]), {}
     for item in candidates:
-        stars, fit, row, key = item
+        row, key = item[2:]
         if key in submitted and not row["attempt"].startswith("submitted"):
             continue
-        if key not in best or (stars, fit) > best[key][:2]:
+        if key not in best or rank(item) > rank(best[key]):
             best[key] = item
-    chosen = sorted(best.values(), key=lambda t: (-t[0], -t[1], t[2]["id"]))
+    chosen = sorted(best.values(), key=lambda t: (-t[0] * t[1], -t[0], t[2]["id"]))
     now = datetime.now(timezone.utc)
     # A sent submission with no time read is counted as within every period.
     room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)

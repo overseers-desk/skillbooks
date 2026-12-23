@@ -136,11 +136,11 @@ A requirement the applicant does not meet lowers the fit and does not by itself 
 
 ### The two axes together
 
-Stars answer "what is this worth to the applicant?", and fit "would the applicant meet what it asks for?". They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `shortlist` condition can bear on one alone.
+Stars answer "what is this worth to the applicant?", and fit "would the applicant meet what it asks for?". The shortlist ranks by the one multiplied by the other, so that neither carries a listing that falls short on the other. They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `shortlist` condition can bear on one alone.
 
 ## Shortlist
 
-Which listings the applicant submits to is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be closed, have stars and a fit, are removed by no condition and meet every `shortlist` condition, ranked by stars and then by fit, down to the number `shortlist` gives as its `size`, or all of them where it gives none.
+Which listings the applicant submits to is computed from the registry; no phase marks it on a row. The shortlist is the listings that are not known to be closed, have stars and a fit, are removed by no condition and meet every `shortlist` condition, ranked by stars multiplied by fit, down to the number `shortlist` gives as its `size`, or all of them where it gives none.
 
 Several listings may be alternatives for one submission: one publisher's call for the same work under several headings, say. The configuration names the columns whose values, where listings share them all, make the listings alternatives (`shortlist`'s `group_by`), and the shortlist takes the highest-ranked of each such group. A listing with no value in one of those columns stands by itself, and so does every listing in a campaign that names none. A listing is submitted to once an attempt to submit to it has gone through, and a group one of whose listings has been submitted to is submitted to, whatever has become of that listing since.
 
