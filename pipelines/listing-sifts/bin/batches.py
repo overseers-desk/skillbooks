@@ -66,10 +66,14 @@ def write_rows(d, stmts):
     return [(k, line == "1 rows changed") for (k, _), line in zip(stmts, said)]
 
 
+DELETE = object()   # what a job returns in place of a row's changes where the page is no listing
+
+
 def update(row, sets, also=()):
-    """UPDATE restating the row as the batch held it: submission, removed_by, each column it changes and those named in `also`."""
-    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["submission", "removed_by", *sets, *also]))
-    body = ("UPDATE registry SET " + ", ".join(f"{k} = {lit(v)}" for k, v in sets.items())) if sets else "DELETE FROM registry"
+    """UPDATE restating the row as the batch held it: submission, removed_by, each column it changes and those named in `also`. With no
+    column to change it writes nothing and still says whether the row is as the batch held it. DELETE for `sets` takes the row out."""
+    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["submission", "removed_by", *(() if sets is DELETE else sets), *also]))
+    body = "DELETE FROM registry" if sets is DELETE else "UPDATE registry SET " + (", ".join(f"{k} = {lit(v)}" for k, v in sets.items()) or "id = id")
     return (row["id"], f"{body} WHERE id = {lit(row['id'])}{where};")
 
 
@@ -729,7 +733,7 @@ def apply(c, a):
         taken.add(key)
         count[label] = count.get(label, 0) + 1
         if sets is not None:
-            stmts.append(update(row, sets, also=() if sets else ("url", "source", "notes_sweep")))
+            stmts.append(update(row, sets, also=("url", "source", "notes_sweep") if sets is DELETE else ()))
             after.append((label, then))
     for (key, ok), (label, then) in zip(write_rows(c.d, stmts), after):
         if ok:
@@ -781,7 +785,7 @@ def reader(c, row, b, l, fill, pg):
     if verdict == "closed":
         return "closed", reg.submission("closed", l.get("words", "")), None
     if verdict == "not a listing":
-        return "not a listing: row taken out, page deleted", {}, lambda: drop_page(c, row["id"])
+        return "not a listing: row taken out, page deleted", DELETE, lambda: drop_page(c, row["id"])
     if verdict == "not the listing":
         words = one_line(l.get("words", ""))
         return "not the listing: page deleted", {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} page was not the listing: {words}") if x)}, lambda: drop_page(c, row["id"])
