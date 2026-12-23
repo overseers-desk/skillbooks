@@ -10,7 +10,7 @@ Judge the listings in the order given. The line `judge` under each names what yo
 
 **`chance`** asks for three:
 
-- **`chance_base`, from 0 to 100**, is how likely the applicant is to be chosen if they submit, as a percentage, judged from how the applicant stands against what the listing requires. It compares each requirement the listing states against the applicant profile. Read every requirement line of the listing, and the publisher's own rule on who may apply where it is given. Each unmet requirement lowers the base by how firmly the publisher is likely to hold to it.
+- **`chance_base`, a whole number from 0 to 100**, is how likely the applicant is to be chosen if they submit, as a percentage, judged from how the applicant stands against what the listing requires. It compares each requirement the listing states against the applicant profile. Read every requirement line of the listing, and the publisher's own rule on who may apply where it is given. Each unmet requirement lowers the base by how firmly the publisher is likely to hold to it.
   - A requirement is met where a reader at the publisher would conclude, from the profile's facts read together, that it is met now. Facts combine: dated engagements doing the kind of work asked for add up to a length of it, and work done within a setting is experience of that setting.
   - A willingness, a plan, a route to a requirement or a lower level does not meet it: name what stands in its place.
   - A requirement the profile's facts are silent on is open: it is not listed as unmet, and it takes a smaller cut than an unmet one.
@@ -23,7 +23,7 @@ Judge the listings in the order given. The line `judge` under each names what yo
 One JSON object for each listing, one to a line, written to your result file with your file-writing tool. Its keys:
 
 - `key`: the listing's key as this file gives it;
-- `judged`: an object with an entry for each thing you were asked to judge, by its name, and for `chance` one for each of the three above; each entry holds `figure`, `none` where a tag or a requirement is not there to name, and `why`, the reason in a sentence or a few (for `chance_base`, requirement by requirement);
+- `judged`: an object with an entry for each thing you were asked to judge, by its name, and for `chance` one for each of the three above; each entry is an object of `figure`, which is `"none"` where a tag or a requirement is not there to name, and `why`, the reason in a sentence or a few (for `chance_base`, requirement by requirement);
 - `notes`: the key judgements in a few sentences, with each open requirement, and each estimate with its basis;
 - `model`: your model's id;
 - `note`: anything a person should check, in one short line, such as a description too thin to judge from; left out where there is nothing.
