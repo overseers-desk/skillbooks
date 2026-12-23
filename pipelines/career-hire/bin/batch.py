@@ -335,6 +335,17 @@ def status(folder, queue, unbuilt, paused_until, halted):
     (folder / "status.tsv").write_text("\n".join(rows) + "\n")
 
 
+def read_queue(folder):
+    """queue.tsv's rows; it is read again on each pass, so that rows added while the batch runs are taken up."""
+    lines = [line.split("\t") for line in (folder / "queue.tsv").read_text().split("\n") if line.strip()]
+    if not lines or tuple(lines[0]) != COLUMNS:
+        raise ValueError(f"queue.tsv's header is to read: {chr(9).join(COLUMNS)}")
+    queue = [dict(zip(COLUMNS, line + [""] * (len(COLUMNS) - len(line)))) for line in lines[1:]]
+    if len({r["post"] for r in queue}) != len(queue):
+        raise ValueError("queue.tsv names a post twice")
+    return queue
+
+
 def main():
     ap = argparse.ArgumentParser(usage=__doc__)
     ap.add_argument("folder")
@@ -342,12 +353,11 @@ def main():
     a = ap.parse_args()
     folder = Path(a.folder).resolve()
     s = json.loads((folder / "settings.json").read_text())
-    lines = [line.split("\t") for line in (folder / "queue.tsv").read_text().split("\n") if line.strip()]
-    if tuple(lines[0]) != COLUMNS:
-        sys.exit(f"queue.tsv's header is to read: {chr(9).join(COLUMNS)}")
-    queue = [dict(zip(COLUMNS, line + [""] * (len(COLUMNS) - len(line)))) for line in lines[1:]]
-    if len({r["post"] for r in queue}) != len(queue):
-        sys.exit("queue.tsv names a post twice")
+    try:
+        queue = read_queue(folder)
+    except ValueError as e:
+        sys.exit(str(e))
+    rows = {r["post"]: r for r in queue}
     rooms = Path(s["rooms"])
     rooms.mkdir(parents=True, exist_ok=True)
     if subprocess.run(["git", "-C", str(rooms), "rev-parse", "--git-dir"], capture_output=True).returncode == 0:
@@ -392,6 +402,13 @@ def main():
     say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {text}, {s['model']}, "
         f"the candidate's repository at {s['commit'][:9]}")
     while True:
+        try:
+            if (fresh := read_queue(folder)) != queue:
+                say(f"queue.tsv now holds {len(fresh)} posts")
+                queue = fresh
+                rows.update((r["post"], r) for r in queue)
+        except (OSError, ValueError) as e:
+            say(f"queue.tsv not read again, the batch keeps the queue it had: {e}")
         for post, (att, p) in list(procs.items()):
             if p.poll() is None:
                 r = json.loads((att / "run.json").read_text())
@@ -403,7 +420,7 @@ def main():
                 continue
             end_group(p.pid)
             del procs[post]
-            row = next(x for x in queue if x["post"] == post)
+            row = rows[post]
             if (att / "end.txt").exists():
                 say(f"{post}: {(att / 'end.txt').read_text().split(chr(10))[0]}")
                 copy_out(att, s, row, say)
