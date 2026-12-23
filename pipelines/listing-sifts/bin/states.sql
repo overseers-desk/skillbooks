@@ -1,13 +1,14 @@
-#!/usr/bin/env -S sh -c 'exec sqlite3 :memory: -batch -init "$0" </dev/null'
+#!/bin/sh
+export STATES_DIR=$(cd -- "$(dirname -- "$0")" && pwd); T=$(mktemp /tmp/states_sql.XXXXXX); tail -n +3 "$0" > "$T"; sqlite3 :memory: -batch -init "$T" </dev/null; R=$?; rm -f "$T"; exit $R
 -- Print how many listings of a SIFTS campaign are in each state. Run it in the campaign directory; it takes no argument and writes nothing.
 -- A submittable listing, told by the file of its submission, is counted as shortlisted. No column holds a state: a listing's state is the first WHEN below that holds.
 .bail on
 .mode ascii
 .separator "\t" "\n"
 .import registry.tsv registry
--- The ids shortlist.py, which lies beside this file, prints: the shortlist, and the listings waiting for the fit judge; the file's own path is read from the command that runs it.
-.import "|python3 \"$(dirname \"$(ps -o args= -p $PPID | sed 's/.* -init //')\")/shortlist.py\" . --all | cut -f1" shortlist
-.import "|python3 \"$(dirname \"$(ps -o args= -p $PPID | sed 's/.* -init //')\")/shortlist.py\" . --unfitted 2>/dev/null" unfitted
+-- The ids shortlist.py, which lies beside this file, prints: the shortlist, and the listings waiting for the fit judge.
+.import "|python3 \"$STATES_DIR/shortlist.py\" . --all | cut -f1" shortlist
+.import "|python3 \"$STATES_DIR/shortlist.py\" . --unfitted 2>/dev/null" unfitted
 
 -- submission_route is filled by the reader alone, so it shows that an AI has read the listing.
 CREATE TABLE state AS SELECT CASE
