@@ -28,7 +28,7 @@ For a listing, fill every column the listing gives a value for, in the notation 
 
 Settle the conditions you are given in their order, as the section on settling a condition by reading says, on the listing's own text. At the first that the listing plainly fails, write its `id` in `removed_by` and its words and reason in `words`, and settle no more.
 
-Some conditions name a column instead: a program settles them on the value you record there. Where the listing leaves unstated a value such a condition needs, estimate it from comparable listings and from what the listing shows of its publisher, write it in its column marked as an estimate as the column's notation says, and give its basis in `estimated`. Whether a publisher states a value is its own habit, not a property of what it offers: an unstated amount is not zero and is not left empty. A copy's values are not estimated.
+Some conditions name a column instead: a program settles them on the value you record there. Where the listing leaves unstated a value such a condition needs, estimate it from comparable listings and from what the listing shows of its publisher, write it in its column marked as an estimate as the column's notation says, and give its basis in `estimated`. Whether a publisher states a value is its own habit, not a property of what it offers: an unstated amount is not zero and is not left empty.
 
 ## Which lines are the listing
 

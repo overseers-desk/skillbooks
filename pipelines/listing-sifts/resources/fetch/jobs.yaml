@@ -333,7 +333,7 @@ sites:
         company: '<h3[^>]*>(.*?)</h3>'
         place: 'job-location-mobile>\s*(?:📍)?(.*?)</span>\s*</div>'
         date: '<time datetime="([^"]+)"'
-        pay: 'class="ps-0 mb-0 text-salary"[^>]*>(.*?)</p>'
+        pay: 'data-bs-toggle=""[^>]*class="ps-0 mb-0 text-salary"[^>]*>(.*?)</p>'    # a tooltip marks the site's own estimate
       key: "web3.career:{id}"
       columns: {title: title, source_name: company, on_behalf_of: company, location: place, url: "https://web3.career{href}", date_posted: date, comp_estimate: pay}
 

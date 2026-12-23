@@ -19,7 +19,7 @@ What a person sends for a post is a CV and the written answers that travel with 
 - **Alert emails** a job board sends for a saved search.
 - **Referrals**: a post passed on by a person.
 
-A recruiter's or an agency's post is an original, since it acts for the employer. A board that gathers posts from other sites republishes them, and its copy may carry figures of its own: an expiry date, a "closed" mark, a pay range or a place it guessed.
+A recruiter's or an agency's post is an original, since it acts for the employer. A board that gathers posts from other sites republishes them, and its copy may carry figures of its own: an expiry date, a "closed" mark or a place it guessed.
 
 ## One post, and several
 
