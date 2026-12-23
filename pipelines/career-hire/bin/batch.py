@@ -150,8 +150,15 @@ def cut_yaml(text, paths, name):
     return "\n".join(out) + "\n"
 
 
-def build(folder, s, row, n, known):
-    """The room and the attempt folder of attempt n at a post."""
+def pipeline_commit():
+    """The commit the pipeline's folder is at, marked where its files differ from it."""
+    head = subprocess.run(["git", "-C", str(PIPE), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or "no commit"
+    dirty = subprocess.run(["git", "-C", str(PIPE), "status", "--porcelain", "--", "."], capture_output=True, text=True).stdout.strip()
+    return head + (" with changes not committed" if dirty else "")
+
+
+def build(folder, s, row, n, known, text):
+    """The room and the attempt folder of attempt n at a post; text names the pipeline's commit."""
     post = row["post"]
     att = folder / "runs" / post / str(n)
     room = Path(s["rooms"]) / ("place-" + hashlib.sha256(f"{folder}/{post}/{n}".encode()).hexdigest()[:8])
@@ -199,7 +206,7 @@ def build(folder, s, row, n, known):
            "renderings": [x if os.path.isabs(x) else str(room / x) for x in s["renderings"]],
            "held": [str(att / f"held-{i}.md") for i in range(1, len(held) + 1)], "skill": s["skill"],
            "writer_type": s["writer_type"], "reader_type": s["reader_type"], "ceremony": s["ceremony"], "model": s["model"],
-           "commit": s["commit"], "hire": re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1),
+           "commit": s["commit"], "hire": re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1), "pipeline": text,
            "session": session, "subagents": str(home / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(PIPE)) / session / "subagents")}
     (att / "run.json").write_text(json.dumps(run, indent=1, ensure_ascii=False) + "\n")
     command = shlex.join(["python3", str(PIPE / "bin" / "examine.py"), "next", str(att)])
@@ -295,13 +302,14 @@ def copy_out(att, s, row, say):
 
 
 def status(folder, queue, unbuilt, paused_until, halted):
-    rows = ["post\tattempt\tstate\tstep\tminutes\tdollars\tmodels\tchecked_open\tnote"]
+    rows = ["post\tattempt\tstate\tstep\tminutes\tdollars\tmodels\thire\tpipeline\tchecked_open\tnote"]
     for row in queue:
         post, atts = row["post"], attempts(folder, row["post"])
         if not atts:
-            rows.append(f"{post}\t\t{'not built' if post in unbuilt else 'queued'}\t\t\t\t\t{row['checked_open']}\t{unbuilt.get(post, '')}")
+            rows.append(f"{post}\t\t{'not built' if post in unbuilt else 'queued'}\t\t\t\t\t\t\t{row['checked_open']}\t{unbuilt.get(post, '')}")
             continue
         att = atts[-1]
+        made = json.loads((att / "run.json").read_text())
         log = (att / "next.log").read_text().split("\n") if (att / "next.log").exists() else []
         steps = [line.split("\t")[2].split(":")[2] for line in log if "\twriter:" in line]
         try:
@@ -316,7 +324,7 @@ def status(folder, queue, unbuilt, paused_until, halted):
                          (att / "copy.txt").read_text().strip() if (att / "copy.txt").exists() else ""))
         rows.append("\t".join([post, att.name, state, f"step {steps[-1]}" if steps else "", f"{(stop - started) / 60:.0f}",
                                f"{d['total_cost_usd']:.2f}" if d.get("total_cost_usd") else "", " ".join(d.get("modelUsage", {})),
-                               row["checked_open"], " ".join(note.split())[:300]]))
+                               made["hire"], made.get("pipeline", ""), row["checked_open"], " ".join(note.split())[:300]]))
     if halted:
         rows.append(f"# stopped: {halted}")
     elif paused_until > time.time():
@@ -377,8 +385,9 @@ def main():
                 cut(att, "the batch ended while it ran")
             elif (att / "end.txt").exists():
                 copy_out(att, s, row, say)
-    hire = re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1)
-    say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire}, {s['model']}, the candidate's repository at {s['commit'][:9]}")
+    hire, text = re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1), pipeline_commit()
+    say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {text}, {s['model']}, "
+        f"the candidate's repository at {s['commit'][:9]}")
     while True:
         for post, (att, p) in list(procs.items()):
             if p.poll() is None:
@@ -417,7 +426,7 @@ def main():
                     continue
                 atts = attempts(folder, post)
                 try:
-                    att = build(folder, s, row, int(atts[-1].name) + 1 if atts else 1, known)
+                    att = build(folder, s, row, int(atts[-1].name) + 1 if atts else 1, known, text)
                 except Unbuilt as e:
                     unbuilt[post] = str(e)
                     say(f"{post}: not built: {e}")
