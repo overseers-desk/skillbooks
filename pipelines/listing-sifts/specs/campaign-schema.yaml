@@ -123,8 +123,6 @@ value:
 shortlist:
   # size: ...                # how many listings the shortlist holds; without it, every listing
                              # the conditions keep
-  # group_by: [...]          # the columns whose shared values make listings alternatives for one
-                             # submission; the shortlist takes the highest-ranked of each group
   # conditions:
   #   - id: ...
   #     removes: ...

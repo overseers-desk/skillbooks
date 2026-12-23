@@ -62,7 +62,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 |---|---|---|
 | `sent` | The publisher confirmed the submission | It is submitted, and no other word replaces this one |
 | `held` | It waits on someone: an answer, a sign-in, a box only the applicant may tick | It is not sent until the hold is released, which empties the four cells. It keeps its place on the shortlist, and its submission is still written |
-| `tried` | It did not go through and waits on nobody, as when a site is down or a publisher's limit is reached | It is sent again when the shortlist lists it |
+| `tried` | It did not go through and waits on nobody, as when a site is down or a publisher's limit is reached | It is sent again, under a limit once the shortlist shows room |
 | `closed` | The listing was found to take no more submissions | Nothing. Where it is found open again, the four cells are emptied |
 
 `bin/submission.py` writes the four cells, `submission` to `notes_submission`, together; `bin/fetch.py` and `bin/batches.py` do so where they find a listing closed. Each write replaces the one before.

@@ -101,9 +101,6 @@ def check_registry(cfg, header, rows):
     for column in [c for c in listed if c not in CORE_VALUES]:
         if column not in header:
             find("header", "-", f"no column `{column}`, which the configuration calls for")
-    for column in (cfg.get("shortlist") or {}).get("group_by") or []:
-        if column not in header:
-            find("header", "-", f"`shortlist.group_by` names {column}, which is no column of the registry")
     computed = [w for w in weighs if w.get("field")]
     for w in computed:
         if w["field"] not in header:

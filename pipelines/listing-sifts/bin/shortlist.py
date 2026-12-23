@@ -3,9 +3,10 @@
 
 Usage: shortlist.py <campaign-directory> [--all | --unfitted]
 Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
-"id<TAB>title<TAB>stars<TAB>fit<TAB>submission" followed by the `shortlist.group_by` columns, the highest stars × fit first. A listing
-whose `submission` is held is listed, and is not to be sent. Without --all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
-A party's listings not yet sent to beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
+"id<TAB>title<TAB>stars<TAB>fit<TAB>submission<TAB>on_behalf_of<TAB>sent<TAB>left", the highest stars × fit first. `sent` is how many
+submissions that party has been sent, and `left` how many more its limit takes now, by the campaign's `*-limits.tsv`, empty where it has
+none; neither keeps a listing off the list. Without --all the list stops at `shortlist.size`. Rows left out for want of a figure are
+named on stderr.
 --unfitted prints instead, under the header `id`, the ids of the listings that wait for the fit judge: not
 sent to, `fit` without its two judgements, and the stars meeting every `shortlist` condition that rests on them alone.
 """
@@ -218,26 +219,23 @@ def main():
     cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
     stars_of, meets = standard(cfg)
     stage = cfg.get("shortlist") or {}
-    size, group_by = stage.get("size"), stage.get("group_by") or []
+    size = stage.get("size")
 
     with open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
     header = lines[0].split("\t")
-    for need in ["id", "title", "value", "fit", "removed_by", "submission", "submission_at"] + group_by:
+    for need in ["id", "title", "value", "fit", "removed_by", "submission", "submission_at", "on_behalf_of"]:
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
 
     caps, sent = read_caps(directory), {}
-    candidates, waiting, submitted = [], [], set()
+    candidates, waiting = [], []
     for line in lines[1:]:
         if not line:
             continue
         cells = line.split("\t")
         row = dict(zip(header, cells + [""] * (len(header) - len(cells))))
-        values = tuple(row[c] for c in group_by)
-        key = values if group_by and all(values) else ("row", row["id"])
         if row["submission"] == "sent":
-            submitted.add(key)
             sent.setdefault(row["on_behalf_of"].strip().lower(), []).append(sent_at(row["submission_at"]))
         if row["submission"] == "closed" or row["removed_by"] or not row["value"].strip():
             continue
@@ -248,39 +246,25 @@ def main():
             continue
         fit = fit_of(row["fit"])
         if fit is not None and meets({"stars": stars, "fit": fit}):
-            candidates.append((stars, fit, row, key))
+            candidates.append((stars, fit, row))
         elif fit is None and row["submission"] != "sent" and meets({"stars": stars}):
             waiting.append(row["id"])
     if unfitted:
         print("\n".join(["id", *waiting]))
         return
 
-    rank, best = lambda item: (item[0] * item[1], item[0]), {}
-    for item in candidates:
-        row, key = item[2:]
-        if key in submitted and row["submission"] != "sent":
-            continue
-        if key not in best or rank(item) > rank(best[key]):
-            best[key] = item
-    chosen = sorted(best.values(), key=lambda t: (-t[0] * t[1], -t[0], t[2]["id"]))
+    chosen = sorted(candidates, key=lambda t: (-t[0] * t[1], -t[0], t[2]["id"]))
     now = datetime.now(timezone.utc)
     # A sent submission with no time read is counted as within every period.
     room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)
             for p, rules in caps.items()}
-    kept = []
-    for item in chosen:
-        party = item[2]["on_behalf_of"].strip().lower()
-        if party in room and item[2]["submission"] != "sent":
-            if room[party] <= 0:
-                continue
-            room[party] -= 1
-        kept.append(item)
-    chosen = kept
     if not show_all and size:
         chosen = chosen[:int(size)]
-    print("\t".join(["id", "title", "stars", "fit", "submission"] + group_by))
-    for stars, fit, row, _ in chosen:
-        print("\t".join([row["id"], row["title"], f"{stars:.2f}", f"{fit:.0f}", row["submission"]] + [row[c] for c in group_by]))
+    print("\t".join(["id", "title", "stars", "fit", "submission", "on_behalf_of", "sent", "left"]))
+    for stars, fit, row in chosen:
+        party = row["on_behalf_of"].strip().lower()
+        print("\t".join([row["id"], row["title"], f"{stars:.2f}", f"{fit:.0f}", row["submission"], row["on_behalf_of"],
+                         str(len(sent.get(party, []))), str(max(room[party], 0)) if party in room else ""]))
 
 
 if __name__ == "__main__":
