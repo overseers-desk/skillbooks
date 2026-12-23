@@ -11,7 +11,7 @@ goes into the run's report file as its `new` column (specs/searches.md). Printed
 line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
 `enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
 with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
-A find with no line is not entered. Without a result file, as where no condition is settled by reading, every find is entered.
+A find with no line is not entered. Where no condition is settled by reading, every find is entered without a result file.
 """
 import fcntl, re, subprocess, sys, time, unicodedata
 import urllib.parse
@@ -226,6 +226,8 @@ def match(directory, path):
 def enter(directory, finds_path, result_path):
     d, cfg, header, rows = load(directory)
     fh, finds = tsv(finds_path)
+    if not result_path and any(not c.get("field") for c in (cfg.get("score") or {}).get("conditions") or [] if c):
+        sys.exit("the configuration has `score` conditions that reading settles: give the condition checker's result file, so that no find is entered with its title unchecked")
     lines, bad = reg.read_jsonl(result_path) if result_path else ([{"key": f["key"]} for f in finds], [])
     for b in bad:
         print(b)
