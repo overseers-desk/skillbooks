@@ -13,7 +13,7 @@
 CREATE TABLE state AS SELECT CASE
     WHEN attempt LIKE 'submitted%'                    THEN 'submitted'
     WHEN removed_by <> '' AND submission_route = ''   THEN 'dismissed'
-    WHEN removed_by <> ''                             THEN 'unscorable'
+    WHEN removed_by <> ''                             THEN 'discarded'
     WHEN alive = 'no'                                 THEN 'closed'
     WHEN id IN shortlist                              THEN 'shortlisted'
     WHEN value <> '' AND id NOT IN unfitted           THEN 'shelved'
@@ -23,5 +23,5 @@ CREATE TABLE state AS SELECT CASE
 
 .mode list
 .separator "\t" "\n"
-WITH names(n, state) AS (VALUES (1,'readable'), (2,'scorable'), (3,'shortlisted'), (4,'submitted'), (5,'dismissed'), (6,'unscorable'), (7,'shelved'), (8,'closed'))
+WITH names(n, state) AS (VALUES (1,'readable'), (2,'scorable'), (3,'shortlisted'), (4,'submitted'), (5,'dismissed'), (6,'discarded'), (7,'shelved'), (8,'closed'))
   SELECT state, (SELECT count(*) FROM state WHERE state.state = names.state) FROM names ORDER BY n;

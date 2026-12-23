@@ -25,7 +25,7 @@ a {color:var(--accent)}
 figure {margin:0;display:flex;flex-direction:column;gap:10px} figcaption {max-width:76ch;color:var(--muted);font-size:14px}
 svg {display:block;min-width:900px;width:100%;height:auto;color:var(--ink)}
 svg text {font:12.5px Inter, system-ui, sans-serif;fill:currentColor;text-anchor:middle}
-svg .s {font-size:15px;font-weight:600} svg .m {fill:var(--muted)}
+svg .s {font-size:15px;font-weight:600} svg .m {fill:var(--muted)} svg .b {fill:var(--out)}
 svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out-soft);stroke:var(--out)}
 </style>
 <main>
@@ -37,7 +37,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
 <section>
   <h2>The ways between them</h2>
   <figure><div class="scroll">
-<svg viewBox="0 0 1000 392" role="img" aria-label="A listing goes from readable to scorable to shortlisted to submitted. It leaves as dismissed, unscorable, shelved or closed, and comes back when a condition or the shortlist changes.">
+<svg viewBox="0 0 1000 396" role="img" aria-label="A listing goes from readable to scorable to shortlisted to submitted. It leaves as dismissed, discarded, shelved or closed, and comes back as dismissed when a read condition, or a score condition on its title, changes, as discarded when the score condition it failed changes, and as shelved when the formula or the floors of the shortlist change.">
   <defs>
     <marker id="go" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker>
     <marker id="back" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--out)"/></marker>
@@ -48,7 +48,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
   <rect class="way" x="590" y="38" width="160" height="88" rx="8"/><text class="s" x="670" y="65">shortlisted</text><text class="m" x="670" y="87">write the submission,</text><text class="m" x="670" y="103">send it</text>
   <rect class="way" x="810" y="38" width="160" height="88" rx="8"/><text class="s" x="890" y="65">submitted</text><text class="m" x="890" y="87">wait for the</text><text class="m" x="890" y="103">publisher's answer</text>
   <rect class="end" x="150" y="244" width="160" height="46" rx="8"/><text class="s" x="230" y="272">dismissed</text><text class="m" x="230" y="312">its title, or the check of</text><text class="m" x="230" y="328">its words, fails a condition</text>
-  <rect class="end" x="370" y="244" width="160" height="46" rx="8"/><text class="s" x="450" y="272">unscorable</text><text class="m" x="450" y="312">what was read, or found on its</text><text class="m" x="450" y="328">publisher, fails a condition</text>
+  <rect class="end" x="370" y="244" width="160" height="46" rx="8"/><text class="s" x="450" y="272">discarded</text><text class="m" x="450" y="312">what was read, or found on its</text><text class="m" x="450" y="328">publisher, fails a condition</text>
   <rect class="end" x="590" y="244" width="160" height="46" rx="8"/><text class="s" x="670" y="272">shelved</text><text class="m" x="670" y="312">its stars or its fit are too</text><text class="m" x="670" y="328">low, or its place is taken</text>
   <rect class="end" x="810" y="244" width="160" height="46" rx="8"/><text class="s" x="890" y="272">closed</text><text class="m" x="890" y="312">no longer open, from the</text><text class="m" x="890" y="328">states before submitted</text>
   <g fill="none" stroke="currentColor" stroke-width="1.4">
@@ -61,10 +61,12 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
   <text x="339" y="73">read</text>
   <text x="559" y="73">scored</text>
   <text x="779" y="73">sent</text>
-  <text x="500" y="372" class="m">Dashed: the way back, when the condition or the shortlist changes</text>
+  <text class="b" x="230" y="360">back when a read condition,</text><text class="b" x="230" y="376">or one on its title, changes</text>
+  <text class="b" x="450" y="360">back when the score</text><text class="b" x="450" y="376">condition it failed changes</text>
+  <text class="b" x="670" y="360">back when the shortlist's</text><text class="b" x="670" y="376">formula or floors change</text>
 </svg>
   </div>
-  <figcaption>A state on the upper row names work to be done, and its box says what the work is. The lower row holds the listings with nothing to be done, with the reason under each.</figcaption></figure>
+  <figcaption>A state on the upper row names work to be done, and its box says what the work is. The lower row holds the listings with nothing to be done, with the reason under each. A dashed arrow is the way back, and the lines in its colour say which change opens it.</figcaption></figure>
 </section>
 
 <section>
@@ -77,7 +79,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr class="way"><td>shortlisted</td><td>Its submission is prepared and sent.</td><td><code>bin/shortlist.py</code> lists it.</td></tr>
     <tr class="way"><td>submitted</td><td>Nothing. The publisher's answer goes in <code>status</code>.</td><td><code>attempt</code> begins <code>submitted</code>.</td></tr>
     <tr class="end"><td>dismissed</td><td>Nothing, unless the condition changes. Then it is readable.</td><td><code>removed_by</code> filled, and not read.</td></tr>
-    <tr class="end"><td>unscorable</td><td>Nothing, unless the condition changes. Then it is scorable, or, if it was scored, shortlisted or shelved.</td><td><code>removed_by</code> filled, and read.</td></tr>
+    <tr class="end"><td>discarded</td><td>Nothing, unless the condition changes. Then it is scorable, or, if it was scored, shortlisted or shelved.</td><td><code>removed_by</code> filled, and read.</td></tr>
     <tr class="end"><td>shelved</td><td>Nothing, unless the shortlist changes. It is computed anew each time.</td><td><code>value</code> filled, and <code>bin/shortlist.py</code> lists it neither as shortlisted nor as waiting for its fit.</td></tr>
     <tr class="end"><td>closed</td><td>Nothing.</td><td><code>alive</code> is <code>no</code>.</td></tr>
     </tbody>
@@ -95,17 +97,17 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr><td>new find, no state yet</td><td>dismissed</td><td>Its title line, or a value shown with it, fails a condition.</td><td>Opus; a program for a value</td></tr>
     <tr><td>readable</td><td>dismissed</td><td>Its page holds none of the words a <code>read</code> condition lists.</td><td>a program</td></tr>
     <tr><td>readable</td><td>scorable</td><td>It is read, and fails no condition.</td><td>Sonnet</td></tr>
-    <tr><td>readable</td><td>unscorable</td><td>It is read, and fails a condition.</td><td>Sonnet; a program for a value</td></tr>
-    <tr><td>scorable</td><td>unscorable</td><td>The research on its publisher shows that it fails a condition.</td><td>Sonnet</td></tr>
+    <tr><td>readable</td><td>discarded</td><td>It is read, and fails a condition.</td><td>Sonnet; a program for a value</td></tr>
+    <tr><td>scorable</td><td>discarded</td><td>The research on its publisher shows that it fails a condition.</td><td>Sonnet</td></tr>
     <tr><td>scorable</td><td>shortlisted or shelved</td><td>It is scored, its fit is judged where its stars meet the shortlist's conditions, and the shortlist computed.</td><td>Sonnet judges; a program computes</td></tr>
     <tr><td>shortlisted</td><td>shelved</td><td>The standard rises, its score is changed, another listing takes its place, or its publisher's limit on submissions is reached.</td><td>a program</td></tr>
-    <tr><td>shelved</td><td>shortlisted</td><td>The standard is lowered, its score is changed, or a place comes free.</td><td>a program</td></tr>
+    <tr><td>shelved</td><td>shortlisted</td><td>The formula for stars or a floor of the shortlist is changed, its score is changed, or a place comes free.</td><td>a program</td></tr>
     <tr><td>shelved</td><td>scorable</td><td>Its stars come to meet the shortlist's conditions, and its fit is not judged yet.</td><td>a program</td></tr>
-    <tr><td>scorable, shortlisted or shelved</td><td>unscorable</td><td>A condition is changed or added, and it fails it.</td><td>a program for a value; Sonnet for the rest</td></tr>
+    <tr><td>scorable, shortlisted or shelved</td><td>discarded</td><td>A condition is changed or added, and it fails it.</td><td>a program for a value; Sonnet for the rest</td></tr>
     <tr><td>shortlisted</td><td>submitted</td><td>Its submission is written and sent.</td><td>what the campaign names writes it; Sonnet sends it</td></tr>
-    <tr><td>shortlisted</td><td>unscorable</td><td>Its form shows that it fails a condition.</td><td>Sonnet</td></tr>
-    <tr><td>dismissed</td><td>readable</td><td>The condition that dismissed it is changed or dropped.</td><td>a program for a value or for words; Sonnet or Opus for the rest</td></tr>
-    <tr><td>unscorable</td><td>scorable; if it was scored, shortlisted or shelved</td><td>The condition it failed is changed or dropped.</td><td>a program for a value; Sonnet for the rest</td></tr>
+    <tr><td>shortlisted</td><td>discarded</td><td>Its form shows that it fails a condition.</td><td>Sonnet</td></tr>
+    <tr><td>dismissed</td><td>readable</td><td>The condition that dismissed it is changed or dropped: a <code>read</code> condition, or a <code>score</code> condition settled on its title line.</td><td>a program for a value or for words; Sonnet or Opus for the rest</td></tr>
+    <tr><td>discarded</td><td>scorable; if it was scored, shortlisted or shelved</td><td>The <code>score</code> condition it failed is changed or dropped.</td><td>a program for a value; Sonnet for the rest</td></tr>
     <tr><td>readable, scorable, shortlisted or shelved</td><td>closed</td><td>Its page is gone, or says that it no longer takes submissions.</td><td>a program that opens the page, or whichever job meets it</td></tr>
     </tbody>
   </table></div>

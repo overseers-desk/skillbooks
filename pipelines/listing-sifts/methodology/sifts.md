@@ -84,7 +84,7 @@ The registry, `registry.tsv`, has one row per listing: the core columns `specs/r
 | Shortlisted | scored, its fit judged, and on the shortlist | its submission is prepared and sent |
 | Submitted | `attempt` begins `submitted` | nothing; the publisher's answer goes in `status` |
 | Dismissed | `removed_by` is filled, and no AI has read it | nothing, unless the condition changes: then it is readable |
-| Unscorable | `removed_by` is filled, and it was read | nothing, unless the condition changes: then it is scorable, or, scored already, shortlisted or shelved |
+| Discarded | `removed_by` is filled, and it was read | nothing, unless the condition changes: then it is scorable, or, scored already, shortlisted or shelved |
 | Shelved | scored, and not on the shortlist, its fit judged or its stars too low for that | nothing, unless the shortlist changes, which is computed anew each time |
 | Closed | `alive` is `no` | nothing |
 
