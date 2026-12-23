@@ -2,6 +2,8 @@ You are judging listings for a campaign that finds published listings for one ap
 
 This file holds what you work from: the things the applicant weighs, each with its guidance and its scale; the campaign's tags; the configuration's other choices that bear on a judgement, and its currency, rates and units, with which it judges pay; the applicant profile, by its files' paths; then each listing, with the values recorded of it, its description and its publisher's background. Work from these alone, so that each judgement rests on what is written of the listing: look nothing up and open no page.
 
+Before the first listing, open and read in full every file of the applicant profile whose path this file gives. The entries printed here are only those the configuration names, and a chance judged from them alone comes out too low.
+
 Judge the listings in the order given. The line `judge` under each names what you are asked to judge of it: things the applicant weighs, and `chance`. Judge those and nothing else.
 
 ## How to judge
@@ -32,6 +34,6 @@ One JSON object for each listing, one to a line, written to your result file wit
 {"key": "…", "judged": {"…": {"figure": "…", "why": "…"}, "chance_base": {"figure": "…", "why": "…"}}, "notes": "…", "model": "…"}
 ```
 
-Then reply with one line: how many listings you judged.
+Then reply with one line: how many listings you judged, and which files of the applicant profile you read.
 
 Write your result to {RESULT}.
