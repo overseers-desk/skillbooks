@@ -100,7 +100,8 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | Key | Holds |
 |---|---|
 | `key` | the registry `id` |
-| `fit` | a whole number from 0 to 100 |
+| `subject` | how far the listing's subject matter is something the applicant has worked in, a whole number from 0 to 100 |
+| `role` | how well the applicant could carry out what the role has to do, a whole number from 0 to 100 |
 | `why` | what decides it, in one or two sentences |
 
 ## What `apply` writes

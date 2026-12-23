@@ -7,7 +7,7 @@ Reads campaign.yaml and registry.tsv. Prints a header line, then one line per li
 --all the list stops at `shortlist.size`. Rows left out for want of a figure are named on stderr.
 A party's listings not yet submitted to beyond what its limit leaves, by the campaign's `*-limits.tsv`, are left out.
 --unfitted prints instead, under the header `id`, the ids of the listings that wait for the fit judge: not
-submitted to, `fit` empty, and the stars meeting every `shortlist` condition that rests on them alone.
+submitted to, `fit` without its two judgements, and the stars meeting every `shortlist` condition that rests on them alone.
 """
 import re, sys
 from datetime import datetime, timezone
@@ -118,6 +118,14 @@ def number(cell):
         return float(cell.strip().replace("−", "-"))
     except ValueError:
         return None
+
+
+def fit_of(cell):
+    """A listing's fit, 0 to 100, from its `fit` cell, "subject,role": the square root of the two multiplied, so that neither makes up
+    for the want of the other. None where the cell does not hold the two."""
+    m = re.fullmatch(r"(\d{1,3}),(\d{1,3})", cell.strip())
+    two = [int(x) for x in m.groups()] if m else []
+    return (two[0] * two[1]) ** 0.5 if two and max(two) <= 100 else None
 
 
 def figures_of(row, weighs):
@@ -233,10 +241,8 @@ def main():
         except ValueError as e:
             print(f"{row['id']}: no stars ({e})", file=sys.stderr)
             continue
-        fit = number(row["fit"])
-        if row["fit"].strip() and fit is None:
-            print(f"{row['id']}: no fit (it holds {row['fit']!r})", file=sys.stderr)
-        elif fit is not None and meets({"stars": stars, "fit": fit}):
+        fit = fit_of(row["fit"])
+        if fit is not None and meets({"stars": stars, "fit": fit}):
             candidates.append((stars, fit, row, key))
         elif fit is None and not row["attempt"].startswith("submitted") and meets({"stars": stars}):
             waiting.append(row["id"])
@@ -269,7 +275,7 @@ def main():
         chosen = chosen[:int(size)]
     print("\t".join(["id", "title", "stars", "fit"] + group_by))
     for stars, fit, row, _ in chosen:
-        print("\t".join([row["id"], row["title"], f"{stars:.2f}", f"{fit:g}"] + [row[c] for c in group_by]))
+        print("\t".join([row["id"], row["title"], f"{stars:.2f}", f"{fit:.0f}"] + [row[c] for c in group_by]))
 
 
 if __name__ == "__main__":

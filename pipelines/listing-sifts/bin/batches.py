@@ -26,7 +26,7 @@ PIPE = HERE.parent
 MAX_LISTINGS = 50    # a batch of the condition checker or the reader: the reading batches of 7 December held 50 posts
 MAX_CHARS = 260000   # a default for the same batch; nothing measured sets it
 SIZE = 5             # a researcher's or scorer's batch, where the runner names none; a default
-FIT_SIZE = 40        # a fit judge's, where the runner names none: its prompt was tried on batches of 39, of about 257,000 characters
+FIT_SIZE = 40        # a fit judge's, where the runner names none: its prompt was tried on batches of 30 and of 55, the larger of about 374,000 characters
 sys.path.insert(0, str(HERE))
 import enter
 import registry as reg
@@ -575,13 +575,13 @@ def to_judge(c, r, fill, redo):
     asked = [w for w in weighs if not w.get("retired") and not at[w["name"]] and w["name"] not in (c.cfg.get("unconfirmed") or [])]
     if not fill or not asked:
         return []
-    stars, meets = c.standard
+    (stars, meets), fit = c.standard, shortlist.fit_of(r["fit"])
     for figures in itertools.product(*(w["scale"] for w in asked)):
         filled = {**at, **{w["name"]: str(f) for w, f in zip(asked, figures)}}
         try:
-            if meets({"stars": stars({"value": ",".join(filled.values())}), **({"fit": float(r["fit"])} if r["fit"].strip() else {})}):
+            if meets({"stars": stars({"value": ",".join(filled.values())}), **({} if fit is None else {"fit": fit})}):
                 return [w["name"] for w in asked]
-        except ValueError:   # another place is still empty, or `fit` holds no figure
+        except ValueError:   # another place is still empty
             continue
     return []
 
@@ -591,7 +591,7 @@ def to_fit(c, r, redo, stars_from):
     where that is given, and it has no `fit`, or `redo` is given."""
     stars, meets = c.standard
     try:
-        return bool(r["value"].strip()) and (redo or not r["fit"].strip()) and (meets({"stars": stars(r)}) if stars_from is None else stars(r) >= stars_from)
+        return bool(r["value"].strip()) and (redo or shortlist.fit_of(r["fit"]) is None) and (meets({"stars": stars(r)}) if stars_from is None else stars(r) >= stars_from)
     except ValueError:
         return False
 
@@ -859,20 +859,20 @@ def scorer(c, row, now, l, redo):
 
 
 def fit_judge(c, row, now, l, redo):
-    """The judgement as the row's `fit`. The Fit section is written here, ahead of the row, since `fit` puts the row in its next state."""
+    """The two judgements as the row's `fit`, "subject,role". The Fit section is written here, ahead of the row, since `fit` puts the row in its next state."""
     if now["alive"] == "no" or now["removed_by"] or not now["value"].strip():
         raise ValueError(CHANGED)
-    if now["fit"].strip() and not redo:
+    if shortlist.fit_of(now["fit"]) is not None and not redo:
         raise ValueError("it has a fit already, which --redo replaces")
-    figure = l.get("fit", "").strip()
-    if not re.fullmatch(r"\d{1,3}", figure) or int(figure) > 100:
-        raise ValueError(f"fit {figure!r} is no whole number from 0 to 100")
+    figure = ",".join(l.get(x, "").strip() for x in ("subject", "role"))
+    if shortlist.fit_of(figure) is None:
+        raise ValueError(f"subject and role {figure!r} are not two whole numbers from 0 to 100")
     by, kept, notes = fit_section(c, row["id"])
     names = [w["name"] for w in (c.cfg.get("value") or {}).get("weighs") or []]
     put_fit(c, row["id"], {**dict(itertools.zip_longest(names, now["value"].split(","), fillvalue="")), "fit": figure}, {"fit": l.get("why", "")}, kept,
             [x for x in by if not x.startswith(FITTED)] + [f"{FITTED}{today}. Subject to audit."], [notes])
     row |= {k: now[k] for k in ("alive", "removed_by", "fit")}
-    return "judged", {"fit": str(int(figure))}, None
+    return "judged", {"fit": figure}, None
 
 
 def add_limit(c, row, n, days, stated):

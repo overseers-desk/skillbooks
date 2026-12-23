@@ -8,7 +8,7 @@ SIFTS is a pipeline in five phases for evaluating published listings, choosing w
 
 - **S** — Sweep. Find listings at every source, record each with what its source shows, and read each one no condition has yet removed.
 - **I** — Investigate. Research the publisher of each scorable listing: one that has been read and that no condition removed.
-- **F** — Fit. Judge each scorable listing on two axes: its value to the applicant, and how well the applicant fits what it asks for.
+- **F** — Fit. Judge each scorable listing on two axes: its value to the applicant, and how well the applicant fits it.
 - **T** — Target. Shortlist the listings to submit to from what Fit recorded, and hand each to the preparing of its submission.
 - **S** — Submit. Send each prepared submission to its publisher, and record what came of it.
 
@@ -31,7 +31,7 @@ SIFTS answers the first by recording every listing found, whatever it shows; the
 | The reader, in batches | `confinement/reader/` | Sonnet | a line for each listing: what the page is, what the listing shows, the condition its text settles, and which of the page's lines are the listing |
 | The researcher, a listing or a few at a time | `confinement/researcher/` | Sonnet | a line for each listing: who its publisher is, what is known of it, and what that corrects |
 | The scorer, a few listings at a time | `confinement/scorer/` | Sonnet | a line for each listing: a figure for each thing asked, with its reason |
-| The fit judge, in batches | `confinement/fit-judge/` | Sonnet | a line for each listing: how well the applicant fits it, from 0 to 100, with the reason |
+| The fit judge, in batches | `confinement/fit-judge/` | Sonnet | a line for each listing: how far its subject is one the applicant has worked in and how well the applicant could carry out its role, each from 0 to 100, with the reason |
 | The submitter, one listing at a time | `confinement/submitter/` | Sonnet | the attempt, recorded in the row, and an account of the form and of every answer given |
 
 Each folder's `handed.md` lists what the job is given. Build the agent's input from that list, so that the agent reaches what is on it and nothing else of the pipeline or of the applicant's files. `bin/batches.py prepare` writes the input of the condition checker, the reader, the researcher, the scorer and the fit judge (`specs/batches.md`): give the agent that file's path and nothing more. Each of these writes a result file, and `bin/batches.py apply` writes the registry and the listing files from it. Every agent is a fresh one, of its job's model. A prompt's last line names the file the agent writes its result to: for a batch, the result file `prepare` names beside the input; for the planner, a path the runner gives under `data/`; for the submitter, a file named by the attempt's date and time in the listing's folder for its account (Submit, below).
@@ -130,13 +130,15 @@ Families of things an applicant may weigh, for example: strategic value (access,
 
 ### The applicant's fit
 
-Fit is how well the applicant fits what a listing asks for, on a scale from 0, where the applicant would not meet the publisher's need, to 100, where the applicant would meet it fully. It is one judgement, made on the listing's description against the applicant's record. The registry's `fit` field holds the figure and the listing file its reason. What a listing asks for is read as a description of what its publisher needs, and what the record does not mention is judged by whether it is likely, or can reasonably be expected, of a person with such a record.
+Fit is how well the applicant fits a listing. It is judged in two figures from 0 to 100, on the listing's description against the applicant's record: `subject`, how far the listing's subject matter is something the applicant has worked in, and `role`, how well the applicant could carry out what the role has to do. The registry's `fit` field holds the two, separated by a comma, and the listing file their reason. What the record does not mention is judged by whether it is likely, or can reasonably be expected, of a person with such a record.
+
+A listing's fit is computed from the two: the square root of `subject` multiplied by `role`, so that neither makes up for the want of the other. They are asked for apart because a single figure marks a listing down as far for a title the applicant has not held as for a subject the applicant does not know.
 
 A requirement the applicant does not meet lowers the fit and does not by itself remove the listing. It removes one only where a condition says so, and such a condition is settled before Fit, like any other.
 
 ### The two axes together
 
-Stars answer "what is this worth to the applicant?", and fit "would the applicant meet what it asks for?". The shortlist ranks by the one multiplied by the other, so that neither carries a listing that falls short on the other. They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `shortlist` condition can bear on one alone.
+Stars answer "what is this worth to the applicant?", and fit "does the applicant know its subject, and could the applicant do its work?". The shortlist ranks by the one multiplied by the other, so that neither carries a listing that falls short on the other. They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `shortlist` condition can bear on one alone.
 
 ## Shortlist
 

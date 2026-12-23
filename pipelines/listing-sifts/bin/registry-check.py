@@ -15,6 +15,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 from conditions import AXES, STAGES, conditions
+from shortlist import fit_of
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source alive notes_sweep "
         "value fit notes_fit removed_by submission_route submission_notes "
@@ -121,8 +122,8 @@ def check_registry(cfg, header, rows):
         value, fit = row.get("value", ""), row.get("fit", "")
         if fit and not value:
             find("fit", rid, "fit is filled and value is empty")
-        if fit and not (re.fullmatch(r"\d{1,3}", fit) and int(fit) <= 100):
-            find("fit", rid, f"fit holds {fit!r}, which is no whole number from 0 to 100")
+        if fit and fit_of(fit) is None:
+            find("fit", rid, f"fit holds {fit!r}, which is not two whole numbers from 0 to 100, subject and role")
         if value:
             places = value.split(",")
             if len(places) > len(weighs):

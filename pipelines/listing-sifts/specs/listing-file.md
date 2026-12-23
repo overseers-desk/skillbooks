@@ -44,7 +44,7 @@ scored_by: {model that scored it, once Fit has}
 | Judged | Figure | Rationale |
 |---|---|---|
 | {each thing the campaign weighs, by its name} | ... | ... |
-| fit | {0 to 100, once it is judged} | ... |
+| fit | {subject},{role}, each 0 to 100, once they are judged | ... |
 
 ### Notes
 (The scorer's rationale for the key judgements, and each
