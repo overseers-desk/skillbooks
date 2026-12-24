@@ -7,8 +7,7 @@ Reads campaign.yaml and registry.tsv. Prints a header line, then one line per li
 submissions that party has been sent, and `left` how many more its limit takes now, by the campaign's `*-limits.tsv`, empty where it has
 none; neither keeps a listing off the list. Without --all the list stops at `shortlist.size`. Rows left out for want of a figure are
 named on stderr.
---unfitted prints instead, under the header `id`, the ids of the listings that wait for the fit judge: not
-sent to, `fit` without its two judgements, and the stars meeting every `shortlist` condition that rests on them alone.
+--unfitted prints instead, under the header `id`, the ids of the listings that wait for the fit judge (`waits`).
 """
 import re, sys
 from datetime import datetime, timezone
@@ -153,6 +152,12 @@ def figures_of(row, cfg):
     return out
 
 
+def waits(row, stars, meets):
+    """Whether a scored row with these stars waits for the fit judge: not sent to, `fit` without its two judgements, and the stars
+    meeting every `shortlist` condition that rests on them alone."""
+    return row["submission"] != "sent" and fit_of(row["fit"]) is None and meets({"stars": stars})
+
+
 def read_caps(directory):
     """Party, in lower case -> [(limit, days)], from the campaign's limits file, where it has one."""
     files = sorted(directory.glob("*-limits.tsv"))
@@ -243,7 +248,7 @@ def compute(directory, cfg):
         fit = fit_of(row["fit"])
         if fit is not None and meets({"stars": stars, "fit": fit}):
             candidates.append((stars, fit, row))
-        elif fit is None and row["submission"] != "sent" and meets({"stars": stars}):
+        elif waits(row, stars, meets):
             waiting.append(row["id"])
     chosen = sorted(candidates, key=lambda t: (-t[0] * t[1], -t[0], t[2]["id"]))
     now = datetime.now(timezone.utc)

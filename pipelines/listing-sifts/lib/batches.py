@@ -572,8 +572,10 @@ def to_fit(c, r, redo, stars_from):
     """Whether the fit judge takes a row: its stars meet the `shortlist` conditions that rest on them alone, or are `stars_from` or more
     where that is given, and it has no `fit`, or `redo` is given."""
     stars, meets = c.standard
+    if stars_from is not None:
+        meets = lambda f: f["stars"] >= stars_from
     try:
-        return bool(r["value"].strip()) and (redo or shortlist.fit_of(r["fit"]) is None) and (meets({"stars": stars(r)}) if stars_from is None else stars(r) >= stars_from)
+        return bool(r["value"].strip()) and shortlist.waits({**r, "fit": "" if redo else r["fit"]}, stars(r), meets)
     except ValueError:
         return False
 
