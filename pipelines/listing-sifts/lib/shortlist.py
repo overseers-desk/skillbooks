@@ -175,7 +175,7 @@ def party(name):
 
 
 def standing(key, sent, room):
-    """[how many submissions a party has been sent, how many more its limit takes now, empty where it has none]."""
+    """[how many submissions a party has been sent, how many more its limit takes now (empty where it has no limit)], as two cells."""
     return [str(len(sent.get(key, []))), str(max(room[key], 0)) if key in room else ""]
 
 
@@ -238,10 +238,10 @@ def standard(cfg):
 
 def compute(directory, cfg):
     """The shortlist and what it is computed from, as a dict: `rows`, every row of the registry by column name; `chosen`, the shortlist in
-    its order, each (stars, fit, row), before any cut at `shortlist.size`; `shortlist`, the same cut there; `waiting`, the ids of the listings
-    that wait for the fit judge; `unstarred`, (id, why) of each scored row that has no stars; `sent`, a party in lower case -> when each
-    submission to it was sent; `room`, such a party -> how many more submissions its limit takes now. Raises Fault where the
-    configuration, the registry or the limits file keeps it from being computed."""
+    its order, each (stars, fit, row), before any cut at `shortlist.size`; `shortlist`, `chosen` cut at `shortlist.size`; `waiting`,
+    the ids of the listings that wait for the fit judge; `unstarred`, (id, why) of each scored row that has no stars; `sent`, a party in
+    lower case -> when each submission to it was sent; `room`, such a party -> how many more submissions its limit takes now. Raises
+    Fault where the configuration, the registry or the limits file keeps it from being computed."""
     stars_of, meets = standard(cfg)
     try:
         header, cells, _ = registry.read(directory / "registry.tsv")

@@ -24,7 +24,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 PIPE = HERE.parent
 MAX_LISTINGS = 50    # a batch of the condition checker or the reader: the reading batches of 7 December held 50 posts
-CHARS = {"condition-checker": 100000, "reader": 170000, "fit-judge": 85000}   # where a job's batch ends, the runner naming none: the figures runs by hand used, which nothing measured sets
+CHARS = {"condition-checker": 100000, "reader": 170000, "fit-judge": 85000}   # where a job's batch ends when the runner names no limit; the figures a campaign's runs by hand used, which nothing measured sets
 SIZE = 5             # a researcher's or scorer's batch, where the runner names none; a default
 FIT_SIZE = 40        # a fit judge's batch, where the runner names no size; a default
 sys.path.insert(0, str(HERE))

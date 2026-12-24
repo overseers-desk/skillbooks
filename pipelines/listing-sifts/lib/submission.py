@@ -8,9 +8,8 @@ Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<url filed 
   sent      the publisher confirmed it; the note is its reference or its words. A url given, for a submission filed on the publisher's
             own page after the row's copy closed, becomes the row's `url`, and --status, the first stage of the kind's list, its `status`.
             Once the row is written, the record of the sending goes at the head of the submitter's account, the file --account
-            names (specs/working-folder.md): with the sha256 of the file --file names, and the last commit of the file
-            `submissions.written` finds for the listing, in the repository that holds it. A commit that cannot be found leaves
-            the record's empty and is no reason to refuse, since the sending has happened.
+            names: its fields, and how its `commit` is found, are in specs/working-folder.md, "The record of a sending". A commit
+            that cannot be found leaves `commit` empty and is no reason to refuse, since the sending has happened.
   held      it waits on someone; the note says on whom and for what. It is not sent until it is released.
   tried     it did not go through and waits on nobody; the note says what went wrong. It is to be sent again.
   closed    the listing takes no more submissions; the note is the page's words.
@@ -73,8 +72,8 @@ def cells(args):
 
 def text_commit(campaign, id):
     """The last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it, followed
-    by +dirty where the file has changes not committed; None where there is none. Says why where it is either. A sending is recorded
-    whatever this finds, since it has happened."""
+    by +dirty where the file has changes not committed; None where there is none. Prints why where it gives None or +dirty. A sending
+    is recorded whatever this finds, since it has happened."""
     found = (written(campaign, config(campaign)) or {}).get(id)
     if not found:
         print(f"{id}: `submissions.written` finds no file for it; the record's commit is empty")

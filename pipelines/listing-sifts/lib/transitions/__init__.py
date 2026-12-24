@@ -109,8 +109,8 @@ class Run:
             self.commits([(record, "; ".join(did) or "what a run of the campaign wrote")])
 
     def commits(self, pairs):
-        """Commit each (paths, words) on its own, by the campaign's `repository`, and push where one was committed; whether each was,
-        and nothing where the configuration names no `repository`."""
+        """Commit each (paths, words) on its own, by the campaign's `repository`, and push where one was committed; a list of whether
+        each was committed, empty where the configuration names no `repository`."""
         if not (repo := self.cfg().get("repository")):
             return []
         done = [self.commit(repo, paths, words) for paths, words in pairs]
@@ -167,7 +167,7 @@ class Run:
             yield True
 
     def prepare(self, job, *args):
-        """The batches batches.py prepares for a job, [(input file, model)]; None, said, where preparing fails."""
+        """The batches batches.py prepares for a job, [(input file, model)]; None, after saying so, where preparing fails."""
         with self.keep() as did:
             made = self.lib("batches.py", "prepare", job, *args)
             did.append(f"what preparing the {job}'s batches wrote")

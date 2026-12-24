@@ -6,7 +6,7 @@ Measurements of the SIFTS pipeline in `pipelines/listing-sifts/`, kept so that a
 
 The lab is kept by rounds. A round tests a set of changes to the pipeline together. Its record states the round's question, its boundary, its baseline and its outcome. Each round is one folder, `round-N/`, holding the dated record and the round's material that names no applicant, publisher or listing: the scripts that measured, the prompts tried and the tables the record cites. A round closes at a commit of the pipeline, and an accepted round is released as version 0.N, N being the round's number.
 
-Round 1, in `round-1/`, tested how listings are scored and fitted, on 23 December 2026: stars and fit judged in two turns, fit given as two figures, and the shortlist ranked by stars multiplied by fit. Its `try-fit-prompt.py` tries wordings of the fit judge's prompt on a few listings and sets them beside the applicant's answers, before one is used on every listing.
+Round 1, in `round-1/`, tested how listings are scored and fitted, on 23 December 2026: stars and fit judged in two turns, by two agents, fit given as two figures, and the shortlist ranked by stars multiplied by fit. Its `try-fit-prompt.py` tries wordings of the fit judge's prompt on a few listings and sets them beside the applicant's answers, before one is used on every listing.
 
 ## Measurements outside the rounds
 

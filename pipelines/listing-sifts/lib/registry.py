@@ -29,7 +29,7 @@ def git(where, *args):
 
 
 def sql(directory, text):
-    """The lines this program prints for the statements, run on a campaign as a program of its own; exits where it refuses them."""
+    """The lines this file prints for the statements when run as a command on a campaign; exits where it refuses them."""
     p = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(directory)], input=text.encode(), capture_output=True)
     if p.returncode:
         sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")

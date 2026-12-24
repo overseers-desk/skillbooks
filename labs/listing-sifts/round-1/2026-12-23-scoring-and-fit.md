@@ -1,13 +1,13 @@
 # Round 1: how listings are scored and fitted, 23 December 2026
 
-- **Closed at aesop `3c30d7a5`.** The round closed on 23 December 2026, and the pipeline at that commit is the state it closed at. Stars and fit are judged in two turns, by two agents. Fit is two figures, how far a listing's subject is one the applicant has worked in and how well the applicant could carry out its role, and a listing's fit is the square root of their product. The shortlist ranks by stars multiplied by fit. Chance is gone, with its base, its tags, its list of unmet requirements and its rule on "open" requirements.
+- **Closed at aesop `3c30d7a5`.** The round closed on 23 December 2026, and the pipeline at that commit is the state it closed at. Stars and fit are judged in two turns, by two agents. Fit is two figures, how far a listing's subject is one the applicant has worked in and how well the applicant could carry out its role, and a listing's fit is the square root of their product. The shortlist ranks by stars multiplied by fit. Chance, the figure the scorer judged beside the stars, is gone, with its base, its tags, its list of unmet requirements and its rule on "open" requirements.
 - **Listings the applicant can do now rank above those the applicant cannot.** On 39 listings that separate judges had sorted beforehand, one the applicant can do scored above one the applicant cannot in 76% of pairs under the scorer's chance, and in 100% under the one-figure fit, in both of its runs.
-- **Two figures order the applicant's own answers better than one.** In the trial, a listing the applicant would submit to scored above one the applicant would not in 94% of pairs in both runs of the two figures, against 75% and 78% for the two one-figure wordings of fit run beside them. In the shortlist's order, over 20 answers, the share rose from 76% to 86%.
+- **Two figures order the applicant's own answers better than one.** In a trial of four wordings of fit, a listing the applicant would submit to scored above one the applicant would not in 94% of pairs in both runs of the two figures, against 75% and 78% for the two one-figure wordings of fit run beside them. In the shortlist's order, over 20 answers, the share rose from 76% to 86%.
 - **The stars barely moved.** Taking chance out of the scorer's prompt left the mean at 2.69 stars, and 97% of listings moved by half a star or less.
 
 ## The question
 
-No hypothesis was written down before the tests. The round began with a fault the owner found on the shortlist. A listing for formal proofs in a proof assistant, which asks for a master's degree in mathematics or logic, was shortlisted, though nothing in the applicant profile shows that work. Its `chance_base` was 10, exactly the shortlist's floor. Its list of unmet requirements was empty, and its reason called both core requirements "open".
+No hypothesis was written down before the tests. The round began with a fault the owner found on the shortlist. A listing for formal proofs in a proof assistant (the proof listing, below), which asks for a master's degree in mathematics or logic, was shortlisted, though nothing in the applicant profile shows that work. Its `chance_base` was 10, exactly the shortlist's floor. Its list of unmet requirements was empty, and its reason called both core requirements "open".
 
 The cause was one line of the scorer's prompt: "A requirement the profile's facts are silent on is open: it is not listed as unmet, and it takes a smaller cut than an unmet one." The line had come in on 8 December (aesop `4f0d5130`), in place of one that counted whatever the profile does not show as unmet. An applicant profile records what the applicant has done and not what the applicant has not, so a core skill the applicant lacks was nearly always open. Eight listings drawn at chance figures of 0, 3, 5 and 10 showed the pattern. A requirement the profile contradicted, such as a language, a profession or a permit to work, was unmet and brought chance down to between 0 and 5. A core skill the profile does not mention was open, cost little, and left a listing near 10 with no gap listed.
 
@@ -33,7 +33,7 @@ What the baseline looked like:
 
 What the round changed:
 
-- **The scorer reads the whole applicant profile** (`362962da`). In the night's run, 237 of 427 scorers never opened the profile's file that holds the applicant's record. Their listings came to a chance of 20 or more in 7 cases of 100, against 17 where it was read, and on the same 51 listings judged both ways the mean chance was 12.5 without the file and 22.3 with it. The night's session also found that a batch's mean chance ran from 9 to 32 depending on the agent that judged it.
+- **The scorer reads the whole applicant profile** (`362962da`). In the night's run, of 22 to 23 December, 237 of 427 scorers never opened the profile's file that holds the applicant's record. Their listings came to a chance of 20 or more in 7 cases of 100, against 17 where it was read, and on the same 51 listings judged both ways the mean chance was 12.5 without the file and 22.3 with it. The night's session also found that a batch's mean chance ran from 9 to 32 depending on the agent that judged it.
 - **The scorer's result format** (`e69b2311`): each judgement is an object with a figure, and `chance_base` is a whole number. It repaired a wording that the night's scorers had read two ways. No measurement of it was recorded.
 - **Two turns** (`b31dbce5`, `660ddc37`): the scorer judges the things weighed alone, and a fit judge, a fresh agent that is not shown the stars, judges fit after it. Either turn can be judged again with `--redo`, and `apply` writes a turn's result files in one write.
 - **The shortlist's order** (`f295631c`): stars multiplied by fit.
@@ -184,7 +184,7 @@ The round closed on 23 December 2026. The state it closed at is the pipeline at 
 - **Where the shortlist ends.** The campaign's floor of 30 on fit rests on the reading of samples. The owner asked for more rounds of questions on listings near the boundary, put to the applicant as a check on common sense.
 - **Wide ranges of pay.** A stated range counts by its middle, so a publisher that states the same very wide range on every listing lifts them all. 69 listings with such ranges rose, most of them from two publishers, and 2 of them are on the shortlist.
 - **What the campaign's configuration still says of chance.** Its choice on degrees and age named `chance_base`, and the fit judge is not shown it.
-- **The invariants.** At the round's close, SIFTS's `INVARIANTS.md` still named chance among the figures computed when someone looks.
+- **The invariants.** At the round's close, SIFTS's `INVARIANTS.md` still named chance among the figures computed when someone looks; version 0.1.1 names fit there.
 - **Reading is most of a fit batch's cost.** About 85% of a fit batch's cost is reading the listings and the applicant profile, and much of a listing is the publisher's description of itself, benefits and legal text. Cutting that before the judge reads has not been tried.
 
 ## Cost
@@ -207,7 +207,7 @@ The work was done in Claude Code session `d3523edd-8267-4a22-bcd4-4626dfcb36c4`,
 
 ### Kept here
 
-- `prompts/`: each wording tried and each judge's prompt of the tests, as the agents were given them, with the applicant profile's paths in place of `{RECORD}`, the listings of `{LISTINGS}`, the pairs of `{PAIRS}` and the result's path of `{RESULT}`.
+- `prompts/`: each wording tried and each judge's prompt of the tests, as the agents were given them, with `{RECORD}` standing for the applicant profile's paths, `{LISTINGS}` for the listings, `{PAIRS}` for the pairs and `{RESULT}` for the result's path.
 - `chancetest-compare.py`: the comparison that gave the table of one figure or three.
 - `pay-by-program/`: the measurements of pay computed from its amount (`effect.py`, `wide.py`) and of the trial script's batches (`same.py`), as they ran, with the paths of the machine that ran them.
 - `try-fit-prompt.py`: the trial script, run against a campaign's folder.
