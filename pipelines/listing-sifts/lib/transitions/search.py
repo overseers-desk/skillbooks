@@ -74,5 +74,5 @@ def run(run):
         settled = run.lib("conditions.py")
         did.append("the conditions the new rows' values settle")
     run.say(f"search: conditions.py: {settled.stdout.strip().split(chr(10))[-1]}")
-    check = subprocess.run([sys.executable, str(LIB.parent / "bin" / "registry-check.py"), str(run.directory)], capture_output=True, text=True)
+    check = run.lib("registry-check.py")
     run.say("search: registry-check.py: " + "; ".join(x.strip() for x in check.stdout.split("\n") if x and "\t" not in x))

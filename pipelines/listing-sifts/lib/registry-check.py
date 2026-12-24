@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Check a SIFTS campaign's registry against its configuration and the registry format.
+
+Usage: registry-check.py <campaign-directory>
+Reads campaign.yaml, registry.tsv and any `*-limits.tsv` in the directory. Prints one line per finding, as
+"check<TAB>row id<TAB>what is wrong", then the number of rows and a count per check. Exits 1 when
+there is a finding.
+The checks are the registry format's quality checklist and what follows from the campaign's configuration.
+"""
+import re, sys
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
+from conditions import AXES, STAGES, amount, conditions
+from shortlist import fit_of, number
+
+CORE = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
+        "value fit notes_fit removed_by route "
+        "submission submission_at submission_session notes_submission status notes_target").split()
+CORE_VALUES = {"submission": {"sent", "held", "tried", "closed"}}
+
+findings = []
+
+
+def find(check, row_id, what):
+    findings.append((check, row_id, what))
+
+
+def plain(value):
+    """A listed value as the registry holds it: YAML reads a bare yes or no as a boolean."""
+    return {True: "yes", False: "no"}.get(value, str(value)) if isinstance(value, bool) else str(value)
+
+
+def check_configuration(cfg, directory):
+    if not any(s in cfg for s in STAGES):
+        find("configuration", "-", "no `read`, `score` or `shortlist`")
+    for key in ["kind", "applicant_profile", "id_format", "sources", "value", "shortlist"]:
+        if not cfg.get(key):
+            find("configuration", "-", f"`{key}` is missing or empty")
+    for path in cfg.get("applicant_profile") or []:
+        if not (directory / path).exists():
+            find("configuration", "-", f"applicant_profile names {path}, which is not there")
+    for source in cfg.get("sources") or []:
+        for key in ("place", "name"):
+            if not (source or {}).get(key):
+                find("configuration", "-", f"a source has no `{key}`")
+    for s in STAGES:
+        for c in (cfg.get(s) or {}).get("conditions") or []:
+            if not (c or {}).get("id"):
+                find("configuration", "-", f"a `{s}` condition has no `id`")
+            elif not c.get("removes"):
+                find("configuration", "-", f"condition {c['id']} has no `removes`")
+    value = cfg.get("value") or {}
+    if cfg.get("value") and not value.get("weighs"):
+        find("configuration", "-", "`value` has no `weighs`")
+    names = []
+    for entry in value.get("weighs") or []:
+        name = entry.get("name", "")
+        names.append(name)
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            find("configuration", "-", f"value.weighs name {name!r} is not lowercase words joined by underscores")
+        key = "from" if entry.get("field") else "scale"
+        scale = entry.get(key) or {}
+        if not scale or any(not isinstance(k, (int, float)) or isinstance(k, bool) or v is None or v == "" for k, v in scale.items()):
+            find("configuration", "-", f"value.weighs {name}: `{key}` needs each figure as a number with its anchor")
+    for name, n in Counter(names).items():
+        if n > 1:
+            find("configuration", "-", f"value.weighs {name} is listed {n} times")
+    known = set(cfg) | set(names) | set(cfg.get("other") or {}) | set(conditions(cfg)) | set(cfg.get("sending") or {}) | {f"sources.{x['name']}.searches" for x in cfg.get("sources") or [] if isinstance(x, dict) and x.get("name")}
+    for key in cfg.get("unconfirmed") or []:
+        if key not in known:
+            find("configuration", "-", f"`unconfirmed` names {key}, which is no key, name under value.weighs, condition id, source's `sources.{name}.searches`, or name under `other` or `sending`")
+
+
+def check_registry(cfg, header, rows):
+    for column in CORE:
+        if column not in header:
+            find("header", "-", f"no column `{column}`")
+    if header[:len(CORE)] != CORE:
+        find("header", "-", "the first columns are not the core columns in the registry format's order")
+    width = len(header)
+    ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("submission") != "closed")
+    prefix, digits = re.fullmatch(r"(\D*)(\d+)", str(cfg.get("id_format") or "0")).groups()
+    id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
+    weighs = (cfg.get("value") or {}).get("weighs") or []
+    scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float)) and not w.get("field")} for w in weighs]
+    conds = conditions(cfg)
+    listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
+
+    for column in [c for c in listed if c not in CORE_VALUES]:
+        if column not in header:
+            find("header", "-", f"no column `{column}`, which the configuration calls for")
+    computed = [w for w in weighs if w.get("field")]
+    for w in computed:
+        if w["field"] not in header:
+            find("header", "-", f"value.weighs {w.get('name')} names {w['field']}, which is no column of the registry")
+
+    for row in rows:
+        rid = row.get("id") or f"line {row['_line']}"
+        if row["_width"] != width:
+            find("fields", rid, f"{row['_width']} fields where the header has {width}")
+        if not row.get("id"):
+            find("id", rid, "empty id")
+        elif ids[row["id"]] > 1:
+            find("id", rid, "id is shared with another row")
+        elif not id_form.fullmatch(row["id"]):
+            find("id", rid, f"id is not in the configuration's format ({cfg.get('id_format')})")
+        if not row.get("url"):
+            find("url", rid, "empty url")
+        elif row.get("submission") != "closed" and live_urls[row["url"]] > 1:
+            find("url", rid, "url is shared with another row that is not closed")
+
+        value, fit = row.get("value", ""), row.get("fit", "")
+        if fit and not value:
+            find("fit", rid, "fit is filled and value is empty")
+        if fit and fit_of(fit) is None:
+            find("fit", rid, f"fit holds {fit!r}, which is not two whole numbers from 0 to 100, subject and role")
+        if value:
+            places = value.split(",")
+            if len(places) > len(weighs):
+                find("value", rid, f"{len(places)} places where the configuration lists {len(weighs)}")
+            for i, cell in enumerate(places[:len(weighs)]):
+                if cell.strip() and (number(cell) is None or number(cell) not in scales[i]):
+                    find("value", rid, f"place {i + 1} ({weighs[i].get('name')}) holds {cell!r}, which is " + ("computed and not recorded" if weighs[i].get("field") else "not on its scale"))
+            for w in computed if row.get("submission") != "closed" and not row.get("removed_by") else []:
+                if row.get(w["field"], "").strip() and amount(row[w["field"]], cfg, row)[0] is None:
+                    find(w["field"], rid, f"{row[w['field']]!r} gives no amount for {w['name']}, which counts as if the column were empty")
+
+        if row.get("submission") not in (None, "", "closed") and not row.get("submission_at"):
+            find("submission", rid, f"submission is {row['submission']} and submission_at is empty")
+        cond = row.get("removed_by", "")
+        if cond:
+            if cond not in conds:
+                find("removed_by", rid, f"{cond!r} is not the id of a condition")
+            elif (conds[cond] or {}).get("field") in AXES:
+                find("removed_by", rid, f"{cond!r} is a condition on stars or fit, which is applied by the shortlist and not written to a row")
+
+        for column, allowed in listed.items():
+            cell = row.get(column, "")
+            if cell and cell not in allowed:
+                find("values", rid, f"{column} holds {cell!r}, which is not among its listed values")
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    directory = Path(sys.argv[1])
+    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+    # A field may hold \r as its own line break (registry format), so only \n ends a row.
+    with open(directory / "registry.tsv", newline="\n") as f:
+        lines = f.read().split("\n")
+    header = lines[0].split("\t")
+    rows = []
+    for n, line in enumerate(lines[1:], 2):
+        if line:
+            cells = line.split("\t")
+            rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
+    check_configuration(cfg, directory)
+    check_registry(cfg, header, rows)
+    for path in directory.glob("*-limits.tsv"):
+        lines = [l for l in path.read_text().split("\n") if l.strip()]
+        if not lines or lines[0].split("\t") != ["on_behalf_of", "limit", "days", "stated"]:
+            find("limits", path.name, "the header is not on_behalf_of, limit, days, stated")
+        for line in lines[1:]:
+            c = line.split("\t") + [""] * 4
+            if not c[0].strip() or not c[1].isdigit() or not c[2].isdigit() or int(c[2]) == 0:
+                find("limits", path.name, f"row {c[0]!r}: a party, a whole limit and a period of days are needed")
+    for check, rid, what in findings:
+        print(f"{check}\t{rid}\t{what}")
+    print(f"{len(rows)} rows checked; {len(findings)} findings" + ("" if findings else "."))
+    for check, n in Counter(c for c, _, _ in findings).most_common():
+        print(f"  {check}: {n}")
+    sys.exit(1 if findings else 0)
+
+
+if __name__ == "__main__":
+    main()
