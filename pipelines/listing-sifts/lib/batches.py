@@ -179,6 +179,11 @@ def pick(spec, pg):
     return "\n\n".join(runs)
 
 
+def researched(text):
+    """Whether a listing file's text holds its publisher's research."""
+    return BACKGROUND in text
+
+
 def read_listing(c, i):
     p = listing_path(c.d, i)
     return p.read_text() if p.exists() else None
@@ -486,7 +491,6 @@ def prepare(c, a):
         rows = [r for r in c.rows if r["submission"] not in ("closed", "sent") and not r["removed_by"]
                 and r["route"].strip() and listing_path(c.d, r["id"]).exists()]
         random.shuffle(rows)
-        researched = lambda r: BACKGROUND in read_listing(c, r["id"])
         shown = lambda r: "\n\n".join(x for x in parts(read_listing(c, r["id"]).split("---\n", 2)[-1]) if not x.startswith("## Fit"))
         if job == "researcher":
             header = ["key", "row", "source_account", "public", "notes", "removed_by", "words", "others", "note"]
@@ -494,7 +498,7 @@ def prepare(c, a):
             by, items, drawn, count, file = {}, [], set(), {"filled": 0, "waiting": 0}, c.d / "publishers.jsonl"
             for p in map(json.loads, open(file) if file.exists() else []):
                 by.setdefault(enter.publisher(p["name"]), []).append(p)
-            for r in (r for r in rows if not researched(r)):
+            for r in (r for r in rows if not researched(read_listing(c, r["id"]))):
                 own, acc = enter.publisher(r["source_name"]), account(c, r)
                 p = held(by.get(own, []), r, acc)
                 if p and p["account"] == acc != "":
@@ -511,7 +515,7 @@ def prepare(c, a):
             emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
         elif job == "scorer":
             header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["submission"] + ["value"] * (not a.redo) + ["judge"]
-            items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill, a.redo)) and researched(r)]
+            items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill, a.redo)) and researched(read_listing(c, r["id"]))]
             weighs, other = [w for w in (c.cfg.get("value") or {}).get("weighs") or [] if not w.get("field")], c.cfg.get("other") or {}
             prof = entries(c, yaml.safe_dump([weighs, other], allow_unicode=True))[1]
             pre = [section("What the applicant weighs", yml(weighs)), section("Other choices of the configuration", yml(other)),
@@ -770,7 +774,7 @@ def reader(c, row, b, l, fill, pg):
 
 def researcher(c, row, l, notes, batch):
     changes, removed, public = {k: one_line(v) for k, v in json.loads(l.get("row") or "{}").items()}, removal(c, l), l.get("public", "").strip()
-    if BACKGROUND in read_listing(c, row["id"]):
+    if researched(read_listing(c, row["id"])):
         raise ValueError("another run has researched it meanwhile")
     if wrong := [k for k in changes if k not in c.written_by("Sweep", "Investigate")]:
         raise ValueError(f"research writes no column {', '.join(wrong)}")
