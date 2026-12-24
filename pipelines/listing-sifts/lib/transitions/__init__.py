@@ -79,7 +79,8 @@ class Run:
         """Commit what changed under the paths, by the campaign's `repository`; says so, and commits nothing, where git refuses."""
         if self.git("rev-parse", "--is-inside-work-tree").returncode or not self.git("status", "--porcelain", "--", *paths).stdout.strip():
             return False
-        if any(not self.git("rev-parse", "-q", "--verify", h).returncode for h in ("REBASE_HEAD", "MERGE_HEAD")):
+        # REBASE_HEAD outlives a rebase a person settled with --continue; the sequencer's folders and MERGE_HEAD do not
+        if any((self.directory / self.git("rev-parse", "--git-path", d).stdout.strip()).exists() for d in ("rebase-merge", "rebase-apply", "MERGE_HEAD")):
             self.say(f"not committed ({words}): a rebase or merge is open in the campaign's repository")
             return False
         self.git("add", "--", *paths)
