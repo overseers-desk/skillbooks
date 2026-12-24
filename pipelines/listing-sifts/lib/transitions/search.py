@@ -3,31 +3,25 @@ condition checker settles on the new finds' result lines the conditions that rea
 only when it is named: when to search again is the runner's choice."""
 import re, subprocess, sys
 
-import fetch, pool
+import pool
 from conditions import reading
 from enter import tsv
 from transitions import LIB, SIZES
-
-STOP = 600    # seconds a stopped run of fetch.py is given to end by itself
 
 
 def run(run):
     command = [sys.executable, str(LIB / "fetch.py"), str(run.directory), "search", *(["--source", run.source] if run.source else [])]
     if run.dry_run:
         return print(subprocess.run(command + ["--dry-run"], capture_output=True, text=True).stdout.rstrip())
-    if others := fetch.alive(run.directory):
-        return run.say(f"search: pages are being opened by another run (pid {', '.join(map(str, others))}); no search is made beside it")
+    if run.opening("search", "no search is made"):
+        return
     log = run.directory / "data" / "fetch.log"
     start = log.stat().st_size if log.exists() else 0
     searching = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     run.say(f"search: searching (pid {searching.pid}; its progress is in data/fetch.log)")
     while searching.poll() is None:
         if run.stop.wait(5):
-            searching.terminate()   # fetch.py writes its log line; what it found is left unmatched, for the runner
-            try:
-                searching.wait(STOP)
-            except subprocess.TimeoutExpired:
-                searching.kill()
+            run.end(searching)   # fetch.py writes its log line; what it found is left unmatched, for the runner
             return run.say("search: stopped; what the searches wrote is not matched")
     if said := searching.stdout.read().strip():
         run.say(f"search: {said}")

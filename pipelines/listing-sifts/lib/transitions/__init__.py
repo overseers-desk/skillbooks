@@ -5,9 +5,10 @@ from pathlib import Path
 
 import yaml
 
-import pool, registry, states
+import fetch, pool, registry, states
 
 LIB = Path(__file__).resolve().parent.parent
+STOP = 600   # seconds a stopped child process is given to end by itself
 NAMES = ("readable", "scorable", "shortlisted", "submittable", "search")
 UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
 # How large a batch the reader, the fit judge and the condition checker are handed, where batches.py's own limit is not used. The
@@ -56,6 +57,20 @@ class Run:
             return rows
         by = {r["id"]: r for r in rows}
         return [by[i] for i in self.only[state] if i in by]
+
+    def opening(self, state, what):
+        """Whether another run of fetch.py is opening pages on the campaign; says so, and that `what` is not done beside it."""
+        if others := fetch.alive(self.directory):
+            self.say(f"{state}: pages are being opened by another run (pid {', '.join(map(str, others))}); {what} beside it")
+        return bool(others)
+
+    def end(self, child):
+        """Stop a child process; one that has not ended after STOP seconds is killed."""
+        child.terminate()
+        try:
+            child.wait(STOP)
+        except subprocess.TimeoutExpired:
+            child.kill()
 
     def lib(self, script, *args):
         return subprocess.run([sys.executable, str(LIB / script), str(self.directory), *map(str, args)], capture_output=True, text=True)

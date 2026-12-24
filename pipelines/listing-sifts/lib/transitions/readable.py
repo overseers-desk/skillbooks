@@ -1,11 +1,9 @@
 """Readable: no AI has read the listing. Its page is opened, and then read."""
 import subprocess, sys
 
-import fetch
 from transitions import LIB
 
 WAIT = 300   # seconds between two looks for pages that have arrived, while pages are still being opened
-STOP = 600   # seconds a stopped run of fetch.py is given to end by itself
 
 
 def saved(run):
@@ -28,8 +26,7 @@ def run(run):
         rows = run.narrowed("readable", [r for r in rows if r["id"] in have] + [r for r in rows if r["id"] not in have])   # those with a page first
         to_open = [r for r in rows if r["id"] not in have]
         if to_open and opener is None:
-            if others := fetch.alive(run.directory):
-                run.say(f"readable: pages are being opened by another run (pid {', '.join(map(str, others))}); none is started beside it")
+            if run.opening("readable", "none is started"):
                 opener = False
             else:
                 if not run.ids:   # the most recently posted first (methodology/sifts.md, "The order of a sweep"), unless --ids gave an order
@@ -49,8 +46,4 @@ def run(run):
             if opener.poll() is not None or run.stop.wait(5):
                 break
     if opener and opener.poll() is None:
-        opener.terminate()   # fetch.py ends the rows it has in hand, which can take minutes at a paced site, and writes its log line
-        try:
-            opener.wait(STOP)
-        except subprocess.TimeoutExpired:
-            opener.kill()
+        run.end(opener)   # fetch.py ends the rows it has in hand, which can take minutes at a paced site, and writes its log line

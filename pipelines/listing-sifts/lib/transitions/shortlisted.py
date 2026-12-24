@@ -3,10 +3,8 @@ held listing's is written too: a hold stops the sending alone."""
 import subprocess
 from pathlib import Path
 
-
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
 LOOK = 60    # seconds between two looks at what the command has written
-STOP = 600   # seconds a stopped command is given to end by itself
 WHY_NOT = "campaign.yaml names no `submissions.command`; this command lists the listings that wait for a submission"
 
 
@@ -68,11 +66,7 @@ def run(run):
                                      cwd=run.directory, stdout=log, stderr=subprocess.STDOUT)
             run.say(f"shortlisted: {len(rows):,} listings handed to the campaign's command (pid {child.pid}; what it says is in data/transition-shortlisted.log)")
         if run.stop.is_set():
-            child.terminate()
-            try:
-                child.wait(STOP)
-            except subprocess.TimeoutExpired:
-                child.kill()
+            run.end(child)
         over = child.poll() is not None
         if not over:
             run.stop.wait(LOOK)
