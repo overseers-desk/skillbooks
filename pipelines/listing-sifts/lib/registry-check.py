@@ -15,6 +15,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 from conditions import AXES, STAGES, amount, conditions
+from registry import id_parts
 from shortlist import fit_of, number
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
@@ -83,7 +84,7 @@ def check_registry(cfg, header, rows):
         find("header", "-", "the first columns are not the core columns in the registry format's order")
     width = len(header)
     ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("submission") != "closed")
-    prefix, digits = re.fullmatch(r"(\D*)(\d+)", str(cfg.get("id_format") or "0")).groups()
+    prefix, digits = id_parts(cfg.get("id_format") or "0")
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
     weighs = (cfg.get("value") or {}).get("weighs") or []
     scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float)) and not w.get("field")} for w in weighs]

@@ -122,13 +122,18 @@ def place(value, n, figure):
     return ",".join(p[:n - 1] + [str(figure)] + p[n:])
 
 
+def id_parts(form):
+    """(prefix, digits) of a campaign's `id_format`: J001 gives ("J", "001")."""
+    return re.fullmatch(r"(\D*)(\d+)", str(form)).groups()
+
+
 def number(directory, header, rows):
     """Give each row with an empty id the next id in the campaign's format."""
     at = header.index("id")
     blank = [r for r in rows if not r[at]]
     if blank:
         import yaml
-        prefix, digits = re.fullmatch(r"(\D*)(\d+)", str(yaml.safe_load((directory / "campaign.yaml").read_text())["id_format"])).groups()
+        prefix, digits = id_parts(yaml.safe_load((directory / "campaign.yaml").read_text())["id_format"])
         last = max((int(r[at][len(prefix):]) for r in rows if r[at].startswith(prefix) and r[at][len(prefix):].isdigit()), default=0)
         for n, r in enumerate(blank, last + 1):
             r[at] = f"{prefix}{n:0{len(digits)}d}"
