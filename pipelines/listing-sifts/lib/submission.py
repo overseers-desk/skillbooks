@@ -9,7 +9,8 @@ Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<url filed 
             own page after the row's copy closed, becomes the row's `url`, and --status, the first stage of the kind's list, its `status`.
             Once the row is written, the record of the sending goes at the head of the submitter's account, the file --account
             names (specs/working-folder.md): with the sha256 of the file --file names, and the last commit of the file
-            `submissions.written` finds for the listing, in the repository that holds it.
+            `submissions.written` finds for the listing, in the repository that holds it. A commit that cannot be found leaves
+            the record's empty and is no reason to refuse, since the sending has happened.
   held      it waits on someone; the note says on whom and for what. It is not sent until it is released.
   tried     it did not go through and waits on nobody; the note says what went wrong. It is to be sent again.
   closed    the listing takes no more submissions; the note is the page's words.
@@ -83,19 +84,28 @@ def cells(args):
 
 
 def text_commit(campaign, id):
-    """The last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it."""
+    """The last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it, followed
+    by +dirty where the file has changes not committed; None where there is none. Says why where it is either. A sending is recorded
+    whatever this finds, since it has happened."""
     found = (written(campaign, config(campaign)) or {}).get(id)
     if not found:
-        sys.exit(f"{id}: `submissions.written` finds no file for it; nothing written")
+        print(f"{id}: `submissions.written` finds no file for it; the record's commit is empty")
+        return None
     p = git(Path(found).parent, "log", "-1", "--format=%H", "--", found)
     if p.returncode or not p.stdout.strip():
-        sys.exit(f"{found}: no commit of it is found ({p.stderr.strip() or 'never committed'}); nothing written")
+        print(f"{found}: no commit of it is found ({' '.join(p.stderr.split()) or 'never committed'}); the record's commit is empty")
+        return None
+    if git(Path(found).parent, "status", "--porcelain", "--", found).stdout.strip():
+        print(f"{found} has changes not committed; the record's commit is its last one, marked +dirty")
+        return p.stdout.strip() + "+dirty"
     return p.stdout.strip()
 
 
 def main():
     campaign, id, outcome, sets, sent, account = cells(sys.argv[1:])
     if outcome == "sent":   # both found before anything is written
+        if not Path(sent).is_file():
+            sys.exit(f"{sent}: no such file; nothing written")
         sha256, commit = hashlib.sha256(Path(sent).read_bytes()).hexdigest(), text_commit(campaign, id)
     found = registry(campaign, f"SELECT {', '.join(READ)} FROM registry WHERE id = {lit(id)};")
     if len(found) != 1 or not found[0]:  # no row prints one empty line; a row prints its tabs
