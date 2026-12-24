@@ -37,9 +37,6 @@ LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
 NAMES = ("readable", "scorable", "shortlisted", "submittable", "search")
 UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
-# How large a batch the reader, the fit judge and the condition checker are handed, where batches.py's own limit is not used. The
-# figures are the ones a campaign's runs by hand used; nothing measured sets them.
-SIZES = {"reader": ["--max-chars", "170000"], "fit-judge": ["--max-chars", "85000"], "condition-checker": ["--max-chars", "100000"]}
 
 
 class Run:
@@ -190,7 +187,7 @@ class Run:
             return 0
         only = self.directory / "data" / f"transition-{job}.ids"
         only.write_text("\n".join(ids) + "\n")
-        if (batches := self.prepare(job, *SIZES.get(job, []), "--ids", only)) is None:
+        if (batches := self.prepare(job, "--ids", only)) is None:
             self.ended.add(state)
         if not batches:
             return 0

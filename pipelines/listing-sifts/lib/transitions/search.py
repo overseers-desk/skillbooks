@@ -7,7 +7,7 @@ from pathlib import Path
 import pool
 from conditions import reading
 from enter import tsv
-from transitions import LIB, SIZES
+from transitions import LIB
 
 
 def run(run):
@@ -51,7 +51,7 @@ def run(run):
             continue
         results = [None]
         if checked:
-            if (batches := run.prepare("condition-checker", "--finds", finds, *SIZES["condition-checker"])) is None:
+            if (batches := run.prepare("condition-checker", "--finds", finds)) is None:
                 continue
             run.say(f"condition-checker: {len(batches)} batches, {run.at_once('search')} at once")
             results, why = pool.run("condition-checker", batches, lambda: run.at_once("search"), run.stop, run.say)

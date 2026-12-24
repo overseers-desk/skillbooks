@@ -25,7 +25,7 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 
 No row that is removed, closed or submitted to is drawn for the researcher, the scorer or the fit judge.
 
-A batch of the condition checker or the reader ends at 50 listings or about 260,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`. A batch of the fit judge ends at 40 listings, or the number `--size` names, or at about 260,000 characters.
+A batch of the condition checker ends at 50 listings or about 100,000 characters, and one of the reader at 50 listings or about 170,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`. A batch of the fit judge ends at 40 listings, or the number `--size` names, or at about 85,000 characters.
 
 ## The `read` conditions
 

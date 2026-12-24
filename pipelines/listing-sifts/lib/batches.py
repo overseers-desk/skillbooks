@@ -24,7 +24,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 PIPE = HERE.parent
 MAX_LISTINGS = 50    # a batch of the condition checker or the reader: the reading batches of 7 December held 50 posts
-MAX_CHARS = 260000   # a default for the same batch; nothing measured sets it
+CHARS = {"condition-checker": 100000, "reader": 170000, "fit-judge": 85000}   # where a job's batch ends, the runner naming none: the figures runs by hand used, which nothing measured sets
 SIZE = 5             # a researcher's or scorer's batch, where the runner names none; a default
 FIT_SIZE = 40        # a fit judge's batch, where the runner names no size; a default
 sys.path.insert(0, str(HERE))
@@ -464,7 +464,7 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="",
 
 def prepare(c, a):
     job, (sweep, kind) = a.job, c.sweep_columns()
-    max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or MAX_CHARS
+    max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or CHARS.get(job)
     cols = sweep + ["submission", "removed_by"]
     if job == "condition-checker":
         if bool(a.finds) == bool(a.again):
@@ -530,7 +530,7 @@ def profile_paths(c):
     return "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
 
 
-def fit_batches(c, rows, size=FIT_SIZE, max_c=MAX_CHARS, limit=None, job="fit-judge", prompt=None):
+def fit_batches(c, rows, size=FIT_SIZE, max_c=CHARS["fit-judge"], limit=None, job="fit-judge", prompt=None):
     """Write the fit judge's batches for the rows, in the order given; under another name and with another prompt where they are given."""
     text = lambda r: "\n".join(description(read_listing(c, r["id"]))[0]).strip()
     items = [(r["id"], block(r["id"], "listing description", r, ["title", "on_behalf_of", "location"], text(r))) for r in rows]
