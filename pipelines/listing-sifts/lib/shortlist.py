@@ -158,6 +158,16 @@ def waits(row, stars, meets):
     return row["submission"] != "sent" and fit_of(row["fit"]) is None and meets({"stars": stars})
 
 
+def party(name):
+    """The key a party is counted under, for its limit and its submissions sent: its name in lower case."""
+    return name.strip().lower()
+
+
+def standing(key, sent, room):
+    """[how many submissions a party has been sent, how many more its limit takes now, empty where it has none]."""
+    return [str(len(sent.get(key, []))), str(max(room[key], 0)) if key in room else ""]
+
+
 def read_caps(directory):
     """Party, in lower case -> [(limit, days)], from the campaign's limits file, where it has one."""
     files = sorted(directory.glob("*-limits.tsv"))
@@ -167,7 +177,7 @@ def read_caps(directory):
     for line in (files[0].read_text().split("\n") if files else []):
         cells = line.split("\t")
         if line.strip() and cells[0] != "on_behalf_of":
-            caps.setdefault(cells[0].strip().lower(), []).append((int(cells[1]), int(cells[2])))
+            caps.setdefault(party(cells[0]), []).append((int(cells[1]), int(cells[2])))
     return caps
 
 
@@ -217,7 +227,7 @@ def standard(cfg):
 
 def compute(directory, cfg):
     """The shortlist and what it is computed from, as a dict: `rows`, every row of the registry by column name; `chosen`, the shortlist in
-    its order, each (stars, fit, row), before any cut at `shortlist.size`; `waiting`, the ids of the listings
+    its order, each (stars, fit, row), before any cut at `shortlist.size`; `shortlist`, the same cut there; `waiting`, the ids of the listings
     that wait for the fit judge; `sent`, a party in lower case -> when each submission to it was sent; `room`, such a party -> how many
     more submissions its limit takes now."""
     stars_of, meets = standard(cfg)
@@ -237,7 +247,7 @@ def compute(directory, cfg):
         row = dict(zip(header, cells + [""] * (len(header) - len(cells))))
         rows.append(row)
         if row["submission"] == "sent":
-            sent.setdefault(row["on_behalf_of"].strip().lower(), []).append(sent_at(row["submission_at"]))
+            sent.setdefault(party(row["on_behalf_of"]), []).append(sent_at(row["submission_at"]))
         if row["submission"] == "closed" or row["removed_by"] or not row["value"].strip():
             continue
         try:
@@ -255,7 +265,8 @@ def compute(directory, cfg):
     # A sent submission with no time read is counted as within every period.
     room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)
             for p, rules in caps.items()}
-    return {"rows": rows, "chosen": chosen, "waiting": waiting, "sent": sent, "room": room}
+    size = (cfg.get("shortlist") or {}).get("size")
+    return {"rows": rows, "chosen": chosen, "shortlist": chosen[:int(size) if size else None], "waiting": waiting, "sent": sent, "room": room}
 
 
 def main():
@@ -265,19 +276,14 @@ def main():
     show_all, unfitted = "--all" in sys.argv[1:], "--unfitted" in sys.argv[1:]
     directory = Path(args[0])
     cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
-    size = (cfg.get("shortlist") or {}).get("size")
     found = compute(directory, cfg)
-    chosen, sent, room = found["chosen"], found["sent"], found["room"]
     if unfitted:
         print("\n".join(["id", *found["waiting"]]))
         return
-    if not show_all and size:
-        chosen = chosen[:int(size)]
     print("\t".join(["id", "title", "stars", "fit", "submission", "on_behalf_of", "sent", "left"]))
-    for stars, fit, row in chosen:
-        party = row["on_behalf_of"].strip().lower()
+    for stars, fit, row in found["chosen" if show_all else "shortlist"]:
         print("\t".join([row["id"], row["title"], f"{stars:.2f}", f"{fit:.0f}", row["submission"], row["on_behalf_of"],
-                         str(len(sent.get(party, []))), str(max(room[party], 0)) if party in room else ""]))
+                         *standing(party(row["on_behalf_of"]), found["sent"], found["room"])]))
 
 
 if __name__ == "__main__":

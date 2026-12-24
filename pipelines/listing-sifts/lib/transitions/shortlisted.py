@@ -3,6 +3,8 @@ held listing's is written too: a hold stops the sending alone."""
 import subprocess
 from pathlib import Path
 
+from shortlist import party
+
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
 LOOK = 60    # seconds between two looks at what the command has written
 WHY_NOT = "campaign.yaml names no `submissions.command`; this command lists the listings that wait for a submission"
@@ -27,10 +29,10 @@ def queue(run, pic, rows):
     sent = {}
     for r in pic.rows:
         if r["submission"] == "sent" and r["id"] in pic.written:
-            sent.setdefault(r["on_behalf_of"].strip().lower(), []).append(r["id"])
+            sent.setdefault(party(r["on_behalf_of"]), []).append(r["id"])
     path = run.directory / "data" / "transition-shortlisted.queue.tsv"
     lines = ["\t".join(QUEUE)] + ["\t".join([r["id"], r["title"], r["on_behalf_of"], str(run.directory / "listings" / f"{r['id']}.md"),
-                                             " ".join(sent.get(r["on_behalf_of"].strip().lower(), []))]) for r in rows]
+                                             " ".join(sent.get(party(r["on_behalf_of"]), []))]) for r in rows]
     path.with_suffix(".new").write_text("\n".join(lines) + "\n")
     path.with_suffix(".new").replace(path)
     return path

@@ -46,8 +46,7 @@ def picture(directory):
     directory = Path(directory)
     cfg = config(directory)
     found = shortlist.compute(directory, cfg)
-    size = (cfg.get("shortlist") or {}).get("size")
-    order = [row["id"] for _, _, row in found["chosen"]][:int(size) if size else None]
+    order = [row["id"] for _, _, row in found["shortlist"]]
     on, waiting, has = set(order), set(found["waiting"]), written(directory, cfg)
     state = {r["id"]: state_of(r, r["id"] in on, r["id"] in waiting, r["id"] in (has or ())) for r in found["rows"]}
     return types.SimpleNamespace(cfg=cfg, rows=found["rows"], state=state, shortlist=order, written=has, waiting=waiting,

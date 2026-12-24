@@ -878,7 +878,7 @@ def add_limit(c, row, n, days, stated):
         head = text.split("\n")[0].split("\t") if text else ["on_behalf_of", "limit", "days", "stated"]
         party, new = row["on_behalf_of"].strip(), None
         have = [dict(zip(head, x.split("\t"))) for x in text.split("\n")[1:] if x]
-        if not any(h.get("on_behalf_of", "").lower() == party.lower() and h.get("limit") == n and h.get("days") == days for h in have):
+        if not any(h.get("on_behalf_of", "").lower() == shortlist.party(party) and h.get("limit") == n and h.get("days") == days for h in have):
             new = dict(on_behalf_of=party, limit=n, days=days, stated=stated)
             f.write(("" if text else "\t".join(head) + "\n") + ("\n" * (text != "" and not text.endswith("\n"))) + "\t".join(new.get(h, "") for h in head) + "\n")
 
