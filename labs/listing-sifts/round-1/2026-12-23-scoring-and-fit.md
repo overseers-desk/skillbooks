@@ -21,13 +21,13 @@ The move from one fit figure to two had no condition fixed beforehand. Its wordi
 
 ## The baseline
 
-The baseline is the registry's figures as they stood on the morning of 23 December, written by the scorer of the pipeline before the two turns (the last SIFTS commit before them is `362962da`) and earlier versions. One scorer judged each batch on both axes: the things the applicant weighs, from which stars are computed, and chance. Chance was `chance_base`, a figure from 0 to 100, multiplied by 1.15 for each of the campaign's tags that applied and capped at 95. The campaign's shortlist was three floors with no size: stars at least 3, chance at least 10, and chance at least 50 − 10 × stars. Stars ordered it, and chance only broke ties.
+The baseline is the pipeline before the round's first change, `e69b2311`; the last SIFTS commit before it is `d6518693`. Its figures are the registry's as they stood on the morning of 23 December, written under that version and earlier ones. That morning, before the trials took their figures, the chance of some listings, 1,916 at 3 stars or more among them, was judged again under `362962da`, the round's first measured change. One scorer judged each batch on both axes: the things the applicant weighs, from which stars are computed, and chance. Chance was `chance_base`, a figure from 0 to 100, multiplied by 1.15 for each of the campaign's tags that applied and capped at 95. The campaign's shortlist was three floors with no size: stars at least 3, chance at least 10, and chance at least 50 − 10 × stars. Stars ordered it, and chance only broke ties.
 
 What the baseline looked like:
 
 - **Chance.** Of 18,459 scored listings, 37% had a `chance_base` of 0 to 3. The figures piled up on a dozen numbers (1, 2, 3, 8, 10, 12, 15, 18, 20, 22, 25, 30) and skipped their neighbours: 9, 11 and 13 were given 107, 29 and 19 times, against about 1,000 each for 8, 10 and 12. No figure had been compared with an outcome.
 - **Stars.** Of the 326 shortlisted listings queued for submissions that day, 89% had between 3 and 3.49 stars. 320 scored listings shared one profile of judgements worth exactly 3.05 stars. So among listings at about 3 stars, chance decided which were shortlisted.
-- **Who could do the work.** Fourteen judges on Opus were asked, for the 326 queued listings and the proof listing, whether the applicant can do the work each is for (`prompts/audit-can-he-do-the-work.md`). Of the queued listings, they answered covers for 191, partly for 104 and no for 30, and left one without a verdict. The proof listing, added as a known case, came back no. These verdicts are the "can" and "cannot" of the trials below.
+- **Who could do the work.** Fourteen judges on Opus were asked, for the 326 queued listings and the proof listing, whether the applicant can do the work each is for (`prompts/audit-can-the-applicant-do-the-work.md`). Of the queued listings, they answered covers for 191, partly for 104 and no for 30, and left one without a verdict. The proof listing, added as a known case, came back no. These verdicts are the "can" and "cannot" of the trials below.
 
 ## The boundary
 
@@ -60,11 +60,11 @@ What changed the same day beside the round and is outside it: the pay a copied l
 | A "covers" listing above a "no", of the 72 pairs | 76% | 99%, 97% | 94% | 89%, 93% |
 | Two runs' rank agreement, and their mean gap | | 0.94, 2.5 points | 0.86 against the first Sonnet run, 1.9 points | 0.93, 2.2 points |
 
-One figure met the session's condition, and the three were dropped. Each of the 12 low listings stayed low under a, at 1 to 7, for a skill or a permit the profile does not show. The figures under a ran lower than the registry's, because the wording counts the other applicants and the right to work.
+One figure met the session's condition. Three figures had been the fallback should one figure fall short. They separated the listings less well than one figure, at 89% and 93% against 94% to 99%, and the owner had warned that an elaborate formula breeds problems that are hard to explain, so b was dropped. Each of the 12 low listings stayed low under a, at 1 to 7, for a skill or a permit the profile does not show. The figures under a ran lower than the registry's, because the wording counts the other applicants and the right to work.
 
 ### Fit in one figure
 
-The owner found several problems in wording a and asked for a rewording. Its examples suited one kind of work only, where SIFTS serves every kind of listing. It hardened the owner's words: "nobody" and "everyone" where the owner had said that a profile may not include every detail. A line that reads as an exception takes over the other paths. And most of what wording a asked was how well the applicant fits, while a chance also turns on the competition, which the old figure had never reflected either. So the figure was named for what it measures, fit. Wording c (`prompts/c-fit-one-figure.md`) has no examples and one general rule: where a listing asks for something the profile does not mention, consider whether it is likely, or can reasonably be expected, of a person with such a profile.
+The owner found several problems in wording a and asked for a rewording. Its examples suited one kind of work only, where SIFTS serves every kind of listing. It hardened the owner's words: "nobody" and "everyone" where the owner had said that a profile may not include every detail. In the owner's experience, a line that reads as an exception comes to govern the judgements the prompt leaves to its general rule, and wording a had such lines on degrees, years asked of a tool, what a listing only prefers, and specialities. And most of what wording a asked was how well the applicant fits, while a chance also turns on the competition, which the old figure had never reflected either. So the figure was named for what it measures, fit. Wording c (`prompts/c-fit-one-figure.md`) has no examples and one general rule: where a listing asks for something the profile does not mention, consider whether it is likely, or can reasonably be expected, of a person with such a profile.
 
 Two runs of c on Sonnet, on the same 39 listings:
 
@@ -99,12 +99,12 @@ Then the stars were judged again for every scored listing, 17,946 in 449 batches
 
 | Stars | Old | New |
 |---|---|---|
-| Mean, the first 504 random listings | 2.70 | 2.69 |
+| Mean, the first 504 | 2.70 | 2.69 |
 | At 3 stars or more, of those 504 | 147 | 147 |
-| Mean, every listing | 2.69 | 2.69 |
-| At 3 stars or more, every listing | 5,374 | 5,335 |
+| Mean, all 17,297 | 2.69 | 2.69 |
+| At 3 stars or more, of all 17,297 | 5,374 | 5,335 |
 
-Of the first 504, 56% kept exactly the same stars, 87% moved by 0.25 or less and 98% by 0.5 or less, with no drift either way. Over every listing, 97% moved by half a star or less. Three of the things weighed kept their figure on 98% to 99% of listings and three on 79% to 87%; the seventh was not reported. The owner's expectation held. Many listings sit at the 3-star line, and 17 of the 504 fell below it while 17 others rose to it. So fit was judged from 2.75 stars, about 7,650 listings, which lets the line move either way without another judgement.
+`prepare` draws rows in random order, so the first 13 batches to come back were a random draw from the 17,946: 520 listings, 504 of them with old stars to compare. The last comparison covered 17,867 listings, 17,297 of them with old stars. Of the first 504, 56% kept exactly the same stars, 87% moved by 0.25 or less and 98% by 0.5 or less, with no drift either way. Over all 17,297, 97% moved by half a star or less. Of the 504, four of the seven things weighed kept their figure on 96% to 99% of listings and three on 79% to 87%. The owner's expectation held. Many listings sit at the 3-star line, and 17 of the 504 fell below it while 17 others rose to it. So fit was judged from 2.75 stars, for 7,643 listings, which lets the line move either way without another judgement.
 
 The campaign changed over at its commit `cc5312f7ce`. It then held 3,216 open listings at 3 stars or more, in the order of stars multiplied by fit, and 3,221 once the last seven were judged. The proof listing had a fit of 4 and stood at place 2,677.
 
@@ -112,7 +112,7 @@ The campaign changed over at its commit `cc5312f7ce`. It then held 3,216 open li
 
 The session running the round tried cut-offs on stars multiplied by fit (150, 170), a floor of 50 on fit, the old chance line translated into fit, and stars minus 2 multiplied by fit. The owner called choosing a number the wrong thinking. The shortlist is an ordered list, and work goes down it from the top while the next listing is worth a submission.
 
-The session then read 40 listings drawn from places 1 to 1,350 of the shortlist, with the figures hidden, and judged each before looking at its place. It found 18 of 18 worth a submission in places 1 to 370, 4 of 13 in places 380 to 720, and 4 of 9 in places 830 to 1,300. Of seven orders, stars multiplied by fit agreed with those verdicts most often, on 73%. Fit alone agreed on 66%, stars alone on 58%, and variants of the product on 65% to 71%, which 40 listings cannot tell apart.
+The session then read 40 listings drawn from places 1 to 1,350 of the shortlist, with the figures hidden, and judged each before looking at its place. It found 18 of 18 worth a submission in places 1 to 370, 4 of 13 in places 380 to 720, and 4 of 9 in places 830 to 1,300. Its verdicts came in four grades, and an order agreed with them on a pair of differently graded listings where it put the better one first. Seven orders were compared: stars multiplied by fit agreed on 73% of such pairs, fit alone on 66% and stars alone on 58%; (stars − 2) × fit agreed on 69%, (stars − 2.5) × fit on 65%, fit + 10 × stars on 70% and fit + 20 × stars on 71%, which 40 listings cannot tell apart.
 
 ### The applicant's answers
 
@@ -133,16 +133,18 @@ The single fit put a listing the applicant would submit to at 14 and one the app
 | g | Opus | 92% | 100% | 3 |
 | f, two runs | Sonnet | 94%, 94% | 92%, 90% | 4, 5 |
 
-f gave 94% on the applicant's answers in both runs, the highest of the wordings on Sonnet. It put fewer "covers" listings above "no" ones than c and d did, 92% and 90% against 100%. It went into the pipeline at `3a97a2f5`. Every listing at 3 stars or more, 5,071, was judged again on the two figures in 133 batches on Sonnet, and the campaign took them at its commit `c42b2dd193`. The redo was started before the owner was told what it would cost, and it ran to the end.
+f gave 94% on the applicant's answers in both runs, the highest of the wordings on Sonnet. It put fewer "covers" listings above "no" ones than c and d did, 92% and 90% against 100%. It went into the pipeline at `3a97a2f5`. Every listing at 3 stars or more, 5,071, was judged again on the two figures in 133 batches on Sonnet, and the campaign took them at its commit `c42b2dd193`. This redo drew the listings whose stars meet the shortlist's floor of 3, where the first had reached down to 2.75; the sources give no reason for the difference. The one-figure fits of the 2,595 listings it did not reach were then emptied, so no listing kept a fit of the old form.
 
-The new figures changed the order and not the count, which stayed at 2,878. The session then set a floor of 30 on fit in the campaign's configuration (`a759c39e53`), after reading a sample at each level, which left 1,537 listings. The owner had declined to set the minimum fit himself.
+The new figures changed the order and not the count, which stayed at 2,878. That is 10 fewer than the 2,888 the pay floor on copies left: between the two counts, 14 repeated rows were taken out, some listings closed, and pay was judged again where a salary had changed (the campaign's `502335f352` to `746cc69f8b`), and the sources do not split the 10 among these. The session then set a floor of 30 on fit in the campaign's configuration (`a759c39e53`), after reading a sample at each level, which left 1,537 listings. The owner had declined to set the minimum fit.
 
 | Fit | Listings | What the sample showed |
 |---|---|---|
-| Under 20 | about 960 | work the applicant has never done |
+| Under 20 | 959 | work the applicant has never done |
 | 20 to 30 | 344 | mostly the same |
 | 30 to 40 | 385 | mixed; kept |
 | 40 or more | 1,190 | kept |
+
+The table counts the 2,878 by fit rounded to a whole number, so 1,575 stand at 30 or more. 40 of those had a fit just under 30, printed as 30, and fell below the floor, and 2 listings came onto the list between the two counts, for a reason the sources do not give; that leaves 1,537.
 
 Over the 20 answers, a yes ranked above a no in 86% of pairs in the new order, against 76% in the order under one figure. All 10 answered listings with a fit of 40 or more were yes.
 
@@ -152,7 +154,7 @@ The scorer had judged pay against a fixed table, which a program can look up. Ov
 
 ### Trying a wording before it is used on every listing
 
-Six wordings were tried in the day, each written by hand, and four were not kept. `try-fit-prompt.py` (`2666327d`) does what those trials did: it writes the same listings under each wording, each in an order of its own, and sets the results beside the applicant's answers. Its `compare` reproduced the 75%, 78% and 94% of c, d and f above. `pay-by-program/same.py` found that its batches match an ordinary fit batch in all but the order. The script is kept in this folder, beside the trials it came from.
+Six wordings were tried in the day, each written by hand: a, b, c, d, f and g. c went into the pipeline at `b31dbce5` and f at `3a97a2f5`, and the other four went in nowhere. No wording e appears in the sources, which do not say why the letters skip it. A second run of d was prepared and returned no result. `try-fit-prompt.py` (`2666327d`) does what those trials did: it writes the same listings under each wording, each in an order of its own, and sets the results beside the applicant's answers. Its `compare` reproduced the 75%, 78% and 94% of c, d and f above. `pay-by-program/same.py` found that its batches match an ordinary fit batch in all but the order. The script is kept in this folder, beside the trials it came from.
 
 ### What the methodology claims
 
@@ -172,7 +174,7 @@ The round closed on 23 December 2026. The state it closed at is the pipeline at 
 - **Can and cannot are a judge's verdicts.** The audit's question was close to fit's, so the 100% shows agreement with the audit and does not show that the figures are right.
 - **No outcome stands behind any figure.** No publisher's answer has been compared with chance or fit. The one answer in the sample that was not a refusal was an automatic acknowledgement.
 - **The applicant's answers are few.** 20 answers with 3 no give 48 pairs, and the trial's 16 give 36. The same wording c gave 90% in the full run and 75% when run again on those 16, so one run moves by as much as most wordings differ. Only f gave the same figure in both runs.
-- **A single fit wobbles.** Two runs order listings alike, but one listing's figure moved by 11 points between a trial and the full run.
+- **A single fit wobbles.** c's two runs on the 39 listings agreed on their order at 0.97, but one listing's figure moved by 11 points between a trial and the full run, and the methodology no longer says that two runs agree.
 - **The stars' own wobble was not measured.** The comparison of old and new stars mixes the change with the difference between two runs.
 - **Other changes ran the same day.** The pay floor on copies and the condition checks removed listings from the shortlist between the round's steps, so a shortlist count after the morning reflects them as well as the round.
 - **The judges' agent.** Until `fa8c61d6`, every judge of the trials and of the redo was a reader agent borrowed from another skill. Its own instructions describe another kind of answer file, and a few judges remarked on it. They wrote the right file, and no figure compares the two agents.
@@ -195,7 +197,7 @@ The figures are estimates at API list prices, from batches measured in the day. 
 
 | Step | Pipeline (aesop) | Campaign's repository |
 |---|---|---|
-| Baseline | `362962da`, the last SIFTS commit before the two turns; the registry's figures were written under it and earlier versions | configuration at `ac5f1a073` |
+| Baseline | `d6518693`, the last SIFTS commit before the round's first change; the registry's figures were written under it and earlier versions | configuration at `ac5f1a073` |
 | The night's scorer fixes | `e69b2311`, `362962da` | the re-scoring of 1,916 listings at 3 stars or more, `876f026241` |
 | Two turns, the order by stars multiplied by fit, every listing judged again | `b31dbce5`, `660ddc37`, `f295631c`, merged at `a0af0171` | `cc5312f7ce` |
 | Fit as two figures | `3a97a2f5` | `c42b2dd193`; the floor of 30 on fit, `a759c39e53` |
