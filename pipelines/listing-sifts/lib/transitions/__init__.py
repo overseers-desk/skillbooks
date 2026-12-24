@@ -8,19 +8,19 @@ import yaml
 import pool, registry, states
 
 LIB = Path(__file__).resolve().parent.parent
-NAMES = ("readable", "scorable", "shortlisted", "submittable")
+NAMES = ("readable", "scorable", "shortlisted", "submittable", "search")
 UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
-# How large a batch the reader and the fit judge are handed, where batches.py's own limit is not used. The figures are the ones a
-# campaign's runs by hand used; nothing measured sets them.
-SIZES = {"reader": ["--max-chars", "170000"], "fit-judge": ["--max-chars", "85000"]}
+# How large a batch the reader, the fit judge and the condition checker are handed, where batches.py's own limit is not used. The
+# figures are the ones a campaign's runs by hand used; nothing measured sets them.
+SIZES = {"reader": ["--max-chars", "170000"], "fit-judge": ["--max-chars", "85000"], "condition-checker": ["--max-chars", "100000"]}
 
 
 class Run:
     """One call of transition.py on a campaign: where it works, what narrows it, and what every transition does the same way."""
 
-    def __init__(self, directory, limit=None, ids=None, dry_run=False):
+    def __init__(self, directory, limit=None, ids=None, dry_run=False, source=None):
         self.directory = Path(directory).resolve()
-        self.limit, self.ids, self.dry_run = limit, ids, dry_run
+        self.limit, self.ids, self.dry_run, self.source = limit, ids, dry_run, source
         self.stop = threading.Event()
         self.fresh()
 
@@ -197,15 +197,18 @@ def work(run, name):
     """Do the work of one state until nothing of it is ready, or say why this is not done here."""
     mod = module(name)
     if run.dry_run:
+        if not hasattr(mod, "ready"):   # search, which starts from no listing: it lists the searches it would make
+            return mod.run(run)
         rows, note = mod.ready(run, run.picture())
         return run.say(f"{name}: {len(run.narrowed(name, rows)):,} listings would be worked" + (f" ({note})" if note else ""))
     if not hasattr(mod, "run"):
         print(mod.listing(run, run.picture()))
         return run.say(f"{name}: {mod.WHY_NOT}")
-    if run.at_once(name) < 1:
+    if name in UNATTENDED and run.at_once(name) < 1:
         return run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.yaml")
     with run.holding(name) as mine:
-        if mine and not mod.run(run):   # a transition that could do nothing has said why itself
+        # A transition that could do nothing has said why itself; search says what it did.
+        if mine and not mod.run(run) and name in UNATTENDED:
             run.say(f"{name}: " + ("stopped" if run.stop.is_set() or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.yaml"
                                    if run.at_once(name) < 1 else "nothing more is ready"))
 

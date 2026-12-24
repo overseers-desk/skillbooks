@@ -18,7 +18,7 @@
     pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
     batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call)
-    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, with its pid
+    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
     transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
     transition-open.ids       # the listings such a run handed on to the opening of pages
     transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
