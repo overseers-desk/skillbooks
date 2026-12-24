@@ -2,7 +2,7 @@
 
 The pipeline that finds published listings, judges them and submits to the best (Sweep, Investigate, Fit, Target, Submit). A campaign's working files live in the applicant's own repository.
 
-- `methodology/sifts.md` is for whoever runs SIFTS: the jobs and the order of the work, the programs and when each is called, the conditions, the two axes, the shortlist and the states of a row. No agent doing a job in a run is told to read it.
+- `methodology/sifts.md` is for whoever runs SIFTS: it opens on the pipeline's version and gives the jobs and the order of the work, the programs and when each is called, the conditions, the two axes, the shortlist and the states of a row. No agent doing a job in a run is told to read it.
 - `confinement/` holds, a folder a job, the prompt an agent doing that job is given and `handed.md`, the list of what else it is given: the search planner, the condition checker, the reader, the researcher, the scorer, the fit judge, the submitter. `shared/` holds `settling-conditions.md`, linked into the three jobs that settle conditions by reading. `bin/batches.py` writes the inputs of the condition checker, the reader, the researcher, the scorer and the fit judge, and writes back what they return, in the form `specs/batches.md` gives, so a prompt, that spec and the program change together.
 - `specs/` gives the form of what a campaign keeps and hands on: the registry, the configuration's schema, the listing file, the working folder, the batches' inputs and results, and for each kind of listing its columns.
 - `knowledge/` describes each kind of listing as it is, whether or not SIFTS exists.
