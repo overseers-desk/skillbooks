@@ -108,8 +108,10 @@ def main():
                   "confirmation": sets["notes_submission"]}
         head = Path(account)
         head.parent.mkdir(parents=True, exist_ok=True)
-        head.write_text("---\n" + yaml.safe_dump(record, sort_keys=False, allow_unicode=True, width=10**6) + "---\n\n"
-                        + (head.read_text() if head.exists() else ""))
+        rest = head.read_text() if head.exists() else ""
+        if rest.startswith("---\n") and "\n---\n" in rest[3:]:   # a sending recorded again replaces its record
+            rest = rest[rest.index("\n---\n", 3) + 5:].lstrip("\n")
+        head.write_text("---\n" + yaml.safe_dump(record, sort_keys=False, allow_unicode=True, width=10**6) + "---\n\n" + rest)
     print(id, outcome, "recorded")
 
 
