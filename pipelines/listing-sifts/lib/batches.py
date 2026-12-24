@@ -844,7 +844,7 @@ def fit_judge(c, row, now, l, redo):
         raise ValueError(CHANGED)
     if shortlist.fit_of(now["fit"]) is not None and not redo:
         raise ValueError("it has a fit already, which --redo replaces")
-    figure = ",".join(l.get(x, "").strip() for x in ("subject", "role"))
+    figure = shortlist.fit_from(l)
     if shortlist.fit_of(figure) is None:
         raise ValueError(f"subject and role {figure!r} are not two whole numbers from 0 to 100")
     by, kept, notes = fit_section(c, row["id"])

@@ -128,6 +128,11 @@ def fit_of(cell):
     return (two[0] * two[1]) ** 0.5 if two and max(two) <= 100 else None
 
 
+def fit_from(line):
+    """The `fit` cell a fit judge's result line gives, "subject,role"."""
+    return ",".join(line.get(x, "").strip() for x in ("subject", "role"))
+
+
 def reached(entry, row, cfg):
     """The figure of a thing weighed that a column decides: the highest whose `from` the column's amount reaches, a range by its middle.
     None where the column holds no amount."""

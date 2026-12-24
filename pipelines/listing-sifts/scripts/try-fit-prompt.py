@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import batches, registry
-from shortlist import fit_of
+from shortlist import fit_from, fit_of
 
 
 def make(c, a):
@@ -34,7 +34,7 @@ def fits(c, name):
         if re.fullmatch(rf"try-{re.escape(name)}-\d{{8}}-\d{{6}}-\d+", f.stem):
             lines, bad = registry.read_jsonl(f)
             for l in lines:
-                fit = fit_of(f"{l.get('subject', '')},{l.get('role', '')}")
+                fit = fit_of(fit_from(l))
                 if fit is None:
                     bad.append(f"{l['key']} in {f.name} has no subject and role from 0 to 100")
                 else:
