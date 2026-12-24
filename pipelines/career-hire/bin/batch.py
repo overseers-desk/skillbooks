@@ -72,7 +72,7 @@ def reset_secs(text):
     if not m:
         return None
     t = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(?::\d{2})?([ap]m)?", re.sub(r"[.\s]", "", m.group(3).lower()))
-    zone = re.search(r"\(([^)]+)\)", text)
+    zone = re.search(r"\(([^)]+)\)", text[m.end():])
     try:
         now = datetime.now(ZoneInfo(zone.group(1))) if zone else datetime.now().astimezone()
     except (KeyError, ValueError):
@@ -350,7 +350,7 @@ def place(app, s, row):
         return f"left in the room: {dest} exists"
     if not m or not docs[0].with_suffix(".pdf").exists():
         return "left in the room: it has no one dated document with its PDF"
-    name = s["document_name"].format(date="-".join(m.groups()[:3]), time="".join(m.groups()[3:]), post=row["post"], slug=row["folder"].split("-", 1)[-1])
+    name = s["document_name"].format(date="-".join(m.groups()[:3]), time="".join(m.groups()[3:]), post=row["post"], slug=row["folder"].removeprefix(row["post"] + "-"))
     stage = dest.with_name(f".{dest.name}.being-placed")   # beside its place, so that the last step is one rename
     shutil.rmtree(stage, ignore_errors=True)
     shutil.copytree(app, stage, ignore=shutil.ignore_patterns("render", "preview", ".git"))

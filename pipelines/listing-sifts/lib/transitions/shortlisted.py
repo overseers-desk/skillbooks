@@ -66,9 +66,12 @@ def run(run):
         number.write_text(f"{run.at_once('shortlisted')}\n")
         if seen is not None:
             keep(run, pic, set(pic.written) - seen, refused)
+            with run.keep() as did:
+                did.append("the listings found closed as their submission was to start")
         seen = set(pic.written)
         if over:   # the look after the command's end, so that what it wrote last is committed too
-            return run.say(f"shortlisted: the campaign's command ended ({child.returncode})")
+            log.close()
+            return run.say(f"shortlisted: the campaign's command ended ({child.returncode})") or child.returncode != 0
         if child is None:
             if not rows:
                 return
