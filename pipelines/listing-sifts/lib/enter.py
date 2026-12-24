@@ -223,8 +223,7 @@ def match(directory, path):
     stmts = []
     for rid, sets in plans.items():
         if sets != {"source": held[rid]["source"]}:
-            stmts.append((rid, "UPDATE registry SET " + ", ".join(f"{k} = {reg.lit(v)}" for k, v in sets.items())
-                          + f" WHERE id = {reg.lit(rid)} AND source = {reg.lit(held[rid]['source'])}" + "".join(f" AND {k} = ''" for k in sets if k != "source") + ";"))
+            stmts.append(reg.update(held[rid], sets))
     said = reg.write_rows(d, stmts)
     stamp = Path(path).stem
     out = d / "data" / "finds" / f"{stamp}.tsv"

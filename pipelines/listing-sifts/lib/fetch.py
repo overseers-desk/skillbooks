@@ -38,7 +38,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import FETCH, first_source, host_of, kind_yaml, page_files, republishers, site_of, words
-from registry import cell, held, lit, sql, submission, write_rows
+from registry import cell, held, lit, sql, submission, update, write_rows
 from states import unread
 
 HERE = Path(__file__).resolve().parent
@@ -109,15 +109,11 @@ class Writes:
     """Statements for registry.py, sent in batches; each restates the state its row had to be in."""
 
     def __init__(self, campaign, repository_lock=None):
-        self.campaign, self.pending, self.lock, self.said, self.repository_lock = campaign, [], threading.Lock(), [], repository_lock
+        self.campaign, self.pending, self.lock, self.repository_lock = campaign, [], threading.Lock(), repository_lock
 
     def add(self, row, sets):
-        where = f"id = {lit(row['id'])} AND submission = {lit(row['submission'])} AND removed_by = {lit(row['removed_by'])}"
-        if "notes_sweep" in sets:
-            where += f" AND notes_sweep = {lit(row['notes_sweep'])}"
-        sql = "UPDATE registry SET " + ", ".join(f"{k} = {lit(v)}" for k, v in sets.items()) + f" WHERE {where};"
         with self.lock:
-            self.pending.append((row["id"], sql))
+            self.pending.append(update(row, sets))
             if len(self.pending) >= WRITE_EVERY:
                 self.flush()
 
@@ -135,8 +131,8 @@ class Writes:
 # ---- the rows
 
 def load_rows(campaign, args):
-    out = sql(campaign, "SELECT id, url, source, submission, removed_by, notes_sweep, title, route FROM registry;")
-    rows = [dict(zip(("id", "url", "source", "submission", "removed_by", "notes_sweep", "title", "route"), line.split("\t"))) for line in out if line]
+    cols = ("id", "url", "source", "submission", "submission_at", "submission_session", "notes_submission", "removed_by", "notes_sweep", "title", "route")
+    rows = [dict(zip(cols, line.split("\t"))) for line in sql(campaign, f"SELECT {', '.join(cols)} FROM registry;") if line]
     if args.ids or args.want:
         want = args.want or [x for x in Path(args.ids).read_text().split() if x]
         by = {r["id"]: r for r in rows}
