@@ -1,7 +1,8 @@
 """Search: no listing yet. The campaign's sources are searched, what the searches returned is matched against the registry, the
 condition checker settles on the new finds' result lines the conditions that reading settles, and the finds are entered. It runs
 only when it is named: when to search again is the runner's choice."""
-import re, subprocess, sys
+import subprocess, sys
+from pathlib import Path
 
 import pool
 from conditions import reading
@@ -15,29 +16,23 @@ def run(run):
         return print(subprocess.run(command + ["--dry-run"], capture_output=True, text=True).stdout.rstrip())
     if run.opening("search", "no search is made"):
         return
-    log = run.directory / "data" / "fetch.log"
-    start = log.stat().st_size if log.exists() else 0
     searching = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     run.say(f"search: searching (pid {searching.pid}; its progress is in data/fetch.log)")
     while searching.poll() is None:
         if run.stop.wait(5):
             run.end(searching)   # fetch.py writes its log line; what it found is left unmatched, for the runner
             return run.say("search: stopped; what the searches wrote is not matched")
-    if said := searching.stdout.read().strip():
-        run.say(f"search: {said}")
-    # This run's files alone, by the lines fetch.py logged under its pid: a searches file another run wrote is the runner's to match.
-    with log.open("rb") as f:
-        f.seek(start)
-        logged = f.read().decode(errors="replace").split("\n")
-    made = [run.directory / "data" / "searches" / f"{m[1]}.report.tsv" for line in logged
-            if line.split("\t")[1:2] == [str(searching.pid)] and (m := re.search(r": \d+ searches into (\S+)$", line))]
+    said = searching.stdout.read().split("\n")
+    if other := "\n".join(x for x in said if not x.startswith("searches file: ")).strip():
+        run.say(f"search: {other}")
+    made = [Path(x.removeprefix("searches file: ")) for x in said if x.startswith("searches file: ")]   # a file another run wrote is the runner's to match
     if not made:
         return run.say("search: no search was made")
     checked = bool(reading(run.cfg()))
-    for report in made:
+    for found in made:
         if run.stopped("search"):
             break
-        found = report.with_name(report.name.removesuffix(".report.tsv") + ".tsv")
+        report = found.with_name(found.name.removesuffix(".tsv") + ".report.tsv")
         if cut := {line["search"] for line in tsv(found)[1]} - {line["search"] for line in tsv(report)[1]}:
             run.say(f"search: {found.name} is not matched: search {', '.join(sorted(cut))} has no line in its report")
             continue

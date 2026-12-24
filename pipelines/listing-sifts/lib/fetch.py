@@ -16,7 +16,8 @@ route shows closed gets submission = closed, unless it was sent; one no route op
 stderr and a count per host to stdout at the end.
 `check` opens one listing again, as `open --refresh` does, for whoever is about to write its submission; the last line it prints is
 `open`, `closed`, or `not opened`, where no route could tell.
-`search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry; --source
+`search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry, printing
+`searches file: PATH` for each searches file as it starts it; --source
 takes one source, and --search N one search of its list, so that a source searched as a visitor would is taken search by search.
 --dry-run lists the searches and makes none.
 A person or a session that wants a long run of either command to stop before its next call writes a file named HOLD in
@@ -902,6 +903,7 @@ def cmd_search(campaign, args):
             held = None
         out = Search(campaign, name, [c for c in regcols if c in spec["columns"] or c == "source"])
         log(f"{name}: {len(searches)} searches into {out.base}")
+        print("searches file:", (out.dir / f"{out.base}.tsv").absolute(), flush=True)
         for n, e in enumerate(searches, 1):
             if args.search and n != args.search:
                 continue
