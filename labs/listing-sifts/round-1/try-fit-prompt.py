@@ -3,7 +3,7 @@
 
 Usage: try-fit-prompt.py <campaign-directory> make PROMPT.md... --jobs IDS-FILE
        try-fit-prompt.py <campaign-directory> compare NAME... --answers ANSWERS-FILE
-A PROMPT.md is written as confinement/fit-judge/prompt.md is, and its file name without `.md` names the wording. `make` writes the listings
+A PROMPT.md is written as the pipeline's confinement/fit-judge/prompt.md is, and its file name without `.md` names the wording. `make` writes the listings
 the ids file lists as the fit judge's batches, data/batches/try-<name>-<stamp>-<n>.md, in an order of its own for each wording, and prints
 their paths: give each to a fresh fit judge.
 `compare` reads what the judges wrote and prints, for each wording, how often a listing the applicant would submit to has a higher fit than
@@ -14,7 +14,7 @@ since it was run needs a new name. Neither command changes the registry.
 import argparse, random, re, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "pipelines" / "listing-sifts" / "lib"))
 import batches, registry
 from shortlist import fit_from, fit_of
 
