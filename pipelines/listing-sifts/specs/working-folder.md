@@ -19,7 +19,8 @@
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
     batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call)
     transition-{name}.lock    # held by the run of bin/transition.py that is working a state, with its pid
-    transition-{name}.ids     # the listings such a run handed on to a job or to the opening of pages
+    transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
+    transition-open.ids       # the listings such a run handed on to the opening of pages
     transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
     transition-shortlisted.at_once     # the number of submissions that command is to write at once
     transition-shortlisted.log         # what that command printed

@@ -79,6 +79,9 @@ class Run:
         """Commit what changed under the paths, by the campaign's `repository`; says so, and commits nothing, where git refuses."""
         if self.git("rev-parse", "--is-inside-work-tree").returncode or not self.git("status", "--porcelain", "--", *paths).stdout.strip():
             return False
+        if any(not self.git("rev-parse", "-q", "--verify", h).returncode for h in ("REBASE_HEAD", "MERGE_HEAD")):
+            self.say(f"not committed ({words}): a rebase or merge is open in the campaign's repository")
+            return False
         self.git("add", "--", *paths)
         # --only: what a session has staged beside these paths is not swept in.
         done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
@@ -90,7 +93,12 @@ class Run:
     def push(self):
         # A push is refused where another session pushed meanwhile, and such sessions leave files of their own uncommitted: hence
         # the rebase and its autostash.
-        if self.git("push", "-q").returncode and (self.git("pull", "-q", "--rebase", "--autostash").returncode or self.git("push", "-q").returncode):
+        if not self.git("push", "-q").returncode:
+            return
+        if self.git("pull", "-q", "--rebase", "--autostash").returncode:
+            self.git("rebase", "--abort")
+            self.say("committed and not pushed: the pull met a conflict and was undone; a person settles it")
+        elif self.git("push", "-q").returncode:
             self.say("committed and not pushed; the next write-back pushes it")
 
     @contextlib.contextmanager
