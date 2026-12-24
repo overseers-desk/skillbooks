@@ -596,7 +596,11 @@ def main():
             break
         time.sleep(PASS)
     say("stopped: " + halted if halted else "every post's run has ended")
-    sys.exit(3 if halted else 0)
+    left = [r["post"] for r in queue if (a := attempts(folder, r["post"])) and (a[-1] / "copy.txt").exists()
+            and (a[-1] / "copy.txt").read_text().startswith("left in the room")]
+    if left:
+        say("left in their rooms: " + " ".join(left))
+    sys.exit(3 if halted else 4 if left else 0)
 
 
 if __name__ == "__main__":
