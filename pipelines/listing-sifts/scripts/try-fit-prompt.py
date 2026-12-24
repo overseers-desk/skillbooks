@@ -14,7 +14,7 @@ since it was run needs a new name. Neither command changes the registry.
 import argparse, random, re, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "bin"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import batches, registry
 from shortlist import fit_of
 

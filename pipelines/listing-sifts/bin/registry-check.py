@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 from conditions import AXES, STAGES, amount, conditions
 from shortlist import fit_of
 
