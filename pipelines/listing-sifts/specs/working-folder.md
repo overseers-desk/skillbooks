@@ -17,6 +17,7 @@
   data/                       # what programs and agents write in a run, ignored by version control
     pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
+    fetch.lock                # held by the run of bin/fetch.py that opens pages or searches, with its pid
     batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call)
     transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
     transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
