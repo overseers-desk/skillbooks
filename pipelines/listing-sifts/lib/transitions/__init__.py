@@ -204,7 +204,7 @@ def work(run, name):
     if not hasattr(mod, "run"):
         print(mod.listing(run, run.picture()))
         return run.say(f"{name}: {mod.WHY_NOT}")
-    if name in UNATTENDED and run.at_once(name) < 1:
+    if run.at_once(name) < 1:
         return run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.yaml")
     with run.holding(name) as mine:
         # A transition that could do nothing has said why itself; search says what it did.

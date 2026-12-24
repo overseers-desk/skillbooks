@@ -8,7 +8,6 @@ import fetch, pool
 from enter import tsv
 from transitions import LIB, SIZES
 
-AT_ONCE = 4   # condition checkers at once; a default, nothing measured sets it
 STOP = 600    # seconds a stopped run of fetch.py is given to end by itself
 
 
@@ -42,7 +41,7 @@ def run(run):
         return run.say("search: no search was made")
     reading = any(not c.get("field") for c in (run.cfg().get("score") or {}).get("conditions") or [] if c)
     for report in made:
-        if run.stop.is_set():
+        if run.stopped("search"):
             break
         found = report.with_name(report.name.removesuffix(".report.tsv") + ".tsv")
         if cut := {line["search"] for line in tsv(found)[1]} - {line["search"] for line in tsv(report)[1]}:
@@ -68,8 +67,8 @@ def run(run):
                 run.say("search: preparing the condition checker's batches failed: " + " ".join(prepared.stderr.split())[-300:])
                 continue
             batches = [(Path(cells[0]), cells[1]) for line in prepared.stdout.split("\n") if line.startswith("/") and len(cells := line.split("\t")) == 3]
-            run.say(f"condition-checker: {len(batches)} batches, {AT_ONCE} at once")
-            results, why = pool.run("condition-checker", batches, lambda: AT_ONCE, run.stop, run.say)
+            run.say(f"condition-checker: {len(batches)} batches, {run.at_once('search')} at once")
+            results, why = pool.run("condition-checker", batches, lambda: run.at_once("search"), run.stop, run.say)
             if why:
                 run.say(f"search: {why}; the finds whose batch did not come back are not entered, and a later search that returns them finds them new")
         for result in results:
