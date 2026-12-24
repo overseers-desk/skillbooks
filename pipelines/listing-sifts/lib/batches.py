@@ -82,11 +82,8 @@ class Campaign:
     def is_copy(self, row):
         return row["source"].split(",")[0].strip() in self.copies
 
-    def listing_path(self, i):
-        return self.d / "listings" / f"{i}.md"
-
     def has_page(self, i):
-        return any((self.d / "data" / "pages" / f"{i}.{e}").exists() for e in ("md", "json"))
+        return any(p.exists() for p in enter.page_files(self.d, i))
 
     def written_by(self, *phases):
         """The registry's columns, the id apart, that their spec says one of the phases is the first to write, in the registry's order."""
@@ -132,10 +129,14 @@ def read_tsv(path):
 
 # ---- pages and listing files
 
+def listing_path(d, i):
+    return Path(d) / "listings" / f"{i}.md"
+
+
 def page(c, i):
     """The saved page as numbered text: {lines, start (index of the first line after the head), fetched, by}, or None. A page saved as
     JSON is written out first, each field under its name."""
-    md, js = (c.d / "data" / "pages" / f"{i}.{e}" for e in ("md", "json"))
+    md, js = enter.page_files(c.d, i)
     if md.exists():
         lines = md.read_text().split("\n")
     elif js.exists():
@@ -188,7 +189,7 @@ def pick(spec, pg):
 
 
 def read_listing(c, i):
-    p = c.listing_path(i)
+    p = listing_path(c.d, i)
     return p.read_text() if p.exists() else None
 
 
@@ -205,7 +206,7 @@ def parts(text):
 
 def put_section(c, i, title, body, **front):
     """Write a section of a listing file, in place of the one of that title where there is one, and the lines given of its front matter."""
-    p = c.listing_path(i)
+    p = listing_path(c.d, i)
     first, *rest = parts(p.read_text())
     _, head, desc = first.split("---\n", 2)
     for k, v in front.items():
@@ -264,7 +265,7 @@ def background(p, notes=""):
 
 def edit_description(c, i, change):
     """Rewrite a listing file's closing lines through change(list) -> list; the rest of the file as it was."""
-    p = c.listing_path(i)
+    p = listing_path(c.d, i)
     text = p.read_text()
     m = re.search(r"^## Listing description\n", text, re.M)
     nxt = re.search(AFTER, text[m.end():], re.M)
@@ -291,7 +292,7 @@ def write_listing(c, row, pg, text, closing):
     q = lambda v: json.dumps(v, ensure_ascii=False)
     head = f"---\nid: {row['id']}\nsource_name: {q(row['source_name'])}\ntitle: {q(row['title'])}\nurl: {q(row['url'])}\nfetched: {pg['fetched']}\nfetch_method: {pg['by']}\n---\n"
     body = f"{head}\n## Listing description\n\n{text}\n" + "".join(f"\n{l}" for l in closing) + ("\n" if closing else "")
-    p = c.listing_path(row["id"])
+    p = listing_path(c.d, row["id"])
     p.parent.mkdir(exist_ok=True)
     tmp = p.with_name(f".{p.name}.{os.getpid()}")
     tmp.write_text(body)
@@ -492,7 +493,7 @@ def prepare(c, a):
         emit(c, job, "sonnet", pre, items, header, max_n, max_c, a.batches)
     else:
         rows = [r for r in c.rows if r["submission"] not in ("closed", "sent") and not r["removed_by"]
-                and r["route"].strip() and c.listing_path(r["id"]).exists()]
+                and r["route"].strip() and listing_path(c.d, r["id"]).exists()]
         random.shuffle(rows)
         researched = lambda r: BACKGROUND in read_listing(c, r["id"])
         shown = lambda r: "\n\n".join(x for x in parts(read_listing(c, r["id"]).split("---\n", 2)[-1]) if not x.startswith("## Fit"))
@@ -644,8 +645,8 @@ def parse_input(path):
 
 
 def drop_page(c, i):
-    for e in ("md", "json"):
-        (c.d / "data" / "pages" / f"{i}.{e}").unlink(missing_ok=True)
+    for p in enter.page_files(c.d, i):
+        p.unlink(missing_ok=True)
 
 
 def apply(c, a):
@@ -741,7 +742,7 @@ def checker(c, row, l):
     removed, words, old = removal(c, l), l.get("words", "").strip(), row.get("removed_by", "")
     if removed == old:
         return "unchanged", None, None
-    sets, path = {"removed_by": removed}, c.listing_path(row["id"])
+    sets, path = {"removed_by": removed}, listing_path(c.d, row["id"])
     if removed and not path.exists():   # a row with no listing file keeps the words in its own notes
         sets["notes_sweep"] = "; ".join(x for x in (row.get("notes_sweep"), f"{today} removed by {removed}: {words}") if x)
     return ("removed" if removed else "cleared"), sets, lambda: path.exists() and close(c, row["id"], removed, words)
@@ -769,7 +770,7 @@ def reader(c, row, b, l, fill, pg):
 
     def then():
         now = {**row, **sets}
-        c.listing_path(row["id"]).unlink(missing_ok=True)   # one left by a condition that removed the listing unread
+        listing_path(c.d, row["id"]).unlink(missing_ok=True)   # one left by a condition that removed the listing unread
         write_listing(c, now, pg, text, closing_lines(c, now, (removed, l.get("words", "").strip()) if removed else None, l.get("estimated", ""), l, l.get("note", "")))
         if m:
             add_limit(c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})")

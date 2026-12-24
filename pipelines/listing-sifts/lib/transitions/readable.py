@@ -1,19 +1,15 @@
 """Readable: no AI has read the listing. Its page is opened, and then read."""
 import subprocess, sys
 
+from enter import saved
 from transitions import LIB
 
 WAIT = 300   # seconds between two looks for pages that have arrived, while pages are still being opened
 
 
-def saved(run):
-    pages = run.directory / "data" / "pages"
-    return {p.stem for p in pages.iterdir()} if pages.exists() else set()
-
-
 def ready(run, pic):
     rows = [r for r in pic.rows if pic.state[r["id"]] == "readable"]
-    have = saved(run)
+    have = saved(run.directory)
     n = sum(r["id"] in have for r in rows)
     return rows, f"{n} pages saved; {len(rows) - n} wait for theirs"
 
@@ -21,7 +17,7 @@ def ready(run, pic):
 def run(run):
     opener = None
     while not run.stopped("readable"):
-        have = saved(run)
+        have = saved(run.directory)
         rows = ready(run, run.picture())[0]
         rows = run.narrowed("readable", [r for r in rows if r["id"] in have] + [r for r in rows if r["id"] not in have])   # those with a page first
         to_open = [r for r in rows if r["id"] not in have]
@@ -37,7 +33,7 @@ def run(run):
                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 run.say(f"readable: opening {len(to_open)} pages (pid {opener.pid}; its progress is in data/fetch.log)")
         opening = bool(opener) and opener.poll() is None   # asked before the pages are looked for, so that none saved last is missed
-        have = saved(run)
+        have = saved(run.directory)
         if run.judged("readable", "reader", [r for r in rows if r["id"] in have]):
             continue
         if not opening:

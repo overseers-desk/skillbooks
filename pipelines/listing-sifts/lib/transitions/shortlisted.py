@@ -3,6 +3,7 @@ held listing's is written too: a hold stops the sending alone."""
 import subprocess
 from pathlib import Path
 
+from batches import listing_path
 from shortlist import party
 
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
@@ -31,7 +32,7 @@ def queue(run, pic, rows):
         if r["submission"] == "sent" and r["id"] in pic.written:
             sent.setdefault(party(r["on_behalf_of"]), []).append(r["id"])
     path = run.directory / "data" / "transition-shortlisted.queue.tsv"
-    lines = ["\t".join(QUEUE)] + ["\t".join([r["id"], r["title"], r["on_behalf_of"], str(run.directory / "listings" / f"{r['id']}.md"),
+    lines = ["\t".join(QUEUE)] + ["\t".join([r["id"], r["title"], r["on_behalf_of"], str(listing_path(run.directory, r["id"])),
                                              " ".join(sent.get(party(r["on_behalf_of"]), []))]) for r in rows]
     path.with_suffix(".new").write_text("\n".join(lines) + "\n")
     path.with_suffix(".new").replace(path)

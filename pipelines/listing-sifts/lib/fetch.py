@@ -35,7 +35,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from enter import words
+from enter import page_files, words
 from registry import held, lit, sql, submission, write_rows
 
 HERE = Path(__file__).resolve().parent
@@ -969,7 +969,7 @@ def cmd_open(campaign, args):
     if args.dry_run:
         for g, items in sorted(groups.items()):
             for r, site in items:
-                done = not args.refresh and any((pages / f"{r['id']}.{e}").exists() for e in ("md", "json"))
+                done = not args.refresh and any(p.exists() for p in page_files(campaign, r["id"]))
                 first = (op.routes(r, site) or ["none"])[0]
                 print(f"{r['id']}\t{g}\t{'already saved' if done else first}")
         return
@@ -986,7 +986,7 @@ def cmd_open(campaign, args):
             if stop.is_set():
                 return
             i = r["id"]
-            if not args.refresh and any((pages / f"{i}.{e}").exists() for e in ("md", "json")):
+            if not args.refresh and any(p.exists() for p in page_files(campaign, i)):
                 count(g, "already saved")
                 continue
             if failures >= (site or cfg).get("stop_after", cfg.get("stop_after", 2)):
@@ -1010,8 +1010,9 @@ def cmd_open(campaign, args):
                 text, ext = res[2], res[3]
                 tmp = pages / f".{i}.{ext}.part"
                 tmp.write_text(text if ext == "json" else f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {route}\n{text}")
-                (pages / f"{i}.{'json' if ext == 'md' else 'md'}").unlink(missing_ok=True)   # a refreshed page replaces the old one whichever form it had
-                tmp.replace(pages / f"{i}.{ext}")
+                new, old = page_files(campaign, i)[::1 if ext == "md" else -1]
+                old.unlink(missing_ok=True)   # a refreshed page replaces the old one whichever form it had
+                tmp.replace(new)
                 failures = 0
                 count(g, f"opened by {route}")
                 log(i, g, "opened by", route)
@@ -1064,7 +1065,7 @@ def cmd_check(campaign, args):
     except SystemExit as e:
         print("the opening stopped:", e.code)
     now = sql(campaign, f"SELECT submission FROM registry WHERE id = {lit(i)};")[0]
-    saved = [p for e in ("md", "json") if (p := campaign / "data" / "pages" / f"{i}.{e}").exists() and p.stat().st_mtime >= since - 1]
+    saved = [p for p in page_files(campaign, i) if p.exists() and p.stat().st_mtime >= since - 1]
     print("closed" if now == "closed" else "open" if saved else "not opened")
 
 

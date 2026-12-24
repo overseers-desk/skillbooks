@@ -21,7 +21,7 @@ from shortlist import fit_of
 
 def make(c, a):
     rows, ids = {r["id"]: r for r in c.rows}, Path(a.jobs).read_text().split()
-    if lacking := [i for i in ids if i not in rows or not c.listing_path(i).exists()]:
+    if lacking := [i for i in ids if i not in rows or not batches.listing_path(c.d, i).exists()]:
         sys.exit(f"no row or no listing file: {', '.join(lacking)}")
     for path in a.prompts:
         batches.fit_batches(c, random.sample([rows[i] for i in ids], len(ids)), job=f"try-{Path(path).stem}", prompt=path)

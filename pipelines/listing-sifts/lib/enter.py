@@ -37,6 +37,16 @@ def tsv(path):
     return header, [dict(zip(header, l.rstrip("\r").split("\t") + [""] * len(header))) for l in lines[1:] if l.strip()]
 
 
+def page_files(directory, i):
+    """The files a listing's saved page may be: data/pages/<id>.md, or <id>.json, a skill's answer as it came."""
+    return [Path(directory) / "data" / "pages" / f"{i}.{e}" for e in ("md", "json")]
+
+
+def saved(directory):
+    """The ids of the listings with a page saved."""
+    return {p.stem for p in (Path(directory) / "data" / "pages").glob("*.*") if p.suffix in (".md", ".json")}
+
+
 # ---- identity
 
 def words(s):
@@ -265,9 +275,10 @@ def enter(directory, finds_path, result_path):
             body = [l for l in (d / "data" / f["page"]).read_text().split("\n")]
             date = next((l[8:].strip() for l in body if l.startswith("fetched: ")), today)
             body = [l for l in body if not re.match(r"fetched(_by)?: ", l)]
-            (d / "data" / "pages").mkdir(parents=True, exist_ok=True)
+            md = page_files(d, rid)[0]
+            md.parent.mkdir(parents=True, exist_ok=True)
             try:
-                with open(d / "data" / "pages" / f"{rid}.md", "x") as out:
+                with open(md, "x") as out:
                     out.write(f"fetched: {date}\nfetched_by: results\n" + "\n".join(body))
                 saved += 1
             except FileExistsError:
