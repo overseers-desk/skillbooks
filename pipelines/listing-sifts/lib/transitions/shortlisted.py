@@ -3,7 +3,6 @@ held listing's is written too: a hold stops the sending alone."""
 import subprocess
 from pathlib import Path
 
-import registry
 
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
 LOOK = 60    # seconds between two looks at what the command has written
@@ -39,18 +38,6 @@ def queue(run, pic, rows):
     return path
 
 
-def keep(run, pic, ids, refused):
-    """Commit and push the submissions newly written, a commit each, by the campaign's `repository`. One git refuses is said once."""
-    repo = run.cfg().get("repository")
-    if not repo or not ids:
-        return
-    with registry.held(repo.get("lock")):
-        done = [run.commit(repo, [str(Path(pic.written[i]).parent)], f"the submission of {i} written") for i in sorted(ids - refused)]
-        refused |= {i for i, ok in zip(sorted(ids - refused), done) if not ok}
-        if any(done):
-            run.push()
-
-
 def run(run):
     command = (run.cfg().get("submissions") or {}).get("command")
     number = run.directory / "data" / "transition-shortlisted.at_once"
@@ -64,9 +51,10 @@ def run(run):
         rows = [] if run.stopped("shortlisted") else run.narrowed("shortlisted", ready(run, pic)[0])
         path = queue(run, pic, rows)   # emptied where the state is stopped: the command then starts none and ends when its runs have
         number.write_text(f"{run.at_once('shortlisted')}\n")
-        if seen is not None:
-            keep(run, pic, set(pic.written) - seen, refused)
+        if seen is not None:   # the submissions newly written, a commit each; one git refuses is said once
+            todo = sorted(set(pic.written) - seen - refused)
             with run.keep() as did:
+                refused |= {i for i, ok in zip(todo, run.commits([([str(Path(pic.written[i]).parent)], f"the submission of {i} written") for i in todo])) if not ok}
                 did.append("the listings found closed as their submission was to start")
         seen = set(pic.written)
         if over:   # the look after the command's end, so that what it wrote last is committed too

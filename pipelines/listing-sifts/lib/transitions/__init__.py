@@ -69,8 +69,17 @@ class Run:
             yield did
             if repo:
                 record = [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
-                if self.commit(repo, record, "; ".join(did) or "what a run of the campaign wrote"):
-                    self.push()
+                self.commits([(record, "; ".join(did) or "what a run of the campaign wrote")])
+
+    def commits(self, pairs):
+        """Commit each (paths, words) on its own, by the campaign's `repository`, and push where one was committed; whether each was,
+        and nothing where the configuration names no `repository`. The caller holds the repository's lock."""
+        if not (repo := self.cfg().get("repository")):
+            return []
+        done = [self.commit(repo, paths, words) for paths, words in pairs]
+        if any(done):
+            self.push()
+        return done
 
     def git(self, *args):
         return registry.git(self.directory, *args)
