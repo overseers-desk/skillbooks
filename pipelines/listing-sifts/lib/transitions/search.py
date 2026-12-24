@@ -2,7 +2,6 @@
 condition checker settles on the new finds' result lines the conditions that reading settles, and the finds are entered. It runs
 only when it is named: when to search again is the runner's choice."""
 import re, subprocess, sys
-from pathlib import Path
 
 import fetch, pool
 from conditions import reading
@@ -63,11 +62,8 @@ def run(run):
             continue
         results = [None]
         if checked:
-            prepared = run.lib("batches.py", "prepare", "condition-checker", "--finds", finds, *SIZES["condition-checker"])
-            if prepared.returncode:
-                run.say("search: preparing the condition checker's batches failed: " + " ".join(prepared.stderr.split())[-300:])
+            if (batches := run.prepare("condition-checker", "--finds", finds, *SIZES["condition-checker"])) is None:
                 continue
-            batches = [(Path(cells[0]), cells[1]) for line in prepared.stdout.split("\n") if line.startswith("/") and len(cells := line.split("\t")) == 3]
             run.say(f"condition-checker: {len(batches)} batches, {run.at_once('search')} at once")
             results, why = pool.run("condition-checker", batches, lambda: run.at_once("search"), run.stop, run.say)
             if why:

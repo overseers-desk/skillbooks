@@ -120,6 +120,15 @@ class Run:
             f.flush()
             yield True
 
+    def prepare(self, job, *args):
+        """The batches batches.py prepares for a job, [(input file, model)]; None, said, where preparing fails."""
+        with self.keep() as did:
+            made = self.lib("batches.py", "prepare", job, *args)
+            did.append(f"what preparing the {job}'s batches wrote")
+        if made.returncode:
+            return self.say(f"{job}: preparing failed: " + " ".join((made.stderr or made.stdout).split())[-300:])
+        return [(Path(cells[0]), cells[1]) for line in made.stdout.split("\n") if line.startswith("/") and len(cells := line.split("\t")) == 3]
+
     def judged(self, state, job, rows):
         """One round of a job on rows of a state: its batches are prepared, an agent is called on each, and what came back is written
         back. Returns how many batches it prepared. A listing drawn into two batches of a job and still in the state is left to a later run."""
@@ -131,14 +140,8 @@ class Run:
             return 0
         only = self.directory / "data" / f"transition-{job}.ids"
         only.write_text("\n".join(ids) + "\n")
-        with self.keep() as did:
-            made = self.lib("batches.py", "prepare", job, *SIZES.get(job, []), "--ids", only)
-            did.append(f"what preparing the {job}'s batches wrote")
-        if made.returncode:
-            self.say(f"{job}: preparing failed: " + " ".join((made.stderr or made.stdout).split())[-300:])
+        if (batches := self.prepare(job, *SIZES.get(job, []), "--ids", only)) is None:
             self.ended.add(state)
-            return 0
-        batches = [(Path(cells[0]), cells[1]) for line in made.stdout.split("\n") if line.startswith("/") and len(cells := line.split("\t")) == 3]
         if not batches:
             return 0
         self.say(f"{job}: {len(batches)} batches, {self.at_once(state)} at once")
