@@ -46,8 +46,8 @@ COLUMNS = ("post", "folder", "title", "party", "listing", "held")
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
 # questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
-RESET = re.compile(r"(?:resets|reinicia|restablece)\s+(\d{1,2}:\d{2}(?::\d{2})?|\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)", re.I)
-WINDOW = re.compile(r"usage limit|session limit|monthly limit|spend limit|fast limit|hour limit|límite de", re.I)
+RESET = re.compile(r"(?:resets|reinicia|restablece)\s+(?:([A-Z][a-z]{2}) (\d{1,2}),?\s+(?:at\s+)?)?(\d{1,2}:\d{2}(?::\d{2})?|\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)", re.I)
+WINDOW = re.compile(r"usage limit|session limit|weekly limit|monthly limit|spend limit|fast limit|hour limit|límite de", re.I)
 
 
 class Unbuilt(Exception):
@@ -59,7 +59,7 @@ def reset_secs(text):
     m = RESET.search(text)
     if not m:
         return None
-    t = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(?::\d{2})?([ap]m)?", re.sub(r"[.\s]", "", m.group(1).lower()))
+    t = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(?::\d{2})?([ap]m)?", re.sub(r"[.\s]", "", m.group(3).lower()))
     zone = re.search(r"\(([^)]+)\)", text)
     try:
         now = datetime.now(ZoneInfo(zone.group(1))) if zone else datetime.now().astimezone()
@@ -73,7 +73,15 @@ def reset_secs(text):
     if h > 23 or minute > 59:
         return None
     at = now.replace(hour=h, minute=minute, second=0, microsecond=0)
-    at += timedelta(days=1) if at <= now else timedelta()
+    if m.group(1):
+        try:
+            at = at.replace(month=datetime.strptime(m.group(1), "%b").month, day=int(m.group(2)))
+        except ValueError:
+            return None
+        if at < now - timedelta(days=1):  # a date in January, read in December
+            at = at.replace(year=at.year + 1)
+    else:
+        at += timedelta(days=1) if at <= now else timedelta()
     return max(60, int((at - now).total_seconds()) + 120)
 
 
