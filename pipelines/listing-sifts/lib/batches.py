@@ -684,7 +684,7 @@ def apply(c, a):
             elif a.job == "reader":
                 label, sets, then = reader(c, row, b, l, fill, pg)
             elif a.job == "researcher":
-                notes += [f"{key}\tanother open listing of its publisher: " + " | ".join(one_line(x.get(k, "")) for k in ("url", "title", "source_name")) for x in json.loads(l.get("others") or "[]")]
+                notes += [f"{key}\tanother open listing of its publisher: " + " | ".join(reg.cell(x.get(k, "")) for k in ("url", "title", "source_name")) for x in json.loads(l.get("others") or "[]")]
                 label, sets, then = researcher(c, row, l, notes, inp.read_text())
             elif a.job == "scorer":
                 label, sets, then = scorer(c, row, now[key], l, a.redo)
@@ -714,10 +714,6 @@ def apply(c, a):
             print(f"{kind_}\t{x}")
     out = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True)
     print("conditions.py:", out.stdout.strip().split("\n")[-1], out.stderr.strip())
-
-
-def one_line(v):
-    return re.sub(r"[\t\r\n]+", " ", str(v).strip())
 
 
 def removal(c, l):
@@ -750,11 +746,11 @@ def reader(c, row, b, l, fill, pg):
     if verdict == "not a listing":
         return "not a listing: row taken out, page deleted", reg.DELETE, lambda: drop_page(c, row["id"])
     if verdict == "not the listing":
-        words = one_line(l.get("words", ""))
+        words = reg.cell(l.get("words", ""))
         return "not the listing: page deleted", {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} page was not the listing: {words}") if x)}, lambda: drop_page(c, row["id"])
     if verdict != "listing":
         raise ValueError(f"page is {verdict!r}, none of listing, closed, not a listing, not the listing")
-    sets = {"route": "none stated", **{k: one_line(l[k]) for k in fill if l.get(k, "").strip()}}   # filled, it marks the listing as read
+    sets = {"route": "none stated", **{k: reg.cell(l[k]) for k in fill if l.get(k, "").strip()}}   # filled, it marks the listing as read
     removed = removal(c, l)
     if removed:
         sets["removed_by"] = removed
@@ -773,7 +769,7 @@ def reader(c, row, b, l, fill, pg):
 
 
 def researcher(c, row, l, notes, batch):
-    changes, removed, public = {k: one_line(v) for k, v in json.loads(l.get("row") or "{}").items()}, removal(c, l), l.get("public", "").strip()
+    changes, removed, public = {k: reg.cell(v) for k, v in json.loads(l.get("row") or "{}").items()}, removal(c, l), l.get("public", "").strip()
     if researched(read_listing(c, row["id"])):
         raise ValueError("another run has researched it meanwhile")
     if wrong := [k for k in changes if k not in c.written_by("Sweep", "Investigate")]:
@@ -794,7 +790,7 @@ def researcher(c, row, l, notes, batch):
         return "closed", sets, None
     if not public:
         raise ValueError("its line says nothing of the publisher")
-    return "researched", sets, lambda: put_section(c, row["id"], "Source background", background(p, l.get("notes", "").strip()), source_account=one_line(l.get("source_account", "")))
+    return "researched", sets, lambda: put_section(c, row["id"], "Source background", background(p, l.get("notes", "").strip()), source_account=reg.cell(l.get("source_account", "")))
 
 
 def fit_section(c, i):
@@ -809,7 +805,7 @@ def fit_section(c, i):
 def put_fit(c, i, figures, judged, kept, by, notes, **front):
     """Write a listing file's Fit section, a line for each thing of `figures`, {name: figure}: from `judged`, {name: its reason}, else the
     line kept, else the figure alone where there is one."""
-    cell = lambda v: one_line(v).replace("|", "\\|")
+    cell = lambda v: reg.cell(v).replace("|", "\\|")
     table = [f"| {x} | {f} | {cell(judged[x])} |" if x in judged else kept.get(x) or (f and f"| {x} | {f} | |") for x, f in figures.items()]
     put_section(c, i, "Fit", "\n".join([*sorted(by, key=lambda x: x.startswith(FITTED)), "", "| Judged | Figure | Rationale |", "|---|---|---|",
                                         *filter(None, table), "", "### Notes", "", "\n\n".join(filter(None, notes))]), **front)
@@ -826,16 +822,16 @@ def scorer(c, row, now, l, redo):
     figures = dict(zip((w["name"] for w in weighs), (now["value"].split(",") + [""] * len(weighs))))
     for w in weighs:
         if (name := w["name"]) in asked:
-            figure = one_line(got[name]["figure"])
+            figure = reg.cell(got[name]["figure"])
             on = [str(k) for k in w["scale"] if float(k) == float(figure)]
             if not on:
                 raise ValueError(f"{name} {figure} is not on its scale")
             figures[name] = on[0]
     by, kept, notes = fit_section(c, row["id"])
     whole, new = all(w["name"] in asked for w in judged(c)), l.get("notes", "").strip()
-    sets = {"value": ",".join(figures.values()), **({"notes_fit": one_line(new)} if whole else {})}
+    sets = {"value": ",".join(figures.values()), **({"notes_fit": reg.cell(new)} if whole else {})}
     others = any(x in kept and x not in asked for x in figures)   # judged by whoever an earlier line names
-    model = one_line(l.get("model", ""))
+    model = reg.cell(l.get("model", ""))
     put_fit(c, row["id"], {**figures, "fit": now["fit"]}, {x: got[x].get("why", "") for x in asked}, kept,
             [x for x in by if others or not x.startswith(SCORED)] + [f"{SCORED}{model} ({today}). Subject to audit."], [new] if whole else [notes, new], scored_by=model)
     row |= {k: now[k] for k in sets}

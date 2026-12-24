@@ -36,7 +36,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import FETCH, first_source, host_of, kind_yaml, page_files, republishers, site_of, words
-from registry import held, lit, sql, submission, write_rows
+from registry import cell, held, lit, sql, submission, write_rows
 
 HERE = Path(__file__).resolve().parent
 ROUTES = ("skill", "interface", "plain", "dump")
@@ -537,10 +537,6 @@ def load_kind(campaign):
 
 # ---- search
 
-def clean(v):
-    return re.sub(r"[\t\r\n]+", " ", "" if v is None else str(v)).strip()
-
-
 def value(item, spec, params):
     """What a column's spec makes of a result: a path, `{path}` pieces in a template, `$name` an entry's parameter,
     `=text` the text itself, or a list of those, the first that gives something."""
@@ -549,14 +545,14 @@ def value(item, spec, params):
     if spec.startswith("="):
         return spec[1:]
     if spec.startswith("$"):
-        return clean(params.get(spec[1:]))
+        return cell(params.get(spec[1:]))
     if "{" in spec:
-        parts = [clean(dig(item, m) if dig(item, m) is not None else params.get(m)) for m in re.findall(r"\{([^}]+)\}", spec)]
+        parts = [cell(dig(item, m) if dig(item, m) is not None else params.get(m)) for m in re.findall(r"\{([^}]+)\}", spec)]
         return "" if not all(parts) else re.sub(r"\{([^}]+)\}", lambda m: parts.pop(0), spec)
     v = dig(item, spec)
     if isinstance(v, list):
-        v = ", ".join(clean(x) for x in v if isinstance(x, (str, int, float)))
-    return clean(v) if not isinstance(v, dict) else ""
+        v = ", ".join(cell(x) for x in v if isinstance(x, (str, int, float)))
+    return cell(v) if not isinstance(v, dict) else ""
 
 
 class Search:
@@ -589,7 +585,7 @@ class Search:
             (d / f"{safe}.md").write_text(f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {by}\nTitle: {row.get('title', '')}\nUrl: {row.get('url', '')}\n---\n\n{text}\n")
             page = f"searches/{self.base}.pages/{safe}.md"
         row = {**row, "search": str(n), "key": key, "page": page}
-        self.out.write("\t".join(clean(row.get(c)) for c in self.cols) + "\n")
+        self.out.write("\t".join(cell(row.get(c)) for c in self.cols) + "\n")
         self.out.flush()
 
     def report(self, n, returned, pages, stopped):
@@ -768,7 +764,7 @@ def field(chunk, spec):
     if not m:
         return ""
     v = m.expand(spec["as"]) if spec.get("as") else m.group(1)
-    v = clean(re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", v))))
+    v = cell(re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", v))))
     return ago(v) if spec.get("ago") else v
 
 

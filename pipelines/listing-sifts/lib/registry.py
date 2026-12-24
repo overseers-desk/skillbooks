@@ -101,6 +101,11 @@ def read_jsonl(path):
     return lines, problems
 
 
+def cell(v):
+    """A value as a cell holds it: tabs and line breaks made spaces, trimmed, and None empty."""
+    return re.sub(r"[\t\r\n]+", " ", "" if v is None else str(v)).strip()
+
+
 def write(path, header, rows, ends):
     for row in rows:
         if any("\t" in v or "\n" in v for v in row):
