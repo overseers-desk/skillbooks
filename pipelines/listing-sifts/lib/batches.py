@@ -858,7 +858,7 @@ def fit_judge(c, row, now, l, redo):
 def add_limit(c, row, n, days, stated):
     """One row of the kind's limits file, by column name, under the file's lock; none where the party already has that limit."""
     spec = PIPE / "specs" / f"{c.kind}.md"
-    name = re.search(r"`([\w-]*limits\.tsv)`", spec.read_text()) if spec.exists() else None
+    name = re.search(r"`([\w-]+-limits\.tsv)`", spec.read_text()) if spec.exists() else None
     if not name:
         print(f"{row['id']}: the kind's spec names no limits file; the limit {n}/{days} is not recorded", file=sys.stderr)
         return
