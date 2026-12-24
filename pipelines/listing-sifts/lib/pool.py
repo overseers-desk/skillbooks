@@ -1,7 +1,6 @@
 """Call an agent on each of a job's batch files, several at once, and wait out a usage limit."""
 import json, os, re, shutil, signal, subprocess, time
 from datetime import datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TOOLS = {"reader": [], "researcher": ["WebSearch", "WebFetch"]}   # beside Write; any other job reads the files its batch names

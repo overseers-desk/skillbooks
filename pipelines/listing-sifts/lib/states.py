@@ -39,7 +39,7 @@ def written(directory, cfg):
     pattern = (cfg.get("submissions") or {}).get("written")
     if not pattern:
         return None
-    prefix, digits = id_parts(cfg["id_format"])
+    prefix, _ = id_parts(cfg["id_format"])
     place = lambda p: os.path.normpath(os.path.join(os.path.abspath(directory), p))   # as written, with no link followed
     form = re.compile(re.escape(place(pattern)).replace(r"\{id\}", f"(?P<id>{re.escape(prefix)}\\d+)").replace(r"\*", "[^/]*"))
     found = (form.fullmatch(place(p)) for p in glob.glob(os.path.join(directory, pattern.replace("{id}", "*"))))

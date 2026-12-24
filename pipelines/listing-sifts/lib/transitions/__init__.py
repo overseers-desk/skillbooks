@@ -20,7 +20,7 @@ a person to decide.
 How many agents work a state at once, and for search how many condition checkers, is `at_once` in campaign.yaml and nowhere else.
 It is read again on every pass, and 0, or no entry, stops that state, or search, for every run: nothing new starts, and what is running finishes. One run works a state at a time; a second one says so
 and leaves it. A usage limit with a stated reset is waited out.
-Unattended, with no session:  systemd-run --user --unit=sifts -p TimeoutStopSec=660 -E PATH -E CLAUDE_CODE_OAUTH_TOKEN <this file> <campaign> --auto --every 3600
+Unattended, with no session:  systemd-run --user --unit=sifts -p TimeoutStopSec=660 -E PATH -E CLAUDE_CODE_OAUTH_TOKEN bin/transition.py <campaign> --auto --every 3600
                               (PATH as a session has it, so that the command that opens pages in a browser is found)
 Stop it with:                 systemctl --user stop sifts      (or Ctrl-C; a listing cut off stays in its state)
 """
