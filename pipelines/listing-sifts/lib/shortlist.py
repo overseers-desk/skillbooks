@@ -17,7 +17,9 @@ from statistics import fmean
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
+import registry
 from conditions import AXES, STAGES, amount, conditions
+
 
 class Fault(Exception):
     """What keeps the shortlist from being computed: the configuration, the registry or the limits file."""
@@ -241,20 +243,17 @@ def compute(directory, cfg):
     submission to it was sent; `room`, such a party -> how many more submissions its limit takes now. Raises Fault where the
     configuration, the registry or the limits file keeps it from being computed."""
     stars_of, meets = standard(cfg)
-    with open(directory / "registry.tsv", newline="\n") as f:
-        lines = f.read().split("\n")
-    header = lines[0].split("\t")
+    try:
+        header, cells, _ = registry.read(directory / "registry.tsv")
+    except SystemExit as e:   # registry.read exits on a row whose fields are not the header's
+        raise Fault(e.code) from None
     for need in ["id", "title", "value", "fit", "removed_by", "submission", "submission_at", "on_behalf_of"]:
         if need not in header:
             raise Fault(f"registry.tsv has no column `{need}`")
 
     caps, sent = read_caps(directory), {}
     rows, candidates, waiting, unstarred = [], [], [], []
-    for line in lines[1:]:
-        if not line:
-            continue
-        cells = line.split("\t")
-        row = dict(zip(header, cells + [""] * (len(header) - len(cells))))
+    for row in (dict(zip(header, c)) for c in cells):
         rows.append(row)
         if row["submission"] == "sent":
             sent.setdefault(party(row["on_behalf_of"]), []).append(sent_at(row["submission_at"]))
