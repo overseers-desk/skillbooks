@@ -5,6 +5,7 @@ import re, subprocess, sys
 from pathlib import Path
 
 import fetch, pool
+from conditions import reading
 from enter import tsv
 from transitions import LIB, SIZES
 
@@ -39,7 +40,7 @@ def run(run):
             if line.split("\t")[1:2] == [str(searching.pid)] and (m := re.search(r": \d+ searches into (\S+)$", line))]
     if not made:
         return run.say("search: no search was made")
-    reading = any(not c.get("field") for c in (run.cfg().get("score") or {}).get("conditions") or [] if c)
+    checked = bool(reading(run.cfg()))
     for report in made:
         if run.stopped("search"):
             break
@@ -61,7 +62,7 @@ def run(run):
         if not tsv(finds)[1]:
             continue
         results = [None]
-        if reading:
+        if checked:
             prepared = run.lib("batches.py", "prepare", "condition-checker", "--finds", finds, *SIZES["condition-checker"])
             if prepared.returncode:
                 run.say("search: preparing the condition checker's batches failed: " + " ".join(prepared.stderr.split())[-300:])

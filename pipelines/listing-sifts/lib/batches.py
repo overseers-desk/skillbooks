@@ -29,6 +29,7 @@ SIZE = 5             # a researcher's or scorer's batch, where the runner names 
 FIT_SIZE = 40        # a fit judge's batch, where the runner names no size; a default
 sys.path.insert(0, str(HERE))
 import enter
+from conditions import conditions, reading
 import registry as reg
 import shortlist
 
@@ -56,7 +57,7 @@ class Campaign:
         both = [(set(name(r["source_name"])), set(name(r["on_behalf_of"]))) for r in self.rows if r["on_behalf_of"] not in ("", r["source_name"])]
         self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
         self.copies = {s["name"] for s in self.cfg.get("sources") or [] if s.get("republishes")}
-        self.conds = [(st, c) for st in ("read", "score") for c in (self.cfg.get(st) or {}).get("conditions") or [] if c and c.get("id")]
+        self.conds = conditions(self.cfg, ("read", "score"))
 
     @functools.cached_property
     def standard(self):
@@ -80,10 +81,6 @@ class Campaign:
 
     def is_copy(self, row):
         return row["source"].split(",")[0].strip() in self.copies
-
-    def reading(self, stage="score"):
-        """The conditions of a stage that reading settles: every `read` condition (a program reads it), the `score` ones with no `field`."""
-        return [c for st, c in self.conds if st == stage and (stage == "read" or not c.get("field"))]
 
     def listing_path(self, i):
         return self.d / "listings" / f"{i}.md"
@@ -322,7 +319,7 @@ def holds_one_of(cond, text):
 
 
 def failing_read(c, text):
-    return next((x for x in c.reading("read") if x.get("text_holds_one_of") is not None and not holds_one_of(x, text)), None)
+    return next((x for x in reading(c.cfg, "read") if x.get("text_holds_one_of") is not None and not holds_one_of(x, text)), None)
 
 
 def settle_read(c, rows):
@@ -476,7 +473,7 @@ def prepare(c, a):
         if bool(a.finds) == bool(a.again):
             sys.exit("condition-checker takes one of --finds FILE, --again IDS")
         header = ["key", "removed_by", "words", "note"]
-        pre = [settling()] + conditions_items(c, c.reading()) + known(c)
+        pre = [settling()] + conditions_items(c, reading(c.cfg)) + known(c)
         if a.finds:
             fh, finds = read_tsv(a.finds)
             random.shuffle(finds)
@@ -488,8 +485,8 @@ def prepare(c, a):
     elif job == "reader":
         rows = settle_read(c, found_with_page(c))
         header = ["key", "page", "lines", *PAGE_COLUMNS, *[x for x in kind if x in sweep], "limit", "removed_by", "words", "estimated", "note"]
-        field = [x for st, x in c.conds if st == "score" and x.get("field")]
-        pre = ([settling()] + conditions_items(c, c.reading()) + [section("Conditions a program settles", yml(field)), columns_item(c),
+        field = [x for x in conditions(c.cfg, ("score",)).values() if x.get("field")]
+        pre = ([settling()] + conditions_items(c, reading(c.cfg)) + [section("Conditions a program settles", yml(field)), columns_item(c),
                section("Values, currency and units", yml({k: c.cfg[k] for k in ("values", "currency", "units") if k in c.cfg}))] + known(c))
         items = [(r["id"], block(r["id"], "opened listing", r, cols, numbered(page(c, r["id"])), c.is_copy(r))) for r in rows]
         emit(c, job, "sonnet", pre, items, header, max_n, max_c, a.batches)
@@ -518,7 +515,7 @@ def prepare(c, a):
                     items.append((r["id"], block(r["id"], "listing file", r, cols, shown(r) + (f"\n\n{BACKGROUND}\n\n{background(p)}" if p else ""), c.is_copy(r))))
             print("{filled} listings given what is held of their publisher; {waiting} wait for the research of another listing of theirs".format(**count), file=sys.stderr)
             srcs = yml([{"name": s["name"], **({"republishes": True} if s.get("republishes") else {})} for s in c.cfg.get("sources") or []])
-            pre = ([settling()] + conditions_items(c, [x for st, x in c.conds if st == "score"]) + [section("The sources", srcs), columns_item(c)] + known(c))
+            pre = ([settling()] + conditions_items(c, list(conditions(c.cfg, ("score",)).values())) + [section("The sources", srcs), columns_item(c)] + known(c))
             emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
         elif job == "scorer":
             header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["submission"] + ["value"] * (not a.redo) + ["judge"]
@@ -591,13 +588,13 @@ def again(c, a, cols, header, max_n, max_c):
     """Settle conditions again: the named `read` ones by program on the listing descriptions; the rows that stand go to the condition
     checker with the reading conditions from the first named one on."""
     named = [x.strip() for x in a.again.split(",") if x.strip()]
-    if bad := [n for n in named if n not in [x["id"] for _, x in c.conds]]:
+    if bad := [n for n in named if n not in c.conds]:
         sys.exit(f"no condition of the configuration is named {', '.join(bad)}")
-    order = [x["id"] for st, x in c.conds if st == "read" or not x.get("field")]
+    order = [x["id"] for x in reading(c.cfg, "read") + reading(c.cfg)]
     if not (named := [n for n in named if n in order]):
         sys.exit("a condition on a column's value is settled by conditions.py, not by reading")
-    handed = [x for x in c.reading() if x["id"] in order[min(order.index(n) for n in named):]]
-    read_named = [x for x in c.reading("read") if x["id"] in named]
+    handed = [x for x in reading(c.cfg) if x["id"] in order[min(order.index(n) for n in named):]]
+    read_named = [x for x in reading(c.cfg, "read") if x["id"] in named]
     live = [r for r in c.rows if r["submission"] != "closed" and (not r["removed_by"] or r["removed_by"] in named)]
     random.shuffle(live)
     desc, lines, stmts, plan = [], [], [], {}
@@ -728,7 +725,7 @@ def one_line(v):
 def removal(c, l):
     """The condition a result line removes its listing by, or none."""
     removed = l.get("removed_by", "").strip()
-    if removed and removed not in [x["id"] for _, x in c.conds]:
+    if removed and removed not in c.conds:
         raise ValueError(f"removed_by {removed!r} is no condition of the configuration")
     return removed
 

@@ -22,6 +22,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import registry as reg
+from conditions import conditions, reading
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
 NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route")
@@ -215,13 +216,13 @@ def match(directory, path):
 def enter(directory, finds_path, result_path):
     d, cfg, header, rows = load(directory)
     fh, finds = tsv(finds_path)
-    if not result_path and any(not c.get("field") for c in (cfg.get("score") or {}).get("conditions") or [] if c):
+    if not result_path and reading(cfg):
         sys.exit("the configuration has `score` conditions that reading settles: give the condition checker's result file, so that no find is entered with its title unchecked")
     lines, bad = reg.read_jsonl(result_path) if result_path else ([{"key": f["key"]} for f in finds], [])
     for b in bad:
         print(b)
     result = {l["key"]: l for l in lines}
-    known = {c["id"] for s in ("read", "score") for c in (cfg.get(s) or {}).get("conditions") or [] if c and c.get("id")}
+    known = conditions(cfg, ("read", "score"))
     if bad := [c for c in fh if c not in SIDE and c not in header]:
         sys.exit(f"the finds file has columns the registry lacks: {', '.join(bad)}")
     ident, today = Identity(cfg, rows), time.strftime("%Y-%m-%d")

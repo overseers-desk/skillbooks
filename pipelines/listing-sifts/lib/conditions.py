@@ -19,9 +19,14 @@ MAGNITUDE = {"": 1, "k": 1e3, "m": 1e6}
 STAGES = ("read", "score", "shortlist")
 
 
-def conditions(cfg):
-    """Every condition in the configuration's stages, by its id."""
-    return {c["id"]: c for s in STAGES for c in (cfg.get(s) or {}).get("conditions") or [] if c and c.get("id")}
+def conditions(cfg, stages=STAGES):
+    """Every condition of the configuration's stages given, by its id."""
+    return {c["id"]: c for s in stages for c in (cfg.get(s) or {}).get("conditions") or [] if c and c.get("id")}
+
+
+def reading(cfg, stage="score"):
+    """The conditions of a stage that reading settles: every `read` condition (a program reads it), the `score` ones with no `field`."""
+    return [c for c in conditions(cfg, (stage,)).values() if stage == "read" or not c.get("field")]
 
 
 def amount(text, cfg, row, convert=True, of=max):
