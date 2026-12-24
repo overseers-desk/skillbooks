@@ -1,11 +1,12 @@
 """The transitions of a listing, each named by the state whose work it does, and what they share."""
-import contextlib, fcntl, importlib, os, re, subprocess, sys, threading
+import contextlib, fcntl, importlib, os, subprocess, sys, threading
 from datetime import datetime
 from pathlib import Path
 
 import yaml
 
 import fetch, pool, registry, states
+from batches import parse_input
 
 LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
@@ -172,7 +173,7 @@ class Run:
         back, why = pool.run(job, batches, lambda: self.at_once(state), self.stop, self.say)
         if not why:   # a batch cut off by a limit or a stop was not the listing's doing
             for path, _ in batches:
-                for key in re.findall(r"^### (\S+)\nText: ", path.read_text(), re.M):
+                for key in parse_input(path):
                     self.drawn[(job, key)] = self.drawn.get((job, key), 0) + 1
         if back:
             limits = {f: f.read_text().split("\n") for f in self.directory.glob("*-limits.tsv")}
