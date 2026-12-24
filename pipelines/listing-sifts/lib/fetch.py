@@ -35,11 +35,10 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from enter import first_source, page_files, republishers, words
+from enter import FETCH, first_source, host_of, kind_yaml, page_files, republishers, site_of, words
 from registry import held, lit, sql, submission, write_rows
 
 HERE = Path(__file__).resolve().parent
-FETCH = HERE.parent / "resources" / "fetch"
 ROUTES = ("skill", "interface", "plain", "dump")
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
 THREADS = 8            # hosts opened side by side, one thread each; a default, no measurement sets it
@@ -158,21 +157,6 @@ def load_rows(campaign, args):
 
 
 # ---- the sites
-
-def host_of(url):
-    h = (urllib.parse.urlsplit(url).hostname or "").lower()
-    return h[4:] if h.startswith("www.") else h
-
-
-def site_of(cfg, url):
-    """The site entry whose host is the url's host or a parent of it, the longest such host first."""
-    h, best, size = host_of(url), None, 0
-    for s in cfg["sites"]:
-        for sh in s["hosts"]:
-            if (h == sh or h.endswith("." + sh)) and len(sh) > size:
-                best, size = s, len(sh)
-    return best
-
 
 def fill(obj, groups):
     """A copy of a template (strings, lists, dicts) with {name} replaced by the url's groups."""
@@ -545,11 +529,10 @@ class Opener:
 def load_kind(campaign):
     """(the campaign's configuration, the yaml of its kind of listing)."""
     camp = yaml.safe_load((campaign / "campaign.yaml").read_text()) or {}
-    kind = str(camp.get("kind") or "")
-    path = FETCH / f"{kind}.yaml"
-    if not re.fullmatch(r"[\w-]+", kind) or not path.exists():
-        sys.exit(f"{campaign / 'campaign.yaml'} has kind {kind!r}, and {path} does not exist: write that file to fetch this kind of listing")
-    return camp, yaml.safe_load(path.read_text())
+    if (spec := kind_yaml(camp)) is None:
+        kind = str(camp.get("kind") or "")
+        sys.exit(f"{campaign / 'campaign.yaml'} has kind {kind!r}, and {FETCH / f'{kind}.yaml'} does not exist: write that file to fetch this kind of listing")
+    return camp, spec
 
 
 # ---- search
@@ -963,7 +946,7 @@ def cmd_open(campaign, args):
     stats_lock = threading.Lock()
     groups = {}
     for r in rows:
-        site = site_of(cfg, r["url"])
+        site = site_of(cfg["sites"], r["url"])
         groups.setdefault(site["name"] if site else host_of(r["url"]) or "(no host)", []).append((r, site))
 
     if args.dry_run:

@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
+FETCH = HERE.parent / "resources" / "fetch"
 sys.path.insert(0, str(HERE))
 import registry as reg
 from conditions import conditions, reading
@@ -61,31 +62,48 @@ def publisher(name):
 def url_key(u):
     p = urllib.parse.urlsplit(u.strip())
     q = sorted((k, v) for k, v in urllib.parse.parse_qsl(p.query) if not TRACKING.match(k))
-    return (p.hostname or "").lower().removeprefix("www.") + p.path.rstrip("/") + ("?" + urllib.parse.urlencode(q) if q else "")
+    return host_of(u.strip()) + p.path.rstrip("/") + ("?" + urllib.parse.urlencode(q) if q else "")
+
+
+def host_of(url):
+    return (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
+
+
+def site_of(sites, url):
+    """The site entry whose host is the url's host or a parent of it, the longest such host first."""
+    h, best, size = host_of(url), None, 0
+    for s in sites:
+        for sh in s["hosts"]:
+            if (h == sh or h.endswith("." + sh)) and len(sh) > size:
+                best, size = s, len(sh)
+    return best
+
+
+def kind_yaml(cfg):
+    """What resources/fetch/<kind>.yaml says of the configuration's kind of listing; None where there is no such file."""
+    kind = str(cfg.get("kind") or "")
+    path = FETCH / f"{kind}.yaml"
+    return yaml.safe_load(path.read_text()) or {} if re.fullmatch(r"[\w-]+", kind) and path.exists() else None
 
 
 class Identity:
     """The registry's rows (and the finds taken in since) indexed by each way a listing is known."""
 
     def __init__(self, cfg, rows):
-        yml = HERE.parent / "resources" / "fetch" / f"{cfg.get('kind')}.yaml"
-        self.sites = (yaml.safe_load(yml.read_text()) or {}).get("sites", []) if yml.exists() else []
+        self.sites = (kind_yaml(cfg) or {}).get("sites", [])
         self.by_url, self.by_post, self.by_name = {}, {}, {}
         for r in rows:
             self.add(r["id"], r)
 
     def post_id(self, url):
         """`<site>:<id>` where the url's site gives its postings an id in the url (the form a searches file's `key` takes)."""
-        host = (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
-        for s in sorted(self.sites, key=lambda s: -max((len(h) for h in s["hosts"]), default=0)):
-            if any(host == h or host.endswith("." + h) for h in s["hosts"]):
-                m = re.search((s.get("interface") or {}).get("match", "(?!)"), url)
-                if m:
-                    g = m.groupdict()
-                    return f"{s['name']}:{g.get('id') or '/'.join(g.values())}"
-                m = re.search(s.get("skill_arg", "(?!)"), url)
-                return f"{s['name']}:{m.group(1)}" if m else None
-        return None
+        if not (s := site_of(self.sites, url)):
+            return None
+        if m := re.search((s.get("interface") or {}).get("match", "(?!)"), url):
+            g = m.groupdict()
+            return f"{s['name']}:{g.get('id') or '/'.join(g.values())}"
+        m = re.search(s.get("skill_arg", "(?!)"), url)
+        return f"{s['name']}:{m.group(1)}" if m else None
 
     def account(self, r):
         """`<site>:<account>` where the url's site gives each publisher an account that the url carries; `own:<host>` where the host bears the publisher's name; empty where neither."""
@@ -95,7 +113,7 @@ class Identity:
         own = [v for k, v in re.search(match, url).groupdict().items() if k not in ("id", "slug")] if match else []
         if own:
             return f"{name}:{own[0].lower()}"
-        host = (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
+        host = host_of(url)
         name = "".join(w for w in words(r["source_name"]) if w not in SUFFIX)
         return f"own:{host}" if len(name) > 2 and any(x.replace("-", "").startswith(name) for x in host.split(".")[:-1]) else ""
 
