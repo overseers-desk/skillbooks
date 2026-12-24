@@ -564,7 +564,7 @@ def main():
                 if post in procs or post in unbuilt or final(folder, post):
                     continue
                 if not s.get("open_check"):
-                    if len(procs) >= jobs:   # no room for another run on this pass
+                    if len(procs) >= jobs:
                         break
                 else:
                     if post not in checks:
