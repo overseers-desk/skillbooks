@@ -58,12 +58,14 @@ Each runs on Python with PyYAML, with the campaign directory as its first argume
 - `bin/conditions.py` settles the conditions a recorded value decides, writing or clearing `removed_by`. Run it whenever values have been recorded and whenever a condition has changed.
 - `bin/registry-check.py` checks the registry against the configuration and the registry format. Run it after every phase that writes to the registry; a new finding stops that phase's writing until it is understood.
 - `bin/shortlist.py` prints the shortlist.
-- `bin/states.sql`, run in the campaign directory, prints how many listings are in each state: where a session that takes up a campaign begins.
+- `bin/transition.py` prints how many listings are in each state and how much of each state's work is ready: where a session that takes up a campaign begins. Given `readable` or `scorable`, it does that state's work: it opens the pages with `bin/fetch.py`, prepares each job's batches with `bin/batches.py`, calls an agent on each, and writes back what returns. Given `shortlisted` or `submittable`, it lists the listings that wait. With `--auto` it works every state the campaign lets run unattended, and with `--every` it goes on looking until it is stopped, so that a campaign's work needs no session. Its `--help` gives the rest.
 - `bin/submission.py` records what happened to a listing's submission: sent, held, tried or closed.
 
 ## The campaign directory
 
 SIFTS works from a campaign directory in the applicant's own files, holding the configuration, the registry, the listing files and the limits file. `specs/working-folder.md` gives its layout and what the configuration holds, and `specs/campaign-schema.yaml` the configuration's keys. Every phase starts by reading the configuration.
+
+Some of the configuration's entries bear on how the work is run and not on what is judged. `at_once` gives, for `readable` and for `scorable`, how many agents work the state's listings at once; `bin/transition.py` takes the number from there alone and reads it again on every pass, so that 0 stops a state's work for every session, with what is running left to finish. `repository`, where the campaign directory is kept in git, names the lock held for every write and by whoever pulls or commits, and `bin/transition.py` commits and pushes the record after each write-back. `submissions.written` says which file shows that a listing's submission is written.
 
 Where there is no campaign directory yet, the first act is to set one up, and the applicant is asked for the choices the configuration holds. A choice that could not be put to the applicant, because the applicant is away or because it only came up later, is made by whoever needs it, the runner or a job reporting it, and is written into the configuration and named under `unconfirmed`; until the applicant agrees or corrects it, every phase acts on it as on any other choice.
 
@@ -83,14 +85,14 @@ The registry, `registry.tsv`, has one row per listing: the core columns `specs/r
 | Scorable | read, no condition removed it, and Fit is not through with it: it has no stars yet, or stars that meet the shortlist's conditions and no fit | Fit scores it, once Investigate has researched its publisher, and then judges its fit |
 | Shortlisted | scored, its fit judged, and on the shortlist | its submission is written |
 | Held | on the shortlist, and `submission` is `held` | what it waits for is settled, and its submission is written where it is not yet |
-| Submittable | shortlisted, and its submission is written: a file where the applicant keeps them, not shown in the registry | its submission is sent |
+| Submittable | shortlisted, and its submission is written: the file the configuration's `submissions.written` names is there | its submission is sent |
 | Submitted | `submission` is `sent` | nothing; the publisher's answer goes in `status` |
 | Dismissed | `removed_by` is filled, and no AI has read it | nothing, unless the condition changes: then it is readable |
 | Discarded | `removed_by` is filled, and it was read | nothing, unless the condition changes: then it is scorable, or, scored already, shortlisted or shelved |
 | Shelved | scored, and not on the shortlist, its fit judged or its stars too low for that | nothing, unless the shortlist changes, which is computed anew each time |
 | Closed | `submission` is `closed` | nothing |
 
-Every listing is in one state: where two of these hold, `submission` `sent` is looked at first, then `removed_by`, then `submission` `closed`, then `held`. `bin/states.sql` holds the predicate of each and counts them, and `methodology/states.html` draws the ways between them. `route`, which the reader fills for every listing and nothing fills before, shows that an AI has read it.
+Every listing is in one state: where two of these hold, `submission` `sent` is looked at first, then `removed_by`, then `submission` `closed`, then `held`. `lib/states.py` holds the predicate of each, `bin/transition.py` counts them, and `methodology/states.html` draws the ways between them. `route`, which the reader fills for every listing and nothing fills before, shows that an AI has read it.
 
 A state is what is to be done with a listing next. A step inside that work is no state, though it leaves a file: a saved page, the research on a publisher. Work cut off inside a state is taken up from the start of that state, using the files that are there. What puts a row in its next state (`route`, `value`, `fit`) is written once the work is done, so that no row shows a state whose work is unfinished. Whoever takes a row looks at its state again just before starting on it.
 

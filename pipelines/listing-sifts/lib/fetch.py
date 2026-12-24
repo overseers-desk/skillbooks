@@ -36,7 +36,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import words
-from registry import submission
+from registry import held, submission
 
 HERE = Path(__file__).resolve().parent
 FETCH = HERE.parent / "resources" / "fetch"
@@ -88,6 +88,27 @@ def ended(code):
     return f"error: {code}"
 
 
+def alive(campaign):
+    """The pids of the `open` runs on a campaign that are alive on this host, read from its fetch.log as this file's head says."""
+    runs, log = {}, Path(campaign) / "data" / "fetch.log"
+    for line in log.read_text(errors="replace").split("\n") if log.exists() else []:
+        cells = line.split("\t", 3)
+        if len(cells) == 4 and cells[2] == "START":
+            runs[cells[1]] = cells[3]
+        elif len(cells) == 4 and cells[2] == "END":
+            runs.pop(cells[1], None)
+    out = []
+    for pid, text in runs.items():
+        host, _, cmd = text.partition(" cmd=")
+        try:
+            running = "fetch.py" in Path(f"/proc/{pid}/cmdline").read_text()
+        except OSError:
+            running = False
+        if running and host == f"host={socket.gethostname()}" and " open" in cmd:
+            out.append(int(pid))
+    return out
+
+
 # ---- the registry, only through registry.py
 
 def registry(campaign, sql):
@@ -105,8 +126,8 @@ def lit(s):
 class Writes:
     """Statements for registry.py, sent in batches; each restates the state its row had to be in."""
 
-    def __init__(self, campaign):
-        self.campaign, self.pending, self.lock, self.said = campaign, [], threading.Lock(), []
+    def __init__(self, campaign, repository_lock=None):
+        self.campaign, self.pending, self.lock, self.said, self.repository_lock = campaign, [], threading.Lock(), [], repository_lock
 
     def add(self, row, sets):
         where = f"id = {lit(row['id'])} AND submission = {lit(row['submission'])} AND removed_by = {lit(row['removed_by'])}"
@@ -122,7 +143,8 @@ class Writes:
         batch, self.pending = self.pending, []
         if not batch:
             return
-        said = registry(self.campaign, "\n".join(s for _, s in batch))
+        with held(self.repository_lock):   # whoever pulls or commits the campaign holds it, so no write falls under a pull
+            said = registry(self.campaign, "\n".join(s for _, s in batch))
         for (i, _), line in zip(batch, said):
             if not line.startswith("1 "):
                 log(i, "the row changed meanwhile; nothing written for it:", line)
@@ -965,7 +987,7 @@ def cmd_open(campaign, args):
         return
 
     pages.mkdir(parents=True, exist_ok=True)
-    writes = Writes(campaign)
+    writes = Writes(campaign, (camp.get("repository") or {}).get("lock"))
     stop = threading.Event()
     reasons = []
     op.hold = pages / "HOLD"

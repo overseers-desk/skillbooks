@@ -1,0 +1,212 @@
+"""The transitions of a listing, each named by the state whose work it does, and what they share."""
+import contextlib, fcntl, importlib, os, re, subprocess, sys, threading
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+import pool, registry, states
+
+LIB = Path(__file__).resolve().parent.parent
+NAMES = ("readable", "scorable", "shortlisted", "submittable")
+UNATTENDED = ("readable", "scorable")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
+# How large a batch the reader and the fit judge are handed, where batches.py's own limit is not used. The figures are the ones a
+# campaign's runs by hand used; nothing measured sets them.
+SIZES = {"reader": ["--max-chars", "170000"], "fit-judge": ["--max-chars", "85000"]}
+
+
+class Run:
+    """One call of transition.py on a campaign: where it works, what narrows it, and what every transition does the same way."""
+
+    def __init__(self, directory, limit=None, ids=None, dry_run=False):
+        self.directory = Path(directory).resolve()
+        self.limit, self.ids, self.dry_run = limit, ids, dry_run
+        self.stop = threading.Event()
+        self.fresh()
+
+    def fresh(self):
+        """What one pass over the states keeps: `only`, the listings each state is narrowed to; `drawn`, how many batches of a job each
+        listing has been in; `left`, the listings of a job already reported as left for a person; `ended`, the states whose work stopped."""
+        self.only, self.drawn, self.left, self.ended = {}, {}, {}, set()
+
+    def say(self, text):
+        print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}", flush=True)
+
+    def cfg(self):
+        return yaml.safe_load((self.directory / "campaign.yaml").read_text()) or {}
+
+    def at_once(self, state):
+        """How many agents the campaign lets work a state's listings at once, read anew each time; 0 where it gives none."""
+        try:
+            return int((self.cfg().get("at_once") or {}).get(state) or 0)
+        except (ValueError, yaml.YAMLError):
+            return 0
+
+    def picture(self):
+        return states.picture(self.directory)
+
+    def narrowed(self, state, rows):
+        """The rows of a state this run works: all of them, or those --ids and --limit leave, in the order --ids gave. They are chosen
+        once, so that later passes keep to them."""
+        if state not in self.only:
+            at = {i: n for n, i in enumerate(self.ids or [])}
+            pick = sorted((r["id"] for r in rows if not at or r["id"] in at), key=lambda i: at.get(i, 0))
+            self.only[state] = pick[:self.limit] if self.ids or self.limit else None
+        if self.only[state] is None:
+            return rows
+        by = {r["id"]: r for r in rows}
+        return [by[i] for i in self.only[state] if i in by]
+
+    def lib(self, script, *args):
+        return subprocess.run([sys.executable, str(LIB / script), str(self.directory), *map(str, args)], capture_output=True, text=True)
+
+    @contextlib.contextmanager
+    def keep(self):
+        """For a `with` around a write to the campaign's record. Where the configuration names a `repository`, its lock is held for the
+        write, and what changed is then committed and pushed under the words the block adds to the list it is given."""
+        repo, did = self.cfg().get("repository") or {}, []
+        with registry.held(repo.get("lock")):
+            yield did
+            if repo:
+                self.save(repo, did)
+
+    def save(self, repo, did):
+        git = lambda *a: subprocess.run(["git", *a], cwd=self.directory, capture_output=True, text=True)
+        paths = [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
+        if git("rev-parse", "--is-inside-work-tree").returncode or not git("status", "--porcelain", "--", *paths).stdout.strip():
+            return
+        words = "; ".join(did) or "what a run of the campaign wrote"
+        git("add", "--", *paths)
+        # --only: what a session has staged beside these paths is not swept in. A push is refused where another session pushed
+        # meanwhile, and such sessions leave files of their own uncommitted: hence the rebase and its autostash.
+        done = git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
+        if done.returncode:
+            return self.say("not committed: " + " ".join((done.stderr or done.stdout).split())[:300])
+        if git("push", "-q").returncode and (git("pull", "-q", "--rebase", "--autostash").returncode or git("push", "-q").returncode):
+            self.say("committed and not pushed; the next write-back pushes it")
+
+    @contextlib.contextmanager
+    def holding(self, state):
+        """For a `with`: this run as the one that works a state of the campaign. Gives False where another run is working it."""
+        path = self.directory / "data" / f"transition-{state}.lock"
+        path.parent.mkdir(exist_ok=True)
+        with open(path, "a+") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                f.seek(0)
+                self.say(f"{state}: another run is working it ({f.read().strip()})")
+                yield False
+                return
+            f.truncate(0)
+            f.write(f"pid {os.getpid()}, since {datetime.now():%Y-%m-%d %H:%M}\n")
+            f.flush()
+            yield True
+
+    def judged(self, state, job, rows):
+        """One round of a job on rows of a state: its batches are prepared, an agent is called on each, and what came back is written
+        back. Returns how many batches it prepared. A listing drawn into two batches of a job and still in the state is left to a later run."""
+        ids = [r["id"] for r in rows if self.drawn.get((job, r["id"]), 0) < 2]
+        if left := sorted({r["id"] for r in rows} - set(ids) - self.left.setdefault(job, set())):
+            self.left[job] |= set(left)
+            self.say(f"{job}: {len(left)} listings were in two batches and are where they were; this run leaves them: {' '.join(left[:40])}")
+        if not ids:
+            return 0
+        only = self.directory / "data" / f"transition-{job}.ids"
+        only.write_text("\n".join(ids) + "\n")
+        with self.keep() as did:
+            made = self.lib("batches.py", "prepare", job, *SIZES.get(job, []), "--ids", only)
+            did.append(f"what preparing the {job}'s batches wrote")
+        if made.returncode:
+            self.say(f"{job}: preparing failed: " + " ".join((made.stderr or made.stdout).split())[-300:])
+            self.ended.add(state)
+            return 0
+        batches = [(Path(cells[0]), cells[1]) for line in made.stdout.split("\n") if line.startswith("/") and len(cells := line.split("\t")) == 3]
+        if not batches:
+            return 0
+        self.say(f"{job}: {len(batches)} batches, {self.at_once(state)} at once")
+        back, why = pool.run(job, batches, lambda: self.at_once(state), self.stop, self.say)
+        if not why:   # a batch cut off by a limit or a stop was not the listing's doing
+            for path, _ in batches:
+                for key in re.findall(r"^### (\S+)\nText: ", path.read_text(), re.M):
+                    self.drawn[(job, key)] = self.drawn.get((job, key), 0) + 1
+        if back:
+            limits = {f: f.read_text().split("\n") for f in self.directory.glob("*-limits.tsv")}
+            with self.keep() as did:
+                wrote = self.lib("batches.py", "apply", job, *back)
+                lines = wrote.stdout.split("\n")
+                counts = [f"{n} {what}" for n, _, what in (line.partition("\t") for line in lines) if n.isdigit() and n != "0"]
+                did.append(f"{job}: " + (", ".join(counts) or "nothing changed"))
+            self.say(f"{job}: " + (", ".join(counts) or "nothing written" if not wrote.returncode else "writing back failed: " + " ".join(wrote.stderr.split())[-300:]))
+            for line in [x for x in lines if x.startswith(("left\t", "note\t"))][:12]:
+                self.say(f"{job}: {line[:240]}")
+            for f, before in limits.items():   # a limit is read off a listing's words, and a person checks each new one
+                for line in [x for x in f.read_text().split("\n") if x and x not in before]:
+                    self.say(f"{job}: new in {f.name}: {line[:240]}")
+        if why:
+            self.say(f"{state}: {why}")
+            self.ended.add(state)
+        return len(batches)
+
+    def stopped(self, state):
+        return self.stop.is_set() or state in self.ended or self.at_once(state) < 1
+
+
+def module(name):
+    return importlib.import_module(f"transitions.{name}")
+
+
+def report(run):
+    """The campaign's states, a line each: how many listings are in it, how many of them its work could take now, and how many agents
+    the campaign lets work it at once."""
+    pic = run.picture()
+    count = {s: sum(1 for v in pic.state.values() if v == s) for s in states.ORDER}
+    lines = [f"{'state':<12}{'listings':>9}{'ready':>8}{'at once':>9}"]
+    for state in states.ORDER[:6]:
+        ready, number, note = "", "", ""
+        if state in NAMES:
+            rows, note = module(state).ready(run, pic)
+            ready = f"{len(rows):,}"
+            if state in UNATTENDED:
+                number = str(run.at_once(state))
+                note = f"stopped: at_once.{state} is 0" + ("; " + note if note else "") if number == "0" else note
+        elif state == "held":
+            note = "each waits on someone; notes_submission says on whom"
+        lines.append(f"{state:<12}{count[state]:>9,}{ready:>8}{number:>9}   {note}".rstrip())
+    lines.append(" · ".join(f"{s} {count[s]:,}" for s in states.ORDER[6:]))
+    return "\n".join(lines)
+
+
+def work(run, name):
+    """Do the work of one state until nothing of it is ready, or say why this is not done here."""
+    mod = module(name)
+    if run.dry_run:
+        rows, note = mod.ready(run, run.picture())
+        return run.say(f"{name}: {len(run.narrowed(name, rows)):,} listings would be worked" + (f" ({note})" if note else ""))
+    if not hasattr(mod, "run"):
+        print(mod.listing(run, run.picture()))
+        return run.say(f"{name}: {mod.WHY_NOT}")
+    if run.at_once(name) < 1:
+        return run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.yaml")
+    with run.holding(name) as mine:
+        if mine:
+            mod.run(run)
+            run.say(f"{name}: " + ("stopped" if run.stop.is_set() or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.yaml"
+                                   if run.at_once(name) < 1 else "nothing more is ready"))
+
+
+def go(run, names=None, every=None):
+    """Work the states named, side by side, until nothing is ready; with no names, every state the campaign lets run unattended. With
+    `every`, look again after that many seconds, until `run.stop` is set."""
+    while True:
+        threads = [threading.Thread(target=work, args=(run, n)) for n in names or [n for n in UNATTENDED if run.at_once(n) > 0]]
+        for t in threads:
+            t.start()
+        while any(t.is_alive() for t in threads):   # joined in short waits, so that a signal is heard
+            for t in threads:
+                t.join(1)
+        if not every or run.stop.is_set():
+            return
+        run.fresh()
+        if run.stop.wait(every):
+            return

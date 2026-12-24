@@ -17,7 +17,9 @@
   data/                       # what programs and agents write in a run, ignored by version control
     pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
-    batches/                  # the inputs and results of agents' batches (specs/batches.md)
+    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call)
+    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, with its pid
+    transition-{name}.ids     # the listings such a run handed on to a job or to the opening of pages
 ```
 
 A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it but the submitter's accounts, where the configuration's `sending.records` names another folder.

@@ -210,17 +210,12 @@ def standard(cfg):
     return stars, meets
 
 
-def main():
-    args = [a for a in sys.argv[1:] if a not in ("--all", "--unfitted")]
-    if len(args) != 1:
-        sys.exit(__doc__)
-    show_all, unfitted = "--all" in sys.argv[1:], "--unfitted" in sys.argv[1:]
-    directory = Path(args[0])
-    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+def compute(directory, cfg):
+    """The shortlist and what it is computed from, as a dict: `rows`, every row of the registry by column name; `chosen`, the shortlist in
+    its order, each (stars, fit, row), before any cut at `shortlist.size`; `waiting`, the ids of the listings
+    that wait for the fit judge; `sent`, a party in lower case -> when each submission to it was sent; `room`, such a party -> how many
+    more submissions its limit takes now."""
     stars_of, meets = standard(cfg)
-    stage = cfg.get("shortlist") or {}
-    size = stage.get("size")
-
     with open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
     header = lines[0].split("\t")
@@ -229,12 +224,13 @@ def main():
             sys.exit(f"registry.tsv has no column `{need}`")
 
     caps, sent = read_caps(directory), {}
-    candidates, waiting = [], []
+    rows, candidates, waiting = [], [], []
     for line in lines[1:]:
         if not line:
             continue
         cells = line.split("\t")
         row = dict(zip(header, cells + [""] * (len(header) - len(cells))))
+        rows.append(row)
         if row["submission"] == "sent":
             sent.setdefault(row["on_behalf_of"].strip().lower(), []).append(sent_at(row["submission_at"]))
         if row["submission"] == "closed" or row["removed_by"] or not row["value"].strip():
@@ -249,15 +245,27 @@ def main():
             candidates.append((stars, fit, row))
         elif fit is None and row["submission"] != "sent" and meets({"stars": stars}):
             waiting.append(row["id"])
-    if unfitted:
-        print("\n".join(["id", *waiting]))
-        return
-
     chosen = sorted(candidates, key=lambda t: (-t[0] * t[1], -t[0], t[2]["id"]))
     now = datetime.now(timezone.utc)
     # A sent submission with no time read is counted as within every period.
     room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)
             for p, rules in caps.items()}
+    return {"rows": rows, "chosen": chosen, "waiting": waiting, "sent": sent, "room": room}
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a not in ("--all", "--unfitted")]
+    if len(args) != 1:
+        sys.exit(__doc__)
+    show_all, unfitted = "--all" in sys.argv[1:], "--unfitted" in sys.argv[1:]
+    directory = Path(args[0])
+    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+    size = (cfg.get("shortlist") or {}).get("size")
+    found = compute(directory, cfg)
+    chosen, sent, room = found["chosen"], found["sent"], found["room"]
+    if unfitted:
+        print("\n".join(["id", *found["waiting"]]))
+        return
     if not show_all and size:
         chosen = chosen[:int(size)]
     print("\t".join(["id", "title", "stars", "fit", "submission", "on_behalf_of", "sent", "left"]))

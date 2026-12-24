@@ -23,6 +23,15 @@ def locked(path):
         f.close()
 
 
+def held(path):
+    """For a `with`: the lock a campaign's `repository` names, held while its files are written, pulled or committed; nothing where it names none."""
+    if not path:
+        return nullcontext()
+    f = open(path, "a")
+    fcntl.flock(f, fcntl.LOCK_EX)
+    return f
+
+
 def read(path):
     """(header, rows, whether the file ends in a newline). Only a newline ends a row and only a tab a field; nothing is quoted."""
     with open(path, newline="") as f:

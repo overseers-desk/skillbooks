@@ -15,7 +15,7 @@ SIFTS finds the published calls an applicant could answer (job postings, grant c
 
 ## Starting a run
 
-A campaign is a directory in the applicant's own files; `specs/working-folder.md` gives its layout. For a campaign already under way, `bin/states.sql`, run in that directory, prints how many listings are in each state, and `methodology/states.html` shows what the states are.
+A campaign is a directory in the applicant's own files; `specs/working-folder.md` gives its layout. For a campaign already under way, `bin/transition.py <campaign-directory>` prints how many listings are in each state and how much of the work is ready, and does that work when a state is named, and `methodology/states.html` shows what the states are.
 
 `methodology/sifts.md` is ordered by phase. Its sections "The jobs", "The programs" and "The registry and the states of a row" serve every request; the rest depends on what was asked:
 

@@ -79,7 +79,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr class="way"><td>scorable</td><td>Its publisher is researched, where that is not done yet, it is scored, and its fit is judged where its stars meet the shortlist's conditions.</td><td>Read; <code>removed_by</code> empty; <code>submission</code> not <code>closed</code>; <code>value</code> empty, or <code>bin/shortlist.py --unfitted</code> lists it.</td></tr>
     <tr class="way"><td>shortlisted</td><td>Its submission is written.</td><td><code>bin/shortlist.py</code> lists it.</td></tr>
     <tr class="way"><td>held</td><td>What it waits for is settled. Its submission is written in the meantime, and not sent.</td><td><code>bin/shortlist.py</code> lists it, and <code>submission</code> is <code>held</code>.</td></tr>
-    <tr class="way"><td>submittable</td><td>Its submission is sent. Until then it stays as it is.</td><td>Shortlisted, and the file of its submission exists where the applicant keeps them. The registry does not show it, and <code>bin/states.sql</code> counts it as shortlisted.</td></tr>
+    <tr class="way"><td>submittable</td><td>Its submission is sent. Until then it stays as it is.</td><td>Shortlisted, and the file the configuration's <code>submissions.written</code> names is there. The registry does not show it; where the configuration names no such file, it is counted as shortlisted.</td></tr>
     <tr class="way"><td>submitted</td><td>Nothing. The publisher's answer goes in <code>status</code>.</td><td><code>submission</code> is <code>sent</code>.</td></tr>
     <tr class="end"><td>dismissed</td><td>Nothing, unless the condition changes. Then it is readable.</td><td><code>removed_by</code> filled, and not read.</td></tr>
     <tr class="end"><td>discarded</td><td>Nothing, unless the condition changes. Then it is scorable, or, if it was scored, shortlisted or shelved.</td><td><code>removed_by</code> filled, and read.</td></tr>
@@ -122,7 +122,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
 
 <section>
   <h2>How many are in each state now</h2>
-  <p>Run <a href="../bin/states.sql"><code>bin/states.sql</code></a> inside the campaign directory. It prints the count for each state and writes nothing. The predicates above are its <code>WHEN</code> lines.</p>
+  <p>Run <a href="../bin/transition.py"><code>bin/transition.py</code></a> with the campaign directory. It prints the count for each state and how much of its work is ready, and writes nothing. The predicates above are the lines of <code>state_of</code> in <a href="../lib/states.py"><code>lib/states.py</code></a>.</p>
 </section>
 
 <section>
