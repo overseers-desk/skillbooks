@@ -19,6 +19,10 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 from conditions import AXES, STAGES, amount, conditions
 
+class Fault(Exception):
+    """What keeps the shortlist from being computed: the configuration, the registry or the limits file."""
+
+
 TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
 
 
@@ -35,7 +39,7 @@ def parse_formula(text):
         elif other in "+-*/()":
             tokens.append(("op", other))
         else:
-            sys.exit(f"formula {text!r}: {other!r} is not arithmetic")
+            raise Fault(f"formula {text!r}: {other!r} is not arithmetic")
         pos = m.end()
     tokens.append(("end", None))
     at = [0]
@@ -75,13 +79,13 @@ def parse_formula(text):
         if (kind, val) == ("op", "("):
             inner = expr()
             if take() != ("op", ")"):
-                sys.exit(f"formula {text!r}: a bracket is not closed")
+                raise Fault(f"formula {text!r}: a bracket is not closed")
             return inner
-        sys.exit(f"formula {text!r}: expected a figure, a name or a bracket")
+        raise Fault(f"formula {text!r}: expected a figure, a name or a bracket")
 
     tree = expr()
     if peek() != ("end", None):
-        sys.exit(f"formula {text!r}: stray {peek()[1]!r}")
+        raise Fault(f"formula {text!r}: stray {peek()[1]!r}")
     return tree
 
 
@@ -177,7 +181,7 @@ def read_caps(directory):
     """Party, in lower case -> [(limit, days)], from the campaign's limits file, where it has one."""
     files = sorted(directory.glob("*-limits.tsv"))
     if len(files) > 1:
-        sys.exit("more than one limits file: " + ", ".join(f.name for f in files))
+        raise Fault("more than one limits file: " + ", ".join(f.name for f in files))
     caps = {}
     for line in (files[0].read_text().split("\n") if files else []):
         cells = line.split("\t")
@@ -199,12 +203,12 @@ def standard(cfg):
     """Two functions, by the configuration: stars(row), the row's stars, a ValueError where it has none; and meets(figures), whether
     the figures given, of `stars` and `fit`, meet every `shortlist` condition that rests on them alone."""
     if not any(s in cfg for s in STAGES):
-        sys.exit("campaign.yaml has no `read`, `score` or `shortlist`")
+        raise Fault("campaign.yaml has no `read`, `score` or `shortlist`")
     value = cfg.get("value") or {}
     weighs, formula = value.get("weighs") or [], value.get("formula")
     tree = parse_formula(formula) if formula is not None else None
     for n in sorted((names_in(tree) if tree else set()) - {w["name"] for w in weighs}):
-        sys.exit(f"formula {str(formula)!r}: {n} is not a name under value.weighs")
+        raise Fault(f"formula {str(formula)!r}: {n} is not a name under value.weighs")
     summed = [w["name"] for w in weighs if not w.get("retired")]
     limits = []
     for n, r in conditions(cfg).items():
@@ -212,7 +216,7 @@ def standard(cfg):
             if r.get("field") in AXES and r.get(side) is not None:
                 bound = parse_formula(r[side])
                 if names_in(bound) - AXES:
-                    sys.exit(f"condition {n}: its {side} may name only stars and fit")
+                    raise Fault(f"condition {n}: its {side} may name only stars and fit")
                 limits.append((r["field"], side, bound, names_in(bound) | {r["field"]}))
 
     def stars(row):
@@ -233,18 +237,19 @@ def standard(cfg):
 def compute(directory, cfg):
     """The shortlist and what it is computed from, as a dict: `rows`, every row of the registry by column name; `chosen`, the shortlist in
     its order, each (stars, fit, row), before any cut at `shortlist.size`; `shortlist`, the same cut there; `waiting`, the ids of the listings
-    that wait for the fit judge; `sent`, a party in lower case -> when each submission to it was sent; `room`, such a party -> how many
-    more submissions its limit takes now."""
+    that wait for the fit judge; `unstarred`, (id, why) of each scored row that has no stars; `sent`, a party in lower case -> when each
+    submission to it was sent; `room`, such a party -> how many more submissions its limit takes now. Raises Fault where the
+    configuration, the registry or the limits file keeps it from being computed."""
     stars_of, meets = standard(cfg)
     with open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
     header = lines[0].split("\t")
     for need in ["id", "title", "value", "fit", "removed_by", "submission", "submission_at", "on_behalf_of"]:
         if need not in header:
-            sys.exit(f"registry.tsv has no column `{need}`")
+            raise Fault(f"registry.tsv has no column `{need}`")
 
     caps, sent = read_caps(directory), {}
-    rows, candidates, waiting = [], [], []
+    rows, candidates, waiting, unstarred = [], [], [], []
     for line in lines[1:]:
         if not line:
             continue
@@ -258,7 +263,7 @@ def compute(directory, cfg):
         try:
             stars = stars_of(row)
         except ValueError as e:
-            print(f"{row['id']}: no stars ({e})", file=sys.stderr)
+            unstarred.append((row["id"], str(e)))
             continue
         fit = fit_of(row["fit"])
         if fit is not None and meets({"stars": stars, "fit": fit}):
@@ -271,7 +276,8 @@ def compute(directory, cfg):
     room = {p: min(n - sum(1 for t in sent.get(p, []) if t is None or (now - t).days < d) for n, d in rules)
             for p, rules in caps.items()}
     size = (cfg.get("shortlist") or {}).get("size")
-    return {"rows": rows, "chosen": chosen, "shortlist": chosen[:int(size) if size else None], "waiting": waiting, "sent": sent, "room": room}
+    return {"rows": rows, "chosen": chosen, "shortlist": chosen[:int(size) if size else None], "waiting": waiting, "unstarred": unstarred,
+            "sent": sent, "room": room}
 
 
 def main():
@@ -281,7 +287,12 @@ def main():
     show_all, unfitted = "--all" in sys.argv[1:], "--unfitted" in sys.argv[1:]
     directory = Path(args[0])
     cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
-    found = compute(directory, cfg)
+    try:
+        found = compute(directory, cfg)
+    except Fault as e:
+        sys.exit(str(e))
+    for i, why in found["unstarred"]:
+        print(f"{i}: no stars ({why})", file=sys.stderr)
     if unfitted:
         print("\n".join(["id", *found["waiting"]]))
         return

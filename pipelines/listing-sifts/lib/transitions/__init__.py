@@ -30,7 +30,7 @@ from pathlib import Path
 
 import yaml
 
-import fetch, pool, registry, states
+import fetch, pool, registry, shortlist, states
 from batches import parse_input
 
 LIB = Path(__file__).resolve().parent.parent
@@ -249,22 +249,26 @@ def report(run):
 
 def work(run, name):
     """Do the work of one state until nothing of it is ready, or say why this is not done here."""
-    mod = module(name)
-    if run.dry_run:
-        if not hasattr(mod, "ready"):   # search, which starts from no listing: it lists the searches it would make
-            return mod.run(run)
-        rows, note = mod.ready(run, run.picture())
-        return run.say(f"{name}: {len(run.narrowed(name, rows)):,} listings would be worked" + (f" ({note})" if note else ""))
-    if not hasattr(mod, "run"):
-        print(mod.listing(run, run.picture()))
-        return run.say(f"{name}: {mod.WHY_NOT}")
-    if run.at_once(name) < 1:
-        return run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.yaml")
-    with run.holding(name) as mine:
-        # A transition that could do nothing has said why itself; search says what it did.
-        if mine and not mod.run(run) and name in UNATTENDED:
-            run.say(f"{name}: " + ("stopped" if run.stop.is_set() or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.yaml"
-                                   if run.at_once(name) < 1 else "nothing more is ready"))
+    try:
+        mod = module(name)
+        if run.dry_run:
+            if not hasattr(mod, "ready"):   # search, which starts from no listing: it lists the searches it would make
+                return mod.run(run)
+            rows, note = mod.ready(run, run.picture())
+            return run.say(f"{name}: {len(run.narrowed(name, rows)):,} listings would be worked" + (f" ({note})" if note else ""))
+        if not hasattr(mod, "run"):
+            print(mod.listing(run, run.picture()))
+            return run.say(f"{name}: {mod.WHY_NOT}")
+        if run.at_once(name) < 1:
+            return run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.yaml")
+        with run.holding(name) as mine:
+            # A transition that could do nothing has said why itself; search says what it did.
+            if mine and not mod.run(run) and name in UNATTENDED:
+                run.say(f"{name}: " + ("stopped" if run.stop.is_set() or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.yaml"
+                                       if run.at_once(name) < 1 else "nothing more is ready"))
+    except shortlist.Fault as e:
+        run.ended.add(name)
+        run.say(f"{name}: stopped: {e}")
 
 
 def go(run, names=None, every=None):
@@ -300,7 +304,10 @@ def main():
     ids = (Path(a.ids).read_text().split() if Path(a.ids).is_file() else a.ids.split(",")) if a.ids else None
     run = Run(a.campaign, a.limit, ids, a.dry_run, a.source)
     if not a.names and not a.auto:
-        return print(report(run))
+        try:
+            return print(report(run))
+        except shortlist.Fault as e:
+            sys.exit(str(e))
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: run.stop.set())
     go(run, a.names, a.every)

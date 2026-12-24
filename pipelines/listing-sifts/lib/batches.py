@@ -906,7 +906,10 @@ def main():
     if a.cmd == "prepare" and a.ids:
         named = set(Path(a.ids).read_text().split())
         c.rows = [r for r in c.rows if r["id"] in named]
-    prepare(c, a) if a.cmd == "prepare" else apply(c, a)
+    try:
+        prepare(c, a) if a.cmd == "prepare" else apply(c, a)
+    except shortlist.Fault as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":
