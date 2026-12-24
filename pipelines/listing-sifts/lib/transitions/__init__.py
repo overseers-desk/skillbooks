@@ -100,18 +100,17 @@ class Run:
 
     @contextlib.contextmanager
     def keep(self):
-        """For a `with` around a write to the campaign's record. Where the configuration names a `repository`, its lock is held for the
-        write, and what changed is then committed and pushed under the words the block adds to the list it is given."""
+        """For a `with` around a write to the campaign's record. Where the configuration names a `repository`, what changed is then
+        committed and pushed under the words the block adds to the list it is given."""
         repo, did = self.cfg().get("repository") or {}, []
-        with registry.held(repo.get("lock")):
-            yield did
-            if repo:
-                record = [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
-                self.commits([(record, "; ".join(did) or "what a run of the campaign wrote")])
+        yield did
+        if repo:
+            record = [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
+            self.commits([(record, "; ".join(did) or "what a run of the campaign wrote")])
 
     def commits(self, pairs):
         """Commit each (paths, words) on its own, by the campaign's `repository`, and push where one was committed; whether each was,
-        and nothing where the configuration names no `repository`. The caller holds the repository's lock."""
+        and nothing where the configuration names no `repository`."""
         if not (repo := self.cfg().get("repository")):
             return []
         done = [self.commit(repo, paths, words) for paths, words in pairs]

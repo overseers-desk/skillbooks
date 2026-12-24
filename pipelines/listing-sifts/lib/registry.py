@@ -23,15 +23,6 @@ def locked(path):
         f.close()
 
 
-def held(path):
-    """For a `with`: the lock a campaign's `repository` names, held while its files are written, pulled or committed; nothing where it names none."""
-    if not path:
-        return nullcontext()
-    f = open(path, "a")
-    fcntl.flock(f, fcntl.LOCK_EX)
-    return f
-
-
 def git(where, *args):
     """git run in a folder, its output captured as text."""
     return subprocess.run(["git", *args], cwd=where, capture_output=True, text=True)

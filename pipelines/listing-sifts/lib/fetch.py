@@ -38,7 +38,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import FETCH, first_source, host_of, kind_yaml, page_files, republishers, site_of, words
-from registry import cell, held, lit, sql, submission, update, write_rows
+from registry import cell, lit, sql, submission, update, write_rows
 from states import unread
 
 HERE = Path(__file__).resolve().parent
@@ -108,8 +108,8 @@ def alive(campaign):
 class Writes:
     """Statements for registry.py, sent in batches; each restates the state its row had to be in."""
 
-    def __init__(self, campaign, repository_lock=None):
-        self.campaign, self.pending, self.lock, self.repository_lock = campaign, [], threading.Lock(), repository_lock
+    def __init__(self, campaign):
+        self.campaign, self.pending, self.lock = campaign, [], threading.Lock()
 
     def add(self, row, sets):
         with self.lock:
@@ -121,9 +121,7 @@ class Writes:
         batch, self.pending = self.pending, []
         if not batch:
             return
-        with held(self.repository_lock):   # whoever pulls or commits the campaign holds it, so no write falls under a pull
-            done = write_rows(self.campaign, batch)
-        for i, ok in done:
+        for i, ok in write_rows(self.campaign, batch):
             if not ok:
                 log(i, "the row changed meanwhile; nothing written for it")
 
@@ -946,7 +944,7 @@ def cmd_open(campaign, args):
         return
 
     pages.mkdir(parents=True, exist_ok=True)
-    writes = Writes(campaign, (camp.get("repository") or {}).get("lock"))
+    writes = Writes(campaign)
     stop = threading.Event()
     reasons = []
     op.hold = pages / "HOLD"
