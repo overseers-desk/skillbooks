@@ -46,7 +46,7 @@ COLUMNS = ("post", "folder", "title", "party", "listing", "held")
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
 # questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
-RESET = re.compile(r"(?:resets|reinicia|restablece)\s+(?:([A-Z][a-z]{2}) (\d{1,2}),?\s+(?:at\s+)?)?(\d{1,2}:\d{2}(?::\d{2})?|\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)", re.I)
+RESET = re.compile(r"(?:resets|reinicia|restablece)\s+(?:([A-Z][a-z]{2}) (\d{1,2}),?\s+(?:at\s+)?)?(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?|\d{1,2}:\d{2}(?::\d{2})?)", re.I)
 WINDOW = re.compile(r"usage limit|session limit|weekly limit|monthly limit|spend limit|fast limit|hour limit|límite de", re.I)
 
 
