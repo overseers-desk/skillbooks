@@ -1,32 +1,44 @@
 #!/usr/bin/env python3
-"""batch.py <folder> [-j N | --jobs N]
+"""batch.py <folder> [-j N | --jobs N] [--settings FILE] [--queue FILE] [--jobs-file FILE]
 
-Runs HIRE once for each post of <folder>/queue.tsv, N runs at a time (8 unless -j says otherwise, or a file <folder>/jobs holding a
-number, read on each pass), and returns when every post's run has ended. It can be stopped and started again: a post whose run has
-ended is passed over, and a run that was cut off starts again from step 1 in a fresh room, twice at most, a cut by a usage limit not
-counted. BREAK runs failing close together stop the batch from starting more.
+Runs HIRE once for each post of a queue, N runs at a time, and returns when every post's run has ended. N is 8 unless -j says otherwise;
+a file holding a number (<folder>/jobs, or the one --jobs-file names) overrides it and is read on each pass, 0 letting the running ones
+end and starting none. It can be stopped and started again: a post whose run has ended is passed over, and a run that was cut off starts
+again from step 1 in a fresh room, twice at most, a cut by a usage limit not counted. BREAK runs failing close together stop the batch
+from starting more.
 
-<folder>/settings.json holds what every run of the batch shares:
-  candidate, commit  the candidate's repository, and the commit every file is read from it at
+The settings file (<folder>/settings.json, or the one --settings names) holds what every run of the batch shares:
+  candidate          the candidate's repository; where the file gives none, the repository the settings file is in
+  commit             the commit every file is read from; where the file gives none, each run reads the repository's HEAD as its run starts
   candidate_file     the candidate file's path there; cut, the files it points to of which a room holds only the values pointed at
   page_style         the page style's folder; page_head, the file of it that finish puts at the top of a CV
   registry           the table with a row for each post, the post's identifier first
-  applications       the folder application folders sit in, there and in a room; destination, where an ended run's folder is copied
+  applications       the folder application folders sit in, there and in a room
+  document_name      the name an ended run's document takes in the candidate's repository, with {date}, {time}, {post} and {slug} (the
+                     folder's name after the post's identifier): the application's folder is then put under `applications` there, in
+                     one move, once the document and its PDF are made
+  destination        where an ended run's folder is copied as it is, where no `document_name` is given
   renderings         the files examine.py takes as --renderings, which replace template markup in the copies readers and judges are
                      shown: a path in the repository, or an absolute path
   advert             section, a regular expression whose group is the advertisement in a listing file; remove, expressions taken out of it
-  skill              prose-stethoscope's folder
+  skill              prose-stethoscope's folder; ~, $VARIABLES and * are read, and where several versions of it match, the one changed last is taken
   model              the model of a run's process, by its full name: an Opus, since its agents are started as "opus", which gives them
                      the version of the agent that starts them
   writer_type, reader_type  the agent types of the writer and of the judges and readers
   open_check         a command, as a list, that opens a post's page: run with the post's identifier after it as the first act of a run. Where
                      the last line it prints is `closed`, the post gets no document and <folder>/runs/<post>/closed.txt; with any other
-                     the run goes on
-  rooms              the folder rooms are made in, outside any repository
+                     the run goes on. Without it, no page is opened
+  rooms              the folder rooms are made in, outside any repository; ~/.local/state/hire/rooms where the file gives none
   ceremony           relay, writer, reader: lines this environment requires at the top of such an agent's first message
-<folder>/queue.tsv has a header line and a row for each post, with the columns
-  post  folder  title  party  listing  held
-held being the paths of documents the employer already holds, separated by spaces.
+  queue_columns      where the queue names its columns otherwise: this program's name for a column -> the queue's
+The queue (<folder>/queue.tsv, or the one --queue names) has a header line and a row for each post. Its columns, in any order:
+  post     the post's identifier
+  listing  the post's listing file, as a path in the repository or a full path
+  title, party  the post's title and whose post it is
+  folder   the application folder's name; where it is empty, the identifier, then the party and the title in lower case with hyphens
+  held     the documents the employer already holds, separated by spaces: each a path in the repository, with a slash in it, or the
+           identifier of a post whose application folder's newest document is meant
+The queue is read again on each pass: a post added is taken up, and one taken out is not started.
 
 It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen. An attempt at a post is <folder>/runs/<post>/<n>/:
 run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
@@ -34,7 +46,7 @@ has ended, or cut.txt where it was cut off. A run is one `claude -p` process in 
 out what `examine.py next` prints. A run whose room, attempt folder and transcripts show no change for STALL seconds, or that has run
 LONGEST seconds, is ended with its process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
 """
-import argparse, ctypes, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
+import argparse, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -175,6 +187,9 @@ def pipeline_commit():
 def build(folder, s, row, n, known, text):
     """The room and the attempt folder of attempt n at a post; text names the pipeline's commit."""
     post = row["post"]
+    if not s.get("commit"):
+        s = dict(s, commit=git(s, "rev-parse", "HEAD").decode().strip())
+        known = set(tree(s))
     att = folder / "runs" / post / str(n)
     room = Path(s["rooms"]) / ("place-" + hashlib.sha256(f"{folder}/{post}/{n}".encode()).hexdigest()[:8])
     if room.exists() or att.exists():
@@ -196,7 +211,7 @@ def build(folder, s, row, n, known, text):
     if not rows:
         raise Unbuilt(f"no row for {post} in {s['registry']}")
     files[s["registry"]] = ("\n".join([reg[0], *rows]) + "\n").encode()
-    held = [show(s, p) for p in row["held"].split()]
+    held = [show(s, p if "/" in p else newest_document(s, known, p)) for p in row["held"].split()]
     listing = files[row["listing"]].decode()
     m = re.search(s["advert"]["section"], listing, re.S | re.M)
     advert = m.group(1) if m else listing
@@ -227,6 +242,14 @@ def build(folder, s, row, n, known, text):
     command = shlex.join(["python3", str(PIPE / "bin" / "examine.py"), "next", str(att)])
     (att / "relay.txt").write_text(s["ceremony"]["relay"].strip() + "\n\n" + (PIPE / "confinement" / "relay" / "prompt.md").read_text().replace("{command}", command))
     return att
+
+
+def newest_document(s, known, post):
+    """The path of the newest dated document in a post's application folder."""
+    docs = sorted(p for p in known if re.fullmatch(re.escape(s["applications"]) + "/" + re.escape(post) + r"-[^/]*/\d{4}-?\d{2}-?\d{2}[^/]*\.md", p))
+    if not docs:
+        raise Unbuilt(f"no dated document in an application folder of {post}, which the queue names as held")
+    return docs[-1]
 
 
 def die_with_parent():
@@ -317,17 +340,40 @@ def final(folder, post):
     return None
 
 
+def place(app, s, row):
+    """Put an ended run's application folder into the candidate's repository, its document under the name `document_name` gives, in one
+    move; says what it did. What a run built to look at its own pages stays behind."""
+    dest = Path(s["candidate"]) / s["applications"] / row["folder"]
+    docs = [p for p in app.glob("*.md") if re.match(r"\d{4}-?\d{2}-?\d{2}", p.name)]
+    m = re.match(r"(\d{4})-?(\d{2})-?(\d{2})[T_-]?(\d{2}):?(\d{2})", docs[0].name) if len(docs) == 1 else None
+    if dest.exists():
+        return f"left in the room: {dest} exists"
+    if not m or not docs[0].with_suffix(".pdf").exists():
+        return "left in the room: it has no one dated document with its PDF"
+    name = s["document_name"].format(date="-".join(m.groups()[:3]), time="".join(m.groups()[3:]), post=row["post"], slug=row["folder"].split("-", 1)[-1])
+    stage = dest.with_name(f".{dest.name}.being-placed")   # beside its place, so that the last step is one rename
+    shutil.rmtree(stage, ignore_errors=True)
+    shutil.copytree(app, stage, ignore=shutil.ignore_patterns("render", "preview", ".git"))
+    for suffix in (".md", ".pdf"):
+        (stage / docs[0].with_suffix(suffix).name).rename(stage / (name + suffix))
+    stage.rename(dest)
+    return f"placed at {dest}"
+
+
 def copy_out(att, s, row, say):
-    """An ended run's application folder, copied to its destination unless something is there already."""
+    """An ended run's application folder, placed in the candidate's repository or copied to the batch's destination, unless something is there already."""
     if (att / "copy.txt").exists() or not (att / "end.txt").read_text().startswith("done"):
         return
-    app, dest = Path(json.loads((att / "run.json").read_text())["app"]), Path(s["destination"]) / row["folder"]
-    if dest.exists():
-        (att / "copy.txt").write_text(f"left in the room: {dest} exists\n")
+    app = Path(json.loads((att / "run.json").read_text())["app"])
+    if s.get("document_name"):
+        did = place(app, s, row)
+    elif (dest := Path(s["destination"]) / row["folder"]).exists():
+        did = f"left in the room: {dest} exists"
     else:
         shutil.copytree(app, dest)
-        (att / "copy.txt").write_text(f"copied to {dest}\n")
-    say(f"{row['post']}: {(att / 'copy.txt').read_text().strip()}")
+        did = f"copied to {dest}"
+    (att / "copy.txt").write_text(did + "\n")
+    say(f"{row['post']}: {did}")
 
 
 def status(folder, queue, unbuilt, paused_until, halted):
@@ -361,14 +407,42 @@ def status(folder, queue, unbuilt, paused_until, halted):
     (folder / "status.tsv").write_text("\n".join(rows) + "\n")
 
 
-def read_queue(folder):
-    """queue.tsv's rows; it is read again on each pass, so that rows added while the batch runs are taken up."""
-    lines = [line.split("\t") for line in (folder / "queue.tsv").read_text().split("\n") if line.strip()]
-    if not lines or tuple(lines[0]) != COLUMNS:
-        raise ValueError(f"queue.tsv's header is to read: {chr(9).join(COLUMNS)}")
-    queue = [dict(zip(COLUMNS, line + [""] * (len(COLUMNS) - len(line)))) for line in lines[1:]]
+def slug(text):
+    words = re.sub(r"\([^)]*\)", " ", text).replace("&", " and ").lower()
+    return re.sub(r"[^a-z0-9]+", "-", words).strip("-")[:90].rstrip("-")
+
+
+def read_settings(path):
+    s = json.loads(path.read_text())
+    if not s.get("candidate"):
+        top = subprocess.run(["git", "-C", str(path.resolve().parent), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        if top.returncode:
+            sys.exit(f"{path} names no candidate's repository and is in none")
+        s["candidate"] = top.stdout.strip()
+    s.setdefault("rooms", str(Path.home() / ".local" / "state" / "hire" / "rooms"))
+    found = glob.glob(os.path.expandvars(os.path.expanduser(s["skill"])))
+    if not found:
+        sys.exit(f"no folder is found for the settings' skill, {s['skill']}")
+    s["skill"] = max(found, key=os.path.getmtime)
+    return s
+
+
+def read_queue(path, s):
+    """The queue's rows, by this program's names for its columns; it is read again on each pass, so that rows added while the batch runs are taken up."""
+    lines = [line.split("\t") for line in path.read_text().split("\n") if line.strip()]
+    mine = {theirs: name for name, theirs in (s.get("queue_columns") or {}).items()}
+    head = [mine.get(h, h) for h in lines[0]] if lines else []
+    if not {"post", "listing"} <= set(head):
+        raise ValueError(f"{path.name}'s header needs the columns post and listing")
+    queue = []
+    for line in lines[1:]:
+        r = {**dict.fromkeys(COLUMNS, ""), **{k: v for k, v in zip(head, line) if k in COLUMNS}}
+        if os.path.isabs(r["listing"]):
+            r["listing"] = os.path.relpath(r["listing"], s["candidate"])
+        r["folder"] = r["folder"] or f"{r['post']}-{slug(r['party'] + ' ' + r['title'])}"
+        queue.append(r)
     if len({r["post"] for r in queue}) != len(queue):
-        raise ValueError("queue.tsv names a post twice")
+        raise ValueError(f"{path.name} names a post twice")
     return queue
 
 
@@ -376,11 +450,16 @@ def main():
     ap = argparse.ArgumentParser(usage=__doc__)
     ap.add_argument("folder")
     ap.add_argument("-j", "--jobs", type=int, default=8)
+    ap.add_argument("--settings")
+    ap.add_argument("--queue")
+    ap.add_argument("--jobs-file")
     a = ap.parse_args()
     folder = Path(a.folder).resolve()
-    s = json.loads((folder / "settings.json").read_text())
+    folder.mkdir(parents=True, exist_ok=True)
+    s = read_settings(Path(a.settings) if a.settings else folder / "settings.json")
+    queue_file, jobs_file = Path(a.queue) if a.queue else folder / "queue.tsv", Path(a.jobs_file) if a.jobs_file else folder / "jobs"
     try:
-        queue = read_queue(folder)
+        queue = read_queue(queue_file, s)
     except ValueError as e:
         sys.exit(str(e))
     rows = {r["post"]: r for r in queue}
@@ -390,7 +469,7 @@ def main():
         sys.exit(f"{rooms} is inside a git repository")
     if rooms in folder.parents or folder == rooms:
         sys.exit("the batch's folder is inside the rooms' folder, where a writer could read it")
-    known = set(tree(s))
+    known = set(tree(s)) if s.get("commit") else None   # without a commit named, each run looks at the repository as its run starts
     logf = (folder / "batch.log").open("a")
 
     def say(text):
@@ -428,15 +507,17 @@ def main():
                 copy_out(att, s, row, say)
     hire, text = re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1), pipeline_commit()
     say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {text}, {s['model']}, "
-        f"the candidate's repository at {s['commit'][:9]}")
+        f"the candidate's repository at {s['commit'][:9] if s.get('commit') else 'its HEAD as each run starts'}")
     while True:
         try:
-            if (fresh := read_queue(folder)) != queue:
-                say(f"queue.tsv now holds {len(fresh)} posts")
+            if (fresh := read_queue(queue_file, s)) != queue:
+                say(f"the queue now holds {len(fresh)} posts")
                 queue = fresh
                 rows.update((r["post"], r) for r in queue)
+                for post in [p for p in checks if p not in {r["post"] for r in queue}]:   # taken out while its page was being opened
+                    end_group(checks.pop(post)[0].pid)
         except (OSError, ValueError) as e:
-            say(f"queue.tsv not read again, the batch keeps the queue it had: {e}")
+            say(f"the queue was not read again, the batch keeps the one it had: {e}")
         for post, (att, p) in list(procs.items()):
             if p.poll() is None:
                 r = json.loads((att / "run.json").read_text())
@@ -474,7 +555,7 @@ def main():
                 say(f"stopping: {halted}")
         jobs = a.jobs
         try:
-            jobs = int((folder / "jobs").read_text())
+            jobs = int(jobs_file.read_text())
         except (OSError, ValueError):
             pass
         if not halted and time.time() >= paused_until:
@@ -482,21 +563,25 @@ def main():
                 post = row["post"]
                 if post in procs or post in unbuilt or final(folder, post):
                     continue
-                if post not in checks:
-                    if len(procs) + len(checks) < jobs:
-                        checks[post] = (check_open(folder, s, post), time.time())
-                    continue
-                p, since = checks[post]
-                if p.poll() is None and time.time() - since < STALL:
-                    continue
-                end_group(p.pid)
-                del checks[post]
-                seen = (folder / "runs" / post / "open-check.txt").read_text().strip().split("\n")[-1]
-                if seen == "closed":
-                    (folder / "runs" / post / "closed.txt").write_text(f"{datetime.now():%Y-%m-%d %H:%M}\n")
-                    say(f"{post}: closed, no document written")
-                    continue
-                say(f"{post}: the page's check says: {seen[:200]}")
+                if not s.get("open_check"):
+                    if len(procs) >= jobs:   # no room for another run on this pass
+                        break
+                else:
+                    if post not in checks:
+                        if len(procs) + len(checks) < jobs:
+                            checks[post] = (check_open(folder, s, post), time.time())
+                        continue
+                    p, since = checks[post]
+                    if p.poll() is None and time.time() - since < STALL:
+                        continue
+                    end_group(p.pid)
+                    del checks[post]
+                    seen = (folder / "runs" / post / "open-check.txt").read_text().strip().split("\n")[-1]
+                    if seen == "closed":
+                        (folder / "runs" / post / "closed.txt").write_text(f"{datetime.now():%Y-%m-%d %H:%M}\n")
+                        say(f"{post}: closed, no document written")
+                        continue
+                    say(f"{post}: the page's check says: {seen[:200]}")
                 atts = attempts(folder, post)
                 try:
                     att = build(folder, s, row, int(atts[-1].name) + 1 if atts else 1, known, text)
