@@ -145,6 +145,11 @@ def republishers(cfg):
     return {s["name"] for s in cfg.get("sources") or [] if s.get("republishes")}
 
 
+def first_source(cell):
+    """The source a listing was first found at: the first of its `source` cell's names."""
+    return cell.split(",")[0].strip()
+
+
 # ---- match
 
 def report_new(path, counts):
@@ -193,7 +198,7 @@ def match(directory, path):
             p, src = plans.setdefault(rid, {"source": row["source"]}), f.get("source", "").strip()
             if src and src not in [x.strip() for x in p["source"].split(",")]:
                 p["source"] = ",".join(x for x in (p["source"], src) if x)
-            if not (src in copies and row["source"].split(",")[0].strip() not in copies):  # a copy's values are the copier's
+            if not (src in copies and first_source(row["source"]) not in copies):  # a copy's values are the copier's
                 for c, v in f.items():
                     if c not in SIDE + NOT_FILLED and v.strip() and c in header and not row[c].strip():
                         p.setdefault(c, v)

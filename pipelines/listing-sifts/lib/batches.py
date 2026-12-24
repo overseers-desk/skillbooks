@@ -48,15 +48,12 @@ today = time.strftime("%Y-%m-%d")
 
 class Campaign:
     def __init__(self, directory):
-        self.d = Path(directory).resolve()
-        self.cfg = yaml.safe_load((self.d / "campaign.yaml").read_text()) or {}
+        self.d, self.cfg, self.header, self.rows = enter.load(directory)
         self.kind = self.cfg.get("kind")
-        self.header, cells, _ = reg.read(self.d / "registry.tsv")
-        self.rows = [dict(zip(self.header, c)) for c in cells]
         self.ident, name = enter.Identity(self.cfg, []), enter.publisher
         both = [(set(name(r["source_name"])), set(name(r["on_behalf_of"]))) for r in self.rows if r["on_behalf_of"] not in ("", r["source_name"])]
         self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
-        self.copies = {s["name"] for s in self.cfg.get("sources") or [] if s.get("republishes")}
+        self.copies = enter.republishers(self.cfg)
         self.conds = conditions(self.cfg, ("read", "score"))
 
     @functools.cached_property
@@ -80,7 +77,7 @@ class Campaign:
         return enter.Identity(self.cfg, self.rows)
 
     def is_copy(self, row):
-        return row["source"].split(",")[0].strip() in self.copies
+        return enter.first_source(row["source"]) in self.copies
 
     def has_page(self, i):
         return any(p.exists() for p in enter.page_files(self.d, i))
@@ -119,12 +116,6 @@ def esc(v):
 
 def unesc(v):
     return re.sub(r"\\([\\r])", lambda m: "\r" if m[1] == "r" else "\\", v)
-
-
-def read_tsv(path):
-    lines = Path(path).read_text().split("\n")
-    header = lines[0].rstrip("\r").split("\t")
-    return header, [dict(zip(header, l.rstrip("\r").split("\t") + [""] * len(header))) for l in lines[1:] if l.strip()]
 
 
 # ---- pages and listing files
@@ -476,10 +467,10 @@ def prepare(c, a):
         header = ["key", "removed_by", "words", "note"]
         pre = [settling()] + conditions_items(c, reading(c.cfg)) + known(c)
         if a.finds:
-            fh, finds = read_tsv(a.finds)
+            fh, finds = enter.tsv(a.finds)
             random.shuffle(finds)
             show = [x for x in fh if x not in ("search", "key", "page")]
-            items = [(f["key"], block(f["key"], "result line", f, show, copy=f.get("source", "").split(",")[0].strip() in c.copies)) for f in finds]
+            items = [(f["key"], block(f["key"], "result line", f, show, copy=enter.first_source(f.get("source", "")) in c.copies)) for f in finds]
             emit(c, job, "opus", pre, items, header, None, max_c, a.batches)
         else:
             again(c, a, cols, header, max_n, max_c)

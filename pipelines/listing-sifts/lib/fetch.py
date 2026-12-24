@@ -35,7 +35,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from enter import page_files, words
+from enter import first_source, page_files, republishers, words
 from registry import held, lit, sql, submission, write_rows
 
 HERE = Path(__file__).resolve().parent
@@ -153,7 +153,7 @@ def load_rows(campaign, args):
     else:
         rows = [r for r in rows if r["removed_by"] == "" and r["submission"] != "closed" and not r["route"].strip()]
     if args.source:
-        rows = [r for r in rows if r["source"].split(",")[0].strip() == args.source]
+        rows = [r for r in rows if first_source(r["source"]) == args.source]
     return rows[: args.limit] if args.limit else rows
 
 
@@ -947,7 +947,7 @@ def cmd_open(campaign, args):
     if args.refresh and not (args.ids or args.want):
         sys.exit("--refresh needs --ids: it fetches the listings named, whether or not a page is saved")
     camp, cfg = load_kind(campaign)
-    copies = {s["name"] for s in camp.get("sources") or [] if s.get("republishes")}
+    copies = republishers(camp)
     rows = load_rows(campaign, args)
     pages = campaign / "data" / "pages"
     op = Opener(cfg)
@@ -1016,7 +1016,7 @@ def cmd_open(campaign, args):
                 failures = 0
                 count(g, f"opened by {route}")
                 log(i, g, "opened by", route)
-            elif kind == "closed" and r["source"].split(",")[0].strip() in copies:   # the copier's mark says nothing of the original
+            elif kind == "closed" and first_source(r["source"]) in copies:   # the copier's mark says nothing of the original
                 note = f"{time.strftime('%Y-%m-%d')} closed where it was copied"
                 writes.add(r, {"notes_sweep": r["notes_sweep"] + "; " + note if r["notes_sweep"] else note})
                 failures = 0
