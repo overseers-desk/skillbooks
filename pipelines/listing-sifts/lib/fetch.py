@@ -22,13 +22,12 @@ takes one source, and --search N one search of its list, so that a source search
 --dry-run lists the searches and makes none.
 A person or a session that wants a long run of either command to stop before its next call writes a file named HOLD in
 <campaign>/data/pages/; the run stops and exits 9.
-A run of `open` or `search` that is not a --dry-run holds <campaign>/data/fetch.lock while it lasts, and writes its pid, its command
-and its start there; one started while another holds it says so and exits 1. `check` takes no part in that.
 A run that is not a --dry-run appends to <campaign>/data/fetch.log, under a lock so that runs on one campaign each add whole lines:
 tab-separated date-time, pid, START / LOG / END, and the text. START gives the host's name and the command with its arguments; LOG
 repeats each progress line printed to stderr; END gives why the run ended: done, HOLD, a site stopped (for failures or for its
-pace), interrupted (SIGINT or SIGTERM), or error and its message. To stop a run, write data/pages/HOLD (it stops before its next
-call, and the file is removed by hand afterwards), or send it SIGTERM. The log is append-only and is not a state of any listing.
+pace), interrupted (SIGINT or SIGTERM), or error and its message. A run is alive while its START line has no END line from that
+pid and the pid exists on that host (`kill -0 PID`). To stop a run, write data/pages/HOLD (it stops before its next call, and the
+file is removed by hand afterwards), or send it SIGTERM. The log is append-only and is not a state of any listing.
 """
 import argparse, fcntl, html as html_lib, json, os, random, re, shutil, signal, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -91,16 +90,24 @@ def ended(code):
 
 
 def alive(campaign):
-    """What the run of `open` or `search` that holds a campaign's data/fetch.lock wrote there; "" where no run holds it."""
-    path = Path(campaign) / "data" / "fetch.lock"
-    if not path.exists():
-        return ""
-    with open(path) as f:
+    """The pids of the `open` runs on a campaign that are alive on this host, read from its fetch.log as this file's head says."""
+    runs, log = {}, Path(campaign) / "data" / "fetch.log"
+    for line in log.read_text(errors="replace").split("\n") if log.exists() else []:
+        cells = line.split("\t", 3)
+        if len(cells) == 4 and cells[2] == "START":
+            runs[cells[1]] = cells[3]
+        elif len(cells) == 4 and cells[2] == "END":
+            runs.pop(cells[1], None)
+    out = []
+    for pid, text in runs.items():
+        host, _, cmd = text.partition(" cmd=")
         try:
-            fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return f.read().strip() or "a run"
-    return ""
+            running = "fetch.py" in Path(f"/proc/{pid}/cmdline").read_text()
+        except OSError:
+            running = False
+        if running and host == f"host={socket.gethostname()}" and " open" in cmd:
+            out.append(int(pid))
+    return out
 
 
 # ---- the registry, only through registry.py
@@ -1064,16 +1071,6 @@ def main():
         return COMMANDS[args.command](args.campaign, args)
     global RUNLOG
     (args.campaign / "data").mkdir(parents=True, exist_ok=True)
-    if args.command != "check":
-        lock = open(args.campaign / "data" / "fetch.lock", "a+")   # held while the run lasts
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            lock.seek(0)
-            sys.exit(f"another run of fetch.py opens pages or searches on this campaign ({lock.read().strip()}); this one leaves it")
-        lock.truncate(0)
-        lock.write(f"pid {os.getpid()}, {args.command}, since {time.strftime('%Y-%m-%d %H:%M')}\n")
-        lock.flush()
     RUNLOG = args.campaign / "data" / "fetch.log"
     signal.signal(signal.SIGINT, interrupt)
     signal.signal(signal.SIGTERM, interrupt)

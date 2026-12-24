@@ -82,10 +82,10 @@ class Run:
         return [by[i] for i in self.only[state] if i in by]
 
     def opening(self, state, what):
-        """Whether another run of fetch.py opens pages or searches on the campaign; says so, and that `what` is not done beside it."""
-        if other := fetch.alive(self.directory):
-            self.say(f"{state}: another run of fetch.py opens pages or searches on the campaign ({other}); {what} beside it")
-        return bool(other)
+        """Whether another run of fetch.py is opening pages on the campaign; says so, and that `what` is not done beside it."""
+        if others := fetch.alive(self.directory):
+            self.say(f"{state}: pages are being opened by another run (pid {', '.join(map(str, others))}); {what} beside it")
+        return bool(others)
 
     def end(self, child):
         """Stop a child process; one that has not ended after STOP seconds is killed."""
