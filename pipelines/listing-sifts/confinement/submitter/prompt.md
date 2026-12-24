@@ -35,17 +35,17 @@ The proof is the publisher's own words, recorded as text. Before you send, note 
 
 ## Recording the attempt
 
-Record the attempt with one call of `bin/submission.py`, made once its outcome and its note are settled.
+Record the attempt with one call of `bin/submission.py`, made once its outcome and its note are settled and your account of it is written (What you write, below).
 
 ```
-bin/submission.py <campaign directory> <id> sent <time> "<note>" [<address filed at>] [--status <stage>]
+bin/submission.py <campaign directory> <id> sent <time> "<note>" [<address filed at>] [--status <stage>] --file <the file sent> --account <your result file>
 bin/submission.py <campaign directory> <id> held|tried|closed <time> "<note>"
 bin/submission.py <campaign directory> <id> ruled <time> "<note>" <condition id>
 ```
 
 The outcome says what happened:
 
-- `sent`: the publisher confirmed it. The note is its reference or the confirmation's words; the address is the page you sent it from, where it is not the listing's recorded one; and `--status` is the first stage of the kind's list of stages, as the kind's spec names them.
+- `sent`: the publisher confirmed it. The note is its reference or the confirmation's words; the address is the page you sent it from, where it is not the listing's recorded one; `--status` is the first stage of the kind's list of stages, as the kind's spec names them; `--file` is the file you attached, by its full path; and `--account` is your result file. The call writes the record of the sending at the head of your account.
 - `held`: it waits on someone. The note says on whom and for what, with the full path of a question put to the applicant.
 - `tried`: it did not go through and waits on nobody, such as a site that is down or a publisher that refuses under its limit. The note is the reason in the page's words.
 - `closed`: the listing takes no more submissions. The note is the page's words.
@@ -55,6 +55,6 @@ The time is `now`, so that the clock gives it, or for an application made earlie
 
 ## What you write
 
-Your result file is the account of this submission kept in the applicant's files, in the folder given for it; keep beside it anything more of the proof. It holds: the outcome and the local time; the reason, quoting the form where a field stopped you; the listing as the page showed it (address, title, publisher); each file sent, by the name the form displayed, and whether its check matched; any account the site had you create; a table of each question, the answer given, and how it was reached (from the record outright, derived, forced, or an opinion derived); each agreement or policy accepted, by its name or first words; for a field needing a piece of the submission, its label, limit and whether it is required; and the proof. End your reply with one line giving the outcome and the reason.
+Your result file is the account of this submission kept in the applicant's files, in the folder given for it; keep beside it anything more of the proof. Write it before you record the attempt, and do not write it again after a `sent`: the call puts the record of the sending at its head. It holds: the outcome and the local time; the reason, quoting the form where a field stopped you; the listing as the page showed it (address, title, publisher); each file sent, by the name the form displayed, and whether its check matched; any account the site had you create; a table of each question, the answer given, and how it was reached (from the record outright, derived, forced, or an opinion derived); each agreement or policy accepted, by its name or first words; for a field needing a piece of the submission, its label, limit and whether it is required; and the proof. End your reply with one line giving the outcome and the reason.
 
 Write your result to {RESULT}.

@@ -33,7 +33,7 @@ class Run:
         print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}", flush=True)
 
     def cfg(self):
-        return yaml.safe_load((self.directory / "campaign.yaml").read_text()) or {}
+        return states.config(self.directory)
 
     def at_once(self, state):
         """How many agents the campaign lets work a state's listings at once, read anew each time; 0 where it gives none."""
@@ -73,7 +73,7 @@ class Run:
                     self.push()
 
     def git(self, *args):
-        return subprocess.run(["git", *args], cwd=self.directory, capture_output=True, text=True)
+        return registry.git(self.directory, *args)
 
     def commit(self, repo, paths, words):
         """Commit what changed under the paths, by the campaign's `repository`; says so, and commits nothing, where git refuses."""

@@ -65,7 +65,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | `tried` | It did not go through and waits on nobody, as when a site is down or a publisher's limit is reached | It is sent again, under a limit once the shortlist shows room |
 | `closed` | The listing was found to take no more submissions | Nothing. Where it is found open again, the four cells are emptied |
 
-`bin/submission.py` writes the four cells, `submission` to `notes_submission`, together; `bin/fetch.py` and `bin/batches.py` do so where they find a listing closed. Each write replaces the one before.
+`bin/submission.py` writes the four cells, `submission` to `notes_submission`, together, and for a `sent` the record of the sending in the submitter's account (`specs/working-folder.md`); `bin/fetch.py` and `bin/batches.py` do so where they find a listing closed. Each write replaces the one before.
 
 Columns 11–21 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
 

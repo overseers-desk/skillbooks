@@ -7,7 +7,7 @@ many rows it changed, so a write that restates its row's state prints 0 where th
 place(value, N, FIGURE) is `value` with its N-th place, counted from 1, holding FIGURE, or emptied by ''.
 A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
 """
-import fcntl, json, os, re, sqlite3, sys
+import fcntl, json, os, re, sqlite3, subprocess, sys
 from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +30,11 @@ def held(path):
     f = open(path, "a")
     fcntl.flock(f, fcntl.LOCK_EX)
     return f
+
+
+def git(where, *args):
+    """git run in a folder, its output captured as text."""
+    return subprocess.run(["git", *args], cwd=where, capture_output=True, text=True)
 
 
 def read(path):

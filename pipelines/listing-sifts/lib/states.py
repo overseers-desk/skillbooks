@@ -23,6 +23,11 @@ def state_of(row, shortlisted, waits_for_fit, written):
     return "scorable" if row["route"] else "readable"
 
 
+def config(directory):
+    """The campaign's configuration, read anew."""
+    return yaml.safe_load((Path(directory) / "campaign.yaml").read_text()) or {}
+
+
 def written(directory, cfg):
     """The listings whose submission is written, each id with the file `submissions.written` names for it; None where the configuration names none."""
     pattern = (cfg.get("submissions") or {}).get("written")
@@ -39,7 +44,7 @@ def picture(directory):
     """Every listing of a campaign with its state: `rows`, `state` (id -> state), `shortlist` (its ids, in its order), `written`
     (as `written` gives it), and the shortlist's `sent` and `room` (shortlist.compute)."""
     directory = Path(directory)
-    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+    cfg = config(directory)
     found = shortlist.compute(directory, cfg)
     size = (cfg.get("shortlist") or {}).get("size")
     order = [row["id"] for _, _, row in found["chosen"]][:int(size) if size else None]

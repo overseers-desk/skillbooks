@@ -13,7 +13,7 @@
   listings/
     {id}.md                   # one per listing that was read, named by its registry id
   applicant-profile.md        # only if the profile lives here (the methodology, "The applicant profile")
-  submissions/{id}/           # the submitter's account of each attempt, where `sending.records` names no other folder
+  submissions/{id}/           # the submitter's account of each attempt, where `sending.records` names no other folder; a sent one opens with the record of the sending
   data/                       # what programs and agents write in a run, ignored by version control
     pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
@@ -38,6 +38,34 @@ A campaign is one applicant's evaluation of one kind of listing, kept in one suc
 - **The number**, a file holding how many submissions to write at once.
 
 The command opens each listing again as its first act for it, with `bin/fetch.py <campaign-directory> check <id>`, and writes none for a listing that answers `closed`. It leaves each submission where `submissions.written` looks for it, whole at once, since a file found there counts as a submission written.
+
+## The record of a sending
+
+The submitter's account of an attempt is a file in the listing's folder, `{records}/{id}/` or `submissions/{id}/`. Where the attempt was sent, the account opens with one record of the sending, a YAML block between two `---` lines, which `bin/submission.py … sent` writes once the row is written; the form's questions and answers follow it. Its fields, in this order:
+
+- `id`: the listing's registry id
+- `outcome`: `sent`
+- `at`: the time of the sending, as the row's `submission_at` holds it
+- `session`: who recorded it, as the row's `submission_session` holds it
+- `route`: where it was sent: the address filed at where one was given, and otherwise the row's `route`
+- `file`: the full path of the file sent, as `--file` gave it
+- `sha256`: the sha256 of that file's bytes
+- `commit`: the last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it: the text the file sent is made from, since a file made again from the same text may not hash the same
+- `confirmation`: the publisher's reference or words, as the row's `notes_submission` holds them
+
+```yaml
+---
+id: L042
+outcome: sent
+at: '2026-03-05T14:20:11+02:00'
+session: 0d4c2b8e-5a1f-4e7b-9c3d-2f6a8b1e7c90
+route: https://apply.example.org/forms/7781
+file: /srv/applicant/proposals/L042-river-survey/L042-proposal.pdf
+sha256: 4f2a9c0e7b1d3a5f6e8c2b4d0a9f7e5c3b1a8d6f4e2c0b9a7d5f3e1c8b6a4d2f
+commit: 9b8e4f1c2a7d3e6b5f0a1c9d8e7b6a5f4c3d2e1b
+confirmation: Your submission was received. Reference RS-2026-0193.
+---
+```
 
 ## Naming convention
 

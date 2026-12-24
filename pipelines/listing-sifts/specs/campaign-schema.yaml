@@ -206,8 +206,9 @@ shortlist:
 #   records: ...             # the folder, in the applicant's own files and outside the campaign's
 #                            # data/, where the submitter writes its account of each submission
 #                            # (what the form showed, the answers given, the publisher's
-#                            # confirmation), a folder {id}/ for each listing; without it,
-#                            # submissions/ in the campaign directory
+#                            # confirmation, and for one sent the record of the sending at its
+#                            # head: specs/working-folder.md), a folder {id}/ for each listing;
+#                            # without it, submissions/ in the campaign directory
 #   {name}: ...              # the choice, in a sentence or two
 
 # ---------------------------------------------------------------------------
