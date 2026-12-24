@@ -13,7 +13,7 @@ A change came here, in round 1, when it has to stand beside other versions at th
 ## Layout
 
 `WORKBOOK.md` describes how the rounds have come to be run and recorded, as conventions, and recounts the cases in which a session went on blindly and the owner had to steer it. `HYPOTHESES.md` says how a result is read and how large a test has to be, and lists what could be tested next, each with its evidence, cost and what it waits on. `first-consumer-report-and-fact-selection-0.1-to-0.3.html` reports what rounds 1 to 3 measured on the first consumer's CVs: cost, rank, how the sentences are built, and which entries of the candidate file 0.1's writers kept, recast or left out.
-Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject.
+Each round is one folder, `round-N/`. Its worklog calls it sales-improvement-N. A test that changed nothing in the method is no round and has one file beside the rounds, named by its date and subject. `throughput.md` records how many CVs an hour batches have made, by machine and runs at once; whoever runs a batch adds a row.
 
 - A version of the method under test is a commit, a branch or a tag of the repository, or a git worktree where two versions run side by side; no copy of the method's text is kept in the lab.
 - `make-variants.py` defines each version as the baseline text with a named set of replacements, and writes the files in `variants/`.
