@@ -32,6 +32,7 @@ import enter
 from conditions import conditions, reading
 import registry as reg
 import shortlist
+import states
 
 PAGE_COLUMNS = ["title", "source_name", "on_behalf_of", "date_posted", "location", "route"]
 CHANGED = "the row changed meanwhile; what was prepared for it is dropped"
@@ -577,7 +578,7 @@ def to_fit(c, r, redo, stars_from):
 
 
 def found_with_page(c):
-    rows = [r for r in c.rows if not r["removed_by"] and r["submission"] != "closed" and c.has_page(r["id"]) and not r["route"].strip()]
+    rows = [r for r in c.rows if states.unread(r) and c.has_page(r["id"])]
     random.shuffle(rows)
     return rows
 

@@ -10,6 +10,11 @@ from registry import id_parts
 ORDER = ("readable", "scorable", "shortlisted", "held", "submittable", "submitted", "dismissed", "discarded", "shelved", "closed")
 
 
+def unread(row):
+    """Whether a row waits to be read, as far as the row tells: no route, removed by no condition, and neither sent nor closed."""
+    return not row["route"].strip() and not row["removed_by"] and row["submission"] not in ("sent", "closed")
+
+
 def state_of(row, shortlisted, waits_for_fit, written):
     if row["submission"] == "sent":
         return "submitted"
@@ -21,7 +26,7 @@ def state_of(row, shortlisted, waits_for_fit, written):
         return "held" if row["submission"] == "held" else "submittable" if written else "shortlisted"
     if row["value"] and not waits_for_fit:
         return "shelved"
-    return "scorable" if row["route"] else "readable"
+    return "readable" if unread(row) else "scorable"
 
 
 def config(directory):

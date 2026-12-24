@@ -4,7 +4,7 @@
 Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--refresh] [--limit N] [--dry-run]
        fetch.py <campaign-directory> check <id>
        fetch.py <campaign-directory> search [--source NAME] [--search N] [--dry-run]
-`open` takes the rows waiting to be read (an empty route, an empty removed_by, submission other than closed), or the rows whose ids
+`open` takes the rows waiting to be read (an empty route, an empty removed_by, submission neither sent nor closed), or the rows whose ids
 --ids lists, one per line, optionally only those whose first source is NAME; --refresh, with --ids, fetches the listings again
 where a page is saved and replaces it. Each row is tried by the routes of its site in resources/fetch/<kind>.yaml (kind is the
 campaign configuration's `kind`), in order, until one returns the listing's text: the site's skill through the overseer command
@@ -39,6 +39,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import FETCH, first_source, host_of, kind_yaml, page_files, republishers, site_of, words
 from registry import cell, held, lit, sql, submission, write_rows
+from states import unread
 
 HERE = Path(__file__).resolve().parent
 ROUTES = ("skill", "interface", "plain", "dump")
@@ -144,7 +145,7 @@ def load_rows(campaign, args):
                 log(i, "is not in the registry")
         rows = [by[i] for i in dict.fromkeys(want) if i in by]
     else:
-        rows = [r for r in rows if r["removed_by"] == "" and r["submission"] != "closed" and not r["route"].strip()]
+        rows = [r for r in rows if unread(r)]
     if args.source:
         rows = [r for r in rows if first_source(r["source"]) == args.source]
     return rows[: args.limit] if args.limit else rows
