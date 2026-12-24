@@ -13,7 +13,7 @@ line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (t
 with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
 A find with no line is not entered. Where no condition is settled by reading, every find is entered without a result file.
 """
-import fcntl, re, subprocess, sys, time, unicodedata
+import fcntl, re, sys, time, unicodedata
 import urllib.parse
 from pathlib import Path
 
@@ -27,17 +27,6 @@ SIDE = ("search", "key", "page")                    # a searches file's columns 
 NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route")
 SUFFIX = {"inc", "incorporated", "ltd", "limited", "llc", "gmbh", "corp", "corporation", "co", "company", "sl", "sa", "plc", "pty", "ag", "bv", "srl", "the"}
 TRACKING = re.compile(r"(utm_|ref|trk|tracking|fbclid|gclid|gh_src|src$|source$|lever-|mc_)", re.I)
-
-
-def sql(directory, text):
-    p = subprocess.run([sys.executable, str(HERE / "registry.py"), str(directory)], input=text.encode(), capture_output=True)
-    if p.returncode:
-        sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")
-    return p.stdout.decode().split("\n")[:-1]
-
-
-def lit(s):
-    return " || char(13) || ".join("'" + part.replace("'", "''") + "'" for part in s.split("\r"))
 
 
 def tsv(path):
@@ -200,9 +189,9 @@ def match(directory, path):
     stmts = []
     for rid, sets in plans.items():
         if sets != {"source": held[rid]["source"]}:
-            stmts.append("UPDATE registry SET " + ", ".join(f"{k} = {lit(v)}" for k, v in sets.items())
-                         + f" WHERE id = {lit(rid)} AND source = {lit(held[rid]['source'])}" + "".join(f" AND {k} = ''" for k in sets if k != "source") + ";")
-    said = sql(d, "\n".join(stmts)) if stmts else []
+            stmts.append((rid, "UPDATE registry SET " + ", ".join(f"{k} = {reg.lit(v)}" for k, v in sets.items())
+                          + f" WHERE id = {reg.lit(rid)} AND source = {reg.lit(held[rid]['source'])}" + "".join(f" AND {k} = ''" for k in sets if k != "source") + ";"))
+    said = reg.write_rows(d, stmts)
     stamp = Path(path).stem
     out = d / "data" / "finds" / f"{stamp}.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -212,7 +201,7 @@ def match(directory, path):
         counts[f.get("search", "")] = counts.get(f.get("search", ""), 0) + 1
     if not report_new(path, counts):
         print(f"no report file beside {path}: the `new` column is not written")
-    changed = sum(s == "1 rows changed" for s in said)
+    changed = sum(ok for _, ok in said)
     print(f"returned {len(finds)}, held {len(plans)}, new {len(new)}, unsettled {len(unsettled)}"
           + (f"; {repeats} lines repeat a find above" if repeats else "") + f"; {changed} held rows gained a source or value"
           + (f", {len(said) - changed} changed meanwhile and were left" if len(said) > changed else ""))
@@ -255,11 +244,11 @@ def enter(directory, finds_path, result_path):
                 why = f"{today} removed by {row['removed_by']}: {r.get('words', '').strip()}"
                 row["notes_sweep"] = "; ".join(x for x in (row.get("notes_sweep"), why) if x)
             row = {c: re.sub(r"[\t\r\n]+", " ", v) for c, v in row.items()}
-            stmts.append("INSERT INTO registry (id, " + ", ".join(row) + ") VALUES ('', " + ", ".join(lit(v) for v in row.values()) + ");")
+            stmts.append("INSERT INTO registry (id, " + ", ".join(row) + ") VALUES ('', " + ", ".join(reg.lit(v) for v in row.values()) + ");")
             entered.append((f, row))
             ident.add("find:" + f["key"], f)
     if stmts:
-        sql(d, "\n".join(stmts))
+        reg.sql(d, "\n".join(stmts))
     after = {r["id"]: r for r in load(directory)[3]}
     before = {r["id"] for r in rows}
     ids = {}

@@ -36,7 +36,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import words
-from registry import held, submission
+from registry import held, lit, sql, submission, write_rows
 
 HERE = Path(__file__).resolve().parent
 FETCH = HERE.parent / "resources" / "fetch"
@@ -111,18 +111,6 @@ def alive(campaign):
 
 # ---- the registry, only through registry.py
 
-def registry(campaign, sql):
-    p = subprocess.run([sys.executable, str(HERE / "registry.py"), str(campaign)], input=sql.encode(), capture_output=True)
-    if p.returncode:
-        sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")
-    return p.stdout.decode().split("\n")
-
-
-def lit(s):
-    """An SQL string literal; a carriage return is written as char(13), which a text read of stdin would turn into a newline."""
-    return " || char(13) || ".join("'" + part.replace("'", "''") + "'" for part in s.split("\r"))
-
-
 class Writes:
     """Statements for registry.py, sent in batches; each restates the state its row had to be in."""
 
@@ -144,16 +132,16 @@ class Writes:
         if not batch:
             return
         with held(self.repository_lock):   # whoever pulls or commits the campaign holds it, so no write falls under a pull
-            said = registry(self.campaign, "\n".join(s for _, s in batch))
-        for (i, _), line in zip(batch, said):
-            if not line.startswith("1 "):
-                log(i, "the row changed meanwhile; nothing written for it:", line)
+            done = write_rows(self.campaign, batch)
+        for i, ok in done:
+            if not ok:
+                log(i, "the row changed meanwhile; nothing written for it")
 
 
 # ---- the rows
 
 def load_rows(campaign, args):
-    out = registry(campaign, "SELECT id, url, source, submission, removed_by, notes_sweep, title, route FROM registry;")
+    out = sql(campaign, "SELECT id, url, source, submission, removed_by, notes_sweep, title, route FROM registry;")
     rows = [dict(zip(("id", "url", "source", "submission", "removed_by", "notes_sweep", "title", "route"), line.split("\t"))) for line in out if line]
     if args.ids or args.want:
         want = args.want or [x for x in Path(args.ids).read_text().split() if x]
@@ -1075,7 +1063,7 @@ def cmd_check(campaign, args):
         cmd_open(campaign, args)
     except SystemExit as e:
         print("the opening stopped:", e.code)
-    now = registry(campaign, f"SELECT submission FROM registry WHERE id = {lit(i)};")[0]
+    now = sql(campaign, f"SELECT submission FROM registry WHERE id = {lit(i)};")[0]
     saved = [p for e in ("md", "json") if (p := campaign / "data" / "pages" / f"{i}.{e}").exists() and p.stat().st_mtime >= since - 1]
     print("closed" if now == "closed" else "open" if saved else "not opened")
 

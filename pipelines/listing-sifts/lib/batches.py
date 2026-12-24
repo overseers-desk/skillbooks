@@ -45,38 +45,6 @@ today = time.strftime("%Y-%m-%d")
 
 # ---- the registry, the configuration, the files
 
-def sql(d, text):
-    p = subprocess.run([sys.executable, str(HERE / "registry.py"), str(d)], input=text.encode(), capture_output=True)
-    if p.returncode:
-        sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")
-    return p.stdout.decode().split("\n")[:-1]
-
-
-def lit(s):
-    return " || char(13) || ".join("'" + part.replace("'", "''") + "'" for part in s.split("\r"))
-
-
-def write_rows(d, stmts):
-    """Run the statements in one write; for each, whether it changed its row."""
-    if not stmts:
-        return []
-    said = sql(d, "\n".join(s for _, s in stmts))
-    if len(said) != len(stmts):
-        sys.exit(f"registry.py answered {len(said)} lines to {len(stmts)} statements: {said[:3]}")
-    return [(k, line == "1 rows changed") for (k, _), line in zip(stmts, said)]
-
-
-DELETE = object()   # what a job returns in place of a row's changes where the page is no listing
-
-
-def update(row, sets, also=()):
-    """UPDATE restating the row as the batch held it: submission, removed_by, each column it changes and those named in `also`. With no
-    column to change it writes nothing and still says whether the row is as the batch held it. DELETE for `sets` takes the row out."""
-    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["submission", "removed_by", *(() if sets is DELETE else sets), *also]))
-    body = "DELETE FROM registry" if sets is DELETE else "UPDATE registry SET " + (", ".join(f"{k} = {lit(v)}" for k, v in sets.items()) or "id = id")
-    return (row["id"], f"{body} WHERE id = {lit(row['id'])}{where};")
-
-
 class Campaign:
     def __init__(self, directory):
         self.d = Path(directory).resolve()
@@ -365,12 +333,12 @@ def settle_read(c, rows):
         text = "\n".join(pg["lines"][pg["start"]:])
         cond = failing_read(c, text)
         if cond:
-            stmts.append(update(r, {"removed_by": cond["id"]}))
+            stmts.append(reg.update(r, {"removed_by": cond["id"]}))
             plan[r["id"]] = (r, pg, text, cond)
         else:
             left.append(r)
     done = 0
-    for i, ok in write_rows(c.d, stmts):
+    for i, ok in reg.write_rows(c.d, stmts):
         r, pg, text, cond = plan[i]
         if ok:
             reason = f"the text holds none of the {len(cond['text_holds_one_of'])} words the condition lists"
@@ -640,11 +608,11 @@ def again(c, a, cols, header, max_n, max_c):
             continue
         fails = next((x for x in read_named if not holds_one_of(x, "\n".join(description(text)[0]))), None)
         if fails and not r["removed_by"]:
-            stmts.append(update(r, {"removed_by": fails["id"]}))
+            stmts.append(reg.update(r, {"removed_by": fails["id"]}))
             plan[r["id"]] = (fails, "the text holds none of the words the condition lists")
         elif not fails:
             desc.append(r)
-    for i, ok in write_rows(c.d, stmts):
+    for i, ok in reg.write_rows(c.d, stmts):
         if ok:
             edit_description(c, i, lambda cl, f=plan[i]: [f"Removed by {f[0]['id']}: {f[1]}"] + [x for x in cl if not x.startswith("Removed by ")])
     print(f"read conditions: {len(plan)} descriptions fail one and were removed by program", file=sys.stderr)
@@ -733,9 +701,9 @@ def apply(c, a):
         taken.add(key)
         count[label] = count.get(label, 0) + 1
         if sets is not None:
-            stmts.append(update(row, sets, also=("url", "source", "notes_sweep") if sets is DELETE else ()))
+            stmts.append(reg.update(row, sets, also=("url", "source", "notes_sweep") if sets is reg.DELETE else ()))
             after.append((label, then))
-    for (key, ok), (label, then) in zip(write_rows(c.d, stmts), after):
+    for (key, ok), (label, then) in zip(reg.write_rows(c.d, stmts), after):
         if ok:
             then and then()
         else:
@@ -785,7 +753,7 @@ def reader(c, row, b, l, fill, pg):
     if verdict == "closed":
         return "closed", reg.submission("closed", l.get("words", "")), None
     if verdict == "not a listing":
-        return "not a listing: row taken out, page deleted", DELETE, lambda: drop_page(c, row["id"])
+        return "not a listing: row taken out, page deleted", reg.DELETE, lambda: drop_page(c, row["id"])
     if verdict == "not the listing":
         words = one_line(l.get("words", ""))
         return "not the listing: page deleted", {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} page was not the listing: {words}") if x)}, lambda: drop_page(c, row["id"])

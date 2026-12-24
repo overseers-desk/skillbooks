@@ -22,7 +22,7 @@ row whose submission was sent takes no other word.
 One UPDATE restates every cell it reads, so it takes effect only on the row as it was read. Where it changes no row, the program
 says so and exits 1: someone else changed the row meanwhile.
 """
-import hashlib, subprocess, sys
+import hashlib, sys
 from datetime import datetime
 from pathlib import Path
 
@@ -30,23 +30,11 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from registry import git, submission
+from registry import git, lit, sql, submission, update, write_rows
 from states import config, written
 
 WORD = {"sent": "sent", "held": "held", "tried": "tried", "closed": "closed", "ruled": "tried"}
 READ = ("submission", "submission_at", "submission_session", "notes_submission", "status", "removed_by", "url", "route")
-
-
-def registry(campaign, sql):
-    p = subprocess.run([sys.executable, str(HERE / "registry.py"), campaign], input=sql.encode(), capture_output=True)
-    if p.returncode:
-        sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")
-    return p.stdout.decode().split("\n")[:-1]
-
-
-def lit(s):
-    """An SQL string literal; a carriage return is written as char(13), which a text read of stdin would turn into a newline."""
-    return " || char(13) || ".join("'" + part.replace("'", "''") + "'" for part in s.split("\r"))
 
 
 def option(args, name):
@@ -107,17 +95,14 @@ def main():
         if not Path(sent).is_file():
             sys.exit(f"{sent}: no such file; nothing written")
         sha256, commit = hashlib.sha256(Path(sent).read_bytes()).hexdigest(), text_commit(campaign, id)
-    found = registry(campaign, f"SELECT {', '.join(READ)} FROM registry WHERE id = {lit(id)};")
+    found = sql(campaign, f"SELECT {', '.join(READ)} FROM registry WHERE id = {lit(id)};")
     if len(found) != 1 or not found[0]:  # no row prints one empty line; a row prints its tabs
         sys.exit(f"{id}: not exactly one row in the registry")
     was = dict(zip(READ, found[0].split("\t")))
     if was["submission"] == "sent" and outcome != "sent":
         sys.exit(f"{id}: its submission was sent on {was['submission_at']}; nothing written")
-    sql = (f"UPDATE registry SET {', '.join(f'{k} = {lit(v)}' for k, v in sets.items())} WHERE id = {lit(id)}"
-           + "".join(f" AND {k} = {lit(v)}" for k, v in was.items()) + ";")
-    said = registry(campaign, sql)
-    if said != ["1 rows changed"]:
-        sys.exit(f"{id}: the row changed meanwhile or is gone ({said[0] if said else 'no answer'}); nothing written")
+    if not write_rows(campaign, [update({"id": id, **was}, sets, also=READ)])[0][1]:
+        sys.exit(f"{id}: the row changed meanwhile or is gone; nothing written")
     if outcome == "sent":
         record = {"id": id, "outcome": outcome, "at": sets["submission_at"], "session": sets["submission_session"],
                   "route": sets.get("url") or was["route"], "file": str(Path(sent).absolute()), "sha256": sha256, "commit": commit,

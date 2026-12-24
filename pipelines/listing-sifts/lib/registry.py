@@ -37,6 +37,40 @@ def git(where, *args):
     return subprocess.run(["git", *args], cwd=where, capture_output=True, text=True)
 
 
+def sql(directory, text):
+    """The lines this program prints for the statements, run on a campaign as a program of its own; exits where it refuses them."""
+    p = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(directory)], input=text.encode(), capture_output=True)
+    if p.returncode:
+        sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")
+    return p.stdout.decode().split("\n")[:-1]
+
+
+def lit(s):
+    """An SQL string literal; a carriage return is written as char(13), which a text read of stdin would turn into a newline."""
+    return " || char(13) || ".join("'" + part.replace("'", "''") + "'" for part in s.split("\r"))
+
+
+DELETE = object()   # what `update` is given in place of a row's changes to take the row out
+
+
+def update(row, sets, also=()):
+    """(id, UPDATE) restating the row as it was read: submission, removed_by, each column it changes and those named in `also`. With
+    no column to change it writes nothing and still says whether the row is as it was read. DELETE for `sets` takes the row out."""
+    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["submission", "removed_by", *(() if sets is DELETE else sets), *also]))
+    body = "DELETE FROM registry" if sets is DELETE else "UPDATE registry SET " + (", ".join(f"{k} = {lit(v)}" for k, v in sets.items()) or "id = id")
+    return (row["id"], f"{body} WHERE id = {lit(row['id'])}{where};")
+
+
+def write_rows(directory, stmts):
+    """Run the (key, statement) pairs in one write; for each, (key, whether it changed its row)."""
+    if not stmts:
+        return []
+    said = sql(directory, "\n".join(s for _, s in stmts))
+    if len(said) != len(stmts):
+        sys.exit(f"registry.py answered {len(said)} lines to {len(stmts)} statements: {said[:3]}")
+    return [(k, line == "1 rows changed") for (k, _), line in zip(stmts, said)]
+
+
 def read(path):
     """(header, rows, whether the file ends in a newline). Only a newline ends a row and only a tab a field; nothing is quoted."""
     with open(path, newline="") as f:
