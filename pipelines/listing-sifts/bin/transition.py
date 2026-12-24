@@ -8,8 +8,9 @@ Usage: transition.py <campaign-directory>                 what is in each state,
   --limit N         at most N listings of each name, for a trial
   --ids J1,J2       these listings only; or a file of ids, a line each, whose order is the order pages are opened in
   --dry-run         say what would be done; write nothing and call no agent
-A name is the state whose work is done: readable (the page is opened and read) or scorable (the publisher is researched, the listing
-scored and its fit judged). For shortlisted and submittable it lists the listings that wait, since their work is done elsewhere.
+A name is the state whose work is done: readable (the page is opened and read), scorable (the publisher is researched, the listing
+scored and its fit judged) or shortlisted (the submission is written, by the command the campaign gives as `submissions.command`).
+For submittable it lists what may be sent, since a session with a browser sends.
 How many agents work a state at once is `at_once` in campaign.yaml and nowhere else. It is read again on every pass, and 0 stops
 that state for every run: nothing new starts, and what is running finishes. One run works a state at a time; a second one says so
 and leaves it. A usage limit with a stated reset is waited out.

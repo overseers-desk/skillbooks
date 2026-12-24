@@ -20,11 +20,23 @@
     batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call)
     transition-{name}.lock    # held by the run of bin/transition.py that is working a state, with its pid
     transition-{name}.ids     # the listings such a run handed on to a job or to the opening of pages
+    transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
+    transition-shortlisted.at_once     # the number of submissions that command is to write at once
+    transition-shortlisted.log         # what that command printed
 ```
 
 A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it but the submitter's accounts, where the configuration's `sending.records` names another folder.
 
 `data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return. The record is the registry, the listing files, `publishers.jsonl` and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. Anything else kept in the directory is the applicant's own.
+
+## What the command that writes submissions is given
+
+`bin/transition.py` starts the configuration's `submissions.command` in the campaign directory, and keeps two files current while it runs, so that a command that reads them on each of its passes needs no restart.
+
+- **The queue**, a TSV with a header line: `id`; `title`; `on_behalf_of`; `listing`, the full path of the listing file; and `sent`, the ids, separated by spaces, of the listings of the same party whose submission was sent and is on file. Its rows are the shortlisted listings with no submission written, the held ones among them, in the shortlist's order. A listing leaves it once its submission is written, and it is emptied to its header where `at_once.shortlisted` is 0: the command then starts none, and ends when the ones it is writing are written.
+- **The number**, a file holding how many submissions to write at once.
+
+The command opens each listing again as its first act for it, with `bin/fetch.py <campaign-directory> check <id>`, and writes none for a listing that answers `closed`. It leaves each submission where `submissions.written` looks for it, whole at once, since a file found there counts as a submission written.
 
 ## Naming convention
 

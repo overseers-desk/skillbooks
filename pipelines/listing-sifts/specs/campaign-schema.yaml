@@ -28,10 +28,11 @@ applicant_profile:            # where the description of the applicant is kept, 
 
 id_format: ...               # one example id: a prefix and a zero-padded number (J001, G001)
 
-# submission_prepared_by: ...  # the name of what prepares the submissions, where the applicant
-                             # uses something for it
-
 # submissions:
+#   command: [...]           # what writes the submissions, where the applicant uses something for it:
+                             # a command run in the campaign directory, with {queue} where the queue's path
+                             # stands and {at_once} where the path of the file holding the number stands
+                             # (specs/working-folder.md)
 #   written: ...             # the file that shows a listing's submission is written, as a path from the
                              # campaign directory with {id} where the listing's id stands and * for any
                              # run of characters (`../proposals/{id}-*.md`); without it, a written
@@ -40,6 +41,7 @@ id_format: ...               # one example id: a prefix and a zero-padded number
 # at_once:                   # how many agents work a state's listings at once when bin/transition.py
 #   readable: ...            # runs; it is read again on every pass, and 0, or no entry, stops that
 #   scorable: ...            # state's work for every session, what is running being left to finish
+#   shortlisted: ...         # how many submissions are written at once
 
 # repository:                # only where the campaign directory is kept in git
 #   lock: ...                # a file, by its full path, locked for every write to the campaign's record

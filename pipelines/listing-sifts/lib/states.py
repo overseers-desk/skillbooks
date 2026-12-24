@@ -24,7 +24,7 @@ def state_of(row, shortlisted, waits_for_fit, written):
 
 
 def written(directory, cfg):
-    """The ids of the listings whose submission is written, by the file `submissions.written` names; None where the configuration names none."""
+    """The listings whose submission is written, each id with the file `submissions.written` names for it; None where the configuration names none."""
     pattern = (cfg.get("submissions") or {}).get("written")
     if not pattern:
         return None
@@ -32,7 +32,7 @@ def written(directory, cfg):
     place = lambda p: os.path.normpath(os.path.join(os.path.abspath(directory), p))   # as written, with no link followed
     form = re.compile(re.escape(place(pattern)).replace(r"\{id\}", f"(?P<id>{re.escape(prefix)}\\d+)").replace(r"\*", "[^/]*"))
     found = (form.fullmatch(place(p)) for p in glob.glob(os.path.join(directory, pattern.replace("{id}", "*"))))
-    return {m["id"] for m in found if m}
+    return {m["id"]: m[0] for m in found if m}
 
 
 def picture(directory):

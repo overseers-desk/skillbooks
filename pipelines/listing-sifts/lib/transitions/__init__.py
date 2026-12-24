@@ -9,7 +9,7 @@ import pool, registry, states
 
 LIB = Path(__file__).resolve().parent.parent
 NAMES = ("readable", "scorable", "shortlisted", "submittable")
-UNATTENDED = ("readable", "scorable")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
+UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
 # How large a batch the reader and the fit judge are handed, where batches.py's own limit is not used. The figures are the ones a
 # campaign's runs by hand used; nothing measured sets them.
 SIZES = {"reader": ["--max-chars", "170000"], "fit-judge": ["--max-chars", "85000"]}
@@ -68,21 +68,29 @@ class Run:
         with registry.held(repo.get("lock")):
             yield did
             if repo:
-                self.save(repo, did)
+                record = [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
+                if self.commit(repo, record, "; ".join(did) or "what a run of the campaign wrote"):
+                    self.push()
 
-    def save(self, repo, did):
-        git = lambda *a: subprocess.run(["git", *a], cwd=self.directory, capture_output=True, text=True)
-        paths = [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
-        if git("rev-parse", "--is-inside-work-tree").returncode or not git("status", "--porcelain", "--", *paths).stdout.strip():
-            return
-        words = "; ".join(did) or "what a run of the campaign wrote"
-        git("add", "--", *paths)
-        # --only: what a session has staged beside these paths is not swept in. A push is refused where another session pushed
-        # meanwhile, and such sessions leave files of their own uncommitted: hence the rebase and its autostash.
-        done = git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.directory, capture_output=True, text=True)
+
+    def commit(self, repo, paths, words):
+        """Commit what changed under the paths, by the campaign's `repository`; says so, and commits nothing, where git refuses."""
+        if self.git("rev-parse", "--is-inside-work-tree").returncode or not self.git("status", "--porcelain", "--", *paths).stdout.strip():
+            return False
+        self.git("add", "--", *paths)
+        # --only: what a session has staged beside these paths is not swept in.
+        done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
         if done.returncode:
-            return self.say("not committed: " + " ".join((done.stderr or done.stdout).split())[:300])
-        if git("push", "-q").returncode and (git("pull", "-q", "--rebase", "--autostash").returncode or git("push", "-q").returncode):
+            self.git("reset", "-q", "--", *paths)   # nothing of it stays staged for another session's commit to take
+            self.say(f"not committed ({words}): " + " ".join((done.stderr or done.stdout).split())[:300])
+        return not done.returncode
+
+    def push(self):
+        # A push is refused where another session pushed meanwhile, and such sessions leave files of their own uncommitted: hence
+        # the rebase and its autostash.
+        if self.git("push", "-q").returncode and (self.git("pull", "-q", "--rebase", "--autostash").returncode or self.git("push", "-q").returncode):
             self.say("committed and not pushed; the next write-back pushes it")
 
     @contextlib.contextmanager
@@ -189,8 +197,7 @@ def work(run, name):
     if run.at_once(name) < 1:
         return run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.yaml")
     with run.holding(name) as mine:
-        if mine:
-            mod.run(run)
+        if mine and not mod.run(run):   # a transition that could do nothing has said why itself
             run.say(f"{name}: " + ("stopped" if run.stop.is_set() or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.yaml"
                                    if run.at_once(name) < 1 else "nothing more is ready"))
 
