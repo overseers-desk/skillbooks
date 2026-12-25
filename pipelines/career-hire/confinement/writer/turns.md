@@ -40,7 +40,7 @@ Readers have read the third version sentence by sentence, and their reports are 
 
 <Where quoted words were not found: These words, quoted in `examine/claims.md`, were not found: <list>. Where the source is an address or a PDF, it was not opened. Quote each of the others in `examine/claims.md` as its source has it, and correct any claim in the fourth version that no longer holds.>
 
-<Where the claims were not looked up: The words you quoted from your sources were not looked up, since <why>: write that table as the last step says.>
+<Where the claims were not looked up: The words you quoted from your sources were not looked up, since <why>: write that table now, as you were asked to with the third version.>
 
 Then say in `examine.md` what remains: the reports left standing and why, and the decisions in the register that most deserve the candidate's eye. Tell me the same in ten lines or fewer.
 

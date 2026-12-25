@@ -369,7 +369,7 @@ def stays(p):
     licence is taken for the writer's own, and is placed."""
     if p.is_dir():
         held = {x.name for x in p.iterdir()}
-        return (p.name in ("render", "preview", ".git") or {"HEAD", "objects", "refs"} <= held
+        return (p.name in ("bench", "render", "preview", ".git") or {"HEAD", "objects", "refs"} <= held
                 or bool(held & {".git", ".gitignore"}) and any(n.upper().startswith(("README", "LICEN")) for n in held))
     if not p.is_file():  # a pipe, which would never be read to its end, or a link to nothing
         return True
