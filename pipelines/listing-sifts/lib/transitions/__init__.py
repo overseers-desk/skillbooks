@@ -126,20 +126,25 @@ class Run:
         if self.git("rev-parse", "--is-inside-work-tree").returncode or not self.git("status", "--porcelain", "--", *paths).stdout.strip():
             return False
         # REBASE_HEAD outlives a rebase a person settled with --continue; the sequencer's folders and MERGE_HEAD do not
-        if any((self.directory / self.git("rev-parse", "--git-path", d).stdout.strip()).exists() for d in ("rebase-merge", "rebase-apply", "MERGE_HEAD")):
-            self.say(f"not committed ({words}): a rebase or merge is open in the campaign's repository")
-            return False
-        for _ in range(12):   # another session's git holding the index lets go within seconds; a minute is waited before giving up
-            self.git("add", "--", *paths)
-            # --only: what a session has staged beside these paths is not swept in.
-            done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
-            if not done.returncode or "index.lock" not in done.stderr:
-                break
-            time.sleep(5)
-        if done.returncode:
-            self.git("reset", "-q", "--", *paths)   # nothing of it stays staged for another session's commit to take
-            self.say(f"not committed ({words}): " + " ".join((done.stderr or done.stdout).split())[:300])
-        return not done.returncode
+        opened = [self.directory / self.git("rev-parse", "--git-path", d).stdout.strip() for d in ("rebase-merge", "rebase-apply", "MERGE_HEAD")]
+        why = ""
+        for wait in [5] * 12 + [0]:   # another session's commit or pull is over within seconds; a minute is waited before giving up
+            if any(p.exists() for p in opened):
+                why = "a rebase or merge is open in the campaign's repository"
+            else:
+                done = self.git("add", "--", *paths)
+                if not done.returncode:
+                    # --only: what a session has staged beside these paths is not swept in.
+                    done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
+                if not done.returncode:
+                    return True
+                why = " ".join((done.stderr or done.stdout).split())[:300]
+                # nothing of it stays staged for another session's commit to take
+                if not self.git("reset", "-q", "--", *paths).returncode and "index.lock" not in why:
+                    break
+            time.sleep(wait)
+        self.say(f"not committed ({words}): {why}")
+        return False
 
     def push(self):
         # A push is refused where another session pushed meanwhile, and such sessions leave files of their own uncommitted: hence
