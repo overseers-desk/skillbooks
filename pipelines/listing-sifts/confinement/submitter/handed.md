@@ -8,7 +8,7 @@ What the submitter is handed, for one listing. `bin/batches.py prepare submitter
 - what the listing's address showed when it was opened again for this input: open, closed or not opened, with the page's text or the words that show it
 - the configuration's `sending` choices, its `score` conditions, and the entries of its `other` and of the applicant profile they name
 - the paths of the files `applicant_profile` lists
-- the registry's rows of the same party (`on_behalf_of`) to whose submission something happened; how many it was sent, and the rows of the limits file for it with how many more they take now
+- the registry's rows of the same party (`on_behalf_of`) to whose submission something happened; how many submissions that party was sent, and the rows of the limits file for it with how many more they take now
 - the listing's registry row and its listing file, with what the scorer and the fit judge said of it
 - a browser, in which it works only in the tabs it opens, and access to the applicant's mail where a form sends a code to it
 

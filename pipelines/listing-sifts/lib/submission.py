@@ -221,7 +221,8 @@ def main():
     if outcome == "sent":
         attempt("the record of the sending", put_record, campaign, cfg, id, row)
     if outcome != "status":
-        for p in attempt("the draw's mark", lambda: drawn(campaign, {id: row}).get(id)) or []:   # a time before the draw's, or none, would leave the listing marked as drawn
+        # `released` leaves the row no time, and an earlier submission's time is before the input file's: the file would go on marking the listing as drawn
+        for p in attempt("the draw's mark", lambda: drawn(campaign, {id: row}).get(id)) or []:
             p.rename(f"{p}.settled")
 
     def there(lines):

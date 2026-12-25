@@ -487,7 +487,7 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="",
 
 def prepare(c, a):
     if a.job == "submitter":
-        import sending   # which takes much of this file
+        import sending   # here, since sending imports this file
         return sending.prepare(c, a.device, reg.ids(a.ids) if a.ids else [], a.passed)
     job, (sweep, kind) = a.job, c.sweep_columns()
     max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or CHARS.get(job)

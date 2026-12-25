@@ -26,7 +26,7 @@ import registry as reg
 from conditions import conditions, reading
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
-NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route",   # what a held row does not gain from another sight of its listing
+NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route",   # what a row the registry holds does not gain from another sight of its listing
               "submission_at", "submission_session", "notes_submission", "status", "value", "fit", "notes_fit", "notes_target", "notes_sweep")
 SUFFIX = {"inc", "incorporated", "ltd", "limited", "llc", "gmbh", "corp", "corporation", "co", "company", "sl", "sa", "plc", "pty", "ag", "bv", "srl", "the"}
 TRACKING = re.compile(r"(utm_|ref|trk|tracking|fbclid|gclid|gh_src|src$|source$|lever-|mc_)", re.I)
