@@ -277,6 +277,24 @@ sites:
         Status: data.jobDetails.job.status
       text: [{path: data.jobDetails.job.content, html: true}]
 
+  - name: manfred             # the offers of Manfred, a Spanish recruiter; its answer is the list itself, with no count
+    hosts: [getmanfred.com]
+    search:
+      type: api
+      url: https://api.getmanfred.com/v2/public/offers?lang=ES&onlyActive=true&limit=50&offset={offset}&text={text}
+      budget: maxPages
+      default_budget: 5
+      page_size: 50
+      key: "manfred:{id}"
+      columns:
+        title: position
+        source_name: company.name
+        on_behalf_of: company.name
+        location: locations
+        url: "https://www.getmanfred.com/es/ofertas-empleo/{id}/{slug}"
+        date_posted: updatedAt
+        comp_estimate: ["{currency} {salaryFrom}-{salaryTo}", "<{currency} {salaryTo}"]
+
   # Searches of pages a visitor would use (type: page). `cards` is a regex the page is split at (each part after the first is a result)
   # or `embedded` JSON the page carries; `fields` are regexes that read each result's text (first group, or `as`; `ago: true` turns
   # "3 Days Ago" into a date); `columns` and `key` read the fields as they read an interface's answer. `url` is filled from the entry's

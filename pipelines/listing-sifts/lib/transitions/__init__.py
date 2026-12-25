@@ -89,7 +89,7 @@ class Run:
 
     def opening(self, state, what):
         """Whether another run of fetch.py is opening pages on the campaign; says so, and that `what` is not done beside it."""
-        if others := fetch.alive(self.directory):
+        if others := [r.pid for r in fetch.under_way(self.directory, "open")]:
             self.say(f"{state}: pages are being opened by another run (pid {', '.join(map(str, others))}); {what} beside it")
         return bool(others)
 

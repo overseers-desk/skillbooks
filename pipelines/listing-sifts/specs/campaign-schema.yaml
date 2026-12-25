@@ -47,6 +47,11 @@ id_format: ...               # one example id: a prefix and a zero-padded number
 #   search: ...              # how many condition checkers bin/transition.py search calls at once on
                              # the new finds; 0, or no entry, stops the search before it starts
 
+# open_order: ...            # the order the pages that wait are opened in: `newest`, the most recently
+                             # posted first, which holds without this key, or `learned`, those most
+                             # like the listings the campaign wanted first (the methodology, "The
+                             # order of a sweep")
+
 # repository:                # only where the campaign directory is kept in git
 #   commit_prefix: ...       # the words each commit of bin/transition.py and bin/submission.py opens with
 
