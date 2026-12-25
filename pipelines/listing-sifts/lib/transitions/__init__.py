@@ -267,7 +267,7 @@ class Run:
     def record(self):
         """The files and folders that are the campaign's record, those that are there."""
         return [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv")))
-                if (at := self.directory / p).is_file() or at.is_dir() and any(at.iterdir())]   # git knows no empty folder, and refuses the others with it
+                if (at := self.directory / p).is_file() or at.is_dir() and any(at.iterdir())]   # git refuses the whole command over an empty folder
 
     def opened(self):
         """Whether a rebase or a merge is open in the campaign's repository."""

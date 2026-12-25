@@ -1043,7 +1043,7 @@ def main():
         p.error("--redo is for the scorer and the fit judge")
     if a.cmd == "prepare" and (a.job == "submitter") != bool(a.device):
         p.error("the submitter, and no other job, takes --device: the browser its listing is sent from")
-    import transitions   # which takes much of this file
+    import transitions   # here, since it imports this file
     c = Campaign(a.campaign)
     if a.cmd == "prepare" and a.ids and a.job != "submitter":
         named = set(Path(a.ids).read_text().split())

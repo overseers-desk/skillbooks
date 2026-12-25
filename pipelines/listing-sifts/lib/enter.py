@@ -7,7 +7,7 @@ Usage: enter.py <campaign-directory> add <address> [<source>]
        enter.py <campaign-directory> match <searches file>
        enter.py <campaign-directory> enter <finds file> [<condition-checker result file (JSON Lines)>]
        enter.py <campaign-directory> repeats [--dry-run]
-`transition.py <campaign-directory> search` makes searches and enters what they returned; the first three are for what it does not do.
+`transition.py <campaign-directory> search` makes searches and enters what they returned; `add`, `take`, `leave` and `repeats` are for what it does not do.
 `add` enters one listing a person names by its address, with <source> saying how it came (`applicant` where it is not given); one the
 registry holds gains the source, and is named.
 `take` does for a searches file that waits what `transition.py search` does for its own: it is matched, the condition checker is called on the new
@@ -345,7 +345,7 @@ def searches_files(directory):
 
 def in_hand(directory):
     """The names, less their ending, of the searches files a run is still writing, or has written and is yet to enter."""
-    from transitions import runs   # which takes much of this file
+    from transitions import runs   # here, since it imports this file
     data = Path(directory) / "data"
     pid = re.match(r"pid (\d+)", lock.read_text()) if (lock := data / "transition-search.lock").exists() else None
     began = next((r.since for r in runs.under_way(directory, ["search"]) if pid and r.pid == int(pid[1])), None)
@@ -460,7 +460,7 @@ def add(directory, address, source="applicant"):
 
 def take(directory, paths):
     """Take searches files another run left through match, check and enter."""
-    from transitions import Run, search   # which take much of this file
+    from transitions import Run, search   # here, since they import this file
     of = {p.resolve() for p in searches_files(directory)}
     if missing := [p for p in paths if Path(p).resolve() not in of]:
         sys.exit(f"no searches file of the campaign: {', '.join(missing)}")
@@ -548,7 +548,7 @@ def main():
     if verb == "repeats" and rest in ([], ["--dry-run"]):
         import batches   # here, since batches imports this file
         return batches.repeats(campaign, dry=bool(rest))
-    from transitions import by_hand   # which takes much of this file
+    from transitions import by_hand   # here, since it imports this file
     if verb == "take" and rest:
         return take(campaign, rest)
     if verb == "leave" and rest[1:]:
