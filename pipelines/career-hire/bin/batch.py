@@ -42,9 +42,9 @@ The queue is read again on each pass: a post added is taken up, and one taken ou
 
 It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen. An attempt at a post is <folder>/runs/<post>/<n>/:
 run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
-has ended, or cut.txt where it was cut off. A run is one `claude -p` process in the pipeline's folder whose one agent, the relay, carries
-out what `examine.py next` prints. A run whose room, attempt folder and transcripts show no change for STALL seconds, or that has run
-LONGEST seconds, is ended with its process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
+has ended, or cut.txt where it was cut off, by the batch or, where errors kept ending an agent's turn, by `examine.py next`. A run is one
+`claude -p` process in the pipeline's folder whose one agent, the relay, carries out what `examine.py next` prints. A run whose room,
+attempt folder and transcripts show no change for STALL seconds, or that has run LONGEST seconds, is ended with its process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
 """
 import argparse, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
 from datetime import datetime, timedelta
@@ -98,14 +98,14 @@ def reset_secs(text):
 
 
 def limit(att):
-    """What a cut-off attempt's process said of the account: ("wait", seconds), ("halt", why), or None."""
+    """What a cut-off attempt's process, or the error that cut it off, said of the account: ("wait", seconds), ("halt", why), or None."""
     try:
         d = json.loads((att / "process.json").read_text())
     except (OSError, ValueError):
         d = {}
     if d.get("terminal_reason") == "api_error" and str(d.get("api_error_status")) in ("401", "403"):
         return "halt", f"the account was refused (HTTP {d.get('api_error_status')})"
-    text = f"{d.get('result', '')} {(att / 'process.err').read_text(errors='replace') if (att / 'process.err').exists() else ''}"
+    text = " ".join([str(d.get("result", ""))] + [(att / f).read_text(errors="replace") for f in ("process.err", "cut.txt") if (att / f).exists()])
     secs = reset_secs(text)
     if secs and re.search(r"limit|límite", text, re.I):
         return "wait", secs
@@ -261,7 +261,9 @@ def die_with_parent():
 
 def launch(att, s):
     r = json.loads((att / "run.json").read_text())
-    prompt = (PIPE / "confinement" / "relay" / "start.md").read_text().replace("{relay}", str(att / "relay.txt")).replace("{end}", str(att / "end.txt"))
+    prompt = (PIPE / "confinement" / "relay" / "start.md").read_text()
+    for f in ("relay", "end", "cut"):
+        prompt = prompt.replace("{" + f + "}", str(att / f"{f}.txt"))
     # claude -p stops its agents ten minutes after its own last turn unless the ceiling is raised; a run's agents work for longer
     env = dict(os.environ, CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=str(LONGEST * 1000))
     cmd = [shutil.which("claude") or sys.exit("claude is not on the PATH"), "-p", "--model", s["model"], "--permission-mode", "bypassPermissions",
@@ -323,9 +325,9 @@ def cut(att, why):
     (att / "cut.txt").write_text(why.rstrip() + "\n")
 
 
-def counted(folder, post):
-    """The attempts at a post that were cut off other than by a usage limit."""
-    return sum((a / "cut.txt").exists() and not (a / "cut.txt").read_text().startswith("usage limit") for a in attempts(folder, post))
+def failed_run(att):
+    """Whether an attempt was cut off other than by a usage limit."""
+    return (att / "cut.txt").exists() and not WINDOW.search((att / "cut.txt").read_text())
 
 
 def final(folder, post):
@@ -335,7 +337,7 @@ def final(folder, post):
     atts = attempts(folder, post)
     if atts and (atts[-1] / "end.txt").exists():
         return (atts[-1] / "end.txt").read_text().split("\n")[0]
-    if counted(folder, post) >= ATTEMPTS:
+    if sum(failed_run(a) for a in atts) >= ATTEMPTS:
         return f"cut off {ATTEMPTS} times"
     return None
 
@@ -525,7 +527,6 @@ def main():
                 if idle > STALL or age > LONGEST:
                     end_group(p.pid)
                     cut(att, f"stalled: nothing changed for {idle / 60:.0f} minutes" if idle > STALL else f"ran {age / 60:.0f} minutes")
-                    say(f"{post}: {(att / 'cut.txt').read_text().strip()}")
                 continue
             end_group(p.pid)
             del procs[post]
@@ -536,7 +537,7 @@ def main():
                 copy_out(att, s, row, say)
                 if not line.startswith("done"):
                     failed.append((time.time(), f"{post} {line}"))
-            elif not (att / "cut.txt").exists():
+            else:
                 why = limit(att)
                 if why and why[0] == "wait":
                     paused_until = max(paused_until, time.time() + why[1])
@@ -544,10 +545,10 @@ def main():
                 elif why:
                     halted = why[1]
                     cut(att, f"usage limit or refusal: {why[1]}")
-                else:
+                elif not (att / "cut.txt").exists():
                     cut(att, f"the process ended, exit code {p.returncode}, without the run ending")
                 say(f"{post}: {(att / 'cut.txt').read_text().strip()}")
-            if (att / "cut.txt").exists() and not (att / "cut.txt").read_text().startswith("usage limit"):
+            if failed_run(att):
                 failed.append((time.time(), f"{post} {(att / 'cut.txt').read_text().strip()}"))
             recent = [f for t, f in failed if t > time.time() - BREAK[1]]
             if len(recent) >= BREAK[0] and not halted:

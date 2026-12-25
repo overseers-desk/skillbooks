@@ -36,7 +36,8 @@ of prose-stethoscope that the application's commands.txt files show was run. cop
 next is what the relay of a run started by batch.py runs: it reads the run folder's run.json, its next.log, the agents' transcripts and the
 application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
 messages included, running step and finish itself; a run that has ended has end.txt, and next says so. A message whose agent leaves
-nothing is given again twice, and then the run stops.
+nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an error is given again too, to the writer
+as a step that was cut off; when an error has ended it a third time, next writes cut.txt, and the post is batch.py's to take up again.
 """
 import contextlib, difflib, html, io, json, re, shlex, subprocess, sys, time
 from datetime import datetime
@@ -587,13 +588,15 @@ def finish(args):
     return doc
 
 
-TRY = 2  # times an instruction is given again, where its agent left nothing, before the run stops
+TRY = 2  # times an instruction is given again, where its agent left nothing, before the run stops, and as often where an error ended it, before the run is cut off
+AFTER = "after an error"  # closes the line in next.log of a message given again because an error ended its agent's turn
 SEEN = 60  # seconds a message sent may take to reach its agent
 
 
 def transcript(f):
-    """What next reads of an agent's transcript: each message given it (entry, time, text), and each end of a turn (entry, last words)."""
-    given, ends, words = [], [], {}
+    """What next reads of an agent's transcript: each message given it (entry, time, text), each end of a turn with an answer (entry, its
+    words, a list), and the error's words where the last thing in it is an error, else None. An agent can go on by itself after an error."""
+    given, ends, words, error = [], [], {}, None
     for i, line in enumerate(f.read_text(errors="replace").split("\n")):
         try:
             e = json.loads(line)
@@ -601,6 +604,8 @@ def transcript(f):
             continue
         m, kind = e.get("message") or {}, e.get("type")
         c = m.get("content")
+        if kind in ("user", "assistant", "api-request"):
+            error = None
         if kind == "user":
             t = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c or [] if isinstance(x, dict) and x.get("type") == "text")
             if t.strip() and not t.lstrip().startswith("<system-reminder>"):
@@ -608,15 +613,17 @@ def transcript(f):
         elif kind == "assistant":
             said = words.setdefault(e.get("requestId") or i, [])
             said += [x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text"] if isinstance(c, list) else []
-            if m.get("stop_reason") == "end_turn" or e.get("isApiErrorMessage"):
-                ends.append((i, "\n".join(said).strip()))
-    return given, ends
+            if e.get("isApiErrorMessage"):
+                error = " ".join(" ".join(said).split())
+            elif m.get("stop_reason") == "end_turn":
+                ends.append((i, said))
+    return given, ends, error
 
 
 def holder(agents, fragment):
     """The agent most recently given a message holding the fragment, the entry at which it was, and how many times any agent was given it."""
     frag, found = " ".join(fragment.split()), []
-    for aid, (given, _) in agents.items():
+    for aid, (given, _, _) in agents.items():
         found += [(t, aid, i) for i, t, text in given if frag in text]
     if not found:
         return None, None, 0
@@ -625,8 +632,8 @@ def holder(agents, fragment):
 
 
 def answer(agents, aid, at):
-    """The last words of the agent's first turn ending after entry `at`; None while that turn goes on."""
-    return next((w for i, w in agents[aid][1] if i > at), None) if aid else None
+    """The last words of the agent's first turn to end with an answer after entry `at`; None where none has."""
+    return next(("\n".join(said).strip() for i, said in agents[aid][1] if i > at), None) if aid else None
 
 
 def dated(app):
@@ -661,31 +668,40 @@ def next_(args):
         sys.exit(__doc__)
     run = Path(args[0]).resolve()
     r = json.loads((run / "run.json").read_text())
-    log, end, until = run / "next.log", run / "end.txt", time.time() + WAIT
-    while not end.exists():
+    log, cut, until = run / "next.log", run / "cut.txt", time.time() + WAIT
+    over = lambda: next((f for f in (run / "end.txt", cut) if f.exists()), None)
+    while not over():
         sent = [line.split("\t") for line in log.read_text().split("\n") if line] if log.exists() else []
         agents = {f.stem[6:]: transcript(f) for f in sorted(Path(r["subagents"]).glob("agent-*.jsonl"))}
-        busy, unseen = [], []
+        busy, unseen, errors = [], [], {}
         for key in dict.fromkeys(x[2] for x in sent):
             times = [float(x[0]) for x in sent if x[2] == key]
             aid, at, count = holder(agents, fragment(run, key))
             if count < len(times):
                 unseen.append(time.time() - times[-1])
             elif answer(agents, aid, at) is None:
-                busy.append(key)
+                if agents[aid][2] is None:
+                    busy.append(key)
+                else:
+                    errors[key] = agents[aid][2]
         if not busy and all(age > SEEN for age in unseen) or time.time() > until:
             break
         time.sleep(5)
-    if not end.exists() and busy:
+    if not over() and busy:
         print("Agents are at work. Run the command again now.")
         return
-    if not end.exists():
+    if not over():
         try:
-            acts = decide(run, r, sent, agents)
+            acts = decide(run, r, sent, agents, errors)
         except SystemExit as e:
             acts = finished(run, f"stopped: {e.code}")
+        spent = [k for *_, k in acts if k in errors and sum(x[2] == k and x[-1] == AFTER for x in sent) >= TRY]
+        if spent:
+            what = f"the writer's step {spent[0].split(':')[2]}" if spent[0].startswith("writer:") else f"the agent on {spent[0]}"
+            cut.write_text(f"{TRY + 1} errors in a row ended {what}: {errors[spent[0]]}\n")
+            acts = []
         with log.open("a") as f:
-            f.writelines(f"{time.time():.0f}\t{a[0]}\t{a[-1]}\t{a[1]}\n" for a in acts)
+            f.writelines("\t".join([f"{time.time():.0f}", a[0], a[-1], a[1], *([AFTER] if a[-1] in errors else [])]) + "\n" for a in acts)
         if acts:
             out = [f"<<< {a[0]} {a[1]}\n{a[2]}\n>>>" for a in sorted(acts, key=lambda a: a[0] != "SEND")]
             starts = any(a[0] == "START" for a in acts)
@@ -693,7 +709,7 @@ def next_(args):
                                            "run_in_background false. When the agents have returned, run the command again." if starts else
                                            "Send each SEND block with SendMessage, then run the command again at once."))
             return
-    print(f"The run is over: {end.read_text().split(chr(10))[0]}\nReturn that line and nothing else.")
+    print(f"The run is over: {over().read_text().split(chr(10))[0]}\nReturn that line and nothing else.")
 
 
 def fragment(run, key):
@@ -708,10 +724,10 @@ def finished(run, line):
     return []
 
 
-def decide(run, r, sent, agents):
-    """The actions due, each (verb, agent type or id, message, key); [] once the run has ended."""
+def decide(run, r, sent, agents, errors):
+    """The actions due, each (verb, agent type or id, message, key); [] once the run has ended. errors holds the messages an error ended."""
     app = Path(r["app"])
-    tries = lambda key: sum(x[2] == key for x in sent)
+    tries = lambda key: sum(x[2] == key and x[-1] != AFTER for x in sent)
     writes = [x for x in sent if x[2].startswith("writer:")]
 
     def writer(k, s, text):
@@ -729,8 +745,9 @@ def decide(run, r, sent, agents):
             place = place.replace("{" + k + "}", r[k])
         return writer(1, 1, "\n\n".join([r["ceremony"]["writer"], (BRIEFS / "writer" / "prompt.md").read_text().strip(), place,
                                           turn(1).replace("<title>", r["title"]).replace("<where>", str(Path(r["room"]) / listing))]))
-    _, _, key, _ = writes[-1]
-    k, s, since = int(key.split(":")[1]), int(key.split(":")[2]), float(writes[-1][0])
+    key = writes[-1][2]
+    k, s = int(key.split(":")[1]), int(key.split(":")[2])
+    since = max(float(x[0]) for x in writes if x[2] == key and x[-1] != AFTER)  # a step cut off may have left what it was for already
     aid, at, _ = holder(agents, fragment(run, key))
     words = answer(agents, aid, at)
     missing = made(app, s, since) if words is not None else "a reply"
@@ -738,6 +755,8 @@ def decide(run, r, sent, agents):
         if tries(key) > TRY:
             return finished(run, f"stopped: the writer's step {s} left no {missing} after {tries(key)} messages")
         text = (run / "writer" / f"{k}.txt").read_text()
+        if key in errors:
+            text = turn(8).replace("<the step>", text)
         if k == 1 and aid is None:
             return [("START", f"{r['writer_type']} model opus effort medium", text.strip(), key)]
         return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
@@ -768,7 +787,7 @@ def decide(run, r, sent, agents):
             doc = finish([str(app), "--head", r["page_head"]])
     except SystemExit as e:
         said = str(e.code)
-        if not said.startswith("Send the writer this") or sum(x[2].endswith(":7") for x in writes) >= TRY:
+        if not said.startswith("Send the writer this") or len({x[2] for x in writes if x[2].endswith(":7")}) >= TRY:
             raise
         return writer(k + 1, 7, said.split("\n\n", 1)[1])
     account = (run / "writer" / f"{max(int(x[2].split(':')[1]) for x in writes if x[2].endswith(':6'))}.reply").read_text()

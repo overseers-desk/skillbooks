@@ -43,3 +43,9 @@ The fourth version does not typeset. The typesetter said:
 <what it said>
 
 Mend the markup it names in the file as it stands, leave the words as they are, and stop.
+
+## 8. A step that was cut off
+
+The step below was cut off before you had answered it. Look first at what the folder holds: part of the step may be done already, and a file may have been left half changed. Go on from there, and answer as the step asks.
+
+<the step>
