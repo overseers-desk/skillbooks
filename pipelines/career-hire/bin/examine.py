@@ -42,8 +42,9 @@ of prose-stethoscope that the application's commands.txt files show was run. cop
 next is what the relay of a run started by batch.py runs: it reads the run folder's run.json, its next.log, the agents' transcripts and the
 application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
 messages included, running step and finish itself; a run that has ended has end.txt, and next says so. A message whose agent leaves
-nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an API error is given again too, to the writer
-as a step that was cut off; when an error has ended it a third time, next writes cut.txt, and the post is batch.py's to take up again.
+nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an API error is given again too, after a pause
+that grows (PAUSES), to the writer as a step that was cut off; when an error has ended it a third time, next writes cut.txt, and the post is
+batch.py's to take up again.
 """
 import contextlib, difflib, html, io, json, re, shlex, shutil, subprocess, sys, time
 from datetime import datetime
@@ -482,7 +483,7 @@ def version(app, named=None):
         f.rename(kept / f.name)
     names = [app / f"{datetime.now():{form}}.md" for form in ("%Y-%m-%d-%H%M", "%Y-%m-%d-%H%M%S")]
     new = next(p for p in names if not p.exists() and not (kept / p.name).exists())
-    shutil.copy2(kept / old.name, new)  # with the time of the old one: next takes the step as done only once the copy has changed
+    shutil.copy(kept / old.name, new)
     print(new)
 
 
@@ -637,7 +638,8 @@ def finish(args):
     return doc
 
 
-TRY = 2  # times an instruction is given again, where its agent left nothing, before the run stops, and as often where an error ended it, before the run is cut off
+TRY = 2  # times an instruction is given again, where its agent left nothing, before the run stops
+PAUSES = (60, 240)  # seconds before a message is given again after the first error to end its agent's turn, and after the second; the third cuts the run off
 AFTER = "after an error"  # closes the line in next.log of a message given again because an error ended its agent's turn
 SEEN = 60  # seconds a message sent may take to reach its agent
 
@@ -708,7 +710,10 @@ def made(app, s, since):
         found, wrong = approach_files(app)
         return wrong or (None if max(p.stat().st_mtime for p in [*found[0], found[1]]) > since else "approaches newer than the message")
     docs = dated(app)
-    return None if len(docs) == 1 and docs[0].stat().st_mtime > since else f"one dated document newer than the message (the folder holds {len(docs)})"
+    if len(docs) != 1:
+        return f"single dated document (the folder holds {len(docs)})"
+    # every version after the first draft is begun by the program, and the writer may find nothing to change in it
+    return None if s > 3 or docs[0].stat().st_mtime > since else "dated document newer than the message"
 
 
 def next_(args):
@@ -719,6 +724,7 @@ def next_(args):
     r = json.loads((run / "run.json").read_text())
     log, cut, until = run / "next.log", run / "cut.txt", time.time() + WAIT
     over = lambda: next((f for f in (run / "end.txt", cut) if f.exists()), None)
+    again = lambda key: sum(x[2] == key and x[-1] == AFTER for x in sent)
     while not over():
         sent = [line.split("\t") for line in log.read_text().split("\n") if line] if log.exists() else []
         agents = {f.stem[6:]: transcript(f) for f in sorted(Path(r["subagents"]).glob("agent-*.jsonl"))}
@@ -729,7 +735,8 @@ def next_(args):
             if count < len(times):
                 unseen.append(time.time() - times[-1])
             elif answer(agents, aid, at) is None:
-                if agents[aid][2] is None:
+                ended = (Path(r["subagents"]) / f"agent-{aid}.jsonl").stat().st_mtime
+                if agents[aid][2] is None or again(key) < len(PAUSES) and time.time() < ended + PAUSES[again(key)]:
                     busy.append(key)
                 else:
                     errors[key] = agents[aid][2]
@@ -737,17 +744,17 @@ def next_(args):
             break
         time.sleep(5)
     if not over() and busy:
-        print("Agents are at work. Run the command again now.")
+        print("Nothing is due yet. Run the command again now.")
         return
     if not over():
         try:
             acts = decide(run, r, sent, agents, errors)
         except SystemExit as e:
             acts = finished(run, f"stopped: {e.code}")
-        spent = [k for *_, k in acts if k in errors and sum(x[2] == k and x[-1] == AFTER for x in sent) >= TRY]
+        spent = [k for *_, k in acts if k in errors and again(k) >= len(PAUSES)]
         if spent:
             what = f"the writer's step {spent[0].split(':')[2]}" if spent[0].startswith("writer:") else f"the agent on {spent[0]}"
-            cut.write_text(f"{TRY + 1} errors in a row ended {what}: {errors[spent[0]]}\n")
+            cut.write_text(f"{len(PAUSES) + 1} errors in a row ended {what}: {errors[spent[0]]}\n")
             acts = []
         with log.open("a") as f:
             f.writelines("\t".join([f"{time.time():.0f}", a[0], a[-1], a[1], *([AFTER] if a[-1] in errors else [])]) + "\n" for a in acts)
@@ -799,9 +806,9 @@ def decide(run, r, sent, agents, errors):
     since = max(float(x[0]) for x in writes if x[2] == key and x[-1] != AFTER)  # a message given again after an error does not count: the step cut off may already have left what made() looks for
     aid, at, _ = holder(agents, fragment(run, key))
     words = answer(agents, aid, at)
-    missing = made(app, s, since) if words is not None else "a reply"
+    missing = made(app, s, since) if words is not None else "reply"
     if missing:
-        if tries(key) > TRY:
+        if tries(key) > TRY and key not in errors:
             return finished(run, f"stopped: the writer's step {s} left no {missing} after {tries(key)} messages")
         text = (run / "writer" / f"{k}.txt").read_text()
         if key in errors:
@@ -830,7 +837,7 @@ def decide(run, r, sent, agents, errors):
             due, done = step(args + common)
         if done:
             return writer(k + 1, {2: 3, 4: 4, 5: 5, 6: 6}[n], done[1])
-        return readers_due(r, due, agents, tries)
+        return readers_due(r, due, agents, tries, errors)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             doc = finish([str(app), "--head", r["page_head"]])
@@ -843,12 +850,12 @@ def decide(run, r, sent, agents, errors):
     return finished(run, f"done: {doc}\n\n{account}")
 
 
-def readers_due(r, due, agents, tries):
+def readers_due(r, due, agents, tries, errors):
     """A reader or judge for each prompt due: started, sent to the agent that answered the prompt before it, or given its prompt again."""
     acts = []
     for verb, p, after in due["now"] + due["awaited"]:
         p = Path(p)
-        if tries(str(p)) > TRY:
+        if tries(str(p)) > TRY and str(p) not in errors:
             sys.exit(f"{p} was given {tries(str(p))} times and has no complete reply")
         text = f"{r['ceremony']['reader']}\n\nRead the file {p} and write your whole answer to the file {p.with_suffix('.reply')}."
         aid = holder(agents, f"Read the file {p} and write")[0]
