@@ -33,6 +33,7 @@ SIDE = ("search", "key", "page")                    # a searches file's columns 
 NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route",   # what a row the registry holds does not gain from another sight of its listing
               "submission_at", "submission_session", "notes_submission", "status", "value", "fit", "notes_fit", "notes_target", "notes_sweep")
 SUFFIX = {"inc", "incorporated", "ltd", "limited", "llc", "gmbh", "corp", "corporation", "co", "company", "sl", "sa", "plc", "pty", "ag", "bv", "srl", "the"}
+NUMBER = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d{5,}", re.I)   # a uuid, or a number: a shorter one is as often a year or a count
 TRACKING = re.compile(r"(utm_|ref|trk|tracking|fbclid|gclid|gh_src|src$|source$|lever-|mc_)", re.I)
 
 
@@ -76,6 +77,11 @@ def applied_at(text):
     opening = re.split(r"\n[ \t]*\n|\n---\n", text.split("## Listing description\n", 1)[-1].lstrip("\n"), maxsplit=1)[0]
     m = re.search(r"^Apply: *(https?://\S+)", opening, re.M)
     return m[1].rstrip(".,;:!?)]}>'\"*") if m else ""
+
+
+def numbers(*texts):
+    """The uuids and the numbers of five digits or more in some addresses, or parts of them."""
+    return {n.lower() for t in texts for n in NUMBER.findall(t)}
 
 
 def host_of(url):
@@ -130,7 +136,9 @@ class Identity:
     def __init__(self, cfg, rows, directory=None):
         self.directory = directory
         self.sites = (kind_yaml(cfg) or {}).get("sites", [])
-        self.by_url, self.by_post, self.by_name = {}, {}, {}
+        copying = {s.get("site") or s["name"] for s in cfg.get("sources") or [] if s.get("republishes")}
+        self.copying = [s for s in self.sites if s["name"] in copying]
+        self.by_url, self.by_post, self.by_name, self.of_party, self.by_number = {}, {}, {}, {}, {}
         for r in rows:
             self.add(r["id"], r)
 
@@ -169,6 +177,34 @@ class Identity:
         """{row id: posting id} of the other rows that carry a posting id this row carries."""
         return {i: p for p in self.posts(r) for i in self.by_post.get(p, []) if i != r["id"]}
 
+    def platforms(self, r):
+        """The platforms whose posting ids a row carries in its route and on its `Apply:` line."""
+        return {p.split(":")[0] for p in self.posts({**r, "url": ""})}
+
+    def addresses(self, r):
+        """A row's url, its route and the address on its listing file's `Apply:` line, but for those at a site that republishes, whose numbers are its own."""
+        p = Path(self.directory or "") / "listings" / f"{r['id']}.md"
+        at = (r["url"], r["route"], applied_at(p.read_text(errors="replace")) if self.directory and r["route"] and p.exists() else "")
+        return [a for a in at if host_of(a) and not site_of(self.copying, a)]
+
+    def apart(self, r, s):
+        """Whether two rows that hold one number in an address are two postings: their routes carry posting ids of one platform, or an address
+        of each, at one site and holding the number, has in its path a number the other's has not."""
+        sites = lambda x: [(host_of(a), numbers(a), numbers(urllib.parse.urlsplit(a).path)) for a in self.addresses(x)]
+        return bool(self.platforms(r) & self.platforms(s)) or any(h == k and a & b and m - n and n - m for h, a, m in sites(r) for k, b, n in sites(s))
+
+    def numbered(self, r):
+        """{row id: number} of the other rows of a row's party that hold a uuid or a number of five digits or more that it holds, unless `apart`.
+        A number held in common may be one posting's, or a place's, a department's or the party's site's."""
+        if not (own := publisher(r["on_behalf_of"])):
+            return {}
+        if own not in self.by_number:
+            index = self.by_number[own] = {}
+            for i, x in self.of_party.get(own, {}).items():
+                for n in numbers(*self.addresses(x)):
+                    index.setdefault(n, []).append(i)
+        return {i: n for n in sorted(numbers(*self.addresses(r))) for i in self.by_number[own].get(n, []) if i != r["id"] and not self.apart(r, self.of_party[own][i])}
+
     def account(self, r):
         """`<site>:<account>` where the url's site gives each publisher an account that the url carries; `own:<host>` where the host bears the publisher's name; empty where neither."""
         url = r["url"]
@@ -193,6 +229,9 @@ class Identity:
             self.by_post.setdefault(p, []).append(rid)
         for n in self.names(r):
             self.by_name.setdefault(n, []).append((rid, r.get("location", "")))
+        own = publisher(r.get("on_behalf_of", ""))
+        self.of_party.setdefault(own, {})[rid] = r
+        self.by_number.pop(own, None)
 
     def find(self, f, but=None):
         """(row id, how) where a row other than `but` holds the find; (None, '') where it does not; (None, reason) where a pair is unsettled."""

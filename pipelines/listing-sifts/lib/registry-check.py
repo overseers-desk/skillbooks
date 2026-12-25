@@ -156,8 +156,8 @@ def check_registry(cfg, header, rows):
 
 
 def check_identity(cfg, directory, rows, has):
-    """The live rows whose route lacks the listing's own address, which their listing file gives, and those that carry the posting id of another live row,
-    each named with the one that stands."""
+    """The live rows whose route lacks the listing's own address, which their listing file gives; those that carry the posting id of another live row,
+    each named with the one that stands; and those that hold a number that another of their party holds."""
     by, seen = {r["id"]: r for r in rows if live(r)}, set()
     ident, out = Identity(cfg, by.values(), directory), drawn(directory, by)
     for r in by.values():
@@ -169,6 +169,12 @@ def check_identity(cfg, directory, rows, has):
             if i != first["id"] and i not in seen:
                 seen.add(i)
                 find("repeat", i, f"repeats {first['id']} ({post}), " + ("and both were sent" if by[i]["submission"] == "sent" else f"which stands: {why}"))
+    paired = set()   # each pair is named once, on the later of its rows
+    for i, r in by.items():
+        for other, n in ident.numbered(r).items():
+            if other in paired and other not in ident.same(r):
+                find("look-alike", i, f"holds {n} in an address, as {other} does: one listing, or a number of their place, department or site")
+        paired.add(i)
 
 
 def main():

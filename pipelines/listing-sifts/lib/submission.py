@@ -290,9 +290,9 @@ def likenesses(campaign, id):
         first = enter.standing([me, by[i]], c.written, c.drawn)[0]["id"]
         gone = i if first == id else id
         print(f"{i} repeats it ({post}): remove {gone}{settled(gone)} with  submission.py {campaign} {gone} ruled now \"repeats {first}\" {REPEAT}")
-    for i in alike(c.live, by, me):
+    for i, how in alike(c.live, by, me).items():
         if i not in same and by[i]["submission"] != "sent":
-            print(f"{i} looks like it, by party, title and place ({by[i]['title']}; {by[i]['location']}): where it is the same listing, remove it as a repeat{settled(i)}, `ruled` with {REPEAT}")
+            print(f"{i} looks like it, {how} ({by[i]['title']}; {by[i]['location']}): where it is the same listing, remove it as a repeat{settled(i)}, `ruled` with {REPEAT}")
 
 
 def limit(campaign, id, number, days, words):

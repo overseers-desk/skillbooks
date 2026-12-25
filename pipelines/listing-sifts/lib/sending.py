@@ -12,11 +12,11 @@ from shortlist import party, sent_at, standing
 ACCOUNT = "submissions/{id}/account.md"   # where the submitter's account goes when `sending.records` names no place
 SEVERAL = ("asked", "in_order")           # what `sending.several_ready` may say; the first where it says nothing
 WAITS_FOR = ("account", "figure", "applicant", "browser", "other")   # the kinds of thing a held listing waits for, one of which opens its note
-EARLIER = ("id", "title", "route", "submission", "submission_at", "notes_submission", "status", "source")   # what the submitter is told of the same party's other rows
+EARLIER = ("id", "title", "url", "route", "submission", "submission_at", "notes_submission", "status", "source")   # what the submitter is told of the same party's other rows
 
 # Why a listing is passed over, each as it reads after the number of listings.
 HELD, OUT, REPEATS, BY_HAND = "held", "drawn earlier with no outcome recorded", "that repeat a listing another row holds", "whose party the applicant sends to by hand"
-FULL, LATER, ALIKE = "whose party's limit takes no more now", "that wait for the time their note gives", "that look like one sent, held or drawn already"
+FULL, LATER, ALIKE = "whose party's limit takes no more now", "that wait for the time their note gives", "that look like one sent, held, drawn already or ready before them"
 NO_FILE, CHOICE = "with no file to attach", "whose party has several ready, for the applicant to choose among"
 
 
@@ -73,10 +73,10 @@ def when(m):
 
 
 def alike(ident, by, r):
-    """The rows that look like `r` by party, title and place, for a person to rule on: not those whose route carries a posting id of a
-    platform `r`'s route carries one of too, since that tells the two apart."""
-    platforms = lambda x: {p.split(":")[0] for p in ident.posts({**x, "url": ""})}
-    return [i for i in dict.fromkeys(i for i, _ in ident.named(r, r["id"])) if not platforms(r) & platforms(by[i])]
+    """{id: by what} of the rows that look like `r`, for a person to rule on: by party, title and place, or by a number in an address of
+    both. Not those whose route carries a posting id of a platform `r`'s route carries one of too, since that tells the two apart."""
+    numbered = {i: f"by {n} in an address of both" for i, n in ident.numbered(r).items()}
+    return {i: "by party, title and place" for i, _ in ident.named(r, r["id"]) if not ident.platforms(r) & ident.platforms(by[i])} | numbered
 
 
 def later(r):
@@ -87,7 +87,7 @@ def later(r):
 
 
 def draw(c, pic, by, out, named):
-    """(the row to send or None, {why: the rows passed over before it}, {id: the rows it looks like}). `by` holds the rows by their ids,
+    """(the row to send or None, {why: the rows passed over before it}, {id: {the row it looks like: by what}}). `by` holds the rows by their ids,
     `out` is what `states.drawn` gives, and `named` the ids asked for; with none, the shortlist's order is taken."""
     choice = c.cfg.get("sending") or {}
     several, hand = choice.get("several_ready") or SEVERAL[0], choice.get("by_hand") or []
@@ -105,7 +105,7 @@ def draw(c, pic, by, out, named):
         ready.sort(key=lambda r: r["submission"] == "tried" and later(r) is None)   # last of all, in the shortlist's order among themselves
     gone = [r for r in pic.rows if r["submission"] in ("sent", "held") or r["id"] in out]
     ident, likes = enter.Identity(c.cfg, {r["id"]: r for r in gone + ready}.values(), c.d), {}
-    past = {r["id"] for r in gone}
+    past, kept = {r["id"] for r in gone}, set()   # `kept`: the ready rows nothing held back, which each later ready row is compared with as well
 
     def why(r):
         i, state = r["id"], pic.state[r["id"]]
@@ -125,10 +125,12 @@ def draw(c, pic, by, out, named):
             return FULL
         if not named and r["submission"] == "tried" and later(r):
             return LATER
-        likes[i] = [x for x in alike(ident, by, r) if x in past]
+        likes[i] = {x: how for x, how in alike(ident, by, r).items() if x in past or x in kept}
         if likes[i] and not named:
             return ALIKE
-        return None if to_send(written[i]) else NO_FILE
+        if not to_send(written[i]):
+            return NO_FILE
+        kept.add(i)
 
     reasons = {r["id"]: why(r) for r in ready}
     count, passed = Counter(key(r) for r in ready if not reasons[r["id"]]), {}
@@ -210,8 +212,10 @@ def prepare(c, device, named, naming):
     print(f"{made}\tsonnet\t{line(r)}" if made else "nothing is ready to send")
     for i, files in out.items():
         print(f"drawn earlier, with no outcome recorded\t{line(by[i])}\tdrawn {when(mark(files[-1]))}: a submitter may still be at it; once it is known, `submission.py` records it `sent` where it went, or `released` where it did not")
-    for i in [x["id"] for x in ([r] if r else []) + passed.get(ALIKE, []) if likes.get(x["id"])]:
-        print(f"looks like another\t{line(by[i])}\t" + "; ".join(f"{x} {by[x]['submission'] if x not in out else 'drawn'}" for x in likes[i])
+    now, over = r and r["id"], {x["id"] for x in passed.get(ALIKE, [])}
+    became = lambda x: "drawn now" if x == now else "drawn" if x in out else by[x]["submission"] if by[x]["submission"] in ("sent", "held") else "ready before it"
+    for i in [i for i, near in likes.items() if near and (i == now or i in over or now in near)]:
+        print(f"looks like another\t{line(by[i])}\t" + "; ".join(f"{x} {became(x)}, {how}" for x, how in likes[i].items())
               + ": where it is the same listing, `submission.py` records it `ruled` with same_listing; where it is not, --ids sends it")
     if passed:
         print("passed over: " + "; ".join(f"{len(rows)} {why}" for why, rows in passed.items()) + ("" if naming or named else " (--passed names them)"))
