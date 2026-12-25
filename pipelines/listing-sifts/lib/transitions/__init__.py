@@ -24,7 +24,7 @@ Unattended, with no session:  systemd-run --user --unit=sifts -p TimeoutStopSec=
                               (PATH as a session has it, so that the command that opens pages in a browser is found)
 Stop it with:                 systemctl --user stop sifts      (or Ctrl-C; a listing cut off stays in its state)
 """
-import argparse, contextlib, fcntl, importlib, os, signal, subprocess, sys, threading
+import argparse, contextlib, fcntl, importlib, os, signal, subprocess, sys, threading, time
 from datetime import datetime
 from pathlib import Path
 
@@ -129,9 +129,13 @@ class Run:
         if any((self.directory / self.git("rev-parse", "--git-path", d).stdout.strip()).exists() for d in ("rebase-merge", "rebase-apply", "MERGE_HEAD")):
             self.say(f"not committed ({words}): a rebase or merge is open in the campaign's repository")
             return False
-        self.git("add", "--", *paths)
-        # --only: what a session has staged beside these paths is not swept in.
-        done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
+        for _ in range(12):   # another session's git holding the index lets go within seconds; a minute is waited before giving up
+            self.git("add", "--", *paths)
+            # --only: what a session has staged beside these paths is not swept in.
+            done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
+            if not done.returncode or "index.lock" not in done.stderr:
+                break
+            time.sleep(5)
         if done.returncode:
             self.git("reset", "-q", "--", *paths)   # nothing of it stays staged for another session's commit to take
             self.say(f"not committed ({words}): " + " ".join((done.stderr or done.stdout).split())[:300])
