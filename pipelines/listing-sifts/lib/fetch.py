@@ -113,7 +113,12 @@ class Writes:
         self.at = time.time()
         if not batch or self.look:
             return
-        for i, ok in write_rows(self.campaign, batch):
+        try:
+            said = write_rows(self.campaign, batch)
+        except KeyboardInterrupt:   # the stop ended registry.py with it: made again, since a write restates its rows and changes none twice
+            write_rows(self.campaign, batch)
+            raise
+        for i, ok in said:
             if not ok:
                 log(i, "the row changed meanwhile; nothing written for it")
 
@@ -1076,6 +1081,7 @@ def cmd_open(campaign, args):
         writes.flush()   # the rows in hand can take longer than a machine going down waits
         ex.shutdown(wait=True, cancel_futures=True)
     finally:
+        stop.set()   # after a fault too, so that the other sites' threads end with the row in hand
         ex.shutdown(wait=True)
         writes.flush()
     for g in over:
