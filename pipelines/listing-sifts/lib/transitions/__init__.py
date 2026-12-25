@@ -42,7 +42,6 @@ LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
 NAMES = ("readable", "scorable", "shortlisted", "submittable", "search")
 OPEN = "a rebase or merge is open in the campaign's repository"
-UNDO = "this run's rebase failed and could not be undone; a person undoes it with `git rebase --abort`"
 UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
 
 
@@ -124,17 +123,17 @@ class Run:
             self.push()
         return done
 
-    def git(self, *args):
-        return registry.git(self.directory, *args)
+    def git(self, *args, **env):
+        return registry.git(self.directory, *args, env=env)
 
     def record(self):
         """The files and folders that are the campaign's record, those that are there."""
         return [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
 
-    def opened(self, what=("rebase-merge", "rebase-apply", "MERGE_HEAD")):
-        """Whether a rebase or a merge is open in the campaign's repository, or the one of them whose state `what` names."""
+    def opened(self):
+        """Whether a rebase or a merge is open in the campaign's repository."""
         # REBASE_HEAD outlives a rebase a person settled with --continue; the sequencer's folders and MERGE_HEAD do not
-        return any((self.directory / self.git("rev-parse", "--git-path", d).stdout.strip()).exists() for d in what)
+        return any((self.directory / self.git("rev-parse", "--git-path", d).stdout.strip()).exists() for d in ("rebase-merge", "rebase-apply", "MERGE_HEAD"))
 
     def changed(self, paths):
         return bool(self.git("status", "--porcelain", "--", *paths).stdout.strip())
@@ -158,35 +157,34 @@ class Run:
             return self.committed(paths, "what the campaign's programs wrote")
 
     def rebased(self):
-        """Put the branch's own commits after what was fetched. A rebase that fails is undone; one that someone else has open is left as it is."""
-        # The autostash holds what other sessions have not committed; a file of theirs that the remote changed too would come back in conflict.
-        here, there = (set(self.git("diff", "--name-only", x).stdout.split("\n")[:-1]) for x in ("HEAD", "HEAD...@{upstream}"))
-        if here & there:
-            return "changed by others, and changed here and not committed: " + ", ".join(sorted(here & there)[:5])
-        done = self.git("rebase", "-q", "--autostash", "@{upstream}")
-        if not done.returncode:
-            return
-        why = refusal(done) or "git rebase failed"
-        if "already a rebase" in why:   # begun by someone else since it was looked for
+        """Put the branch's own commits after what was fetched, and bring into the checkout the files the remote changed. Git's own rebase
+        takes every file back and puts it forward again; here no other file is touched, so nobody's unfinished change is set aside."""
+        here, there = (self.git("rev-parse", x).stdout.strip() for x in ("HEAD", "@{upstream}"))
+        if not there:   # someone's rebase, begun since it was looked for, has no branch checked out
             return OPEN
-        if self.opened(("rebase-merge", "rebase-apply")):
-            for _ in range(10):   # another session's git may hold the index
-                if not self.git("rebase", "--abort").returncode:
-                    return why
-                if not self.opened(("rebase-merge/head-name", "rebase-apply/head-name")):   # it had not begun: the branch is where it was
-                    self.git("rebase", "--quit")
-                    self.say("changes of other sessions that were not committed are in `git stash list`; where a file lacks them, a person applies them")
-                    return why
-                time.sleep(1)
-            return f"{UNDO} ({why})"
-        return why
+        if not self.git("merge-base", "--is-ancestor", there, here).returncode:
+            return
+        tip = there
+        for own in self.git("rev-list", "--reverse", "--topo-order", "--no-merges", f"{there}..{here}").stdout.split():
+            merged = self.git("merge-tree", "--write-tree", "--name-only", "--no-messages", f"--merge-base={own}^", tip, own)
+            if merged.returncode:
+                return "conflict in " + ", ".join(merged.stdout.split("\n")[1:6]).strip(", ") if merged.returncode == 1 else refusal(merged)
+            tree = merged.stdout.strip()
+            if tree != self.git("rev-parse", tip + "^{tree}").stdout.strip():   # else the remote has it already
+                name, mail, when, words = self.git("log", "-1", "--date=raw", "--format=%an%x00%ae%x00%ad%x00%B", own).stdout.split("\0", 3)
+                tip = self.git("commit-tree", tree, "-p", tip, "-m", words.strip("\n"), GIT_AUTHOR_NAME=name, GIT_AUTHOR_EMAIL=mail, GIT_AUTHOR_DATE=when).stdout.strip()
+        self.git("update-index", "-q", "--refresh")
+        # The files first, which git refuses where one is changed and not committed; then the branch, which it refuses where someone committed meanwhile.
+        for step in (("read-tree", "-m", "-u", here, tip), ("update-ref", "-m", "pull: the branch's own commits after the remote's", "HEAD", tip, here)):
+            if (done := self.git(*step)).returncode:
+                return refusal(done)
 
     def commit(self, paths, words):
         """Commit what changed under the paths; says so, and commits nothing, where git refuses."""
         if self.git("rev-parse", "--is-inside-work-tree").returncode:
             return False
         for wait in [5] * 12 + [0]:   # another session's commit or pull is over within seconds; a minute is waited before giving up
-            with registry.locked(self.directory / "registry.tsv"):   # while a run rebases, the branch and these files stand rewound
+            with registry.locked(self.directory / "registry.tsv"):   # no commit between a run's reading of the branch and its moving it
                 if not self.changed(paths):
                     return False
                 why = OPEN if self.opened() else self.committed(paths, words)
@@ -210,22 +208,22 @@ class Run:
         self.say("committed and not pushed; the next write-back pushes it")
 
     def take_in(self):
-        """Take in what was fetched, by a rebase; why it could not be, or None. Git puts the files back to the remote's state and forward again, and what
-        a program reads or writes of the record between the two is wrong or lost: so the registry's lock is held, and the record is
-        committed first, which leaves the autostash only other sessions' files, or the record too where the commit is refused."""
-        for wait in [2] * 10 + [0]:
+        """Take in what was fetched; why it could not be, or None. The registry's lock is held, since git replaces the registry's file where
+        the remote changed it, and what stands uncommitted of the campaign's record is committed first, so that the two are merged."""
+        end = time.monotonic() + 30   # how long another session's git is waited for
+        while True:
             with registry.locked(self.directory / "registry.tsv"):
                 if self.opened():
                     why = OPEN
                 else:
                     self.recorded()
                     why = self.rebased()
-            if not why or why.startswith(UNDO):
-                return why
-            if why != OPEN and "index.lock" not in why:
-                return f"what others pushed could not be taken in, and nothing was changed; a person settles it ({why})"
-            time.sleep(wait)
-        return why
+            if not why:
+                return
+            passing = why == OPEN or "index.lock" in why or "cannot lock ref" in why
+            if not passing or time.monotonic() > end:
+                return "what others pushed could not be taken in, and " + (f"the next write-back tries again ({why})" if passing else f"a person settles it ({why})")
+            time.sleep(1)
 
     @contextlib.contextmanager
     def holding(self, state):

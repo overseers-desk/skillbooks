@@ -47,7 +47,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import batches, enter
 from conditions import REPEAT, conditions
-from registry import git, id_parts, lit, locked, session, sql, submission, update, write_rows
+from registry import git, id_parts, lit, session, sql, submission, update, write_rows
 from sending import WAITS_FOR, account, alike, mark, stages, to_send, when
 from shortlist import sent_at
 from states import config, drawn, written
@@ -258,8 +258,7 @@ def carry(campaign, cfg, name, words, what, there):
         return
     run = Run(campaign)
     mine = run.commit([name], words)
-    with locked(run.directory / name):   # while a run rebases, no branch is checked out
-        remote = run.git("rev-parse", "--abbrev-ref", "@{upstream}").stdout.strip()
+    remote = run.git("rev-parse", "--abbrev-ref", "@{upstream}").stdout.strip()
     if not remote:
         return print(f"{what} is on no remote: the campaign's branch follows none")
     run.push()

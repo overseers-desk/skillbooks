@@ -9,6 +9,7 @@ SIFTS finds the published calls an applicant could answer (job postings, grant c
 | `python3`, with PyYAML | program | the pipeline's programs, in every run | depends |
 | `pandoc` | program | `bin/fetch.py`, opening listings | depends |
 | `mlr` (Miller) | program | agents writing a table other than the registry | depends |
+| `git`, 2.40 or later | program | `bin/transition.py` and `bin/submission.py`, where the campaign directory is kept in git | depends |
 | `flock` | program | agents writing a table others may write at the same time | depends |
 | /serialised-browsing | skill | `bin/fetch.py`, opening a listing in a browser or through a site's skill | recommends |
 | a site's own skill, where one exists for a source | skill | `bin/fetch.py`, the search planner | recommends |
