@@ -47,7 +47,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import batches, enter
 from conditions import REPEAT, conditions
-from registry import git, id_parts, lit, session, sql, submission, update, write_rows
+from registry import git, id_parts, kept, lit, session, sql, submission, update, write_rows
 from sending import WAITS_FOR, account, alike, mark, stages, to_send, when
 from shortlist import sent_at
 from states import config, drawn, written
@@ -215,7 +215,7 @@ def write(campaign, cfg, id, outcome, sets):
     if more:
         print(f"{first['id']} gained {', '.join(f'{k} {v}' for k, v in more.items())}" if said[1][1] else f"{first['id']} changed meanwhile and gained nothing")
     if set(more) - {"source"}:
-        print("conditions.py:", subprocess.run([sys.executable, str(HERE / "conditions.py"), campaign], capture_output=True, text=True).stdout.strip())
+        print("conditions.py:", subprocess.run([sys.executable, str(HERE / "conditions.py"), campaign], capture_output=True, text=True, env=kept()).stdout.strip())
     if outcome == "sent" and not (stage or was["status"]):
         print(f"{id}: neither the configuration nor the kind's spec lists the stages of `status`, which is left empty")
     return {**was, **now, "address": now.get("url") or was["route"]}, now

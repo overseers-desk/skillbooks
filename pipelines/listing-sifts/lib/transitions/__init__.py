@@ -350,7 +350,7 @@ class Run:
         if self.kept_out:
             return "NOT committed: " + "; ".join(self.kept_out.values())
         if self.git("rev-parse", "@{upstream}").returncode:
-            return "committed, and on no remote, since the campaign's branch follows none"
+            return f"committed, and NOT on the remote: {OPEN}" if self.opened() else "committed, and on no remote, since the campaign's branch follows none"
         self.git("fetch", "-q")
         return "on the remote" if not self.git("merge-base", "--is-ancestor", "HEAD", "@{upstream}").returncode else self.unpushed or "committed, and NOT on the remote; the next call that writes pushes it"
 
