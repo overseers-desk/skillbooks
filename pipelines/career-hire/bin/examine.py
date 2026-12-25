@@ -12,7 +12,9 @@ Usage:
   examine.py readers <table.tsv> [-o <file>]
   examine.py compare <document> <held document>... [--stands <file>...] [-o <file>]
   examine.py step <1|2|4|5|6> <application> [<document> | <top>...] [--advert <text>] [--party <name>] [--renderings <file>...]
-             [--held <file>...] [--stands <file>...] [--skill <prose-stethoscope folder>] [--outline <file>] [--title <t>] [--where <w>] [--wait]
+             [--held <file>...] [--stands <file>...] [--sources <file or folder>...] [--skill <prose-stethoscope folder>] [--outline <file>]
+             [--title <t>] [--where <w>] [--wait]
+  examine.py version <application>
   examine.py finish <application> [<document>] [--head <file>...]
   examine.py next <run>
 
@@ -30,6 +32,10 @@ step does a step of methodology/hire.md outside the writer, in examine/<approach
 once, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each call's output, and once every reply
 is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
+With --held, each step tells the writer which sentences the version read shares with those documents. Step 6 also looks up, in the --sources,
+the words examine/claims.md quotes from them, and names to the writer those it does not find. A finished step 4, 5 or 6 has run version.
+version begins the next version of the document: the one dated document moves to superseded/ with its PDF, and a copy of it, whose name it
+prints, takes the name the clock gives.
 finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup into the PDF of
 the same name beside it, printing what the writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version
 of prose-stethoscope that the application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
@@ -39,7 +45,7 @@ messages included, running step and finish itself; a run that has ended has end.
 nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an error is given again too, to the writer
 as a step that was cut off; when an error has ended it a third time, next writes cut.txt, and the post is batch.py's to take up again.
 """
-import contextlib, difflib, html, io, json, re, shlex, subprocess, sys, time
+import contextlib, difflib, html, io, json, re, shlex, shutil, subprocess, sys, time
 from datetime import datetime
 from pathlib import Path
 
@@ -288,12 +294,18 @@ FOLDER = {2: "approaches", 4: "draft-1", 5: "version-2", 6: "version-3"}
 CV_MODULES = "stance,impression,selection,detraction,construction"  # the modules prose-stethoscope's SKILL.md lists for a CV
 FACTS = {"reader line": "reader-line", "reading-for": "reading-for", "taken-for": "taken-for", "must-not-conclude": "unwanted"}
 WAIT = 100  # seconds --wait watches for replies: inside a shell command's default two minutes, and the five a session's cache lives
-OPTIONS = ("--advert", "--party", "--renderings", "--held", "--stands", "--skill", "--outline", "--title", "--where")
+OPTIONS = ("--advert", "--party", "--renderings", "--held", "--stands", "--sources", "--skill", "--outline", "--title", "--where")
 
 
 def turn(n):
     parts = re.split(r"^## (\d+)\. .*\n", (BRIEFS / "writer" / "turns.md").read_text(), flags=re.M)
     return dict(zip(parts[1::2], parts[2::2]))[str(n)].strip()
+
+
+def fill(text, about, found):
+    """The turn with its line `<Where ... about ...: ...>` filled with what was found, or without that line where nothing was."""
+    m = re.search(rf"^<Where [^:]*{about}[^:]*: (.*)>\n*", text, re.M)
+    return text.replace(m.group(0), m.group(1).replace(" <list>. ", f"\n\n{found}\n\n") + "\n\n" if found else "").strip()
 
 
 def captured(fn, *args):
@@ -435,13 +447,43 @@ def sentence_readers(app, d, o, due, notes):
     return not rows
 
 
-def shared(compare_txt):
+def shared(compared):
     """The sentences compare found shared, with the shared words, and without the held documents' paths, which the writer is not handed."""
     out = []
-    for sentence, runs in re.findall(r"^HERE: (.*)\n((?:  \[.*\n?)+)", compare_txt.read_text(), re.M):
+    for sentence, runs in re.findall(r"^HERE: (.*)\n((?:  \[.*\n?)+)", compared, re.M):
         found = [re.sub(r"^  \[\d+\] (.*?)  <- .*$", r"\1", r) for r in runs.rstrip("\n").split("\n")]
         out.append(f"- {sentence}\n  shared: " + " | ".join(found))
     return "\n".join(out)
+
+
+def flat(s):
+    return " " + " ".join(re.findall(r"\w+", s.lower())) + " "
+
+
+def not_found(app, sources):
+    """The words that examine/claims.md quotes in its table's second column and that no source holds, each with the source its row names. The
+    sources are searched as one text, with any file the row names in the application's folder; case, punctuation and line breaks do not count."""
+    claims = app / "examine" / "claims.md"
+    lines = claims.read_text().split("\n") if claims.exists() else []
+    rows = [r for r in (re.split(r"(?<!\\)\|", line.strip())[1:-1] for line in lines) if len(r) > 2]
+    files = {f for s in map(Path, sources) for f in (s.rglob("*") if s.is_dir() else [s]) if f.is_file() and app not in f.parents}
+    files |= {f for r in rows for name in re.findall(r"[\w./-]+\.\w+", r[2]) for f in (app / name, claims.parent / name) if f.is_file()}
+    text = "".join(flat(page_text(t) if f.suffix == ".html" else t) for f in files for t in [f.read_text(errors="replace")])
+    parts = [(p.strip(), r[2].strip()) for r in rows for q in re.findall(r'["“]([^"“”]+)["”]', r[1]) for p in re.split(r"\.\.\.|…|\[[^\]]*\]", q)]
+    return "\n".join(f'- "{p}" ({source})' for p, source in parts if flat(p).strip() and flat(p) not in text)
+
+
+def version(app, named=None):
+    """The document goes to superseded/, with every file of its name, and a copy of it takes the name the clock gives."""
+    app = Path(app).resolve()
+    old, kept = document(app, named), app / "superseded"
+    kept.mkdir(exist_ok=True)
+    for f in app.glob(f"{old.stem}.*"):
+        f.rename(kept / f.name)
+    names = [app / f"{datetime.now():{form}}.md" for form in ("%Y-%m-%d-%H%M", "%Y-%m-%d-%H%M%S")]
+    new = next(p for p in names if not p.exists() and not (kept / p.name).exists())
+    shutil.copy2(kept / old.name, new)  # with the time of the old one: next takes the step as done only once the copy has changed
+    print(new)
 
 
 def document(app, named):
@@ -454,6 +496,7 @@ def document(app, named):
 
 def reading(n, app, d, o, due, notes):
     """Steps 4, 5 and 6: the version's copy and its readers or judges. Returns the writer's next message once every reply is in."""
+    held = lambda doc: [str(doc), *o["--held"], *(["--stands", *o["--stands"]] if o["--stands"] else [])]
     if not (d / "copy.txt").exists():
         doc = document(app, o["doc"])
         text = rendered(doc.read_text(), o["--renderings"])
@@ -463,7 +506,7 @@ def reading(n, app, d, o, due, notes):
         (d / "copy.txt").write_text(text)
         notes.append(f"{d / 'copy.txt'}: the reader's copy of {doc}")
         if n == 4 and o["--held"]:
-            captured(compare, [str(doc), *o["--held"], *(["--stands", *o["--stands"]] if o["--stands"] else []), "-o", str(d / "compare.txt")])
+            captured(compare, [*held(doc), "-o", str(d / "compare.txt")])
             notes.append(f"{d / 'compare.txt'}: {doc} against " + ", ".join(o["--held"]))
         elif n == 4:
             notes.append("No document this employer holds was named (--held), so compare was not run.")
@@ -471,10 +514,14 @@ def reading(n, app, d, o, due, notes):
         if not (d / "comments").exists():
             notes.append(captured(comments, d / "comments", o["--advert"][0], d / "copy.txt"))
         p = d / "comments" / "comments.prompt"
-        return ask(due, p) and ("", turn(5).replace("<where>", f"`{p.with_suffix('.reply')}`"))
-    whole = sentence_readers(app, d, o, due, notes)
-    if n == 6:
-        return whole and ("", turn(6).replace("<where>", f"`{d / 'stethoscope' / 'readers.txt'}`, with the table in `{d / 'stethoscope' / 'table.tsv'}`"))
+        whole, where = ask(due, p), f"`{p.with_suffix('.reply')}`"
+    else:
+        whole, where = sentence_readers(app, d, o, due, notes), f"`{d / 'stethoscope' / 'readers.txt'}`, with the table in `{d / 'stethoscope' / 'table.tsv'}`"
+    if n > 4:
+        if not whole:
+            return None
+        text = fill(turn(n).replace("<where>", where), "shares wording", o["--held"] and shared(captured(compare, held(document(app, o["doc"])))))
+        return "", fill(text, "not found", not_found(app, o["--sources"])) if n == 6 else text
     if not (d / "common-sense").exists():
         notes.append(captured(common_sense, d / "common-sense", o["--advert"][0], d / "copy.txt"))
     reply = d / "common-sense" / "common-sense.reply"
@@ -482,9 +529,7 @@ def reading(n, app, d, o, due, notes):
     if not (ask(due, reply.with_suffix(".prompt"), "send", chose) and whole):
         return None
     text = turn(4).replace("<where>", f"`{d / 'stethoscope' / 'readers.txt'}` (the table is `{d / 'stethoscope' / 'table.tsv'}`) and `{reply}`")
-    found = shared(d / "compare.txt") if (d / "compare.txt").exists() else ""
-    m = re.search(r"^<Where the draft shares wording[^:]*: (.*)>\s*$", text, re.M)
-    text = text.replace(m.group(0), m.group(1).replace("<list>. ", "\n\n" + found + "\n\n") if found else "").strip()
+    text = fill(text, "shares wording", (d / "compare.txt").exists() and shared((d / "compare.txt").read_text()))
     one = re.search(r"(?ms)^\W*4\. ONE SENTENCE\W*\n+(.*?)(?=^\W*\d\. [A-Z]|\Z)", reply.read_text())
     return (f"The common-sense reader's ONE SENTENCE, in {reply}:\n\n" + (one.group(1).strip() if one else "(not found under that name: read the reply)"), text)
 
@@ -522,6 +567,10 @@ def step(args):
         if done or due["now"] or not wait or not due["awaited"] or time.time() > until:
             break
         time.sleep(5)
+    if done and n > 2:
+        if not (begun := re.search(r"^version: (.+)$", due["told"], re.M)):
+            notes.append(f"version: {captured(version, app, o['doc'])}")
+        done = done[0], done[1].replace("<version>", Path(begun.group(1) if begun else notes[-1]).name)
     out = notes[:]
     if due["now"]:
         out += ["Due now. Each line names a prompt: start a fresh agent on it (start), continue the agent that answered the prompt named "
@@ -762,7 +811,7 @@ def decide(run, r, sent, agents, errors):
         return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
     (run / "writer" / f"{k}.reply").write_text(words + "\n")
     common = ["--advert", str(run / "advert.txt"), "--party", r["party"], "--renderings", *r["renderings"], "--skill", r["skill"]]
-    common += ["--held", *r["held"]] if r["held"] else []
+    common += ["--sources", r["room"]] + (["--held", *r["held"]] if r["held"] else [])
     if s == 1:
         brief = (app / "brief.md").read_text()
         found = closing(brief)
@@ -813,7 +862,7 @@ def readers_due(r, due, agents, tries):
 
 
 COMMANDS = {"advert": (advert, None), "build": (build, None), "copy": (copy, None), "judges": (judges, 5), "comments": (comments, 3), "common-sense": (common_sense, 3),
-            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None), "finish": (finish, None),
+            "tally": (tally, 1), "readers": (readers, None), "compare": (compare, None), "step": (step, None), "version": (version, 1), "finish": (finish, None),
             "next": (next_, None)}
 
 if __name__ == "__main__":

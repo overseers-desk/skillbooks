@@ -31,7 +31,7 @@ Your record of the candidate is the candidate file and the description it points
 - A gap a default in the file covers is decided by the default, and the row names it.
 - A gap about the candidate that no default covers is decided by you and written in the register at low confidence, marked as a default proposed and not yet confirmed.
 
-Each entry in `brief.md` carries its source: the candidate file's id for a fact, a path for a document's words. Either is quoted to the end of its sentence. A sentence of the CV that rests on a decision of your own has its row in the register.
+Each entry in `brief.md` carries its source: the candidate file's id for a fact, a path for a document's words. Either is quoted to the end of its sentence. A sentence of the CV that rests on a decision of your own has its row in the register. In every file you leave, name a held-back entry by its id, and quote no words that name what it holds back, whatever file they come from.
 
 ## The CV
 
@@ -45,4 +45,4 @@ The CV's form is its genre's. `genre-definition-cv.md` describes how a CV is rea
 
 **After any edit, read the whole document again** for what it now repeats or contradicts, and whether it still speaks of the candidate in one person.
 
-A version of the CV is a file named by the date and time it was made, read from the clock; the version it replaces moves to `superseded/`.
+The first draft of the CV is a file named by the date and time it was made, read from the clock. Each later version is begun for you: the version before it is moved to `superseded/`, and a copy of that version takes the name the clock gives. The step names the copy, and you make the new version in it.

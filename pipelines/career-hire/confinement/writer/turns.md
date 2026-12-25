@@ -20,19 +20,25 @@ Enter the choice in the register. Write the first full draft of the CV on it, wi
 
 Readers have read the first draft, and what they reported is in <where>. One set of reports scores each sentence for where a reader stumbles; those readers did not see the advertisement. The other is from a reader who had the advertisement and the draft.
 
-Make the second version from them. A report says how the document read, and what to do about it is yours to choose. Where a sentence needs to be shortened, split or reworded to ease the reader, first consider which of its parts do little for this reader and could go. In `examine.md`, say for each report what you did.
+Make the second version from them, in `<version>`. A report says how the document read, and what to do about it is yours to choose. Where a sentence needs to be shortened, split or reworded to ease the reader, first consider which of its parts do little for this reader and could go. In `examine.md`, say for each report what you did.
 
 <Where the draft shares wording with a document the same employer already holds: These sentences are shared with a document this employer already holds: <list>. Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands.>
 
 ## 5. The third version
 
-A reader in the seat of whoever the post reports to has said what should be different on the second version. The comments are in <where>. The reader knows the candidate only from the document, so a comment says how it read; what to do about it is yours to choose from what the candidate file holds. Someone asked what should be different names something whether or not anything needs changing, so weigh each comment against the level of the document before adding anything. Read them all before changing anything, then make the third version once. What a comment asks for that the candidate file keeps out goes to the register.
+A reader in the seat of whoever the post reports to has said what should be different on the second version. The comments are in <where>. The reader knows the candidate only from the document, so a comment says how it read; what to do about it is yours to choose from what the candidate file holds. Someone asked what should be different names something whether or not anything needs changing, so weigh each comment against the level of the document before adding anything. Read them all before changing anything, then make the third version once, in `<version>`. What a comment asks for that the candidate file keeps out goes to the register.
 
-Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/`. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
+<Where the second version shares wording with a document the same employer already holds: These sentences are shared, still or anew, with a document this employer already holds: <list>. Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands.>
+
+Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/claims.md`: a table with a row for each claim, giving the document's words, the source's words in double quotes, the source (an id, a path or an address), and what you found. A program then looks up the quoted words in the files you were given and in any page you saved here that the row names, and the next step brings back what it does not find. It opens no address and no PDF, and it does not tell whether the words support the claim, which is yours to judge. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
 
 ## 6. The fourth version
 
-Readers have read the third version sentence by sentence, and their reports are in <where>. A sentence reported on the first draft and again now has been reported twice, not more strongly: these readers did not see the earlier reports. Make the fourth version from them.
+Readers have read the third version sentence by sentence, and their reports are in <where>. A sentence reported on the first draft and again now has been reported twice, not more strongly: these readers did not see the earlier reports. Make the fourth version from them, in `<version>`.
+
+<Where the third version shares wording with a document the same employer already holds: These sentences are shared, still or anew, with a document this employer already holds: <list>. Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands.>
+
+<Where quoted words were not found: These words, quoted in `examine/claims.md`, were not found in the files you were given: <list>. Where the source is an address or a PDF, they were not looked up. Quote each of the others as its source has it, and correct any claim in the fourth version that no longer holds.>
 
 Then say in `examine.md` what remains: the reports left standing and why, and the decisions in the register that most deserve the candidate's eye. Tell me the same in ten lines or fewer.
 

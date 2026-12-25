@@ -65,7 +65,7 @@ figcaption {max-width:72ch;color:var(--muted);font-size:14px}
 <div class="wrap">
 
 <header>
-  <div class="eyebrow">HIRE 0.5.5</div>
+  <div class="eyebrow">HIRE 0.5.6</div>
   <h1>The states of a HIRE run</h1>
   <p>A run takes one candidate and one post from a saved advertisement to a finished CV. It passes through the states below in order. Each state is a set of files in the application's folder, so a run that was interrupted can be placed by looking there.</p>
   <p>One writer moves the run from state to state. Between the approaches and the fourth version, each move waits until agents other than the writer have read what it made and reported on it.</p>
@@ -236,7 +236,7 @@ figcaption {max-width:72ch;color:var(--muted);font-size:14px}
     <tr><th>Sentence readers, second set, 2</th><td>7 and 1</td><td>The third version, as the first set had the draft</td><td>A score for each sentence on each question</td></tr>
     </tbody>
   </table></div>
-  <p class="note">With the reports on the first full draft, the writer also gets a list, made by script, of the sentences the employer already holds in another document.</p>
+  <p class="note">With the reports on each version, the writer also gets a list, made by program, of the sentences the employer already holds in another document. With those on the third version, it gets the words it quoted from its sources that the program did not find there.</p>
 </section>
 
 <section>
@@ -267,9 +267,9 @@ figcaption {max-width:72ch;color:var(--muted);font-size:14px}
     <tr><th>Brief written</th><td><code>brief.md</code></td><td>Gives the writer turn 2, or ends the run</td><td>–</td></tr>
     <tr><th>Three approaches</th><td>Three tops, their outline and <code>notes.md</code> in <code>approaches/</code></td><td><code>step 2</code>: the judges choose</td><td><code>examine/approaches/</code></td></tr>
     <tr><th>First full draft</th><td>One dated document and <code>selection.md</code></td><td><code>step 4</code>: sentence readers and common-sense reader</td><td><code>examine/draft-1/</code></td></tr>
-    <tr><th>Second version</th><td>One earlier version in <code>superseded/</code></td><td><code>step 5</code>: one judge comments</td><td><code>examine/version-2/</code></td></tr>
-    <tr><th>Third version</th><td>Two earlier versions in <code>superseded/</code></td><td><code>step 6</code>: sentence readers</td><td><code>examine/version-3/</code></td></tr>
-    <tr><th>Fourth version</th><td>Three earlier versions in <code>superseded/</code></td><td><code>finish</code></td><td>–</td></tr>
+    <tr><th>Second version</th><td>One earlier version in <code>superseded/</code>, and a dated document that differs from it</td><td><code>step 5</code>: one judge comments</td><td><code>examine/version-2/</code></td></tr>
+    <tr><th>Third version</th><td>Two earlier versions in <code>superseded/</code>, and a dated document that differs from the later one</td><td><code>step 6</code>: sentence readers</td><td><code>examine/version-3/</code></td></tr>
+    <tr><th>Fourth version</th><td>Three earlier versions in <code>superseded/</code>, and a dated document that differs from the last one</td><td><code>finish</code></td><td>–</td></tr>
     <tr><th>Finished</th><td>A document closing on the comment "Made with HIRE"</td><td>Gives whoever asked for the document the writer's account of what remains</td><td>–</td></tr>
     </tbody>
   </table></div>

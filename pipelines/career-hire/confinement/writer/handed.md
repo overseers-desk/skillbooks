@@ -7,6 +7,6 @@ What the writer is handed, and nothing else from the pipeline or from the candid
 - the candidate's page style, where the candidate has one
 - the application's folder, empty of earlier versions of this application
 - the assumption register
-- from step 4 on, the reports and comments on its own versions
+- from step 4 on, the reports and comments on its own versions, the sentences a version shares with a document the employer already holds, and the words it quoted that its sources do not hold
 
 Not handed: documents the candidate has already sent, other applications' folders, the methodology, the cases, and the other jobs' prompts.
