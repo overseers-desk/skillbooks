@@ -37,7 +37,15 @@ Answer what the form asks beyond the submission from three places: the applicant
 
 ## Proof
 
-The proof is the publisher's own words, recorded as text. Before you send, note the name of each attached file as the form displays it, and the value you gave each field. After you send, quote exactly the confirmation the page shows, with its address, the local time and any reference the page gives, and the surrounding text of the page. Then look for a second reading, and quote what it says: the site's own record, where it keeps one the applicant can see, such as a list of submissions or a mark on the listing when you reload it; and where it keeps none, so that the form reloads empty, a message from the publisher to the applicant's address, which many send within minutes and some never do. Where there is none to be had, say so: the page's own confirmation is enough. A submission has gone through where the page confirms it and no second reading says otherwise. A form whose send button you pressed and that shows neither a confirmation nor what it refused is `held` for `other`, and so is one whose confirmation a second reading contradicts: the note says that it may have gone. Such a form is not `tried`: a `tried` listing is sent again, and the publisher would have the submission twice.
+The proof is the publisher's own words, recorded as text. Before you send, note the name of each attached file as the form displays it, and the value you gave each field. After you send, quote exactly the confirmation the page shows, with its address, the local time and any reference the page gives, and the surrounding text of the page.
+
+Then get a second reading, before you record anything:
+
+1. Reload the listing, and open the site's list of submissions where it has one. Quote what either says of this submission.
+2. Where neither says anything of it, as when the form only reloads empty, open the mail of the address you gave on the form and find the publisher's message about this submission. Many come within minutes: where there is none yet, look once more a few minutes later. Quote the message, with its sender and its time.
+3. Write in your account where you looked, when, and what you found. The page's own confirmation is enough only where you looked in the mail twice and found nothing, or can reach no mail.
+
+A submission has gone through where the page confirms it and no second reading says otherwise. A form whose send button you pressed and that shows neither a confirmation nor what it refused is `held` for `other`, and so is one whose confirmation a second reading contradicts: the note says that it may have gone. Such a form is not `tried`: a `tried` listing is sent again, and the publisher would have the submission twice.
 
 ## Recording the attempt
 

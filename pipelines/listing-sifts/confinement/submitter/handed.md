@@ -11,6 +11,6 @@ What the submitter is handed, for one listing. `bin/batches.py prepare submitter
 - the paths of the files `applicant_profile` lists
 - the registry's rows of the same party (`on_behalf_of`) to whose submission something happened; how many submissions that party was sent, and the rows of the limits file for it with how many more they take now
 - the listing's registry row and its listing file, with what the scorer and the fit judge said of it
-- a browser, in which it works only in the tabs it opens, and access to the applicant's mail where a form sends a code to it
+- a browser, in which it works only in the tabs it opens, and access to the applicant's mail, for a code a form sends to it and for the publisher's message after a submission
 
 Not handed: the methodology, what the applicant weighs and the rest of the configuration, the shortlist, other listings' files, and the other jobs' prompts. It changes no other file of the campaign, and writes nothing outside the account's folder but through `bin/submission.py`.
