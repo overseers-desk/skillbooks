@@ -1,6 +1,6 @@
 # SIFTS — evaluating listings and submitting to them
 
-Version 0.1.1
+Version 0.1.2
 
 This text is for whoever runs SIFTS: the jobs, the order of the work, and the rules the runner applies. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else of the pipeline. Paths are from the pipeline's folder.
 
