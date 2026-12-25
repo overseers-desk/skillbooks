@@ -14,6 +14,8 @@ Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<url filed 
   tried     it did not go through and waits on nobody; the note says what went wrong. It is to be sent again.
   closed    the listing takes no more submissions; the note is the page's words.
   ruled     the form or the listing shows that a condition removes the listing: `tried`, and removed_by becomes the condition's id.
+            For a row that repeats a listing another row holds, the id is `same_listing` and the note names that row first. That row
+            gains the source and any value it lacks, and where it gained a value, conditions.py settles the conditions values decide.
   released  the four cells are emptied: a hold is over, or a listing recorded as closed is open.
 <time> is an ISO date-time with its offset, or `now`; for a submission made earlier it is the time it was made. `submission`,
 `submission_at`, `submission_session` (this session's id, or `user`) and `notes_submission` are written anew each time, except that a
@@ -21,7 +23,7 @@ row whose submission was sent takes no other word.
 One UPDATE restates every cell it reads, so it takes effect only on the row as it was read. Where it changes no row, the program
 says so and exits 1: someone else changed the row meanwhile.
 """
-import hashlib, sys
+import hashlib, re, subprocess, sys
 from datetime import datetime
 from pathlib import Path
 
@@ -29,7 +31,9 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from registry import git, lit, sql, submission, update, write_rows
+import enter
+from conditions import REPEAT
+from registry import git, id_parts, lit, sql, submission, update, write_rows
 from states import config, written
 
 WORD = {"sent": "sent", "held": "held", "tried": "tried", "closed": "closed", "ruled": "tried"}
@@ -88,6 +92,19 @@ def text_commit(campaign, id):
     return p.stdout.strip()
 
 
+def stands(campaign, id, note):
+    """(the row a repeat's note names, what that row gains from the repeat); exits where the note names no row that can stand."""
+    _, cfg, _, rows = enter.load(campaign)
+    by = {r["id"]: r for r in rows}
+    named = [i for i in re.findall(rf"\b{re.escape(id_parts(cfg['id_format'])[0])}\d+\b", note) if i in by and i != id]
+    if not named or id not in by:
+        sys.exit(f"{id}: the note names no other row of the registry, and `{REPEAT}` needs the one that stands; nothing written")
+    first = by[named[0]]
+    if not enter.live(first):
+        sys.exit(f"{id}: {first['id']} is {first['submission'] if first['submission'] == 'closed' else 'removed by ' + first['removed_by']}, and cannot stand for another; nothing written")
+    return first, enter.gains(first, by[id], enter.republishers(cfg))
+
+
 def main():
     campaign, id, outcome, sets, sent, account = cells(sys.argv[1:])
     if outcome == "sent":   # both found before anything is written
@@ -100,8 +117,14 @@ def main():
     was = dict(zip(READ, found[0].split("\t")))
     if was["submission"] == "sent" and outcome != "sent":
         sys.exit(f"{id}: its submission was sent on {was['submission_at']}; nothing written")
-    if not write_rows(campaign, [update({"id": id, **was}, sets, also=READ)])[0][1]:
+    first, more = stands(campaign, id, sets["notes_submission"]) if sets.get("removed_by") == REPEAT else (None, {})
+    said = write_rows(campaign, [update({"id": id, **was}, sets, also=READ), *([update(first, more)] if more else [])])
+    if not said[0][1]:
         sys.exit(f"{id}: the row changed meanwhile or is gone; nothing written")
+    if more:
+        print(f"{first['id']} gained {', '.join(f'{k} {v}' for k, v in more.items())}" if said[1][1] else f"{first['id']} changed meanwhile and gained nothing")
+    if set(more) - {"source"}:
+        print("conditions.py:", subprocess.run([sys.executable, str(HERE / "conditions.py"), campaign], capture_output=True, text=True).stdout.strip())
     if outcome == "sent":
         record = {"id": id, "outcome": outcome, "at": sets["submission_at"], "session": sets["submission_session"],
                   "route": sets.get("url") or was["route"], "file": str(Path(sent).absolute()), "sha256": sha256, "commit": commit,

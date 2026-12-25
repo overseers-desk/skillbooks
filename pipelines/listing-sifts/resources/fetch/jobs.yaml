@@ -11,6 +11,7 @@
 #   pace        seconds between requests to one host, where not the default
 #   skill       the skill, as the overseer command takes it (<site>/<skill>)
 #   skill_arg   regex whose first group is what the skill is given in place of the whole url
+#   elsewhere   regex whose first group is the id the site gives a posting, in an address on a publisher's own site that shows it
 #   gone        regex over the skill's fault text: the listing is closed
 #   closed      regexes over the text got (case-insensitive): the listing is closed
 #   interface   see the first one below: match (regex on the url, named groups fill {braces}), url, method, headers,
@@ -171,6 +172,7 @@ sites:
 
   - name: greenhouse
     hosts: [job-boards.greenhouse.io, boards.greenhouse.io, job-boards.eu.greenhouse.io, boards.eu.greenhouse.io]
+    elsewhere: '[?&]gh_jid=(\d+)'
     search:
       type: boards            # the entry names a `board` (its token) or a list of `boards`
       url: https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true

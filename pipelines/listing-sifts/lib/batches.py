@@ -713,8 +713,7 @@ def apply(c, a):
         if sets is not None:
             stmts.append(reg.update(row, sets, also=("url", "source", "notes_sweep") if sets is reg.DELETE else ()))
             after.append((label, then))
-        for other, sets, then in others:
-            label = "a row that repeats a listing read: removed"
+        for other, sets, then, label in others:
             count[label] = count.get(label, 0) + 1
             stmts.append(reg.update(other, sets))
             after.append((label, then))
@@ -765,21 +764,30 @@ def checker(c, row, l):
 
 
 def repeat(c, now, others):
-    """Hold a row just read, as it now is, against the live rows that carry a posting id it carries: the words that remove it as a repeat,
-    or None. Where it is the one that stands, the rows that repeat it go into `others`, each with its change and what follows it."""
+    """Hold a row just read, as it now is, against the live rows that carry a posting id it carries: (the words that remove it as a repeat
+    or None, what of it changes). What of the other rows changes goes into `others`, (row, its changes, what follows, the change's name):
+    those that repeat the row read are removed, and the row that stands gains what its repeat shows."""
     by = {i: p for i, p in c.live.same(now).items() if enter.live(c.by[i])}   # a row read just before this one may have been removed
     c.by[now["id"]] = now
     c.live.add(now["id"], now)
     if not by:
-        return None
+        return None, {}
     first, why = enter.standing([c.by[i] for i in by] + [now] * enter.live(now), c.written)
     if first is not now:
-        return f"repeats {first['id']} ({by[first['id']]}), which stands: {why}"
+        words = f"repeats {first['id']} ({by[first['id']]}), which stands: {why}"
+        if more := enter.gains(first, now, c.copies):
+            others.append((first, more, None, "a row that stands gained what its repeat shows"))
+            c.by[first["id"]] = {**first, **more}
+        return words, {"removed_by": REPEAT, **noted(now, words)}
+    more = {}
     for i, p in by.items():
         words, r = f"repeats {now['id']} ({p}), which stands: {why}", c.by[i]
-        others.append((r, {"removed_by": REPEAT, **noted(r, words)}, lambda i=i, words=words: read_listing(c, i) and close(c, i, REPEAT, words)))
+        others.append((r, {"removed_by": REPEAT, **noted(r, words)}, lambda i=i, words=words: read_listing(c, i) and close(c, i, REPEAT, words),
+                       "a row that repeats a listing read: removed"))
         c.by[i] = {**r, "removed_by": REPEAT}
-    return None
+        more |= enter.gains({**now, **more}, r, c.copies)
+    c.by[now["id"]] = {**now, **more}
+    return None, more
 
 
 def reader(c, row, b, l, fill, pg, others):
@@ -798,11 +806,12 @@ def reader(c, row, b, l, fill, pg, others):
     m = re.fullmatch(r'(\d+)/(\d+) (".*")', lim)
     if lim and not m:
         raise ValueError(f"limit {lim!r} is not `number/days \"words\"`")
-    if same := repeat(c, {**c.by[row["id"]], **sets, "removed_by": removed}, others):
+    same, more = repeat(c, {**c.by[row["id"]], **sets, "removed_by": removed}, others)
+    if same:
         removed, words, label = REPEAT, same, "listing read: it repeats another row's and is removed"
-        sets |= noted(row, same)
-    if removed:
+    elif removed:
         sets["removed_by"] = removed
+    sets |= more
 
     def then():
         now = {**row, **sets}

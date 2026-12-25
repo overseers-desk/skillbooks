@@ -26,7 +26,8 @@ import registry as reg
 from conditions import conditions, reading
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
-NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route")
+NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route",   # what a held row does not gain from another sight of its listing
+              "submission_at", "submission_session", "notes_submission", "status", "value", "fit", "notes_fit", "notes_target", "notes_sweep")
 SUFFIX = {"inc", "incorporated", "ltd", "limited", "llc", "gmbh", "corp", "corporation", "co", "company", "sl", "sa", "plc", "pty", "ag", "bv", "srl", "the"}
 TRACKING = re.compile(r"(utm_|ref|trk|tracking|fbclid|gclid|gh_src|src$|source$|lever-|mc_)", re.I)
 
@@ -124,8 +125,11 @@ class Identity:
 
     def posts(self, r):
         """The posting ids a row's url and route carry. A closed row's route is left out: a copy closes while its original is still open."""
-        found = [self.post_id(r.get(c) or "") for c in (("url", "route") if r.get("submission") != "closed" else ("url",))]
-        return [p for p in dict.fromkeys(found) if p]
+        found = []
+        for at in (r.get("url") or "", r.get("route") or "" if r.get("submission") != "closed" else ""):
+            own = self.post_id(at)
+            found += [own] if own else [f"{s['name']}:{m[1]}" for s in self.sites if (m := re.search(s.get("elsewhere", "(?!)"), at))]
+        return list(dict.fromkeys(found))
 
     def same(self, r):
         """{row id: posting id} of the other rows that carry a posting id this row carries."""
@@ -194,6 +198,18 @@ def first_source(cell):
     return cell.split(",")[0].strip()
 
 
+def gains(row, seen, copies):
+    """What a row gains from another sight of its listing, a find or a row that repeats it: the sources it did not have and each value it
+    lacks. `copies` are the sources that republish."""
+    split = lambda cell: [x.strip() for x in cell.split(",") if x.strip()]
+    have = split(row["source"])
+    more = [x for x in split(seen.get("source", "")) if x not in have]
+    out = {"source": ",".join(have + more)} if more else {}
+    if not (first_source(seen.get("source", "")) in copies and first_source(row["source"]) not in copies):   # a copy's values are the copier's
+        out |= {c: v for c, v in seen.items() if c in row and c not in SIDE + NOT_FILLED and v.strip() and not row[c].strip()}
+    return out
+
+
 # ---- match
 
 def report_new(path, counts):
@@ -238,18 +254,9 @@ def match(directory, path):
         elif rid.startswith("find:"):
             repeats += 1
         else:
-            row = held[rid]
-            p, src = plans.setdefault(rid, {"source": row["source"]}), f.get("source", "").strip()
-            if src and src not in [x.strip() for x in p["source"].split(",")]:
-                p["source"] = ",".join(x for x in (p["source"], src) if x)
-            if not (src in copies and first_source(row["source"]) not in copies):  # a copy's values are the copier's
-                for c, v in f.items():
-                    if c not in SIDE + NOT_FILLED and v.strip() and c in header and not row[c].strip():
-                        p.setdefault(c, v)
-    stmts = []
-    for rid, sets in plans.items():
-        if sets != {"source": held[rid]["source"]}:
-            stmts.append(reg.update(held[rid], sets))
+            sets = plans.setdefault(rid, {})
+            sets |= gains({**held[rid], **sets}, f, copies)
+    stmts = [reg.update(held[rid], sets) for rid, sets in plans.items() if sets]
     said = reg.write_rows(d, stmts)
     stamp = Path(path).stem
     out = d / "data" / "finds" / f"{stamp}.tsv"
