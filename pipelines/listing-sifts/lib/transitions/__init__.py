@@ -155,16 +155,16 @@ class Run:
         return states.picture(self.directory)
 
     def narrowed(self, state, rows):
-        """The rows of a state this run works: all of them, or those --ids and --limit leave, in the order --ids gave. They are chosen
-        once, so that later passes keep to them."""
-        if state not in self.only:
-            at = {i: n for n, i in enumerate(self.ids or [])}
-            pick = sorted((r["id"] for r in rows if not at or r["id"] in at), key=lambda i: at.get(i, 0))
-            self.only[state] = pick[:self.limit] if self.ids or self.limit else None
-        if self.only[state] is None:
+        """The rows of a state this run works: all of them, or those --ids and --limit leave, in the order --ids gave. One chosen stays chosen
+        on later passes, and what another state brings is added until there are --limit of them."""
+        if not self.ids and not self.limit:
             return rows
-        by = {r["id"]: r for r in rows}
-        return [by[i] for i in self.only[state] if i in by]
+        at, mine = {i: n for n, i in enumerate(self.ids or [])}, self.only.setdefault(state, set())
+        rows = sorted((r for r in rows if not at or r["id"] in at), key=lambda r: at.get(r["id"], 0))
+        for r in rows:
+            if not self.limit or len(mine) < self.limit:
+                mine.add(r["id"])
+        return [r for r in rows if r["id"] in mine]
 
     def end(self, child):
         """Stop a child process; one that has not ended after STOP seconds is killed."""
