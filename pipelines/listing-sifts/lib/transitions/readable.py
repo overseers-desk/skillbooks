@@ -1,5 +1,5 @@
 """Readable: no AI has read the listing. Its page is opened, and then read."""
-import subprocess, sys
+import re, subprocess, sys
 
 import fetch, order
 from enter import saved
@@ -26,6 +26,8 @@ def open_pages(run, ids):
         file = run.directory / "data" / "transition-open.ids"
         file.write_text("\n".join(ids) + "\n")
         named = ["--ids", str(file)]
+    if run.shut:
+        named += ["--without", ",".join(sorted(run.shut))]
     opener = subprocess.Popen([sys.executable, str(LIB / "fetch.py"), str(run.directory), "open", *named], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     run.say(f"readable: opening pages (pid {opener.pid}; its progress is in data/fetch.log)")
     return opener
@@ -40,8 +42,9 @@ def run(run):
             rows = order.ordered(pic.cfg, rows, lambda: pic)[0]
         rows = run.narrowed("readable", [r for r in rows if r["id"] in have] + [r for r in rows if r["id"] not in have])   # those with a page first
         to_open = [r["id"] for r in rows if r["id"] not in have]
-        if to_open and not asked:
+        if not asked and set(to_open) - run.tried:   # what an opening before this one could not open waits for a later run, or for new rows
             opener, asked = open_pages(run, to_open if run.ids or run.limit else None), True
+            run.tried |= set(to_open) if opener else set()
         opening = bool(opener) and opener.poll() is None   # asked before the pages are looked for, so that none saved last is missed
         have = saved(run.directory)
         if not run.open_only and run.judged("readable", "reader", [r for r in rows if r["id"] in have]):
@@ -57,6 +60,8 @@ def run(run):
         if opener.poll() is None:
             run.end(opener)   # fetch.py ends the rows it has in hand, which can take minutes at a paced site, and writes its log line
         n, why = run.follow(opener, SEEN, "pages", n)
+        told = run.logged(opener)
+        run.shut |= {m[1] for *_, text in (told.lines if told else ()) if (m := re.match(r"(\S+) (?:refused|stopped): ", text))}
         run.say(f"readable: {n:,} pages opened or found closed; the opening ended: {why or 'its log does not say why'}")
         with run.keep() as did:
             did.append("what opening the pages found")

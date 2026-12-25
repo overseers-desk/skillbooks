@@ -89,8 +89,9 @@ class Run:
 
     def fresh(self):
         """What one pass over the states keeps: `only`, the listings each state is narrowed to; `drawn`, how many batches of a job each
-        listing has been in; `left`, the listings of a job already reported as left for a person; `ended`, the states whose work stopped."""
-        self.only, self.drawn, self.left, self.ended = {}, {}, {}, set()
+        listing has been in; `left`, the listings of a job already reported as left for a person; `ended`, the states whose work stopped;
+        `tried`, the listings an opening of pages has gone through; `shut`, the sites that refused one or failed it, which are not called again."""
+        self.only, self.drawn, self.left, self.ended, self.tried, self.shut = {}, {}, {}, set(), set(), set()
 
     def note(self, kind, text):
         if self.log:
@@ -175,10 +176,14 @@ class Run:
     def lib(self, script, *args):
         return subprocess.run([sys.executable, str(LIB / script), str(self.directory), *map(str, args)], capture_output=True, text=True, env=registry.kept())
 
+    def logged(self, child):
+        """What fetch.log holds of a child running fetch.py; None before it has written there."""
+        return next((r for r in reversed(runlog.runs(self.directory / "data" / "fetch.log", "fetch.py")) if r.pid == child.pid), None)
+
     def follow(self, child, words, what, before):
         """How many lines of its log a child running fetch.py has written that match the words, those since `before` recorded as finished;
         and why it ended, empty while it goes on."""
-        r = next((r for r in reversed(runlog.runs(self.directory / "data" / "fetch.log", "fetch.py")) if r.pid == child.pid), None)
+        r = self.logged(child)
         n = sum(bool(re.search(words, text)) for _, _, text in r.lines) if r else 0
         if n > before:
             self.done(what, n - before)

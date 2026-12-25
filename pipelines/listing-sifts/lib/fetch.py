@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Open the listings a SIFTS campaign has found and not yet read, and make the searches its sources list.
 
-Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--refresh] [--limit N] [--dry-run]
+Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--without SITE,...] [--refresh] [--limit N] [--dry-run]
        fetch.py <campaign-directory> check (<id> | --ids FILE) [--look]
        fetch.py <campaign-directory> search [--source NAME] [--search 3,5-7] [--dry-run]
 `transition.py <campaign-directory> readable`, or `search`, calls these and does what follows them; called by hand they do this and no more.
 `open` takes the rows waiting to be read (an empty route, an empty removed_by, submission neither sent nor closed) in the campaign's
 `open_order`, optionally only those whose first source is NAME, and looks every half hour for rows entered since, ordering them anew; or
-the rows whose ids --ids lists, one per line, in the order they stand there. --refresh, with --ids, fetches the listings again
-where a page is saved and replaces it. Each row is tried by the routes of its site in resources/fetch/<kind>.yaml (kind is the
+the rows whose ids --ids lists, one per line, in the order they stand there. --without names sites to leave alone, as the log names them.
+--refresh, with --ids, fetches the listings again where a page is saved and replaces it. Each row is tried by the routes of its site in resources/fetch/<kind>.yaml (kind is the
 campaign configuration's `kind`), in order, until one returns the listing's text: the site's skill through the overseer command
 (the yaml's `overseer_command`), the platform's own interface for programs, a plain GET of the url, the overseer command's --dump
 of the url. Of a fetched page it saves the schema.org object the yaml names where the page carries one, else its <main> or
@@ -984,7 +984,7 @@ def cmd_open(campaign, args):
             s[what] = s.get(what, 0) + n
 
     stop = threading.Event()
-    refused, over, rests = args.refused, set(), {}   # why a site refused; the hosts not called again in the run; a host left alone -> until when
+    refused, over, rests = args.refused, set(args.without), {}   # why a site refused; the hosts not called again in the run; a host left alone -> until when
     op.hold = pages / "HOLD"
 
     def refuse(g, why):
@@ -1133,6 +1133,7 @@ def main():
     o = sub.add_parser("open", help="open the listings waiting to be read")
     o.add_argument("--source", help="only rows whose first source is this")
     o.add_argument("--ids", help="a file of ids, one per line, in place of the waiting rows")
+    o.add_argument("--without", type=lambda text: text.split(","), default=(), help="call none of these sites: linkedin,example.org")
     o.add_argument("--refresh", action="store_true", help="with --ids: fetch again where a page is saved, replacing it")
     o.add_argument("--limit", type=int, help="at most this many rows")
     o.add_argument("--dry-run", action="store_true", help="say which route each row tries first; write nothing")
@@ -1140,7 +1141,7 @@ def main():
     c.add_argument("want", nargs="?", metavar="id")
     c.add_argument("--ids", help="a file of ids, one per line, in place of the one")
     c.add_argument("--look", action="store_true", help="write nothing to the registry")
-    c.set_defaults(source=None, refresh=True, limit=None, dry_run=False)
+    c.set_defaults(source=None, without=(), refresh=True, limit=None, dry_run=False)
     o.set_defaults(want=None, look=False)
     q = sub.add_parser("search", help="make the searches the campaign's sources list")
     q.add_argument("--source", help="only this source")
