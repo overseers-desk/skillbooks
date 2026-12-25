@@ -9,14 +9,48 @@ SIFTS finds the published calls an applicant could answer (job postings, grant c
 | `python3`, with PyYAML | program | the pipeline's programs, in every run | depends |
 | `pandoc` | program | `bin/fetch.py`, opening listings | depends |
 | `mlr` (Miller) | program | agents writing a table other than the registry | depends |
-| `git`, 2.40 or later | program | `bin/transition.py` and `bin/submission.py`, where the campaign directory is kept in git | depends |
+| `claude`, signed in | program | `bin/transition.py`, calling agents | depends |
+| `systemd-run`, with `loginctl enable-linger` | program | `bin/transition.py --detach`, for a run that goes on without the session | recommends |
+| `git`, 2.40 or later | program | the programs that write the campaign's record, where the campaign directory is kept in git | depends |
 | `flock` | program | agents writing a table others may write at the same time | depends |
 | /serialised-browsing | skill | `bin/fetch.py`, opening a listing in a browser or through a site's skill | recommends |
 | a site's own skill, where one exists for a source | skill | `bin/fetch.py`, the search planner | recommends |
 
 ## Starting a run
 
-A campaign is a directory in the applicant's own files; `specs/working-folder.md` gives its layout. For a campaign already under way, `bin/transition.py <campaign-directory>` prints how many listings are in each state and how much of the work is ready, and does that work when a state is named, and `methodology/states.html` shows what the states are.
+A campaign is a directory in the applicant's own files; `specs/working-folder.md` gives its layout. For a campaign already under way, start with
+
+```
+bin/transition.py <campaign-directory>
+```
+
+which prints how many listings are in each state, how much of the work is ready, what is running and how it goes, and what waits for a person. `methodology/states.html` shows what the states are.
+
+**Use `bin/transition.py` for a state's work, however much of it waits.** It calls the other programs in their order and an agent on each batch, commits what came back, and ends by itself, saying why:
+
+| To | Call `bin/transition.py <campaign-directory>` with |
+|---|---|
+| sweep every source, or some searches of one | `search`, or `search --source NAME --search 3,5-7` |
+| open and read what was found, and score it | `readable scorable` |
+| open pages only, and read them later | `readable --open-only` |
+| have the submissions of the shortlist written | `shortlisted` |
+| leave any of these to go on without you | the same, with `--detach`, and `--until 07:30` where it is to end by a time |
+| be told when it ends; let it end sooner | `--wait`; `--until now` |
+| know what became of the listings, what each search brought, how the opening goes | `report`; `report --searches`; `report --fetching` |
+
+**Call a single program for one step it does not take:**
+
+| To | Call |
+|---|---|
+| enter one listing a person names | `bin/enter.py <campaign-directory> add <address>` |
+| enter what an earlier run's searches returned, or say that it is not to be entered | `bin/enter.py <campaign-directory> take <searches file>`, or `leave "<why>" <searches file>...` |
+| see whether listings read long ago are still open | `bin/fetch.py <campaign-directory> check --ids <file>` |
+| judge a condition again after its wording changed | `bin/batches.py <campaign-directory> prepare condition-checker --again <condition>`, an agent on each batch, then `apply` |
+| settle the listings that the registry holds in more than one row | `bin/enter.py <campaign-directory> repeats`, with `--dry-run` first to see them |
+| settle the conditions a value decides, after one changed | `bin/conditions.py <campaign-directory>` |
+| send a submission, and record what came of it | `bin/batches.py <campaign-directory> prepare submitter --device <id>`, then `bin/submission.py` |
+
+Each program's `--help` gives the rest. No script is written for a campaign: what differs between campaigns is in its `campaign.yaml`, and a step that seems to need one is a gap in these programs.
 
 `methodology/sifts.md` is ordered by phase. Its sections "The jobs", "The programs" and "The registry and the states of a row" serve every request; the rest depends on what was asked:
 
