@@ -58,11 +58,11 @@ def drawn(directory, by):
     return out
 
 
-def picture(directory):
-    """Every listing of a campaign with its state: `rows`, `state` (id -> state), `shortlist` (its ids, in its order), `written`
+def picture(directory, cfg=None):
+    """Every listing of a campaign, by the configuration given or by the file's, with its state: `rows`, `state` (id -> state), `shortlist` (its ids, in its order), `written`
     (as `written` gives it), and the shortlist's `sent` and `room` (shortlist.compute)."""
     directory = Path(directory)
-    cfg = config(directory)
+    cfg = cfg or config(directory)
     found = shortlist.compute(directory, cfg)
     order = [row["id"] for _, _, row in found["shortlist"]]
     on, waiting, has = set(order), set(found["waiting"]), written(directory, cfg)

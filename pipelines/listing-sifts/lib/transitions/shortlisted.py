@@ -11,6 +11,7 @@ from shortlist import party
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
 LOOK = 60        # seconds between two looks at what the command has written
 IDLE = 30 * 60   # a command that has written nothing for this long may be waiting at a usage limit, which only the account can say
+ASKS = 3         # how often a run asks the account; each time is a call of an agent, which spends
 WHY_NOT = "campaign.yaml names no `submissions.command`; this command lists the listings that wait for a submission"
 
 
@@ -92,9 +93,12 @@ def run(run):
             run.say(f"shortlisted: {len(rows):,} listings handed to the campaign's command (pid {child.pid}; what it says is in data/transition-shortlisted.log)")
         if run.stop.is_set():
             run.end(child)
-        elif rows and time.time() > max(heard, run.waits) + IDLE:
-            at_limit(run)
-            heard = time.time()
+        elif rows and time.time() > max(heard, run.waits, *run.asked[-1:]) + IDLE:
+            if len(run.asked) < ASKS:
+                run.asked.append(time.time())
+                at_limit(run)
+            if len(run.asked) == ASKS and time.time() > max(heard, run.waits) + ASKS * IDLE:
+                run.finish(f"no submission was written in {(time.time() - max(heard, run.waits)) / 60:.0f} minutes, and the account was asked {ASKS} times whether it is at a limit, which is as often as a run asks")
         over = child.poll() is not None
         if not over:
             run.stop.wait(LOOK)

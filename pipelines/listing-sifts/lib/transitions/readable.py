@@ -28,6 +28,7 @@ def open_pages(run, ids):
         named = ["--ids", str(file)]
     if run.shut:
         named += ["--without", ",".join(sorted(run.shut))]
+    run.whole()
     opener = subprocess.Popen([sys.executable, str(LIB / "fetch.py"), str(run.directory), "open", *named], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     run.say(f"readable: opening pages (pid {opener.pid}; its progress is in data/fetch.log)")
     return opener

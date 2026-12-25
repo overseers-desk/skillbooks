@@ -42,7 +42,7 @@ It is read again on every pass, and 0, or no entry, stops that state, or search,
 finishes. One run works a state at a time; a second one says so and leaves it.
 A run ends by itself, and says why, when nothing more is ready, at --until, when a site has refused it and the rest is done, when a usage limit
 resets more than a day away or too late to leave an hour before --until (one that resets sooner is waited out), when the disk is nearly
-full, and when failures come one after another. It then reports what it did, what it left and what is not committed. Nothing starts it
+full, when failures come one after another, and when an hour and a half passes with no submission written. It then reports what it did, what it left and what is not committed. Nothing starts it
 again, and one a reboot cut off is shown as that. A listing cut off stays in its state.
 Runs are told from their log, data/transition.log. To cut a run off at once: systemctl --user stop <its unit>, or kill <its pid>, both shown
 with it; the agents at work are ended.
@@ -51,6 +51,7 @@ import argparse, contextlib, copy, fcntl, importlib, os, re, shutil, signal, sub
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import yaml
 
@@ -82,7 +83,8 @@ class Run:
         self.over = ""          # why nothing new starts any more
         self.refused = []       # what the sites that refused it said
         self.waits = 0.0        # until when a usage limit is waited out
-        self.numbers = 0, {}    # when campaign.yaml was last changed, and its `at_once` then
+        self.settings = SimpleNamespace(at=0, cfg={}, broken=False)   # campaign.yaml as it last parsed, when it was changed then, and whether what it holds now does not parse
+        self.asked = []         # when the account was asked whether it is at a limit
         self.failures = 0       # calls of agents that failed since one last came back
         self.did = Counter()
         self.kept_out = {}      # the first path of a commit git refused -> why
@@ -138,7 +140,25 @@ class Run:
     # ---- the campaign
 
     def cfg(self):
-        return states.config(self.directory)
+        """The configuration: as it last parsed, where what the file holds now does not, since somebody may have it half-changed."""
+        s = self.settings
+        try:
+            if (at := (self.directory / "campaign.yaml").stat().st_mtime_ns) != s.at:
+                if not (now := states.config(self.directory)):
+                    raise yaml.YAMLError("it is empty")
+                s.at, s.cfg, s.broken = at, now, False
+        except (yaml.YAMLError, OSError) as e:
+            if not s.cfg:
+                raise
+            if not s.broken:
+                s.broken = True
+                Run.say(self, f"campaign.yaml does not parse, and what it last held stands until it does: {' '.join(str(e).split())[:200]}")   # not to who asked what a method had to say (`heard`)
+        return s.cfg
+
+    def whole(self):
+        """Wait until campaign.yaml parses, before a program is started that reads it itself; no longer than until the run is stopped."""
+        while self.cfg() and self.settings.broken and self.log and not self.stop.wait(2):
+            pass
 
     def at_once(self, state):
         """How many agents the campaign lets work a state's listings at once, read anew each time; 0 where it gives none, or this run starts nothing new."""
@@ -146,15 +166,13 @@ class Run:
             return 0
         if self.open_only:
             return 1
-        try:   # asked every few seconds, and the file is read again only where it changed
-            if (at := (self.directory / "campaign.yaml").stat().st_mtime_ns) != self.numbers[0]:
-                self.numbers = at, self.cfg().get("at_once") or {}
-            return int(self.numbers[1].get(state) or 0)
-        except (ValueError, yaml.YAMLError):
+        try:
+            return int((self.cfg().get("at_once") or {}).get(state) or 0)
+        except ValueError:
             return 0
 
     def picture(self):
-        return states.picture(self.directory)
+        return states.picture(self.directory, self.cfg())
 
     def narrowed(self, state, rows):
         """The rows of a state this run works: all of them, or those --ids and --limit leave, in the order --ids gave. One chosen stays chosen
@@ -177,6 +195,7 @@ class Run:
             child.kill()
 
     def lib(self, script, *args):
+        self.whole()
         return subprocess.run([sys.executable, str(LIB / script), str(self.directory), *map(str, args)], capture_output=True, text=True, env=registry.kept())
 
     def logged(self, child):
@@ -206,7 +225,7 @@ class Run:
         paths, was = self.record(), self.git("show", "HEAD:./campaign.yaml")
         if not was.returncode and (now := self.cfg().get("at_once")) != (yaml.safe_load(was.stdout) or {}).get("at_once"):
             rest = lambda text: AT_ONCE.sub("", text, count=1).split()
-            if rest(was.stdout) == rest((self.directory / "campaign.yaml").read_text()):
+            if not self.settings.broken and rest(was.stdout) == rest((self.directory / "campaign.yaml").read_text()):
                 paths.append("campaign.yaml")   # a number changed while the run went on, which nobody may be there to commit
                 did.append(f"at_once is now {', '.join(f'{k} {v}' for k, v in (now or {}).items())}")
             elif self.log:   # somebody is changing more of it, and may be in the middle
@@ -618,6 +637,10 @@ def main():
     except ValueError as e:
         ap.error(f"--until {a.until}: {e}; a time is 18:00, or an ISO date-time")
     run = Run(a.campaign, a.limit, registry.ids(a.ids) if a.ids else None, a.dry_run, a.source, a.search, a.open_only, until)
+    try:
+        run.cfg()
+    except (yaml.YAMLError, OSError) as e:
+        sys.exit(f"campaign.yaml cannot be read: {e}")
     if report or not a.names and not a.auto:
         try:
             if a.searches or a.fetching:

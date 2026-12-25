@@ -16,6 +16,7 @@ def run(run):
     command = [sys.executable, str(LIB / "fetch.py"), str(run.directory), "search", *(["--source", run.source] if run.source else []), *(["--search", run.searches] if run.searches else [])]
     if run.dry_run:
         return print(subprocess.run(command + ["--dry-run"], capture_output=True, text=True).stdout.rstrip())
+    run.whole()
     searching = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     run.say(f"search: searching (pid {searching.pid}; its progress is in data/fetch.log)")
     n, why = 0, ""
