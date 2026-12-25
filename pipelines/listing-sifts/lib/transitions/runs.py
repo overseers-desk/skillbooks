@@ -6,7 +6,8 @@ from pathlib import Path
 import runlog
 from transitions import NAMES, STOP, UNATTENDED
 
-ENVIRONMENT = ("PATH", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_SESSION_ID", "SSH_AUTH_SOCK")   # what a detached run takes from the session: its programs, its account, who started it, and the key a push needs
+ACCOUNT = ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL")   # what tells the claude command whose account it spends
+ENVIRONMENT = ("PATH", *ACCOUNT, "CLAUDE_CODE_SESSION_ID", "SSH_AUTH_SOCK")   # what a detached run takes from the session: its programs, its account, who started it, and the key a push needs
 HOUR = 3600
 
 
@@ -92,6 +93,7 @@ def detach(run, names, args):
     began = datetime.now().replace(microsecond=0)
     made = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={name}", f"--working-directory={os.getcwd()}", "--property=KillMode=mixed",
                            f"--property=TimeoutStopSec={STOP + 60}", *(f"--setenv={k}" for k in ENVIRONMENT if os.environ.get(k)),
+                           *(f"--property=UnsetEnvironment={k}" for k in ACCOUNT if not os.environ.get(k)),   # the user manager may hold another account's
                            sys.executable, str(Path(sys.argv[0]).resolve()), *args], capture_output=True, text=True)
     if made.returncode:
         sys.exit(f"not started: {made.stderr.strip()}")

@@ -605,6 +605,8 @@ def main():
         ap.error("--open-only goes with readable alone")
     if a.until == "now":
         return apart.let_end(a.campaign, a.names)
+    if a.wait and a.detach:
+        ap.error("--wait is a call of its own, once --detach has started the run")
     if a.wait:
         return apart.wait(a.campaign, a.names)
     if (a.detach or a.until) and (report or a.dry_run or not a.names and not a.auto):
