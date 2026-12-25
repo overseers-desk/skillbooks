@@ -362,7 +362,10 @@ class Run:
             f.truncate(0)
             f.write(f"pid {os.getpid()}, since {datetime.now():%Y-%m-%d %H:%M}\n")
             f.flush()
-            yield True
+            try:
+                yield True
+            finally:
+                f.truncate(0)   # the pid stands in the file while the state is worked, and no longer
 
     # ---- agents
 

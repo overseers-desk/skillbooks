@@ -13,7 +13,7 @@ registry holds gains the source, and is named.
 `take` does for a searches file that waits what `transition.py search` does for its own: it is matched, the condition checker is called on the new
 finds, and they are entered.
 `leave` marks searches files as not to be entered, and why. It takes any number of them, their reports among them, so that a whole
-folder can be named; one that carries a mark keeps it.
+folder can be named; one that carries a mark keeps it, and one that a run has in hand is passed over.
 A searches file carries its mark in its report, in the column `entered`: when it was entered, or `no: <why>`. One with none waits, and
 one with a mark is not matched again, since that would bring back rows taken out as no listing.
 `match` and `enter` are the two steps of `take`. `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
@@ -42,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 FETCH = HERE.parent / "resources" / "fetch"
 sys.path.insert(0, str(HERE))
 import registry as reg
+import runlog
 from conditions import REPEAT, conditions, reading
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
@@ -342,11 +343,20 @@ def searches_files(directory):
     return sorted(p for p in (Path(directory) / "data" / "searches").glob("*.tsv") if not p.name.endswith(".report.tsv"))
 
 
+def in_hand(directory):
+    """The names, less their ending, of the searches files a run is still writing, or has written and is yet to enter."""
+    from transitions import runs   # which takes much of this file
+    data = Path(directory) / "data"
+    pid = re.match(r"pid (\d+)", lock.read_text()) if (lock := data / "transition-search.lock").exists() else None
+    began = next((r.since for r in runs.under_way(directory, ["search"]) if pid and r.pid == int(pid[1])), None)
+    return {m[1] for r in runlog.runs(data / "fetch.log", "fetch.py") if r.state == "working" or began and r.since >= began
+            for *_, text in r.lines if (m := re.search(r" searches into (\S+)$", text))}
+
+
 def waiting(directory):
-    """The campaign's searches files that carry no mark, but for those a run is still writing."""
-    import fetch   # which takes much of this file
-    writing = " ".join(text for r in fetch.under_way(directory, "search") for _, _, text in r.lines)
-    return [p for p in searches_files(directory) if not marked(p) and f" searches into {p.stem}" not in writing]
+    """The campaign's searches files that carry no mark and are in no run's hands."""
+    held = in_hand(directory)
+    return [p for p in searches_files(directory) if p.stem not in held and not marked(p)]
 
 
 def match(directory, path):
@@ -406,10 +416,14 @@ def leave(directory, why, paths):
     files = [p for p in searches_files(directory) if p.name in named]
     if lost := named - {p.name for p in files} - {Path(p).name for p in paths if Path(p).is_dir()}:
         print(f"no searches file of the campaign: {', '.join(sorted(lost))}")
+    held = in_hand(directory)
     for p in [p for p in files if not marked(p)]:
+        if p.stem in held:
+            print(f"{p.name}: a run is writing it or entering it; not marked")
+            continue
         mark(p, "no: " + reg.cell(why))
         print(f"{p.name}: not to be entered")
-    if kept := sum(marked(p) != "no: " + reg.cell(why) for p in files):
+    if kept := sum(marked(p) not in ("", "no: " + reg.cell(why)) for p in files):
         print(f"{kept} carried a mark already and keep it")
 
 
