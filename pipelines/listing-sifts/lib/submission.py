@@ -7,7 +7,7 @@ Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<address fi
        submission.py <campaign-directory> <id> ruled <time> "<note>" <condition id>
        submission.py <campaign-directory> <id> released
        submission.py <campaign-directory> <id> status <stage>
-       submission.py <campaign-directory> limit <id> <number> <days> "<its words>"
+       submission.py <campaign-directory> limit <id> <number> <days> "<its words>"|--remove
   sent      the publisher confirmed it; the note is its reference or its words. An address given, for a submission filed on the
             publisher's own page after the row's copy closed, becomes the row's `url`. A `status` still empty becomes the first stage of
             the kind's list. The record of the sending goes at the head of the submitter's account (specs/working-folder.md, "The record
@@ -24,7 +24,8 @@ Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<address fi
             conditions.py settles the conditions values decide.
   released  the four cells are emptied: a hold is over, a listing recorded as closed is open, or one drawn for the submitter was not sent.
   status    what the publisher or the applicant did after the sending, by the kind's list of stages. The row stays `sent`, with its time.
-  limit     a limit on submissions that the form of listing <id> states, for its party: how many it accepts in how many days.
+  limit     a limit on submissions that the form of listing <id> states, for its party: how many it accepts in how many days over all its
+            listings. With --remove in place of its words, that limit is taken out again: a wrong one is taken out, and the right one added.
 Of a listing that another session drew for a submitter, with no outcome recorded, `held`, `tried` and `closed` are recorded and say so, and
 `ruled` is refused, until `sent` or `released` tells whether it went. A `released` that ends a hold on such a listing leaves that open.
 <time> is `now`, or an ISO date-time with its offset, or a date alone, which is taken as its noon; for a submission made earlier it is the
@@ -301,11 +302,17 @@ def limit(campaign, id, number, days, words):
     c = batches.Campaign(campaign)
     if id not in c.by:
         sys.exit(f"{id}: no row of the registry; nothing written")
-    row = c.by[id]
+    row, period = c.by[id], f"{number} submissions in {days} days"
+    if words == "--remove":
+        name, gone, left = batches.drop_limit(c, row, number, days)
+        if not gone:
+            sys.exit(f"{row['on_behalf_of']} has no limit of {period}; nothing written" + "".join(f"\nit has: {x}" for x in left))
+        print("\n".join([f"taken out of {name}: {x}" for x in gone] + [f"{name} still holds: {x}" for x in left]))
+        return carry(campaign, c.cfg, name, f"{row['on_behalf_of']} has no limit of {period}", "the removal", lambda lines: not set(gone) & set(lines))
     if not (held := batches.add_limit(c, row, number, days, f"{words} (listing {id}, {row['route'] or row['url']}; read {batches.today})")):
         sys.exit("nothing written")
     print(f"{held[0]} holds: {held[1]}")
-    carry(campaign, c.cfg, held[0], f"{row['on_behalf_of']} takes {number} submissions in {days} days", "the limit", lambda lines: held[1] in lines)
+    carry(campaign, c.cfg, held[0], f"{row['on_behalf_of']} takes {period}", "the limit", lambda lines: held[1] in lines)
 
 
 def main():

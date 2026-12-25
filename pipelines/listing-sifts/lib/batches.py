@@ -12,9 +12,10 @@ limits: --ids FILE (draw only from the rows whose ids the file lists), --batches
 checker, the reader and the fit judge --max-chars N, for the first two also --max-listings N.
 --redo draws the rows the job has judged already too, and lets `apply` put the new judgement in place of the one a row holds.
 --stars-from draws the rows from that many stars up, in place of those whose stars the shortlist's conditions let through.
-For the submitter `prepare` draws one listing, the next to be sent, for the browser on the device named, and says how many listings before
-it were passed over and why, naming them with --passed (the methodology, Submit). --ids, the ids or a file of them, names what to send
-whatever the order and the applicant's choice among a party's listings; a hold and a party's limit still keep it back.
+For the submitter `prepare` draws one listing, the next to be sent, for the browser on the device named. It prints the listing's row and what
+else of its party was sent, held or tried, and says how many listings before it were passed over and why, naming them with --passed (the
+methodology, Submit). --ids, the ids or a file of them, names what to send whatever the order and the applicant's choice among a party's
+listings; a hold and a party's limit still keep it back.
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
 for each batch and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
@@ -989,15 +990,20 @@ def fit_judge(c, row, now, l, redo):
     return "judged", {"fit": figure}, None
 
 
+def limits_file(c):
+    """The name of the kind's limits file, as its spec gives it; None where the kind has none."""
+    spec = PIPE / "specs" / f"{c.kind}.md"
+    name = re.search(r"`([\w-]+-limits\.tsv)`", spec.read_text()) if spec.exists() else None
+    return name and name[1]
+
+
 def add_limit(c, row, n, days, stated):
     """One row of the kind's limits file, by column name, under the registry's lock; none where the party already has that limit. Gives the
     file's name with the row, the one that was there or the new one; None where the kind has no such file."""
-    spec = PIPE / "specs" / f"{c.kind}.md"
-    name = re.search(r"`([\w-]+-limits\.tsv)`", spec.read_text()) if spec.exists() else None
-    if not name:
+    if not (name := limits_file(c)):
         print(f"{row['id']}: the kind's spec names no limits file; the limit {n}/{days} is not recorded", file=sys.stderr)
         return
-    with c.locked(), open(c.d / name[1], "a+") as f:
+    with c.locked(), open(c.d / name, "a+") as f:
         f.seek(0)
         text = f.read()
         head = text.split("\n")[0].split("\t") if text else ["on_behalf_of", "limit", "days", "stated"]
@@ -1005,11 +1011,28 @@ def add_limit(c, row, n, days, stated):
         for x in filter(None, text.split("\n")[1:]):
             h = dict(zip(head, x.split("\t")))
             if h.get("on_behalf_of", "").lower() == shortlist.party(party) and h.get("limit") == n and h.get("days") == days:
-                return name[1], x
+                return name, x
         new = dict(on_behalf_of=party, limit=n, days=days, stated=reg.cell(stated))
         new = "\t".join(new.get(h, "") for h in head)
         f.write(("" if text else "\t".join(head) + "\n") + ("\n" * (text != "" and not text.endswith("\n"))) + new + "\n")
-        return name[1], new
+        return name, new
+
+
+def drop_limit(c, row, n, days):
+    """Take a limit of the row's party out of the kind's limits file, under the registry's lock: (the file's name, the lines taken out, the
+    party's lines that stay). Without the file, or such a line, nothing is taken out."""
+    name, text = limits_file(c), ""
+    with c.locked():
+        if name and (c.d / name).exists():
+            with open(c.d / name, newline="") as f:
+                text = f.read()
+        head, *lines = text.split("\n")
+        cells = lambda x: dict(zip(head.split("\t"), x.split("\t")))
+        theirs = [x for x in lines if x and shortlist.party(cells(x).get("on_behalf_of", "")) == shortlist.party(row["on_behalf_of"])]
+        gone = [x for x in theirs if (cells(x).get("limit"), cells(x).get("days")) == (n, days)]
+        if gone:
+            rewrite(c.d / name, "\n".join([head, *(x for x in lines if x not in gone)]))
+    return name, gone, [x for x in theirs if x not in gone]
 
 
 JOBS = ["condition-checker", "reader", "researcher", "scorer", "fit-judge"]

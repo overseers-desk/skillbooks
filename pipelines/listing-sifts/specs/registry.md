@@ -81,7 +81,7 @@ What a campaign weighs adds no column: it is a place in `value`. A column must n
 
 ## The limits file
 
-Where the kind's spec names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many submissions it accepts in the period; `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here. `bin/submission.py … limit` adds a row, under the registry's lock.
+Where the kind's spec names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many submissions it accepts in the period over all its listings (how often it accepts one for the same listing is no limit of the party's); `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here. `bin/submission.py … limit` adds a row or takes one out, under the registry's lock.
 
 ## Phase notes vs full artefacts
 
