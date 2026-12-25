@@ -22,7 +22,7 @@ For a listing, fill every column the listing gives a value for, in the notation 
 - `location`: where the work or the engagement takes place, every place the listing allows, separated by ` | `.
 - `route`: where a submission goes, as one address: the form's web address where the page gives it, the listing's own page where it is answered there, or the email address or telephone number a submission is asked to go to. Where the page names a person to write to and gives no address, the page's words; where it says nothing of how to submit, `none stated`. An address given for something else, such as questions or accommodation requests, is no route.
 - the columns of this kind of listing, as their descriptions say.
-- `limit`: where the listing states that its publisher accepts only so many submissions from one applicant within a period: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`).
+- `limit`: where the listing states that its publisher accepts only so many submissions from one applicant within a period, over all its listings: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`).
 
 ## The conditions
 

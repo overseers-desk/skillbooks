@@ -13,6 +13,7 @@ ACCOUNT = "submissions/{id}/account.md"   # where the submitter's account goes w
 SEVERAL = ("asked", "in_order")           # what `sending.several_ready` may say; the first where it says nothing
 WAITS_FOR = ("account", "figure", "applicant", "browser", "other")   # the kinds of thing a held listing waits for, one of which opens its note
 EARLIER = ("id", "title", "url", "route", "submission", "submission_at", "notes_submission", "status", "source")   # what the submitter is told of the same party's other rows
+SHOWN = 120                               # characters of a cell shown to whoever draws a listing
 
 # Why a listing is passed over, each as it reads after the number of listings.
 HELD, OUT, REPEATS, BY_HAND = "held", "drawn earlier with no outcome recorded", "that repeat a listing another row holds", "whose party the applicant sends to by hand"
@@ -152,6 +153,11 @@ def opened(c, id):
     return f"Its row's `url`, on {datetime.now():%Y-%m-%d at %H:%M}: {said[-1]}" + (". Its text:\n\n" + "\n".join(pg["lines"][pg["start"]:]) if pg else f": {said[-2]}" if said[:-1] else ".")
 
 
+def of_party(rows, r):
+    """The other rows of a listing's party to whose submission something happened."""
+    return [x for x in rows if x["submission"] and x["id"] != r["id"] and party(x["on_behalf_of"]) == party(r["on_behalf_of"])]
+
+
 def handed(c, pic, r, device, text, sent, path, page):
     """The items the submitter is given beside the listing itself, as its handed.md lists them. `mark` reads some of their lines back."""
     choice, conds = c.cfg.get("sending") or {}, list(conditions(c.cfg, ("score",)).values())
@@ -159,7 +165,6 @@ def handed(c, pic, r, device, text, sent, path, page):
     if notes and not (c.d / notes).is_file():
         sys.exit(f"`sending.browser_notes` names {notes}, which is not there; nothing is drawn")
     other, entries = batches.entries(c, batches.yaml.safe_dump([choice, conds], allow_unicode=True))
-    same = [x for x in pic.rows if x["submission"] and x["id"] != r["id"] and party(x["on_behalf_of"]) == party(r["on_behalf_of"])]
     had, left = standing(party(r["on_behalf_of"]), pic.sent, pic.room)
     limits = [x for f in c.d.glob("*-limits.tsv") for x in f.read_text().split("\n")[1:] if party(x.split("\t")[0]) == party(r["on_behalf_of"])]
     return [batches.section(title, body) for title, body in (
@@ -176,7 +181,19 @@ def handed(c, pic, r, device, text, sent, path, page):
         *([("Entries of the configuration's `other` that these name", batches.yml(other))] if other else []),
         ("Applicant profile", batches.profile_paths(c) + ("\n\n" + "\n\n".join(entries) if entries else "")),
         ("Submissions to the same party", f"Sent so far: {had}." + (f" Its limits take {left} more now:\n\n" + "\n".join(limits) if left else "")
-         + "".join("\n\n" + "\n".join(f"{k}: {batches.esc(x[k])}" for k in EARLIER if x[k].strip()) for x in same)))]
+         + "".join("\n\n" + "\n".join(f"{k}: {batches.esc(x[k])}" for k in EARLIER if x[k].strip()) for x in of_party(pic.rows, r))))]
+
+
+def told(pic, r):
+    """What whoever draws a listing is told of it, a line each: the listings of its party that are held for the applicant, their notes whole,
+    since what one asks may bear on this listing as well; its row; and the party's other submissions sent, held or tried."""
+    cut = lambda v: batches.esc(v if len(v) <= SHOWN else v[:SHOWN] + "…")
+    others = of_party(pic.rows, r)
+    asks = [x for x in others if x["submission"] == "held" and x["notes_submission"].startswith("applicant:")]
+    return ([f"its party has one held for the applicant\t{x['id']}\t{x['title']}\t{batches.esc(x['notes_submission'])}\twhere what it asks bears on {r['id']} too, "
+             f"`submission.py` records {r['id']} `held` for the applicant, and no submitter is started" for x in asks]
+            + ["its row\t" + " · ".join(f"{k}: {cut(v)}" for k, v in r.items() if v.strip() and k not in ("id", "on_behalf_of", "title"))]
+            + [f"same party\t{x['id']}\t{x['title']}\t{x['submission']} {x['submission_at']}\t{cut(x['notes_submission'])}" for x in others if x not in asks and x["submission"] != "closed"])
 
 
 def prepare(c, device, named, naming):
@@ -209,7 +226,7 @@ def prepare(c, device, named, naming):
             header, cells, _ = registry.parse(c.d / "registry.tsv")
             if theirs(dict(zip(header, x)) for x in cells) == theirs(pic.rows):
                 made = batches.put(c, f"submitter-{r['id']}", pre, [listing], prompt=batches.PIPE / "confinement" / "submitter" / "prompt.md", result=path)
-    print(f"{made}\tsonnet\t{line(r)}" if made else "nothing is ready to send")
+    print("\n".join([f"{made}\tsonnet\t{line(r)}", *told(pic, r)]) if made else "nothing is ready to send")
     for i, files in out.items():
         print(f"drawn earlier, with no outcome recorded\t{line(by[i])}\tdrawn {when(mark(files[-1]))}: a submitter may still be at it; once it is known, `submission.py` records it `sent` where it went, or `released` where it did not")
     now, over = r and r["id"], {x["id"] for x in passed.get(ALIKE, [])}

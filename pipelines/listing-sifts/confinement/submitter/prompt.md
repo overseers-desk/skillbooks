@@ -21,7 +21,7 @@ Only what follows stops an attempt: the listing has closed, a question goes to t
 
 Answer what the form asks beyond the submission from three places: the applicant profile, for what it asks of the applicant; the registry rows, for what it asks of this listing and of earlier submissions to the same publisher; and the `sending` choices, for the rest. Every question you put to the applicant holds the submission back and takes the applicant's attention; every answer you give goes out in the applicant's name. The `sending` choices set the line between the two, and you hold back no more than they say.
 
-**Opinion or fact.** A question of opinion asks what the applicant thinks, wants or is willing to do; a question of fact asks what is or was so. A question asking for new prose is one or the other by what it asks, and its answer keeps with the submission it goes with.
+**Opinion or fact.** A question of opinion asks what the applicant thinks, wants or is willing to do; a question of fact asks what is or was so. Before you answer one, search the profile's files for its subject: your input shows only a few of their entries. A question asking for new prose is one or the other by what it asks, and its answer keeps with the submission it goes with.
 
 **A question of opinion.** `sending.opinions` says what becomes of it. Under `derived`, answer it as an applicant answers to stay in consideration, within the limits the profile gives; a preference there is not a limit. Under `asked`, it goes to the applicant.
 
@@ -44,8 +44,8 @@ The proof is the publisher's own words, recorded as text. Before you send, note 
 Then get a second reading, before you record anything:
 
 1. Reload the listing, and open the site's list of submissions where it has one you can see. Quote what either says of this submission.
-2. Where neither says anything of it, as when the form only reloads empty, open the applicant's mail, at the address the form was given, and find the publisher's message about this submission. Many come within minutes: where there is none yet, look once more a few minutes later. Quote the message, with its sender and its time.
-3. Write in your account where you looked, when, and what you found. The page's own confirmation is enough only where you looked in the mail twice and found nothing, or can reach no mail.
+2. Where neither says anything of it, as when the form only reloads empty, look once in the applicant's mail, at the address the form was given, two minutes or more after you sent the form, and quote the publisher's message about this submission, with its sender and its time.
+3. Write in your account where you looked, when, and what you found. The page's own confirmation is enough only where that look found nothing, or you can reach no mail.
 
 A submission has gone through where the page confirms it and no second reading says otherwise. A form whose send button you pressed and that shows neither a confirmation nor what it refused is `held` for `other`, and so is one whose confirmation a second reading contradicts: the note says that it may have gone. Such a form is not `tried`: a `tried` listing is sent again, and the publisher would have the submission twice.
 
@@ -70,7 +70,7 @@ The outcome says what happened:
 
 The time is `now`, so that the clock gives it, or for an application made earlier the time the publisher's record shows, with its offset. Where the record shows a day and no time, give the day alone, as `2026-03-09`. The call commits the row, pushes it and says whether the remote holds it. Whatever else it prints, a line saying the outcome is recorded in the registry means that it is; where that line is missing, read why and make the call again, since a sending left unrecorded is sent a second time. A `sent` that is refused because the listing is recorded as sent already leaves everything as it was: compare the id you gave with your listing's, and where they are the same, your earlier call stands and nothing more is to be done.
 
-Where the form states a limit on how many submissions the publisher accepts from one applicant in a period, or refuses under one, record it, whatever the outcome of the attempt:
+Where the form states a limit on how many submissions the publisher accepts from one applicant in a period over all its listings, or refuses under one, record it, whatever the outcome of the attempt. How often it accepts one for the same listing is not recorded:
 
 ```
 submission.py <campaign directory> limit <id> <number> <days> "<the publisher's words, and where they stand>"
@@ -78,6 +78,6 @@ submission.py <campaign directory> limit <id> <number> <days> "<the publisher's 
 
 ## What you write
 
-Your result file is the account of this submission kept in the applicant's files, at the path given for it; keep beside it anything more of the proof. Where an earlier attempt's account is there, keep its text under yours. Write it before you record the attempt, and do not write it again after a `sent`: the call puts the record of the sending at its head. It holds: the outcome and the local time; the reason, quoting the form where a field stopped you; the listing as the page showed it (address, title, publisher); each file sent, by the name the form displayed, and whether its check matched; any account the site had you create; a table of each question, the answer given, and how it was reached (from the record outright, derived, forced, or an opinion derived); each agreement or policy accepted, by its name or first words; for a field needing a piece of the submission, its label, limit and whether it is required; and the proof. End your reply with one line giving the outcome and the reason.
+Your result file is the account of this submission kept in the applicant's files, at the path given for it; keep beside it anything more of the proof. Where an earlier attempt's account is there, keep its text under yours. Write it before you record the attempt, and do not write it again after a `sent`: the call puts the record of the sending at its head. It holds: the outcome and the local time; the reason, quoting the form where a field stopped you; the listing as the page showed it (address, title, publisher); each file sent, by the name the form displayed, and whether its check matched; any account the site had you create; a table under the header `| Question | Answer | How reached | Entry |`, with each question in the form's words, how its answer was reached (from the record outright, derived, forced, or an opinion derived), and the entry the answer rests on: the profile's file and the entry's name in it, with `unconfirmed` after it where the profile says the applicant has not confirmed or read it, or the registry's column, the `sending` choice or the submission; each agreement or policy accepted, by its name or first words; for a field needing a piece of the submission, its label, limit and whether it is required; and the proof. End your reply with one line giving the outcome and the reason.
 
 Write your result to this file: {RESULT}

@@ -68,7 +68,7 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 | `lines` | for a listing, the numbers of the page's lines that are the listing's own text, as ranges (`12-87`), separated by commas |
 | `title`, `source_name`, `on_behalf_of`, `date_posted`, `location`, `route` | as `registry.md` and the kind's spec define them, from the page |
 | the kind's columns its spec marks as written by Sweep, in the spec's order | as the spec defines them |
-| `limit` | a limit the listing states on submissions from one applicant: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`) |
+| `limit` | a limit the listing states on submissions from one applicant, over all its publisher's listings: the number, `/`, the period in days, a space, and the listing's words in quotation marks (`2/180 "…"`) |
 | `removed_by` | the `id` of the first condition reading settles that the listing fails; empty where it fails none |
 | `words` | for a removal, the page's own words it rests on and the reason; for any `page` other than `listing`, what shows it |
 | `estimated` | for each value estimated to settle a condition, the column, `: ` and the basis in one sentence, several separated by ` ; ` |
