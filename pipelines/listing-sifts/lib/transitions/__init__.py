@@ -160,8 +160,8 @@ class Run:
         """Put the branch's own commits after what was fetched, and bring into the checkout the files the remote changed. Git's own rebase
         takes every file back and puts it forward again; here no other file is touched, so nobody's unfinished change is set aside."""
         here, there = (self.git("rev-parse", x).stdout.strip() for x in ("HEAD", "@{upstream}"))
-        if not there:   # someone's rebase, begun since it was looked for, has no branch checked out
-            return OPEN
+        if not there:   # someone's rebase, begun since `opened` looked, has no branch checked out
+            return OPEN if self.git("symbolic-ref", "-q", "HEAD").returncode else "the campaign's branch follows none on a remote"
         if not self.git("merge-base", "--is-ancestor", there, here).returncode:
             return
         tip = there
@@ -209,8 +209,8 @@ class Run:
 
     def take_in(self):
         """Take in what was fetched; why it could not be, or None. The registry's lock is held, since git replaces the registry's file where
-        the remote changed it, and what stands uncommitted of the campaign's record is committed first, so that the two are merged."""
-        end = time.monotonic() + 30   # how long another session's git is waited for
+        the remote changed it, and what stands uncommitted of the campaign's record is committed first, so that it is merged with what the remote changed."""
+        end = time.monotonic() + 30   # seconds another session's git is waited for
         while True:
             with registry.locked(self.directory / "registry.tsv"):
                 if self.opened():

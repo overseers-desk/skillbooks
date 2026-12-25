@@ -245,7 +245,7 @@ def compute(directory, cfg):
     stars_of, meets = standard(cfg)
     path = directory / "registry.tsv"
     try:
-        with registry.locked(path, fcntl.LOCK_SH):   # the limits file too is written under it
+        with registry.locked(path, fcntl.LOCK_SH):   # the limits file is replaced under this lock too
             (header, cells, _), caps, sent = registry.parse(path), read_caps(directory), {}
     except SystemExit as e:   # registry.parse exits on a row whose fields are not the header's
         raise Fault(e.code) from None

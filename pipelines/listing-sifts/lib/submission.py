@@ -51,7 +51,7 @@ from registry import git, id_parts, lit, session, sql, submission, update, write
 from sending import WAITS_FOR, account, alike, mark, stages, to_send, when
 from shortlist import sent_at
 from states import config, drawn, written
-from transitions import Run
+from transitions import OPEN, Run
 
 WORD = {"sent": "sent", "held": "held", "tried": "tried", "closed": "closed", "ruled": "tried"}
 CELLS = ("submission", "submission_at", "submission_session", "notes_submission")
@@ -260,7 +260,7 @@ def carry(campaign, cfg, name, words, what, there):
     mine = run.commit([name], words)
     remote = run.git("rev-parse", "--abbrev-ref", "@{upstream}").stdout.strip()
     if not remote:
-        return print(f"{what} is on no remote: the campaign's branch follows none")
+        return print(f"{what} is NOT on the remote: {OPEN}" if run.opened() else f"{what} is on no remote: the campaign's branch follows none")
     run.push()
     run.git("fetch", "-q")
     copy = git(run.directory, "show", f"{remote}:./{name}", text=False)
