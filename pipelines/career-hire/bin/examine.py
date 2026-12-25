@@ -33,7 +33,7 @@ once, prints each agent due (start, send, again) and logs it to that folder's co
 is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
 With --held, each step tells the writer which sentences the version read shares with those documents. Step 6 also looks up, in the --sources,
-the words examine/claims.md quotes from them, and names to the writer those it does not find. A finished step 4, 5 or 6 has run version.
+the words examine/claims.md quotes from them, and names to the writer those it does not find. Steps 4, 5 and 6 each run version once every reply is in.
 version begins the next version of the document: the one dated document moves to superseded/ with its PDF, and a copy of it, whose name it
 prints, takes the name the clock gives.
 finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup into the PDF of
@@ -42,7 +42,7 @@ of prose-stethoscope that the application's commands.txt files show was run. cop
 next is what the relay of a run started by batch.py runs: it reads the run folder's run.json, its next.log, the agents' transcripts and the
 application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
 messages included, running step and finish itself; a run that has ended has end.txt, and next says so. A message whose agent leaves
-nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an error is given again too, to the writer
+nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an API error is given again too, to the writer
 as a step that was cut off; when an error has ended it a third time, next writes cut.txt, and the post is batch.py's to take up again.
 """
 import contextlib, difflib, html, io, json, re, shlex, shutil, subprocess, sys, time
@@ -644,7 +644,7 @@ SEEN = 60  # seconds a message sent may take to reach its agent
 
 def transcript(f):
     """What next reads of an agent's transcript: each message given it (entry, time, text), each end of a turn with an answer (entry, its
-    words, a list), and the error's words where the last thing in it is an error, else None. An agent can go on by itself after an error."""
+    words, a list), and the error's words where the last thing in it is an API error, else None. An agent can go on by itself after an error."""
     given, ends, words, error = [], [], {}, None
     for i, line in enumerate(f.read_text(errors="replace").split("\n")):
         try:
@@ -796,7 +796,7 @@ def decide(run, r, sent, agents, errors):
                                           turn(1).replace("<title>", r["title"]).replace("<where>", str(Path(r["room"]) / listing))]))
     key = writes[-1][2]
     k, s = int(key.split(":")[1]), int(key.split(":")[2])
-    since = max(float(x[0]) for x in writes if x[2] == key and x[-1] != AFTER)  # a step cut off may have left what it was for already
+    since = max(float(x[0]) for x in writes if x[2] == key and x[-1] != AFTER)  # a message given again after an error does not count: the step cut off may already have left what made() looks for
     aid, at, _ = holder(agents, fragment(run, key))
     words = answer(agents, aid, at)
     missing = made(app, s, since) if words is not None else "a reply"

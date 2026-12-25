@@ -40,10 +40,10 @@ The queue (<folder>/queue.tsv, or the one --queue names) has a header line and a
            identifier of a post whose application folder's newest document is meant
 The queue is read again on each pass: a post added is taken up, and one taken out is not started.
 
-It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen, with the commit of the pipeline as the batch starts and
-as it ends, and the documents made while that changed. An attempt at a post is <folder>/runs/<post>/<n>/:
+It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen. The log gives the pipeline's commit as the batch starts
+and as it ends, and names each document whose run ended at another commit than it began at. An attempt at a post is <folder>/runs/<post>/<n>/:
 run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
-has ended, or cut.txt where it was cut off, by the batch or, where errors kept ending an agent's turn, by `examine.py next`. A run is one
+has ended, or cut.txt where it was cut off, by the batch or, where API errors kept ending an agent's turn, by `examine.py next`. A run is one
 `claude -p` process in the pipeline's folder whose one agent, the relay, carries out what `examine.py next` prints. A run whose room,
 attempt folder and transcripts show no change for STALL seconds, or that has run LONGEST seconds, is ended with its process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
 """
@@ -347,9 +347,9 @@ def final(folder, post):
 
 
 def stays(p):
-    """Whether a file or a folder of an ended run stays in its room. A file does unless it is a document, told by its name's ending, one of
-    DOCUMENTS, and by a first line that names no interpreter. A folder does where the run built it to look at its own pages, or where it is
-    a copy of another project's repository, told by git's own files at its top, beside a README or a licence or as in a bare repository."""
+    """Whether a file or a folder of an ended run stays in its room: a file unless it is a document (a name ending in DOCUMENTS, no
+    interpreter on its first line), a folder where the run built it to look at its own pages or where it is a copy of another project's
+    repository. A folder with a .git or a .gitignore and no README or licence is taken for the writer's own, and is placed."""
     if p.is_dir():
         held = {x.name for x in p.iterdir()}
         return (p.name in ("render", "preview", ".git") or {"HEAD", "objects", "refs"} <= held
