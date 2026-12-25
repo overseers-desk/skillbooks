@@ -32,9 +32,8 @@ step does a step of methodology/hire.md outside the writer, in examine/<approach
 once, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each call's output, and once every reply
 is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
-With --held, each step tells the writer which sentences the version read shares with those documents. Step 6 also looks up, in the --sources,
-which it requires, the words examine/claims.md quotes from them, and names to the writer those it does not find: the sources are the writer's
-room, or the files in it. Steps 4, 5 and 6 each run version once every reply is in.
+With --held, each step tells the writer which sentences the version read shares with those documents. Step 6, which needs --sources (the writer's room, or
+files in it), also looks up the words examine/claims.md quotes and names to the writer those it does not find. Steps 4, 5 and 6 each run version once every reply is in.
 version begins the next version of the document: the one dated document moves to superseded/ with its PDF, and a copy of it, whose name it
 prints, takes the name the clock gives.
 finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup into the PDF of
@@ -44,7 +43,7 @@ next is what the relay of a run started by batch.py runs: it reads the run folde
 application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
 messages included, running step and finish itself; a run that has ended has end.txt, and next says so. A message whose agent leaves
 nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an API error is given again too, after a pause
-that grows (PAUSES), to the writer as a step that was cut off; when an error has ended it a third time, next writes cut.txt, and the post is
+that grows (PAUSES), to the writer as a step that was cut off; when an error ends it after the last pause, next writes cut.txt, and the post is
 batch.py's to take up again.
 """
 import contextlib, difflib, html, io, json, re, shlex, shutil, subprocess, sys, time
@@ -669,7 +668,7 @@ def finish(args):
 
 
 TRY = 2  # times an instruction is given again, where its agent left nothing, before the run stops
-PAUSES = (60, 240)  # seconds before a message is given again after the first error to end its agent's turn, and after the second; the third cuts the run off
+PAUSES = (60, 240)  # seconds before a message is given again after the first error to end its agent's turn, and after the second; the error after the last pause cuts the run off
 AFTER = "after an error"  # closes the line in next.log of a message given again because an error ended its agent's turn
 SEEN = 60  # seconds a message sent may take to reach its agent
 

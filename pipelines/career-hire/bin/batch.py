@@ -6,7 +6,7 @@ a file holding a number (<folder>/jobs, or the one --jobs-file names) overrides 
 end and starting none. It can be stopped and started again: a post whose run has ended is passed over, and a run that was cut off starts
 again from step 1 in a fresh room, twice at most, a cut by a usage limit not counted. BREAK runs failing close together stop the batch
 from starting more. As it ends it names the posts whose run was stopped or cut off for good and those whose CV was left in its room, and
-its exit status is then 4; it is 3 where the batch stopped before it was through, and else 0.
+its exit status is 3 where the batch stopped before it was through, else 4 where it named any, else 0.
 
 The settings file (<folder>/settings.json, or the one --settings names) holds what every run of the batch shares:
   candidate          the candidate's repository; where the file gives none, the repository the settings file is in
@@ -182,8 +182,8 @@ def cut_yaml(text, paths, name):
 
 
 def pipeline():
-    """HIRE's version, and the commit that last changed the pipeline's folder, marked where its files differ from it. The status takes no
-    lock, which another session's commit would meet."""
+    """HIRE's version, and the commit that last changed the pipeline's folder, marked where its files differ from it. git runs with
+    --no-optional-locks, so that the status does not take the index lock another session's commit holds."""
     ask = lambda *args: subprocess.run(["git", "--no-optional-locks", "-C", str(PIPE), *args, "--", "."], capture_output=True, text=True).stdout.strip()
     try:
         return (re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1),
