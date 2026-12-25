@@ -86,13 +86,14 @@ class Run:
         self.did = Counter()
         self.kept_out = {}      # the first path of a commit git refused -> why
         self.unpushed = ""
+        self.drawn = {}         # (job, id) -> how many batches of the job the listing has been in
+        self.left = {}          # job -> its listings already reported as left for a person
         self.fresh()
 
     def fresh(self):
-        """What one pass over the states keeps: `only`, the listings each state is narrowed to; `drawn`, how many batches of a job each
-        listing has been in; `left`, the listings of a job already reported as left for a person; `ended`, the states whose work stopped;
+        """What one pass over the states keeps: `only`, the listings each state is narrowed to; `ended`, the states whose work stopped;
         `tried`, the listings an opening of pages has gone through; `shut`, the sites that refused one or failed it, which are not called again."""
-        self.only, self.drawn, self.left, self.ended, self.tried, self.shut = {}, {}, {}, set(), set(), set()
+        self.only, self.ended, self.tried, self.shut = {}, set(), set(), set()
 
     def note(self, kind, text):
         if self.log:
