@@ -26,7 +26,8 @@ can be made again.
 `search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry, printing
 `searches file: PATH` for each searches file as it starts it; --source
 takes one source, and --search the searches of its list with those numbers, so that a source searched as a visitor would is taken search by search.
-After a search that ends on a failed fetch, the source's other searches are not made, but for a platform's boards, each asked on its own.
+After a search that ends on a failed fetch, no other search of its site is made, but for a platform's boards, each asked on its own until
+the platform refuses the caller.
 --dry-run lists the searches and makes none.
 A person or a session that wants a long run of either command to stop before its next call writes a file named HOLD in
 <campaign>/data/pages/; the run stops and exits 9.
@@ -755,6 +756,8 @@ def search_boards(op, site, spec, n, entry, out, source):
             code, doc = get_json(op, fill(spec["url"], {"board": urllib.parse.quote(str(e), safe="")}), op.gap(site))
         except Exception as ex:
             log(f"search {n}: {e}: {one(ex)[:100]}")
+            if REFUSES.search(str(ex)):   # the platform's answer to the caller, whichever board is asked for
+                raise SiteStop(f"{site['name']} refused: {one(ex)[:100]}")
         pages += 1
         if doc is None:
             failed = failed or code != 404   # a board the platform does not have is nothing to read, not a failure
@@ -897,7 +900,7 @@ def cmd_search(campaign, args):
     if not op.have_serialiser:
         log(f"{op.command or 'no overseer command'} is not on PATH: the skill searches are skipped")
     regcols = load(campaign)[2]
-    held = stopped = None
+    held, stopped, shut = None, None, {}   # why no search is made any more; why one was not; a site that stopped -> why
     for src in camp.get("sources") or []:
         name, searches = src.get("name"), src.get("searches")
         if not searches or (args.source and name != args.source):
@@ -921,12 +924,13 @@ def cmd_search(campaign, args):
             continue
         if spec["type"] == "skill" and not op.have_serialiser:
             continue
-        if held and not held.startswith("HOLD"):   # a site that stopped stops its own source alone
-            held = None
+        if not (held or "").startswith("HOLD"):   # a site that stopped stops the sources searched there alone
+            held = shut.get(site["name"])
         out = Search(campaign, name, [c for c in regcols if c in spec["columns"] or c == "source"])
         asked = [n for n in range(1, len(searches) + 1) if not args.search or n in args.search]
         log(f"{name}: {len(asked)} searches into {out.base}")
         print("searches file:", (out.dir / f"{out.base}.tsv").absolute(), flush=True)
+        brought = lambda n: sum(first == n for first in out.seen.values())
         for n, e in enumerate(searches, 1):
             if args.search and n not in args.search:
                 continue
@@ -937,16 +941,16 @@ def cmd_search(campaign, args):
                 op.check()
                 r, pg, why = KINDS[spec["type"]](op, site, spec, n, windowed(spec, e), out, name)
             except (SiteStop, Hold) as ex:
-                held = stopped = str(ex) or f"HOLD: {op.hold} exists"
+                held = stopped = shut[site["name"]] = str(ex) or f"HOLD: {op.hold} exists"
                 log(f"{name}: search {n} stopped: {held}")
-                r, pg, why = 0, 0, "held"
+                r, pg, why = brought(n), "", "held"
             except KeyboardInterrupt:   # what it had returned is in the searches file, and its line in the report says so
-                out.report(n, sum(first == n for first in out.seen.values()), "", "interrupted")
+                out.report(n, brought(n), "", "interrupted")
                 raise
             out.report(n, r, pg, why)
             log(f"{name}: search {n}: {r} returned, {pg} pages, {why}")
             if why == "fetch failed" and spec["type"] != "boards":
-                held = stopped = f"{name}: search {n} ended on a failed fetch, and the source's searches after it were not made"
+                held = stopped = shut[site["name"]] = f"{name}: search {n} ended on a failed fetch, and the site's searches after it were not made"
                 log(held)
     if stopped:
         args.refused.append(stopped)
