@@ -3,9 +3,10 @@
 
 Usage: conditions.py <campaign-directory> [--dry-run]
 Reads campaign.yaml and registry.tsv. Prints "id<TAB>condition<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose
-currency or unit the configuration does not give, then a count. Conditions on stars or fit are the shortlist's.
+currency or unit the configuration does not give, then a count. Conditions on stars or fit are the shortlist's. Where the configuration
+names a `repository`, what was changed is committed and pushed.
 """
-import re, sys
+import contextlib, re, sys
 from pathlib import Path
 
 import yaml
@@ -92,12 +93,14 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--dry-run"]
     if len(args) != 1:
         sys.exit(__doc__)
+    from transitions import by_hand   # which imports this file
     dry = "--dry-run" in sys.argv[1:]
     directory = Path(args[0])
     cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
     path = directory / "registry.tsv"
-    with registry.locked(path):
-        settle(path, cfg, dry)
+    with contextlib.nullcontext([]) if dry else by_hand(directory) as did, registry.locked(path):
+        if n := settle(path, cfg, dry):
+            did.append(f"{n} listings settled on the conditions their values decide")
 
 
 def settle(path, cfg, dry):
@@ -146,6 +149,7 @@ def settle(path, cfg, dry):
     print(f"{len(changes)} changes" + (" (dry run, none written)" if dry else ""))
     if changes and not dry:
         registry.write(path, header, cells, ends)
+    return len(changes)
 
 
 if __name__ == "__main__":

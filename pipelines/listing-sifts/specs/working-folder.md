@@ -17,10 +17,13 @@
   data/                       # what programs and agents write in a run, ignored by version control
     pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
-    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); a submitter's input shows that its listing was drawn
-    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
+    searches/                 # what each source's searches returned, and each file's report with its mark (specs/searches.md)
+    finds/{name}.tsv          # the new finds of a searches file, for the condition checker (specs/batches.md)
+    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); a submitter's input shows that its listing was drawn; asked.call, what the account last answered when a run asked it whether it was at a limit
+    transition.log            # append-only record of each run of bin/transition.py: start, what was finished, end and why
+    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, searching, or opening pages alone (open), with its pid
     transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
-    transition-open.ids       # the listings such a run handed on to the opening of pages
+    transition-open.ids       # the listings such a run handed on to the opening of pages, where --ids or --limit named them
     transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
     transition-shortlisted.at_once     # the number of submissions that command is to write at once
     transition-shortlisted.log         # what that command printed
@@ -28,14 +31,16 @@
 
 A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it but the submitter's accounts, where the configuration's `sending.records` places them elsewhere.
 
-`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return. The record is the registry, the listing files, `publishers.jsonl` and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. It is left alone while a listing drawn for the submitter has no outcome recorded, since the input file under `data/batches/` is the one sign that the listing may have been sent. Anything else kept in the directory is the applicant's own.
+`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return, and the logs. The two logs have one form, a line for each thing that happened: its date-time, the pid, a kind and a text, tab-separated. A run opens with START, which gives the host, the boot and the command, and closes with END, which gives why it ended. A run with no END is under way while its process is there, was cut off by a reboot where the host has started again since, and was killed otherwise. The record is the registry, the listing files, `publishers.jsonl` and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. It is left alone while a listing drawn for the submitter has no outcome recorded, since the input file under `data/batches/` is the one sign that the listing may have been sent. Anything else kept in the directory is the applicant's own.
 
 ## What the command that writes submissions is given
 
 `bin/transition.py` starts the configuration's `submissions.command` in the campaign directory, and keeps two files current while it runs, so that a command that reads them on each of its passes needs no restart.
 
-- **The queue**, a TSV with a header line: `id`; `title`; `on_behalf_of`; `listing`, the full path of the listing file; and `sent`, the ids, separated by spaces, of the listings of the same party whose submission was sent and is on file. Its rows are the shortlisted listings with no submission written, the held ones among them, in the shortlist's order. A listing leaves it once its submission is written, and it is emptied to its header where `at_once.shortlisted` is 0: the command then starts none, and ends when the ones it is writing are written.
+- **The queue**, a TSV with a header line: `id`; `title`; `on_behalf_of`; `listing`, the full path of the listing file; and `sent`, the ids, separated by spaces, of the listings of the same party whose submission was sent and is on file. Its rows are the shortlisted listings with no submission written, the held ones among them, in the shortlist's order. A listing leaves it once its submission is written, and it is emptied to its header where `at_once.shortlisted` is 0, or the run is to start nothing new: the command then starts none, and ends when the ones it is writing are written, or at once where it is writing none.
 - **The number**, a file holding how many submissions to write at once.
+
+The command waits at a usage limit by itself, and nothing it is given tells the run so. After half an hour with no submission written the run asks the account, by a call of an agent on nothing, and ends where the limit resets too late to be waited out.
 
 The command opens each listing again as its first act for it, with `bin/fetch.py <campaign-directory> check <id>`, and writes none for a listing that answers `closed`. It leaves each submission where `submissions.written` looks for it, whole at once, since a file found there counts as a submission written.
 

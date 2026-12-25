@@ -42,7 +42,9 @@ id_format: ...               # one example id: a prefix and a zero-padded number
 
 # at_once:                   # how many agents work a state's listings at once when bin/transition.py
 #   readable: ...            # runs; it is read again on every pass, and 0, or no entry, stops that
-#   scorable: ...            # state's work for every session, what is running being left to finish
+#   scorable: ...            # state's work for every session, what is running being left to finish.
+                             # The reason for a 0 goes beside it as a comment (`0   # until the
+                             # applicant has read the drafts`), and is shown with the state
 #   shortlisted: ...         # how many submissions are written at once
 #   search: ...              # how many condition checkers bin/transition.py search calls at once on
                              # the new finds; 0, or no entry, stops the search before it starts
@@ -53,7 +55,7 @@ id_format: ...               # one example id: a prefix and a zero-padded number
                              # order of a sweep")
 
 # repository:                # only where the campaign directory is kept in git
-#   commit_prefix: ...       # the words each commit of bin/transition.py and bin/submission.py opens with
+#   commit_prefix: ...       # the words each commit of a program of the pipeline opens with
 
 # ---------------------------------------------------------------------------
 # SOURCES — where Sweep looks

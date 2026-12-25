@@ -18,7 +18,11 @@ whatever the order and the applicant's choice among a party's listings; a hold a
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
 for each batch and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
-changed meanwhile is left alone), writes the listing files, then runs conditions.py.
+changed meanwhile is left alone), writes the listing files, then runs conditions.py. For the condition checker it names each listing
+whose condition changed, with the words that settled it. Where the configuration names a `repository`, what either wrote of the campaign's
+record is committed and pushed, and `apply` says whether the remote holds it.
+Written for the runs of transition.py, which calls both and the agents between them; by hand it is for a condition judged again
+(--again), --fill, --redo, and the submitter.
 """
 import argparse, functools, itertools, json, os, random, re, subprocess, sys, time
 from pathlib import Path
@@ -690,7 +694,7 @@ def apply(c, a):
     fill = PAGE_COLUMNS + [x for x in kind if x in sweep]
     now, count, left, notes, plain, last, given, taken = c.by, {}, [], [], [], [], set(), set()
     stands = {}   # {id: the id of the row that stands} of the rows read that repeat another's listing
-    lines = []
+    lines, settled = [], []
     for result, inp in files:
         blocks, (got, bad) = parse_input(inp), reg.read_jsonl(result)
         given |= set(blocks)
@@ -733,6 +737,8 @@ def apply(c, a):
             left.append(f"{key}: {e}")
             continue
         taken.add(key)
+        if a.job == "condition-checker" and sets:
+            settled.append(f"{key}\t{sets['removed_by'] or 'cleared'}\t{l.get('words', '').strip()}")
         for r, sets, then, label, first in [(row, sets, then, label, stands.get(key)), *others]:
             count[label] = count.get(label, 0) + 1
             if sets is not None:
@@ -751,11 +757,12 @@ def apply(c, a):
         left.append("no line in the result files for: " + ", ".join(missing))
     for k, v in sorted(count.items()):
         print(f"{v}\t{k}")
-    for kind_, items in (("left", left), ("note", notes)):
+    for kind_, items in (("settled", settled), ("left", left), ("note", notes)):
         for x in items:
             print(f"{kind_}\t{x}")
-    out = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True)
+    out = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True, env=reg.kept())
     print("conditions.py:", out.stdout.strip().split("\n")[-1], out.stderr.strip())
+    return f"{a.job}: " + (", ".join(f"{v} {k}" for k, v in sorted(count.items()) if v) or "nothing changed")
 
 
 def noted(row, text):
@@ -830,7 +837,7 @@ def removed_file(c, i, words):
 
 def repeats(directory, dry=False):
     """Settle every repeat the registry holds, whatever state its rows are in, and print each."""
-    from transitions import Run   # here, since it imports this file
+    from transitions import by_hand   # here, since it imports this file
     c, gains, removals, left = Campaign(directory), [], [], 0
     title = lambda r: f"{r['id']} ({r['on_behalf_of']}, {r['title']})"
     for i in list(c.by):
@@ -851,13 +858,13 @@ def repeats(directory, dry=False):
                 print(f"{title(r)} repeats {i} and is left: " + ("both were sent" if r["submission"] == "sent" else "it was drawn to be sent, and no outcome of it is recorded"))
     if dry or not removals:
         return print(f"{len(removals)} repeats {'would be ' * dry}removed, {left} left")
-    with Run(directory).keep() as did:
+    with by_hand(directory) as did:
         done = reg.write_rows(c.d, gains + [reg.update(r, sets, stands=c.by[first]) for r, sets, _, first in removals])[len(gains):]
         for (key, ok), (_, _, then, _) in zip(done, removals):
             then() if ok else print(f"{key}: {UNSETTLED}")
         did.append(f"{sum(ok for _, ok in done)} repeats removed")
-        settled = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True)
-    print(f"{sum(ok for _, ok in done)} repeats removed, {left} left\nconditions.py:", settled.stdout.strip().split("\n")[-1], settled.stderr.strip())
+        settled = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True, env=reg.kept())
+        print(f"{sum(ok for _, ok in done)} repeats removed, {left} left\nconditions.py:", settled.stdout.strip().split("\n")[-1], settled.stderr.strip())
 
 
 def reader(c, row, b, l, fill, pg, others, stands):
@@ -1036,12 +1043,16 @@ def main():
         p.error("--redo is for the scorer and the fit judge")
     if a.cmd == "prepare" and (a.job == "submitter") != bool(a.device):
         p.error("the submitter, and no other job, takes --device: the browser its listing is sent from")
+    import transitions   # which takes much of this file
     c = Campaign(a.campaign)
     if a.cmd == "prepare" and a.ids and a.job != "submitter":
         named = set(Path(a.ids).read_text().split())
         c.rows = [r for r in c.rows if r["id"] in named]
     try:
-        prepare(c, a) if a.cmd == "prepare" else apply(c, a)
+        if a.job == "submitter":   # what it writes is under data/, which is not committed
+            return prepare(c, a)
+        with transitions.by_hand(a.campaign) as did:
+            did.append(apply(c, a) if a.cmd == "apply" else prepare(c, a) or f"what preparing the {a.job}'s batches wrote")
     except shortlist.Fault as e:
         sys.exit(str(e))
 

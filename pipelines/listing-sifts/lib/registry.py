@@ -33,6 +33,14 @@ def git(where, *args, text=True, env={}):
     return subprocess.run(["git", *args], cwd=where, capture_output=True, text=text, env={**os.environ, "LC_ALL": "C", **env})
 
 
+KEPT = "SIFTS_KEPT"   # set for the programs another of these starts, which commits what they wrote
+
+
+def kept():
+    """The environment of a program started by one that commits what it writes."""
+    return {**os.environ, KEPT: "1"}
+
+
 def sql(directory, text):
     """The lines this file prints for the statements when run as a command on a campaign; exits where it refuses them."""
     p = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(directory)], input=text.encode(), capture_output=True)

@@ -1,4 +1,4 @@
-"""Call an agent on each of a job's batch files, several at once, and wait out a usage limit."""
+"""Call an agent on each of a job's batch files, several at once, and read from what one says that the account is at a limit."""
 import json, os, re, shutil, signal, subprocess, time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 TOOLS = {"reader": [], "researcher": ["WebSearch", "WebFetch"]}   # beside Write; any other job reads the files its batch names
 LONGEST = 30 * 60        # an agent still at its batch after this long is ended; a default, nothing measured sets it
 NO_NUMBER = "stopped: its number at once is 0"
-BREAK = (4, 15 * 60)     # this many calls failing within this many seconds stop the work: at a limit no reset names, every call fails at once
+BREAK = 4                # this many calls failing one after another, with none coming back between them, stop the work: at a limit no reset names, every call fails at once
 
 # The usage-limit wording follows coachman's (_credit_wait_secs and _usage_window_marker in questlog's coachman), with an optional date before the reset's time.
 RESET = re.compile(r"(?:resets|reinicia|restablece)\s+(?:([A-Z][a-z]{2}) (\d{1,2}),?\s+(?:at\s+)?)?(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?|\d{1,2}:\d{2}(?::\d{2})?)", re.I)
@@ -76,17 +76,38 @@ def end(p):
         pass
 
 
-def run(job, batches, at_once, stop, say):
-    """Call an agent on each batch, [(input file, model)], at most at_once() at a time, and return (the result files that came back,
-    why the work is to stop or None). A batch whose agent fails or meets a usage limit has no result file: its listings stay as they
-    were. A limit with a stated reset is waited out, and the batches not yet called are called after it."""
-    todo, running, back, failed, paused_until, halted = list(batches), {}, [], [], 0.0, None
+def account():
+    """The account an agent called from here spends, as the claude command names it."""
+    try:
+        said = json.loads(subprocess.run([shutil.which("claude") or "claude", "auth", "status"], capture_output=True, text=True, timeout=60).stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return "not named by `claude auth status`"
+    return (said.get("email") or f"unnamed, by {said.get('authMethod')}") + f" ({said.get('configDirectory')})"
+
+
+def ask(place):
+    """What the account says when an agent is called on nothing, in the folder batches are kept in, as `limit` gives it."""
+    call = place / "asked.call"
+    with call.open("w") as out:
+        try:
+            subprocess.run(command("ask", "opus"), cwd=place, input=b"Answer with one word: here.", stdout=out, stderr=subprocess.STDOUT, timeout=300)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+    return limit(call)
+
+
+def run(by, state, job, batches):
+    """Call an agent on each batch, [(input file, model, how many listings)], for the run `by`, at most as many at once as it gives the state,
+    and return (the result files that came back, why the work ends before its batches or None). A batch whose agent fails or meets a usage
+    limit has no result file: its listings stay as they were. A limit the run waits out is waited out, and the batches not yet called
+    are called after it."""
+    todo, running, back, paused_until, halted = list(batches), {}, [], 0.0, None
     env = dict(os.environ, CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1")
     while (todo or running) and not halted:
-        if stop.is_set():
+        if by.stop.is_set():
             halted = "stopped"
             break
-        for path, (p, since, model) in list(running.items()):
+        for path, (p, since, model, size) in list(running.items()):
             if p.poll() is None:
                 if time.time() - since > LONGEST:
                     end(p)
@@ -96,30 +117,34 @@ def run(job, batches, at_once, stop, say):
             why = limit(call)
             if why and why[0] == "wait":
                 paused_until = max(paused_until, time.time() + why[1])
-                say(f"{job}: usage limit, waiting until {datetime.fromtimestamp(paused_until):%Y-%m-%d %H:%M}")
-                todo.append((path, model))
+                by.limited(paused_until)
+                todo.append((path, model, size))
             elif why:
                 halted = why[1]
             elif result.exists() and result.stat().st_size:
                 back.append(result)
+                by.failures = 0
+                by.done(job, size, time.time() - since)
             else:
-                failed.append(time.time())
-                say(f"{job}: {path.name} came back with no result ({call.name} holds what its agent said)")
-                if len([t for t in failed if t > time.time() - BREAK[1]]) >= BREAK[0]:
-                    halted = f"{BREAK[0]} calls failed within {BREAK[1] // 60} minutes"
-        while todo and not halted and len(running) < at_once() and time.time() >= paused_until:
-            path, model = todo.pop(0)
+                by.failures += 1
+                by.say(f"{job}: {path.name} came back with no result ({call.name} holds what its agent said)")
+                if by.failures >= BREAK:
+                    halted = f"{BREAK} calls failed one after another"
+        while todo and not halted and len(running) < by.at_once(state) and time.time() >= paused_until:
+            path, model, size = todo.pop(0)
             path.with_suffix(".jsonl").unlink(missing_ok=True)
             with path.open() as batch, path.with_suffix(".call").open("w") as out:
                 p = subprocess.Popen(command(job, model), cwd=path.parent, env=env, stdin=batch, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
-            running[path] = (p, time.time(), model)
-        if todo and not running and at_once() < 1:
+            running[path] = (p, time.time(), model, size)
+        if todo and not running and by.at_once(state) < 1:
             halted = NO_NUMBER
-        stop.wait(2)
-    for p, _, _ in running.values():   # stopped with agents at work: they finish where the number went to 0, and are ended otherwise
+        by.stop.wait(2)
+    for p, *_ in running.values():   # agents still at work: they finish where nothing new was to start, and are ended otherwise
         if halted == NO_NUMBER:
             p.wait()
         else:
             end(p)
     back += [r for path in running if (r := path.with_suffix(".jsonl")).exists() and r.stat().st_size and r not in back]
+    if halted and halted not in (NO_NUMBER, "stopped"):
+        by.finish(f"{job}: {halted}")
     return back, halted

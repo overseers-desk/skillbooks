@@ -2,7 +2,7 @@
 
 **Applies to:** a source's searches in a Sweep: `bin/fetch.py <campaign-dir> search`, and what reads its files (`bin/enter.py match`).
 
-A run of `search` makes the searches of each source in `campaign.yaml` (`--search N` makes only the Nth of the source's list, so a source searched as a visitor would is taken search by search) and writes two files for that source into `data/searches/`, with one stamp for the run (`YYYYMMDD-HHMMSS`, local time of its start):
+A run of `search` makes the searches of each source in `campaign.yaml` (`--search 3,5-7` makes only those of the source's list, by their places in it, so a source searched as a visitor would is taken search by search) and writes two files for that source into `data/searches/`, with one stamp for the run (`YYYYMMDD-HHMMSS`, local time of its start):
 
 ```
 data/searches/{source}-{stamp}.tsv          the listings the source's searches returned
@@ -27,14 +27,17 @@ One line per listing a search returned, in the order the searches returned them.
 
 ## `{source}-{stamp}.report.tsv`
 
-One line per search, in the order of the list: `search` (as above), `returned`, `total`, `pages`, `stopped`, `earlier`, and, once `bin/enter.py match` has read the searches file, `new`.
+One line per search, in the order of the list: `search` (as above), `returned`, `total`, `pages`, `stopped`, `earlier`, and, once `bin/enter.py match` has read the searches file, `new`, and `entered`.
 
 - `returned` is the number of results the search returned, a listing an earlier search of the run had brought included, so it can exceed the lines the file holds for the search.
 - `total` is the site's own count of the listings the search matches, where the result gave one; else empty. A search that stopped at its `page budget` with `returned` below `total` is reported as `page budget (truncated)`.
 - `pages` is the number of pages or board requests the search read.
 - `earlier` is how many of the search's results an earlier search of the run had already returned; the file holds them under that earlier search.
-- `new` is how many of the lines the file holds for the search the registry did not hold when `bin/enter.py match` read the file; `match` writes it into this file by column name, under its lock, and writes nothing where the report is missing.
-- `stopped` is one of: `end` (the list ran out), `page budget` (or `page budget (truncated)`), `older than the window`, `no new rows on a page`, `fetch failed`, `ceiling (truncated)` (the platform's ceiling; the list may hold more), `held` (a HOLD file, the overseer's breaker, or an overseer interval below the safe one stopped the run; the search is incomplete and so are all after it, which also get a line).
+- `new` is how many of the lines the file holds for the search the registry did not hold when `bin/enter.py match` read the file; `match` writes it into this file by column name, under its lock, and a figure already there stays.
+- `entered` is the searches file's mark, the same on every line: the time (`YYYY-MM-DD HH:MM`) once the registry holds every one of its new finds, which `bin/enter.py` writes, or `no: ` and the reason, which `bin/enter.py leave` writes on a file that is not to be entered, because its finds went in some other way or are not wanted. While it is empty the file waits: `bin/transition.py` names it, and `bin/enter.py take` takes it. A file with a mark is not matched again.
+- `stopped` is one of: `end` (the list ran out), `page budget` (or `page budget (truncated)`), `older than the window`, `no new rows on a page`, `fetch failed`, `ceiling (truncated)` (the platform's ceiling; the list may hold more), `held` (a HOLD file, the overseer's breaker, an overseer interval below the safe one, or a search before it in the list that ended on a failed fetch; it was not made, or is incomplete), `interrupted` (the run was stopped while it was made), `cut off` (the run ended without a line for it, or no report was kept; `bin/enter.py` writes the line, with the number of listings the file holds).
+
+A search that ends on `fetch failed` ends its source's searches, so that a site in trouble is not asked again and again; a source of the type `boards` goes on, each board being asked on its own.
 
 A search entry may give its window of posting dates as `within_days: N`, counted back from the day the search runs. `search` turns it into what the site's search takes, from the `window` of the site's entry in the kind's fetch yaml: the parameter it is passed in (`since`, a date, where the entry names none) and, where the site takes periods instead, the smallest period that holds N days, or a date where none does. An entry with a fixed `since` or `posted` is passed as written.
 

@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
 """Match what a source's searches returned against a SIFTS campaign's registry, and enter the new finds.
 
-Usage: enter.py <campaign-directory> match <searches file>
+Usage: enter.py <campaign-directory> add <address> [<source>]
+       enter.py <campaign-directory> take <searches file>...
+       enter.py <campaign-directory> leave "<why>" <searches file>...
+       enter.py <campaign-directory> match <searches file>
        enter.py <campaign-directory> enter <finds file> [<condition-checker result file (JSON Lines)>]
        enter.py <campaign-directory> repeats [--dry-run]
-`match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
+`transition.py <campaign-directory> search` makes searches and enters what they returned; the first three are for what it does not do.
+`add` enters one listing a person names by its address, with <source> saying how it came (`applicant` where it is not given); one the
+registry holds gains the source, and is named.
+`take` does for a searches file that waits what `transition.py search` does for its own: it is matched, the condition checker is called on the new
+finds, and they are entered.
+`leave` marks searches files as not to be entered, and why. It takes any number of them, their reports among them, so that a whole
+folder can be named; one that carries a mark keeps it.
+A searches file carries its mark in its report, in the column `entered`: when it was entered, or `no: <why>`. One with none waits, and
+one with a mark is not matched again, since that would bring back rows taken out as no listing.
+`match` and `enter` are the two steps of `take`. `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
 rule: the url, then the posting id that the url, a row's route or its listing file's `Apply:` line carries on a site resources/fetch/<kind>.yaml knows, then publisher
 with title and place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
 new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the condition checker, and the count of new finds of each search
@@ -12,13 +24,16 @@ goes into the run's report file as its `new` column (specs/searches.md). Printed
 line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
 `enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
 with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
-A find with no line is not entered. Where no condition is settled by reading, every find is entered without a result file.
+A find with no line is not entered. Where no condition is settled by reading, every find is entered without a result file. Once the
+registry holds every find of the file, its searches file is marked as entered.
 `repeats` settles every repeat the registry already holds, whatever state its rows are in, as the reader's write-back settles those of a
 row just read: each row removed is printed with the row it repeats and why that one stands, and the row that stands gains what it
-lacked. Where the configuration names a `repository`, what changed is committed and pushed. With --dry-run it is printed and nothing is written.
+lacked. With --dry-run it is printed and nothing is written.
+Where the campaign's configuration names a `repository`, each call commits what it wrote and pushes it, and says whether the remote holds it.
 """
 import fcntl, re, sys, time, unicodedata
 import urllib.parse
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -296,30 +311,47 @@ def gains(row, seen, copies):
 
 # ---- match
 
-def report_new(path, counts):
-    """The `new` column of the searches file's report, by column name, under the file's lock; None where the report is not there."""
-    report = Path(path).with_name(Path(path).stem + ".report.tsv")
-    if not report.exists():
-        return None
-    with open(report, "r+") as f:
+def report_of(path):
+    return Path(path).with_name(Path(path).stem + ".report.tsv")
+
+
+def report_column(path, name, value):
+    """Fill a column of the searches file's report, by column name, under the file's lock: `value` gives it from a search's line, and what a
+    line holds already stays. A search with results and no line, because its run was cut off, or no report was kept, is given one."""
+    with open(report_of(path), "a+") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
-        lines = f.read().split("\n")
-        head = lines[0].split("\t")
-        if "new" not in head:
-            head.append("new")
-        out = ["\t".join(head)]
-        for l in lines[1:]:
-            if l.strip():
-                row = dict(zip(head, l.split("\t")))
-                row["new"] = str(counts.get(row.get("search", ""), 0))
-                out.append("\t".join(row.get(c, "") for c in head))
         f.seek(0)
-        f.truncate()
-        f.write("\n".join(out) + "\n")
-    return report
+        head, *lines = [l.split("\t") for l in f.read().split("\n") if l.strip()] or [["search", "returned", "stopped"]]
+        rows = [dict(zip(head, l)) for l in lines]
+        found = Counter(x.get("search", "") for x in tsv(path)[1])
+        rows += [{"search": n, "returned": str(k), "stopped": "cut off"} for n, k in found.items() if n not in {r.get("search") for r in rows}]
+        head += [name] * (name not in head)
+        for r in rows or (rows := [{}]):
+            r[name] = r.get(name) or str(value(r))
+        f.truncate(0)
+        f.write("\n".join("\t".join(r.get(c, "") for c in head) for r in [dict(zip(head, head)), *rows]) + "\n")
+
+
+def marked(path):
+    """The mark a searches file carries: when it was entered, or `no: <why>`; empty where it waits."""
+    report = report_of(path)
+    return next((x["entered"] for x in tsv(report)[1] if x.get("entered")), "") if report.exists() else ""
+
+
+def searches_files(directory):
+    return sorted(p for p in (Path(directory) / "data" / "searches").glob("*.tsv") if not p.name.endswith(".report.tsv"))
+
+
+def waiting(directory):
+    """The campaign's searches files that carry no mark, but for those a run is still writing."""
+    import fetch   # which takes much of this file
+    writing = " ".join(text for r in fetch.under_way(directory, "search") for _, _, text in r.lines)
+    return [p for p in searches_files(directory) if not marked(p) and f" searches into {p.stem}" not in writing]
 
 
 def match(directory, path):
+    if said := marked(path):
+        sys.exit(f"{Path(path).name} carries the mark `{said}`: nothing is matched")
     d, cfg, header, rows = load(directory)
     held = {r["id"]: r for r in rows}
     ident, copies = Identity(cfg, rows, d), republishers(cfg)
@@ -350,20 +382,94 @@ def match(directory, path):
     counts = {}
     for f in new:
         counts[f.get("search", "")] = counts.get(f.get("search", ""), 0) + 1
-    if not report_new(path, counts):
-        print(f"no report file beside {path}: the `new` column is not written")
+    report_column(path, "new", lambda line: counts.get(line.get("search", ""), 0))
+    if not new:
+        mark(path)
     changed = sum(ok for _, ok in said)
+    words = f"{len(new)} of {len(finds)} listings new" + (f", {changed} rows gained a source or value" if changed else "")
     print(f"returned {len(finds)}, held {len(plans)}, new {len(new)}, unsettled {len(unsettled)}"
           + (f"; {repeats} lines repeat a find above" if repeats else "") + f"; {changed} held rows gained a source or value"
           + (f", {len(said) - changed} changed meanwhile and were left" if len(said) > changed else ""))
     for k, row, why in unsettled:
         print(f"unsettled\t{k}\t{row}\t{why}")
     print("finds file:", out)
+    return words
+
+
+def mark(path, words=None):
+    report_column(path, "entered", lambda _: words or time.strftime("%Y-%m-%d %H:%M"))
+
+
+def leave(directory, why, paths):
+    """Mark the searches files among the paths as not to be entered."""
+    named = {p.name.removesuffix(".report.tsv") + ".tsv" if p.name.endswith(".report.tsv") else p.name for p in map(Path, paths)}
+    files = [p for p in searches_files(directory) if p.name in named]
+    if lost := named - {p.name for p in files} - {Path(p).name for p in paths if Path(p).is_dir()}:
+        print(f"no searches file of the campaign: {', '.join(sorted(lost))}")
+    for p in [p for p in files if not marked(p)]:
+        mark(p, "no: " + reg.cell(why))
+        print(f"{p.name}: not to be entered")
+    if kept := sum(marked(p) != "no: " + reg.cell(why) for p in files):
+        print(f"{kept} carried a mark already and keep it")
 
 
 # ---- enter
 
-def enter(directory, finds_path, result_path):
+def insert(directory, rows):
+    """Enter the rows, {column: value}, each with an empty id that registry.py numbers; {url: id} of the rows the registry gained."""
+    before = {r["id"] for r in load(directory)[3]}
+    rows = [{c: reg.cell(v) for c, v in r.items()} for r in rows]
+    reg.sql(directory, "\n".join("INSERT INTO registry (id, " + ", ".join(r) + ") VALUES ('', " + ", ".join(reg.lit(v) for v in r.values()) + ");" for r in rows))
+    out = {}
+    for r in load(directory)[3]:
+        if r["id"] not in before:
+            out.setdefault(r["url"], r["id"])
+    return out
+
+
+def add(directory, address, source="applicant"):
+    """Enter one listing by its address alone. Nothing shows yet whether a condition removes it, so it is opened and read like any other."""
+    d, cfg, header, rows = load(directory)
+    if not host_of(address):
+        sys.exit(f"{address} is no web address; nothing entered")
+    find, by, ident = {"key": "", "url": address, "source": source}, {r["id"]: r for r in rows}, Identity(cfg, rows, d)
+    rid, _ = ident.find(find)
+    if not rid:
+        rid = insert(d, [{"url": address, "source": source, "date_found": time.strftime("%Y-%m-%d")}])[address]
+        print(f"{rid} entered; `transition.py {directory} readable --ids {rid}` opens and reads it")
+        return f"{rid} entered, by its address"
+    row = by[rid := stands_for(cfg, by, ident, rid)]
+    print(f"{rid} holds it: {', '.join(filter(None, (row['title'], row['on_behalf_of']))) or row['url']}; `transition.py {directory} report --ids {rid}` says how it stands")
+    if (more := gains(row, find, republishers(cfg))) and reg.write_rows(d, [reg.update(row, more, adds=("source",))])[0][1]:
+        return f"{rid} was found again: {source}"
+
+
+def take(directory, paths):
+    """Take searches files another run left through match, check and enter."""
+    from transitions import Run, search   # which take much of this file
+    of = {p.resolve() for p in searches_files(directory)}
+    if missing := [p for p in paths if Path(p).resolve() not in of]:
+        sys.exit(f"no searches file of the campaign: {', '.join(missing)}")
+    run, taken = Run(directory), False
+    if run.at_once("search") < 1:
+        sys.exit("at_once.search is 0 in campaign.yaml, and no condition checker is called")
+    with run.holding("search") as mine:
+        for p in map(Path, paths if mine else []):
+            if said := marked(p):
+                print(f"{p.name} carries the mark `{said}`: nothing is taken")
+            elif p.resolve() not in {x.resolve() for x in waiting(directory)}:
+                print(f"{p.name}: a run is still writing it")
+            else:
+                search.take(run, p.resolve())
+                taken = True
+        if taken:
+            search.settle(run)
+            if run.cfg().get("repository"):
+                print("the campaign's record:", run.carried())
+
+
+
+def enter(directory, finds_path, result_path=None):
     d, cfg, header, rows = load(directory)
     fh, finds = tsv(finds_path)
     if not result_path and reading(cfg):
@@ -376,14 +482,14 @@ def enter(directory, finds_path, result_path):
     if bad := [c for c in fh if c not in SIDE and c not in header]:
         sys.exit(f"the finds file has columns the registry lacks: {', '.join(bad)}")
     ident, today = Identity(cfg, rows, d), time.strftime("%Y-%m-%d")
-    stmts, entered, skipped = [], [], {"no line": 0, "now held": 0, "unknown condition": 0}
+    entered, skipped = [], {"no line": 0, "now held": 0, "unknown condition": 0}
     for f in finds:
         r = result.get(f["key"])
         if r is None:
             skipped["no line"] += 1
         elif ident.find(f)[0]:
             skipped["now held"] += 1
-            print(f"{f['key']}: the registry now holds it as {ident.find(f)[0]}; not entered, the next match adds its source")
+            print(f"{f['key']}: the registry now holds it as {ident.find(f)[0]}; not entered, and a later search that returns it adds its source")
         elif r.get("removed_by", "").strip() and r["removed_by"].strip() not in known:
             skipped["unknown condition"] += 1
             print(f"{f['key']}: removed_by {r['removed_by']!r} is no condition of the configuration; not entered")
@@ -394,21 +500,12 @@ def enter(directory, finds_path, result_path):
                 row["removed_by"] = r["removed_by"].strip()
                 why = f"{today} removed by {row['removed_by']}: {r.get('words', '').strip()}"
                 row["notes_sweep"] = "; ".join(x for x in (row.get("notes_sweep"), why) if x)
-            row = {c: re.sub(r"[\t\r\n]+", " ", v) for c, v in row.items()}
-            stmts.append("INSERT INTO registry (id, " + ", ".join(row) + ") VALUES ('', " + ", ".join(reg.lit(v) for v in row.values()) + ");")
             entered.append((f, row))
             ident.add("find:" + f["key"], f)
-    if stmts:
-        reg.sql(d, "\n".join(stmts))
-    after = {r["id"]: r for r in load(directory)[3]}
-    before = {r["id"] for r in rows}
-    ids = {}
-    for r in after.values():
-        if r["id"] not in before:
-            ids.setdefault(r["url"], r["id"])
+    ids = insert(d, [row for _, row in entered]) if entered else {}
     saved = 0
     for f, row in entered:
-        rid = ids.get(row["url"])
+        rid = ids.get(reg.cell(row["url"]))
         if rid is None:
             print(f"{f['key']}: no new row with its url after the write")
         elif f.get("page", "").strip() and (d / "data" / f["page"]).exists():
@@ -425,20 +522,27 @@ def enter(directory, finds_path, result_path):
                 print(f"{rid}: a page is already saved; the find's text is not written over it")
     removed = sum(1 for _, r in entered if r.get("removed_by"))
     left = ", ".join(f"{n} {k}" for k, n in skipped.items() if n) or "none"
+    searches = d / "data" / "searches" / f"{Path(finds_path).stem}.tsv"
+    if searches.exists() and not marked(searches) and all(ident.find(f)[0] for f in finds):
+        mark(searches)
     print(f"entered {len(entered)} ({removed} removed by the checker's line, {saved} pages saved); not entered: {left}")
+    return f"{len(entered)} finds entered, {removed} of them removed by a condition"
 
 
 def main():
-    a = sys.argv[1:]
-    if len(a) == 3 and a[1] == "match":
-        match(a[0], a[2])
-    elif len(a) in (3, 4) and a[1] == "enter":
-        enter(a[0], a[2], a[3] if a[3:] else None)
-    elif a[1:] in (["repeats"], ["repeats", "--dry-run"]):
+    campaign, verb, *rest = sys.argv[1:] if len(sys.argv) > 2 else sys.exit(__doc__)
+    if verb == "repeats" and rest in ([], ["--dry-run"]):
         import batches   # here, since batches imports this file
-        batches.repeats(a[0], dry="--dry-run" in a)
-    else:
+        return batches.repeats(campaign, dry=bool(rest))
+    from transitions import by_hand   # which takes much of this file
+    if verb == "take" and rest:
+        return take(campaign, rest)
+    if verb == "leave" and rest[1:]:
+        return leave(campaign, rest[0], rest[1:])
+    if verb not in ("add", "match", "enter") or not 0 < len(rest) < (2 if verb == "match" else 3):
         sys.exit(__doc__)
+    with by_hand(campaign) as did:
+        did.extend(filter(None, [match(campaign, *rest) if verb == "match" else enter(campaign, *rest) if verb == "enter" else add(campaign, *rest)]))
 
 
 if __name__ == "__main__":

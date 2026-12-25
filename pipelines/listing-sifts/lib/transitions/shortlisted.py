@@ -1,13 +1,16 @@
 """Shortlisted: scored, its fit judged, and on the shortlist. Its submission is written, by the command the campaign names for it. A
 held listing's is written too: a hold stops the sending alone."""
-import subprocess
+import subprocess, time
 from pathlib import Path
 
+import pool
 from batches import listing_path
+from registry import kept
 from shortlist import party
 
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
-LOOK = 60    # seconds between two looks at what the command has written
+LOOK = 60        # seconds between two looks at what the command has written
+IDLE = 30 * 60   # a command that has written nothing for this long may be waiting at a usage limit, which only the account can say
 WHY_NOT = "campaign.yaml names no `submissions.command`; this command lists the listings that wait for a submission"
 
 
@@ -39,37 +42,59 @@ def queue(run, pic, rows):
     return path
 
 
+def at_limit(run):
+    """Ask the account whether the command stands still at a usage limit. The command waits for a reset by itself, and all this run can
+    do about one it does not wait out is to empty its queue."""
+    (run.directory / "data" / "batches").mkdir(exist_ok=True)
+    said = pool.ask(run.directory / "data" / "batches")
+    if said and said[0] == "wait":
+        run.limited(time.time() + said[1])
+    elif said:
+        run.finish(said[1])
+
+
 def run(run):
     command = (run.cfg().get("submissions") or {}).get("command")
     number = run.directory / "data" / "transition-shortlisted.at_once"
-    child, seen, refused, over = None, None, set(), False
+    child, had, mine, uncommitted, over = None, None, 0, set(), False
     while True:
         pic = run.picture()
         if not command or pic.written is None:
             print(listing(run, pic))
             run.say("shortlisted: " + (ready(run, pic)[1] or WHY_NOT))
-            return True
+            return run.ended.add("shortlisted") or True
         rows = [] if run.stopped("shortlisted") else run.narrowed("shortlisted", ready(run, pic)[0])
         path = queue(run, pic, rows)   # emptied where the state is stopped: the command then starts none and ends when its runs have
         number.write_text(f"{run.at_once('shortlisted')}\n")
-        if seen is not None:   # the submissions newly written, a commit each; one git refuses is said once
-            todo = sorted(set(pic.written) - seen - refused)
+        if had is not None:   # the submissions newly written, a commit each; one git refuses is tried again on every look
+            if new := sorted(set(pic.written) - had):
+                run.done("submissions", len(new))
+                mine, heard = mine + len(new), time.time()
+            uncommitted |= set(new)
+            folders = {i: str(Path(pic.written[i]).parent) for i in sorted(uncommitted) if i in pic.written}
             with run.keep() as did:
-                refused |= {i for i, ok in zip(todo, run.commits([([str(Path(pic.written[i]).parent)], f"the submission of {i} written") for i in todo])) if not ok}
+                run.commits([([f], f"the submission of {i} written") for i, f in folders.items()])
                 did.append("the listings found closed as their submission was to start")
-        seen = set(pic.written)
+            uncommitted = {i for i, f in folders.items() if f in run.kept_out}
+        had = set(pic.written)
         if over:   # the look after the command's end, so that what it wrote last is committed too
             log.close()
+            if rows and not mine:   # looked at again in an hour, it would fail again
+                run.finish(f"the campaign's command for submissions ended ({child.returncode}) with none written; data/transition-shortlisted.log holds what it said")
             return run.say(f"shortlisted: the campaign's command ended ({child.returncode})") or child.returncode != 0
         if child is None:
             if not rows:
                 return
             log = (run.directory / "data" / "transition-shortlisted.log").open("a")
             child = subprocess.Popen([a.replace("{queue}", str(path)).replace("{at_once}", str(number)) for a in map(str, command)],
-                                     cwd=run.directory, stdout=log, stderr=subprocess.STDOUT)
+                                     cwd=run.directory, stdout=log, stderr=subprocess.STDOUT, env=kept())
+            heard = time.time()
             run.say(f"shortlisted: {len(rows):,} listings handed to the campaign's command (pid {child.pid}; what it says is in data/transition-shortlisted.log)")
         if run.stop.is_set():
             run.end(child)
+        elif rows and time.time() > max(heard, run.waits) + IDLE:
+            at_limit(run)
+            heard = time.time()
         over = child.poll() is not None
         if not over:
             run.stop.wait(LOOK)
