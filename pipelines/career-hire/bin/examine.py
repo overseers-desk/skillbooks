@@ -33,7 +33,8 @@ once, prints each agent due (start, send, again) and logs it to that folder's co
 is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
 dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
 With --held, each step tells the writer which sentences the version read shares with those documents. Step 6 also looks up, in the --sources,
-the words examine/claims.md quotes from them, and names to the writer those it does not find. Steps 4, 5 and 6 each run version once every reply is in.
+which it requires, the words examine/claims.md quotes from them, and names to the writer those it does not find: the sources are the writer's
+room, or the files in it. Steps 4, 5 and 6 each run version once every reply is in.
 version begins the next version of the document: the one dated document moves to superseded/ with its PDF, and a copy of it, whose name it
 prints, takes the name the clock gives.
 finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup into the PDF of
@@ -304,9 +305,10 @@ def turn(n):
 
 
 def fill(text, about, found):
-    """The turn with its line `<Where ... about ...: ...>` filled with what was found, or without that line where nothing was."""
+    """The turn with its line `<Where ... about ...: ...>` filled with what was found, or without that line where nothing was. What was found
+    takes the place of <list> as a block of lines, and of <why> as it stands."""
     m = re.search(rf"^<Where [^:]*{about}[^:]*: (.*)>\n*", text, re.M)
-    return text.replace(m.group(0), m.group(1).replace(" <list>. ", f"\n\n{found}\n\n") + "\n\n" if found else "").strip()
+    return text.replace(m.group(0), m.group(1).replace(" <list>. ", f"\n\n{found}\n\n").replace("<why>", found) + "\n\n" if found else "").strip()
 
 
 def captured(fn, *args):
@@ -461,17 +463,42 @@ def flat(s):
     return " " + " ".join(re.findall(r"\w+", s.lower())) + " "
 
 
-def not_found(app, sources):
-    """The words that examine/claims.md quotes in its table's second column and that no source holds, each with the source its row names. The
-    sources are searched as one text, with any file the row names in the application's folder; case, punctuation and line breaks do not count."""
+def flat_file(f):
+    """A file's words, or nothing where it cannot be read or is no text, as git tells it: by a null byte near its start."""
+    try:
+        data = f.read_bytes()
+    except OSError:
+        return ""
+    t = "" if b"\0" in data[:8000] else data.decode(errors="replace")
+    return flat(page_text(t) if f.suffix.lower() in (".html", ".htm") else t)
+
+
+def look_up(app, sources):
+    """The words examine/claims.md quotes in its table's second column that were not found, each with the source its row names, and, where
+    nothing was looked up, why. They are searched in the sources outside the application's folder and in any file the row names. What lies on
+    the writer's bench is searched for a row that names it or gives an address, and for no other, since the bench may hold trial copies of the
+    CV, in which its own words would be found. Case, punctuation and line breaks do not count."""
     claims = app / "examine" / "claims.md"
-    lines = claims.read_text().split("\n") if claims.exists() else []
+    try:
+        lines = claims.read_text(errors="replace").split("\n")
+    except OSError:
+        return "", "there is no `examine/claims.md` that can be read"
     rows = [r for r in (re.split(r"(?<!\\)\|", line.strip())[1:-1] for line in lines) if len(r) > 2]
-    files = {f for s in map(Path, sources) for f in (s.rglob("*") if s.is_dir() else [s]) if f.is_file() and app not in f.parents}
-    files |= {f for r in rows for name in re.findall(r"[\w./-]+\.\w+", r[2]) for f in (app / name, claims.parent / name) if f.is_file()}
-    text = "".join(flat(page_text(t) if f.suffix == ".html" else t) for f in files for t in [f.read_text(errors="replace")])
     parts = [(p.strip(), r[2].strip()) for r in rows for q in re.findall(r'["“]([^"“”]+)["”]', r[1]) for p in re.split(r"\.\.\.|…|\[[^\]]*\]", q)]
-    return "\n".join(f'- "{p}" ({source})' for p, source in parts if flat(p).strip() and flat(p) not in text)
+    if not parts:
+        return "", "no row of `examine/claims.md` has words in double quotes in its second column"
+    given, bench = [], []
+    for s in map(Path, sources):
+        for f in s.rglob("*") if s.is_dir() else [s]:
+            if f.is_file() and app not in f.parents:
+                (bench if s / "bench" in f.parents else given).append(flat_file(f))
+
+    def found(words, source):
+        named = [base / name for name in re.findall(r"[\w./-]+\.\w+", source) for base in (*map(Path, sources), app, claims.parent)]
+        texts = given + [flat_file(f) for f in named if f.is_file()] + (bench if "://" in source else [])
+        return any(flat(words) in t for t in texts)
+
+    return "\n".join(f'- "{p}" ({source})' for p, source in parts if flat(p).strip() and not found(p, source)), ""
 
 
 def version(app, named=None):
@@ -522,7 +549,10 @@ def reading(n, app, d, o, due, notes):
         if not whole:
             return None
         text = fill(turn(n).replace("<where>", where), "shares wording", o["--held"] and shared(captured(compare, held(document(app, o["doc"])))))
-        return "", fill(text, "not found", not_found(app, o["--sources"])) if n == 6 else text
+        if n == 6:
+            missing, why = look_up(app, o["--sources"])
+            text = fill(fill(text, "not found", missing), "not looked up", why)
+        return "", text
     if not (d / "common-sense").exists():
         notes.append(captured(common_sense, d / "common-sense", o["--advert"][0], d / "copy.txt"))
     reply = d / "common-sense" / "common-sense.reply"
@@ -554,7 +584,7 @@ def step(args):
               "\n\n=== step 2, once the writer has stopped ===\n\n" + turn(2) + "\n\n=== once it has named its files, run ===\n\n" +
               shlex.join(me + ["2", str(app)]) + " <each approach's top, in order> --outline <the outline they share> " + shlex.join(common))
         return
-    need = {2: ("--advert", "--party", "--outline"), 4: ("--advert", "--skill"), 5: ("--advert",), 6: ("--skill",)}[n]
+    need = {2: ("--advert", "--party", "--outline"), 4: ("--advert", "--skill"), 5: ("--advert",), 6: ("--skill", "--sources")}[n]
     if [k for k in need if not o[k]] or (n == 2 and len(pos) < 4):
         sys.exit(f"step {n} needs {', '.join(need)}" + (" and the approaches' top files" if n == 2 else ""))
     o["tops"], o["doc"] = [str(Path(p).resolve()) for p in pos[2:]], (str(Path(pos[2]).resolve()) if n > 2 and len(pos) > 2 else None)

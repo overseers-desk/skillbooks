@@ -6,7 +6,8 @@ Everything you have is under {room}:
 - the listing file {listing}, and its row in {registry}
 - {candidate_file}, with the files it points to
 - {page_style}/
-- the application's folder, {app_in_room}, where everything you write goes, register.md included
+- the application's folder, {app_in_room}, for the CV and its notes, register.md included: the candidate keeps what is in it
+- bench/, for everything that is not part of the application: programs, pages and code you fetched, trial output such as pages typeset to look at. The candidate is given nothing from it
 
 Nobody is here to approve anything: change files with your file tools and not with shell commands that edit in place, since a command that waits for an approval waits for ever.
 

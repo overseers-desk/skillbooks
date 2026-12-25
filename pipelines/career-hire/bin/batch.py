@@ -232,6 +232,7 @@ def build(folder, s, row, n, known):
         (room / p).write_bytes(data)
     app = room / s["applications"] / row["folder"]
     app.mkdir(parents=True)
+    (room / "bench").mkdir(exist_ok=True)
     att.mkdir(parents=True)
     (att / "advert.txt").write_text(advert)
     for i, data in enumerate(held, 1):
@@ -364,7 +365,8 @@ def whole(folder):
 def stays(p):
     """Whether a file or a folder of an ended run stays in its room: a file unless it is a document (a name ending in DOCUMENTS, no
     interpreter on its first line), a folder where the run built it to look at its own pages or where it is a copy of another project's
-    repository. A folder with a .git or a .gitignore and no README or licence is taken for the writer's own, and is placed."""
+    repository. The writer has its bench for such things, and this is the last guard. A folder with a .git or a .gitignore and no README or
+    licence is taken for the writer's own, and is placed."""
     if p.is_dir():
         held = {x.name for x in p.iterdir()}
         return (p.name in ("render", "preview", ".git") or {"HEAD", "objects", "refs"} <= held

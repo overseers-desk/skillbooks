@@ -30,7 +30,7 @@ A reader in the seat of whoever the post reports to has said what should be diff
 
 <Where the second version shares wording with a document the same employer already holds: These sentences are shared, still or anew, with a document this employer already holds: <list>. Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands.>
 
-Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/claims.md`: a table with a row for each claim, giving the document's words, the source's words in double quotes, the source (an id, a path or an address), and what you found. A program then looks up the quoted words in the files you were given and in any page you saved here that the row names, and the next step brings back what it does not find. It opens no address and no PDF, and it does not tell whether the words support the claim, which is yours to judge. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
+Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/claims.md`, a table with a row for each claim. Its columns are, in this order: the document's words, the source's words in double quotes, the source, and what you found. The source is an id of the candidate file, an address, or a path from the folder that holds everything you have, so that a page you saved is named `bench/page.html`. A program then looks up the quoted words in the files you were given and in the pages you saved on the bench, and the next step brings back what it does not find. It opens no address and no PDF, and it does not tell whether the words support the claim, which is yours to judge. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
 
 ## 6. The fourth version
 
@@ -38,7 +38,9 @@ Readers have read the third version sentence by sentence, and their reports are 
 
 <Where the third version shares wording with a document the same employer already holds: These sentences are shared, still or anew, with a document this employer already holds: <list>. Say each again from the fact, unless it is a named source's own wording or wording the candidate file says stands.>
 
-<Where quoted words were not found: These words, quoted in `examine/claims.md`, were not found in the files you were given: <list>. Where the source is an address or a PDF, they were not looked up. Quote each of the others as its source has it, and correct any claim in the fourth version that no longer holds.>
+<Where quoted words were not found: These words, quoted in `examine/claims.md`, were not found: <list>. Where the source is an address or a PDF, it was not opened. Quote each of the others in `examine/claims.md` as its source has it, and correct any claim in the fourth version that no longer holds.>
+
+<Where the claims were not looked up: The words you quoted from your sources were not looked up, since <why>: write that table as the last step says.>
 
 Then say in `examine.md` what remains: the reports left standing and why, and the decisions in the register that most deserve the candidate's eye. Tell me the same in ten lines or fewer.
 

@@ -6,6 +6,7 @@ What the writer is handed, and nothing else from the pipeline or from the candid
 - the candidate file, and the description of the candidate it points to
 - the candidate's page style, where the candidate has one
 - the application's folder, empty of earlier versions of this application
+- `bench/`, an empty folder beside the candidate's files, for what the writer fetches or tries out and nobody keeps
 - the assumption register
 - from step 4 on, the reports and comments on its own versions, the sentences a version shares with a document the employer already holds, and the words it quoted that its sources do not hold
 
