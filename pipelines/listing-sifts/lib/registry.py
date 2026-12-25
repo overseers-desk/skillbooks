@@ -4,28 +4,33 @@
 Usage: registry.py <campaign-directory> < statements.sql
 The table is `registry` and every column is text. A SELECT prints its rows tab-separated. Any other statement prints how
 many rows it changed, so a write that restates its row's state prints 0 where the state no longer held.
-place(value, N, FIGURE) is `value` with its N-th place, counted from 1, holding FIGURE, or emptied by ''.
+place(value, N, FIGURE) is `value` with its N-th place, counted from 1, holding FIGURE, or emptied by ''. joined(cell, NAMES) is a cell of
+names with commas between, with each of NAMES it lacks added.
 A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
 """
 import fcntl, json, os, re, sqlite3, subprocess, sys
-from contextlib import nullcontext
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
 
-def locked(path):
-    """The file, locked, for a `with`. A writer replaces the file by rename, so the lock is taken again until it is on the file now at the path."""
-    while True:
-        f = open(path, "rb")
-        fcntl.flock(f, fcntl.LOCK_EX)
-        if os.path.samestat(os.fstat(f.fileno()), os.stat(path)):
-            return f
-        f.close()
+@contextmanager
+def locked(path, how=fcntl.LOCK_EX):
+    """For a `with`: the registry at the path locked for this process, or with LOCK_SH kept from being written. The lock is on the
+    campaign's folder: a writer replaces the file, and so does git, which rewinds it while it pulls (transitions.Run.take_in). One process
+    asks for it once at a time: a second `with` inside the first, or a program called inside it that takes the lock, waits for ever."""
+    fd = os.open(Path(path).parent, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, how)
+        yield
+    finally:
+        os.close(fd)
 
 
 def git(where, *args, text=True):
-    """git run in a folder, its output captured as text, or as bytes where a carriage return in it matters."""
-    return subprocess.run(["git", *args], cwd=where, capture_output=True, text=text)
+    """git run in a folder, its output captured as text, or as bytes where a carriage return in it matters; its messages in English, which
+    transitions.Run reads."""
+    return subprocess.run(["git", *args], cwd=where, capture_output=True, text=text, env={**os.environ, "LC_ALL": "C"})
 
 
 def sql(directory, text):
@@ -44,11 +49,17 @@ def lit(s):
 DELETE = object()   # what `update` is given in place of a row's changes to take the row out
 
 
-def update(row, sets, also=()):
+def update(row, sets, also=(), adds=(), stands=None):
     """(id, UPDATE) restating the row as it was read: submission, removed_by, each column it changes and those named in `also`. With
-    no column to change it writes nothing and still says whether the row is as it was read. DELETE for `sets` takes the row out."""
-    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["submission", "removed_by", *(() if sets is DELETE else sets), *also]))
-    body = "DELETE FROM registry" if sets is DELETE else "UPDATE registry SET " + (", ".join(f"{k} = {lit(v)}" for k, v in sets.items()) or "id = id")
+    no column to change it writes nothing and still says whether the row is as it was read. DELETE for `sets` takes the row out.
+    A column named in `adds` gains the names it lacks, whatever it then holds, and is not restated. With `stands`, a row, it takes effect
+    only where that row then holds its listing still: it has the route given, and is sent, or neither removed nor closed."""
+    where = "".join(f" AND {k} = {lit(row.get(k, ''))}" for k in dict.fromkeys(["submission", "removed_by", *(() if sets is DELETE else sets), *also]) if k not in adds)
+    if stands:
+        where += (f" AND EXISTS (SELECT 1 FROM registry s WHERE s.id = {lit(stands['id'])} AND s.route = {lit(stands['route'])}"
+                  " AND (s.submission = 'sent' OR s.removed_by = '' AND s.submission <> 'closed'))")
+    value = lambda k, v: f"joined({k}, {lit(v)})" if k in adds else lit(v)
+    body = "DELETE FROM registry" if sets is DELETE else "UPDATE registry SET " + (", ".join(f"{k} = {value(k, v)}" for k, v in sets.items()) or "id = id")
     return (row["id"], f"{body} WHERE id = {lit(row['id'])}{where};")
 
 
@@ -63,7 +74,14 @@ def write_rows(directory, stmts):
 
 
 def read(path):
-    """(header, rows, whether the file ends in a newline). Only a newline ends a row and only a tab a field; nothing is quoted."""
+    """What `parse` gives, the registry kept from being written meanwhile."""
+    with locked(path, fcntl.LOCK_SH):
+        return parse(path)
+
+
+def parse(path):
+    """(header, rows, whether the file ends in a newline), for whoever holds the registry's lock. Only a newline ends a row and only a tab
+    a field; nothing is quoted."""
     with open(path, newline="") as f:
         lines = f.read().split("\n")
     ends = lines[-1] == ""
@@ -112,15 +130,24 @@ def write(path, header, rows, ends):
     os.replace(tmp, path)
 
 
+def session():
+    """Who works: the session's id, or `user` where there is none."""
+    return os.environ.get("CLAUDE_CODE_SESSION_ID") or "user"
+
+
 def submission(word, note="", at=None):
     """The cells that record what happened last to a listing's submission: sent, held, tried or closed, at a time (now, where none is given)."""
     return {"submission": word, "submission_at": at or datetime.now().astimezone().isoformat(timespec="seconds"),
-            "submission_session": os.environ.get("CLAUDE_CODE_SESSION_ID") or "user", "notes_submission": " ".join(note.split())}
+            "submission_session": session(), "notes_submission": " ".join(note.split())}
 
 
 def place(value, n, figure):
     p = value.split(",") + [""] * (n - 1 - value.count(","))
     return ",".join(p[:n - 1] + [str(figure)] + p[n:])
+
+
+def joined(cell, names):
+    return ",".join(dict.fromkeys(x.strip() for x in f"{cell},{names}".split(",") if x.strip()))
 
 
 def id_parts(form):
@@ -151,10 +178,11 @@ def main():
             sql, one = sql + [one] * bool(one.strip("; \t\n")), ""
     sql += [one[:-1]] * bool(one.strip("; \t\n"))
     reading = all(re.match(r"\s*select\b", s, re.I) for s in sql)
-    with nullcontext() if reading else locked(path):
-        header, rows, ends = read(path)
+    with locked(path, fcntl.LOCK_SH if reading else fcntl.LOCK_EX):
+        header, rows, ends = parse(path)
         db = sqlite3.connect(":memory:")
         db.create_function("place", 3, place)
+        db.create_function("joined", 2, joined)
         db.execute("CREATE TABLE registry (%s)" % ", ".join('"%s" TEXT' % c.replace('"', '""') for c in header))
         db.executemany("INSERT INTO registry VALUES (%s)" % ",".join("?" * len(header)), rows)
         db.execute("CREATE INDEX by_id ON registry (id)")   # a write of many rows names each by its id

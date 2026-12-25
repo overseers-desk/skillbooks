@@ -103,7 +103,7 @@ def main():
 def settle(path, cfg, dry):
     if not any(s in cfg for s in STAGES):
         sys.exit("campaign.yaml has no `read`, `score` or `shortlist`")
-    header, cells, ends = registry.read(path)
+    header, cells, ends = registry.parse(path)
     for need in ("id", "submission", "removed_by"):
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")

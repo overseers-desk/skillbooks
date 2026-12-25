@@ -41,6 +41,8 @@ from batches import parse_input
 LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
 NAMES = ("readable", "scorable", "shortlisted", "submittable", "search")
+OPEN = "a rebase or merge is open in the campaign's repository"
+UNDO = "this run's rebase failed and could not be undone; a person undoes it with `git rebase --abort`"
 UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
 
 
@@ -110,15 +112,14 @@ class Run:
         repo, did = self.cfg().get("repository") or {}, []
         yield did
         if repo:
-            record = [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
-            self.commits([(record, "; ".join(did) or "what a run of the campaign wrote")])
+            self.commits([(self.record(), "; ".join(did) or "what a run of the campaign wrote")])
 
     def commits(self, pairs):
         """Commit each (paths, words) on its own, by the campaign's `repository`, and push where one was committed; a list of whether
         each was committed, empty where the configuration names no `repository`."""
-        if not (repo := self.cfg().get("repository")):
+        if not self.cfg().get("repository"):
             return []
-        done = [self.commit(repo, paths, words) for paths, words in pairs]
+        done = [self.commit(paths, words) for paths, words in pairs]
         if any(done):
             self.push()
         return done
@@ -126,41 +127,105 @@ class Run:
     def git(self, *args):
         return registry.git(self.directory, *args)
 
-    def commit(self, repo, paths, words):
-        """Commit what changed under the paths, by the campaign's `repository`; says so, and commits nothing, where git refuses."""
-        if self.git("rev-parse", "--is-inside-work-tree").returncode or not self.git("status", "--porcelain", "--", *paths).stdout.strip():
-            return False
+    def record(self):
+        """The files and folders that are the campaign's record, those that are there."""
+        return [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv"))) if (self.directory / p).exists()]
+
+    def opened(self, what=("rebase-merge", "rebase-apply", "MERGE_HEAD")):
+        """Whether a rebase or a merge is open in the campaign's repository, or the one of them whose state `what` names."""
         # REBASE_HEAD outlives a rebase a person settled with --continue; the sequencer's folders and MERGE_HEAD do not
-        opened = [self.directory / self.git("rev-parse", "--git-path", d).stdout.strip() for d in ("rebase-merge", "rebase-apply", "MERGE_HEAD")]
-        why = ""
+        return any((self.directory / self.git("rev-parse", "--git-path", d).stdout.strip()).exists() for d in what)
+
+    def changed(self, paths):
+        return bool(self.git("status", "--porcelain", "--", *paths).stdout.strip())
+
+    # The methods below are for whoever holds the registry's lock; each gives why git refused, or None.
+
+    def committed(self, paths, words):
+        """Commit what changed under the paths, by the campaign's `repository`."""
+        prefix = (self.cfg().get("repository") or {}).get("commit_prefix")
+        done = self.git("add", "--", *paths)
+        if not done.returncode:
+            # --only: what a session has staged beside these paths is not swept in.
+            done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [prefix, words])), "--", *paths)
+        if done.returncode:
+            # nothing of it stays staged for another session's commit to take
+            return refusal(done) + ("; and it is still staged" if self.git("reset", "-q", "--", *paths).returncode else "")
+
+    def recorded(self):
+        """Commit what stands uncommitted of the campaign's record."""
+        if self.changed(paths := self.record()):
+            return self.committed(paths, "what the campaign's programs wrote")
+
+    def rebased(self):
+        """Put the branch's own commits after what was fetched. A rebase that fails is undone; one that someone else has open is left as it is."""
+        # The autostash holds what other sessions have not committed; a file of theirs that the remote changed too would come back in conflict.
+        here, there = (set(self.git("diff", "--name-only", x).stdout.split("\n")[:-1]) for x in ("HEAD", "HEAD...@{upstream}"))
+        if here & there:
+            return "changed by others, and changed here and not committed: " + ", ".join(sorted(here & there)[:5])
+        done = self.git("rebase", "-q", "--autostash", "@{upstream}")
+        if not done.returncode:
+            return
+        why = refusal(done) or "git rebase failed"
+        if "already a rebase" in why:   # begun by someone else since it was looked for
+            return OPEN
+        if self.opened(("rebase-merge", "rebase-apply")):
+            for _ in range(10):   # another session's git may hold the index
+                if not self.git("rebase", "--abort").returncode:
+                    return why
+                if not self.opened(("rebase-merge/head-name", "rebase-apply/head-name")):   # it had not begun: the branch is where it was
+                    self.git("rebase", "--quit")
+                    self.say("changes of other sessions that were not committed are in `git stash list`; where a file lacks them, a person applies them")
+                    return why
+                time.sleep(1)
+            return f"{UNDO} ({why})"
+        return why
+
+    def commit(self, paths, words):
+        """Commit what changed under the paths; says so, and commits nothing, where git refuses."""
+        if self.git("rev-parse", "--is-inside-work-tree").returncode:
+            return False
         for wait in [5] * 12 + [0]:   # another session's commit or pull is over within seconds; a minute is waited before giving up
-            if any(p.exists() for p in opened):
-                why = "a rebase or merge is open in the campaign's repository"
-            else:
-                done = self.git("add", "--", *paths)
-                if not done.returncode:
-                    # --only: what a session has staged beside these paths is not swept in.
-                    done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [repo.get("commit_prefix"), words])), "--", *paths)
-                if not done.returncode:
-                    return True
-                why = " ".join((done.stderr or done.stdout).split())[:300]
-                # nothing of it stays staged for another session's commit to take
-                if not self.git("reset", "-q", "--", *paths).returncode and "index.lock" not in why:
-                    break
+            with registry.locked(self.directory / "registry.tsv"):   # while a run rebases, the branch and these files stand rewound
+                if not self.changed(paths):
+                    return False
+                why = OPEN if self.opened() else self.committed(paths, words)
+            if not why:
+                return True
+            if why != OPEN and "index.lock" not in why and "still staged" not in why:
+                break
             time.sleep(wait)
         self.say(f"not committed ({words}): {why}")
         return False
 
     def push(self):
-        # A push is refused where another session pushed meanwhile, and such sessions leave files of their own uncommitted: hence
-        # the rebase and its autostash.
-        if not self.git("push", "-q").returncode:
-            return
-        if self.git("pull", "-q", "--rebase", "--autostash").returncode:
-            self.git("rebase", "--abort")
-            self.say("committed and not pushed: the pull met a conflict and was undone; a person settles it")
-        elif self.git("push", "-q").returncode:
-            self.say("committed and not pushed; the next write-back pushes it")
+        """Push what was committed, taking in first what others pushed meanwhile; says so where it is not pushed."""
+        for left in (2, 1, 0):
+            if not self.git("push", "-q").returncode:
+                return
+            if left:
+                self.git("fetch", "-q")   # before the lock is taken: a network can keep it waiting
+                if why := self.take_in():
+                    return self.say(f"committed and not pushed: {why}")
+        self.say("committed and not pushed; the next write-back pushes it")
+
+    def take_in(self):
+        """Take in what was fetched, by a rebase; why it could not be, or None. Git puts the files back to the remote's state and forward again, and what
+        a program reads or writes of the record between the two is wrong or lost: so the registry's lock is held, and the record is
+        committed first, which leaves the autostash only other sessions' files, or the record too where the commit is refused."""
+        for wait in [2] * 10 + [0]:
+            with registry.locked(self.directory / "registry.tsv"):
+                if self.opened():
+                    why = OPEN
+                else:
+                    self.recorded()
+                    why = self.rebased()
+            if not why or why.startswith(UNDO):
+                return why
+            if why != OPEN and "index.lock" not in why:
+                return f"what others pushed could not be taken in, and nothing was changed; a person settles it ({why})"
+            time.sleep(wait)
+        return why
 
     @contextlib.contextmanager
     def holding(self, state):
@@ -230,6 +295,11 @@ class Run:
 
     def stopped(self, state):
         return self.stop.is_set() or state in self.ended or self.at_once(state) < 1
+
+
+def refusal(done):
+    """What a git command that failed says of why, on one line and without git's hints."""
+    return " ".join(" ".join(l for l in (done.stderr or done.stdout).split("\n") if not l.startswith("hint:")).split())[:300]
 
 
 def module(name):

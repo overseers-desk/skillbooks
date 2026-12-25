@@ -7,7 +7,7 @@ Reads campaign.yaml, registry.tsv and any `*-limits.tsv` in the directory. Print
 there is a finding.
 The checks are the registry format's quality checklist and what follows from the campaign's configuration.
 """
-import re, sys
+import fcntl, re, sys
 from collections import Counter
 from pathlib import Path
 
@@ -16,10 +16,10 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 from conditions import AXES, REPEAT, STAGES, amount, conditions
 from enter import Identity, live, standing
-from registry import id_parts
-from sending import SEVERAL
+from registry import id_parts, locked
+from sending import SEVERAL, shared
 from shortlist import fit_of, number
-from states import written
+from states import drawn, written
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
         "value fit notes_fit removed_by route "
@@ -58,8 +58,8 @@ def check_configuration(cfg, directory):
             elif not c.get("removes"):
                 find("configuration", "-", f"condition {c['id']} has no `removes`")
     sending = cfg.get("sending") or {}
-    if sending.get("records") and not re.search(r"\{(id|folder)\}", str(sending["records"])):
-        find("configuration", "-", "`sending.records` holds neither {id} nor {folder}, so every listing would have the same account")
+    if wrong := shared(cfg):
+        find("configuration", "-", wrong)
     if sending.get("browser_notes") and not (directory / sending["browser_notes"]).is_file():
         find("configuration", "-", f"`sending.browser_notes` names {sending['browser_notes']}, which is not there")
     if sending.get("several_ready") not in (None, *SEVERAL):
@@ -159,12 +159,12 @@ def check_identity(cfg, directory, rows, has):
     """The live rows whose route lacks the listing's own address, which their listing file gives, and those that carry the posting id of another live row,
     each named with the one that stands."""
     by, seen = {r["id"]: r for r in rows if live(r)}, set()
-    ident = Identity(cfg, by.values(), directory)
+    ident, out = Identity(cfg, by.values(), directory), drawn(directory, by)
     for r in by.values():
         if r["submission"] != "sent" and (at := ident.given(r)):
             find("route", r["id"], f"route is {r['route']}, where the listing file gives the listing's own address, {at}")
     for post, ids in ident.by_post.items():
-        first, why = standing([by[i] for i in ids], has)
+        first, why = standing([by[i] for i in ids], has, out)
         for i in ids:
             if i != first["id"] and i not in seen:
                 seen.add(i)
@@ -177,7 +177,7 @@ def main():
     directory = Path(sys.argv[1])
     cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
     # A field may hold \r as its own line break (registry format), so only \n ends a row.
-    with open(directory / "registry.tsv", newline="\n") as f:
+    with locked(directory / "registry.tsv", fcntl.LOCK_SH), open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
     header = lines[0].split("\t")
     rows = []

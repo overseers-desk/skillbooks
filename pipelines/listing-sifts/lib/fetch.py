@@ -38,7 +38,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enter import FETCH, first_source, host_of, kind_yaml, page_files, republishers, site_of, words
-from registry import cell, lit, sql, submission, update, write_rows
+from registry import cell, lit, locked, sql, submission, update, write_rows
 from states import unread
 
 HERE = Path(__file__).resolve().parent
@@ -870,7 +870,8 @@ def cmd_search(campaign, args):
     op.hold = campaign / "data" / "pages" / "HOLD"
     if not op.have_serialiser:
         log(f"{op.command or 'no overseer command'} is not on PATH: the skill searches are skipped")
-    regcols = (campaign / "registry.tsv").open().readline().rstrip("\n").split("\t")
+    with locked(campaign / "registry.tsv", fcntl.LOCK_SH), open(campaign / "registry.tsv") as f:
+        regcols = f.readline().rstrip("\n").split("\t")
     held = stopped = None
     for src in camp.get("sources") or []:
         name, searches = src.get("name"), src.get("searches")

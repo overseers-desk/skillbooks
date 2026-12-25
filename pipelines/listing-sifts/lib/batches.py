@@ -20,7 +20,7 @@ for each batch and prints its path, the model its job takes and its size. `apply
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
 changed meanwhile is left alone), writes the listing files, then runs conditions.py.
 """
-import argparse, fcntl, functools, itertools, json, os, random, re, subprocess, sys, time
+import argparse, functools, itertools, json, os, random, re, subprocess, sys, time
 from pathlib import Path
 
 import yaml
@@ -40,6 +40,7 @@ import states
 
 PAGE_COLUMNS = ["title", "source_name", "on_behalf_of", "date_posted", "location", "route"]
 CHANGED = "the row changed meanwhile; what was prepared for it is dropped"
+UNSETTLED = "it repeats a listing, and is left as it was: it or the row that would stand changed meanwhile"
 SCORED, FITTED = "> Scored by ", "> Fit judged "   # how the lines of a Fit section that say who judged begin
 BACKGROUND = "## Source background"
 AFTER = r"^## (Source background|Fit)\s*$"   # the sections that follow the listing description; the description itself may hold headings of its own
@@ -60,6 +61,7 @@ class Campaign:
         self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
         self.copies = enter.republishers(self.cfg)
         self.conds = conditions(self.cfg, ("read", "score"))
+        self.gained = {}   # {id: what a row gained from its repeats earlier in this write}, which a later statement on it restates
 
     @functools.cached_property
     def standard(self):
@@ -94,6 +96,15 @@ class Campaign:
     @functools.cached_property
     def written(self):
         return states.written(self.d, self.cfg) or {}
+
+    @functools.cached_property
+    def drawn(self):
+        """The marks of the listings drawn for a submitter with no outcome recorded (states.drawn)."""
+        return states.drawn(self.d, self.by)
+
+    def locked(self):
+        """For a `with`: the registry's lock, which is that of every file of the campaign's record (registry.locked)."""
+        return reg.locked(self.d / "registry.tsv")
 
     def is_copy(self, row):
         return enter.first_source(row["source"]) in self.copies
@@ -222,14 +233,15 @@ def parts(text):
 def put_section(c, i, title, body, **front):
     """Write a section of a listing file, in place of the one of that title where there is one, and the lines given of its front matter."""
     p = listing_path(c.d, i)
-    first, *rest = parts(p.read_text())
-    _, head, desc = first.split("---\n", 2)
-    for k, v in front.items():
-        if v:
-            head = re.sub(rf"^{k}:.*\n", "", head, flags=re.M) + f"{k}: {v}\n"
-    rest = [x for x in rest if not x.startswith(f"## {title}")]
-    rest.insert(0 if title == "Source background" else len(rest), f"## {title}\n\n{body.strip()}")
-    rewrite(p, "\n\n".join([f"---\n{head}---\n{desc}", *rest]) + "\n")
+    with c.locked():
+        first, *rest = parts(p.read_text())
+        _, head, desc = first.split("---\n", 2)
+        for k, v in front.items():
+            if v:
+                head = re.sub(rf"^{k}:.*\n", "", head, flags=re.M) + f"{k}: {v}\n"
+        rest = [x for x in rest if not x.startswith(f"## {title}")]
+        rest.insert(0 if title == "Source background" else len(rest), f"## {title}\n\n{body.strip()}")
+        rewrite(p, "\n\n".join([f"---\n{head}---\n{desc}", *rest]) + "\n")
 
 
 def description(text):
@@ -261,8 +273,7 @@ def held(records, r, acc):
 
 def hold(c, r, public, acc, batch):
     """Add what research found of a row's publisher to publishers.jsonl, or, where it says `held`, that the text its batch showed serves this account too."""
-    with open(c.d / "publishers.jsonl", "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
+    with c.locked(), open(c.d / "publishers.jsonl", "a+") as f:
         f.seek(0)
         records = [json.loads(l) for l in f]
         p = held(records, r, acc) if public == "held" else {"researched": today, "public": public}
@@ -281,13 +292,14 @@ def background(p, notes=""):
 def edit_description(c, i, change):
     """Rewrite a listing file's closing lines through change(list) -> list; the rest of the file as it was."""
     p = listing_path(c.d, i)
-    text = p.read_text()
-    m = re.search(r"^## Listing description\n", text, re.M)
-    nxt = re.search(AFTER, text[m.end():], re.M)
-    end = m.end() + (nxt.start() if nxt else len(text) - m.end())
-    desc, closing = description(text)
-    new = "\n".join(desc).rstrip("\n") + "\n" + ("\n" + "\n".join(change(closing)) + "\n" if change(closing) else "") + ("\n" if nxt else "")
-    rewrite(p, text[:m.end()] + "\n" + new + text[end:])
+    with c.locked():
+        text = p.read_text()
+        m = re.search(r"^## Listing description\n", text, re.M)
+        nxt = re.search(AFTER, text[m.end():], re.M)
+        end = m.end() + (nxt.start() if nxt else len(text) - m.end())
+        desc, closing = description(text)
+        new = "\n".join(desc).rstrip("\n") + "\n" + ("\n" + "\n".join(change(closing)) + "\n" if change(closing) else "") + ("\n" if nxt else "")
+        rewrite(p, text[:m.end()] + "\n" + new + text[end:])
 
 
 def closing_lines(c, row, removed=None, estimated="", values=None, note=""):
@@ -676,7 +688,8 @@ def apply(c, a):
         sys.exit(f"apply takes result files, each with its input file beside it; there is no {', '.join(none)}")
     sweep, kind = c.sweep_columns()
     fill = PAGE_COLUMNS + [x for x in kind if x in sweep]
-    now, count, left, notes, stmts, after, given, taken = c.by, {}, [], [], [], [], set(), set()
+    now, count, left, notes, plain, last, given, taken = c.by, {}, [], [], [], [], set(), set()
+    stands = {}   # {id: the id of the row that stands} of the rows read that repeat another's listing
     lines = []
     for result, inp in files:
         blocks, (got, bad) = parse_input(inp), reg.read_jsonl(result)
@@ -692,7 +705,7 @@ def apply(c, a):
             left.append(f"{key}: an earlier line was taken for it")
             continue
         b = blocks[key]
-        row = {"id": key, **b["row"]}
+        row = {"id": key, **b["row"], **c.gained.get(key, {})}
         if l.get("note", "").strip():
             notes.append(f"{key}\t{l['note'].strip()}")
         pg, others = page(c, key) if b["text"] == "opened listing" else None, []
@@ -708,7 +721,7 @@ def apply(c, a):
             elif a.job == "condition-checker":
                 label, sets, then = checker(c, row, l)
             elif a.job == "reader":
-                label, sets, then = reader(c, row, b, l, fill, pg, others)
+                label, sets, then = reader(c, row, b, l, fill, pg, others, stands)
             elif a.job == "researcher":
                 notes += [f"{key}\tanother open listing of its publisher: " + " | ".join(reg.cell(x.get(k, "")) for k in ("url", "title", "source_name")) for x in json.loads(l.get("others") or "[]")]
                 label, sets, then = researcher(c, row, l, notes, inp.read_text())
@@ -720,20 +733,19 @@ def apply(c, a):
             left.append(f"{key}: {e}")
             continue
         taken.add(key)
-        count[label] = count.get(label, 0) + 1
-        if sets is not None:
-            stmts.append(reg.update(row, sets, also=("url", "source", "notes_sweep") if sets is reg.DELETE else ()))
-            after.append((label, then))
-        for other, sets, then, label in others:
+        for r, sets, then, label, first in [(row, sets, then, label, stands.get(key)), *others]:
             count[label] = count.get(label, 0) + 1
-            stmts.append(reg.update(other, sets))
-            after.append((label, then))
-    for (key, ok), (label, then) in zip(reg.write_rows(c.d, stmts), after):
+            if sets is not None:
+                (last if first else plain).append((r, sets, then, label, first))
+    # A repeat is removed by the statements that come last, each of which looks whether the row that stands does after all the others.
+    stmts = [reg.update(r, sets, also=("url", "source", "notes_sweep") if sets is reg.DELETE else (), adds=("source",) if a.job == "reader" else (),
+                        stands=c.by[first] if first else None) for r, sets, _, _, first in plain + last]
+    for (key, ok), (_, _, then, label, first) in zip(reg.write_rows(c.d, stmts), plain + last):
         if ok:
             then and then()
         else:
             count[label] -= 1
-            left.append(f"{key}: {CHANGED}")
+            left.append(f"{key}: {UNSETTLED if first else CHANGED}")
     if missing := sorted(given - {l["key"] for l, _, _ in lines}):
         count["no line: left as it was"] = len(missing)
         left.append("no line in the result files for: " + ", ".join(missing))
@@ -774,34 +786,81 @@ def checker(c, row, l):
     return ("removed" if removed else "cleared"), sets, lambda: path.exists() and close(c, row["id"], removed, words)
 
 
+def settle(c, now, by):
+    """Settle a row, as it now is, with the live rows `by` that hold its listing, {id: the posting id they share}: (the row that stands,
+    {id: (the words that remove it, its changes)} of its repeats, what the row that stands gains). A row that was sent, or drawn with no
+    outcome recorded, is not removed. `c.by` is brought up to date."""
+    others = [c.by[i] for i in by]
+    first, why = enter.standing(others + [now] * enter.live(now), c.written, c.drawn)
+    gone, more = {}, {}
+    for r in [now, *others]:
+        if r["id"] == first["id"] or r["submission"] == "sent" or r["id"] in c.drawn:
+            continue
+        words = f"repeats {first['id']} ({by.get(r['id']) or by[first['id']]}), which stands: {why}"
+        gone[r["id"]] = words, {"removed_by": REPEAT, **noted(r, words)}
+        c.by[r["id"]] = {**r, "removed_by": REPEAT}
+        more |= enter.gains({**first, **more}, r, c.copies)
+    c.by[first["id"]] = {**first, **more}
+    return first, gone, more
+
+
 def repeat(c, now, others):
-    """Hold a row just read, as it now is, against the live rows that carry a posting id it carries: (the words that remove it as a repeat
-    or None, what of it changes). What of the other rows changes goes into `others`, (row, its changes, what follows, the change's name):
-    those that repeat the row read are removed, and the row that stands gains what its repeat shows."""
+    """Settle a row just read, as it now is, with the live rows that carry a posting id it carries: (the words that remove it as a repeat, or
+    None; what of it changes; the id of the row that stands). What of the other rows changes goes into `others`, (row, its changes, what
+    follows, the change's name, the id of the row that stands, for a row that is removed)."""
     by = {i: p for i, p in c.live.same(now).items() if enter.live(c.by[i])}   # a row read just before this one may have been removed
-    c.by[now["id"]] = now
+    was, c.by[now["id"]] = {i: c.by[i] for i in by}, now
     c.live.add(now["id"], now)
     if not by:
-        return None, {}
-    first, why = enter.standing([c.by[i] for i in by] + [now] * enter.live(now), c.written)
-    if first is not now:
-        words = f"repeats {first['id']} ({by[first['id']]}), which stands: {why}"
-        if more := enter.gains(first, now, c.copies):
-            others.append((first, more, None, "a row that stands gained what its repeat shows"))
-            c.by[first["id"]] = {**first, **more}
-        return words, {"removed_by": REPEAT, **noted(now, words)}
-    more = {}
-    for i, p in by.items():
-        words, r = f"repeats {now['id']} ({p}), which stands: {why}", c.by[i]
-        others.append((r, {"removed_by": REPEAT, **noted(r, words)}, lambda i=i, words=words: read_listing(c, i) and close(c, i, REPEAT, words),
-                       "a row that repeats a listing read: removed"))
-        c.by[i] = {**r, "removed_by": REPEAT}
-        more |= enter.gains({**now, **more}, r, c.copies)
-    c.by[now["id"]] = {**now, **more}
-    return None, more
+        return None, {}, None
+    first, gone, more = settle(c, now, by)
+    if first["id"] != now["id"] and more:
+        c.gained[first["id"]] = {**c.gained.get(first["id"], {}), **more}
+        others.append((first, more, None, "a row that stands gained what its repeat shows", None))
+        more = {}
+    words, sets = gone.pop(now["id"], (None, more))
+    others += [(was[i], changes, removed_file(c, i, said), "a row that repeats a listing read: removed", first["id"]) for i, (said, changes) in gone.items()]
+    return words, sets, first["id"]
 
 
-def reader(c, row, b, l, fill, pg, others):
+def removed_file(c, i, words):
+    """What follows the removal of a repeat: its listing file, where it has one, closes with the words."""
+    return lambda: read_listing(c, i) and close(c, i, REPEAT, words)
+
+
+def repeats(directory, dry=False):
+    """Settle every repeat the registry holds, whatever state its rows are in, and print each."""
+    from transitions import Run   # here, since it imports this file
+    c, gains, removals, left = Campaign(directory), [], [], 0
+    title = lambda r: f"{r['id']} ({r['on_behalf_of']}, {r['title']})"
+    for i in list(c.by):
+        by = {j: p for j, p in c.live.same(c.by[i]).items() if enter.live(c.by[j])} if enter.live(c.by[i]) else {}
+        if not by:
+            continue
+        was = {j: c.by[j] for j in (i, *by)}
+        first, gone, more = settle(c, was[i], by)
+        for j, (words, changes) in gone.items():
+            removals.append((was[j], changes, removed_file(c, j, words), first["id"]))
+            print(f"{title(was[j])} {words}")
+        if more:
+            gains.append(reg.update(first, more, adds=("source",)))
+            print(f"{title(first)} gains " + ", ".join(f"{k} {v}" for k, v in more.items()))
+        for r in was.values() if i == first["id"] else ():
+            if r["id"] != i and r["id"] not in gone:
+                left += 1
+                print(f"{title(r)} repeats {i} and is left: " + ("both were sent" if r["submission"] == "sent" else "it was drawn to be sent, and no outcome of it is recorded"))
+    if dry or not removals:
+        return print(f"{len(removals)} repeats {'would be ' * dry}removed, {left} left")
+    with Run(directory).keep() as did:
+        done = reg.write_rows(c.d, gains + [reg.update(r, sets, stands=c.by[first]) for r, sets, _, first in removals])[len(gains):]
+        for (key, ok), (_, _, then, _) in zip(done, removals):
+            then() if ok else print(f"{key}: {UNSETTLED}")
+        did.append(f"{sum(ok for _, ok in done)} repeats removed")
+        settled = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True)
+    print(f"{sum(ok for _, ok in done)} repeats removed, {left} left\nconditions.py:", settled.stdout.strip().split("\n")[-1], settled.stderr.strip())
+
+
+def reader(c, row, b, l, fill, pg, others, stands):
     verdict = l.get("page", "").strip()
     if verdict == "closed":
         return "closed", reg.submission("closed", l.get("words", "")), None
@@ -817,11 +876,12 @@ def reader(c, row, b, l, fill, pg, others):
     m = re.fullmatch(r'(\d+)/(\d+) (".*")', lim)
     if lim and not m:
         raise ValueError(f"limit {lim!r} is not `number/days \"words\"`")
-    if set(c.ident.carried(at := enter.applied_at("\n".join(pg["lines"])))) - set(c.ident.carried(sets["route"])):
-        sets["route"] = at   # the site's own field for it names the listing at its publisher's, and what the reader gave does not
-    same, more = repeat(c, {**c.by[row["id"]], **sets, "removed_by": removed}, others)
+    ids = lambda at: set(c.ident.carried(at))
+    if ids(at := enter.applied_at("\n".join(pg["lines"][pg["start"]:]))) - ids(sets["route"]) and not ids(sets["route"]) - ids(row["url"]):
+        sets["route"] = at   # the site's own field for it names the listing at its publisher's; the reader's names it nowhere, or on this copy's page
+    same, more, first = repeat(c, {**c.by[row["id"]], **sets, "removed_by": removed}, others)
     if same:
-        removed, words, label = REPEAT, same, "listing read: it repeats another row's and is removed"
+        removed, words, label, stands[row["id"]] = REPEAT, same, "listing read: it repeats another row's and is removed", first
     elif removed:
         sets["removed_by"] = removed
     sets |= more
@@ -923,17 +983,15 @@ def fit_judge(c, row, now, l, redo):
 
 
 def add_limit(c, row, n, days, stated):
-    """One row of the kind's limits file, by column name, under the file's lock; none where the party already has that limit. Gives the
+    """One row of the kind's limits file, by column name, under the registry's lock; none where the party already has that limit. Gives the
     file's name with the row, the one that was there or the new one; None where the kind has no such file."""
     spec = PIPE / "specs" / f"{c.kind}.md"
     name = re.search(r"`([\w-]+-limits\.tsv)`", spec.read_text()) if spec.exists() else None
     if not name:
         print(f"{row['id']}: the kind's spec names no limits file; the limit {n}/{days} is not recorded", file=sys.stderr)
         return
-    path = c.d / name[1]
-    path.touch()
-    with open(path, "r+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
+    with c.locked(), open(c.d / name[1], "a+") as f:
+        f.seek(0)
         text = f.read()
         head = text.split("\n")[0].split("\t") if text else ["on_behalf_of", "limit", "days", "stated"]
         party = row["on_behalf_of"].strip()

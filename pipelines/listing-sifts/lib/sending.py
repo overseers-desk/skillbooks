@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-import batches, enter, states
+import batches, enter, registry, states
 from conditions import conditions
 from shortlist import party, sent_at, standing
 
@@ -20,12 +20,21 @@ FULL, LATER, ALIKE = "whose party's limit takes no more now", "that wait for the
 NO_FILE, CHOICE = "with no file to attach", "whose party has several ready, for the applicant to choose among"
 
 
+def shared(cfg):
+    """Why two listings would have the same account by `sending.records`; None where each has its own."""
+    form, written = str((cfg.get("sending") or {}).get("records") or ACCOUNT), (cfg.get("submissions") or {}).get("written")
+    if "{id}" in form or "{folder}" in form and (not written or "{id}" in Path(written).parent.name):
+        return None
+    return f"`sending.records` is {form}, by which every listing would have the same account: " + (
+        f"{{folder}} is the folder of `submissions.written`, {written}, and its name does not hold the listing's {{id}}" if "{folder}" in form else "it holds neither {id} nor {folder}")
+
+
 def account(directory, cfg, id, text):
     """The path of the submitter's account of a listing's submission, which need not be there: `sending.records`, its {id} the listing's
     id and its {folder} the name of the folder that holds the written submission `text`, or the id where there is none."""
+    if wrong := shared(cfg):
+        raise ValueError(wrong)
     form = str((cfg.get("sending") or {}).get("records") or ACCOUNT)
-    if "{id}" not in form and "{folder}" not in form:
-        raise ValueError(f"`sending.records` is {form!r}, with neither {{folder}} nor {{id}}: every listing would have the same account")
     return Path(os.path.normpath(os.path.join(os.path.abspath(directory), form.replace("{folder}", Path(text).parent.name if text else id).replace("{id}", id))))
 
 
@@ -48,15 +57,19 @@ def stages(cfg):
     return re.findall(r"`([\w-]+)`", m[1]) if m else []
 
 
-def drawn(directory, by):
-    """{id: its submitter's input files} of the listings drawn with no outcome recorded since: a file, which bears the listing's id, newer
-    than what last happened to the row's submission. `by` holds the rows by their ids."""
-    out = {}
-    for p in sorted((Path(directory) / "data" / "batches").glob("submitter-*.md")):
-        i = re.sub(r"^submitter-|-\d+-\d+-\d+$", "", p.stem)
-        if i in by and ((at := sent_at(by[i]["submission_at"])) is None or p.stat().st_mtime > at.timestamp()):
-            out.setdefault(i, []).append(p)
-    return out
+def mark(p):
+    """What a mark (states.drawn) says: when its listing was drawn, `at`, and by which `session`; the `file` handed, its `sha256`, the `text`
+    it is made from and the path of the `account`. Empty where it was cut off before saying it, its time then the file's own."""
+    said = p.read_text()
+    line = lambda label: m[1] if (m := re.search(rf"^{label}: (.+)$", said, re.M)) else ""
+    at, _, who = line("Drawn").partition(" by session ")
+    return {"at": sent_at(at) or datetime.fromtimestamp(p.stat().st_mtime, timezone.utc), "session": who or "not named",
+            "file": line("The file to attach"), "sha256": line("Its sha256"), "text": line("The text it is made from"), "account": line("Its path")}
+
+
+def when(m):
+    """When and by whom a listing was drawn, by its mark, for a sentence that says `drawn`."""
+    return f"on {m['at'].astimezone():%Y-%m-%d at %H:%M} by " + ("this session" if m["session"] == registry.session() else f"session {m['session']}")
 
 
 def alike(ident, by, r):
@@ -75,7 +88,7 @@ def later(r):
 
 def draw(c, pic, by, out, named):
     """(the row to send or None, {why: the rows passed over before it}, {id: the rows it looks like}). `by` holds the rows by their ids,
-    `out` is what `drawn` gives, and `named` the ids asked for; with none, the shortlist's order is taken."""
+    `out` is what `states.drawn` gives, and `named` the ids asked for; with none, the shortlist's order is taken."""
     choice = c.cfg.get("sending") or {}
     several, hand = choice.get("several_ready") or SEVERAL[0], choice.get("by_hand") or []
     if several not in SEVERAL:
@@ -137,8 +150,8 @@ def opened(c, id):
     return f"Its row's `url`, on {datetime.now():%Y-%m-%d at %H:%M}: {said[-1]}" + (". Its text:\n\n" + "\n".join(pg["lines"][pg["start"]:]) if pg else f": {said[-2]}" if said[:-1] else ".")
 
 
-def handed(c, pic, r, device, text, sent, path):
-    """The items the submitter is given beside the listing itself, as its handed.md lists them."""
+def handed(c, pic, r, device, text, sent, path, page):
+    """The items the submitter is given beside the listing itself, as its handed.md lists them. `mark` reads some of their lines back."""
     choice, conds = c.cfg.get("sending") or {}, list(conditions(c.cfg, ("score",)).values())
     notes = choice.get("browser_notes")
     if notes and not (c.d / notes).is_file():
@@ -148,12 +161,14 @@ def handed(c, pic, r, device, text, sent, path):
     had, left = standing(party(r["on_behalf_of"]), pic.sent, pic.room)
     limits = [x for f in c.d.glob("*-limits.tsv") for x in f.read_text().split("\n")[1:] if party(x.split("\t")[0]) == party(r["on_behalf_of"])]
     return [batches.section(title, body) for title, body in (
+        ("Which listing this is", f"Its id: {r['id']}\nIts title and party: {r['title']}, {r['on_behalf_of']}\n"
+                                  f"Drawn: {datetime.now().astimezone().isoformat(timespec='seconds')} by session {registry.session()}"),
         ("The recording program", f"{batches.PIPE / 'bin' / 'submission.py'}\n\nThe campaign directory: {c.d}"),
         ("What to send", f"The file to attach: {sent}\nIts sha256: {hashlib.sha256(sent.read_bytes()).hexdigest()}\nThe text it is made from: {text}\n"
                          f"Beside them in {sent.parent}: " + (", ".join(sorted(p.name for p in sent.parent.iterdir() if p not in (sent, Path(text)))) or "nothing")),
-        ("Your account of it", f"{path}" + ("\n\nAn earlier attempt's account is there." if path.exists() else "")),
+        ("Your account of it", f"Its path: {path}" + ("\n\nAn earlier attempt's account is there." if path.exists() else "")),
         ("The browser", f"The device: {device}" + (f"\n\n{(c.d / notes).read_text().strip()}" if notes else "")),
-        ("The listing, opened again", opened(c, r["id"])),
+        ("The listing, opened again", page),
         ("The `sending` choices", batches.yml(choice)),
         ("The conditions", batches.yml(conds)),
         *([("Entries of the configuration's `other` that these name", batches.yml(other))] if other else []),
@@ -167,28 +182,34 @@ def prepare(c, device, named, naming):
     place = c.d / "data" / "batches"
     place.mkdir(parents=True, exist_ok=True)
     fcntl.flock(turn := os.open(place, os.O_RDONLY), fcntl.LOCK_EX)   # two sessions drawing at once take turns, so that none draws what the other just drew
-    pic = states.picture(c.d)
-    if pic.written is None:
-        sys.exit("campaign.yaml names no `submissions.written`, so a written submission cannot be told")
-    by = {r["id"]: r for r in pic.rows}
-    out = drawn(c.d, by)
-    r, passed, likes = draw(c, pic, by, out, named)
+    if wrong := shared(c.cfg):
+        sys.exit(f"{wrong}; nothing is drawn")
     line = lambda x: f"{x['id']}\t{x['on_behalf_of']}\t{x['title']}"
-    if r:
+    made, pages = None, {}   # {id: what opening its page showed}
+    while not made:
+        pic = states.picture(c.d)
+        if pic.written is None:
+            sys.exit("campaign.yaml names no `submissions.written`, so a written submission cannot be told")
+        by = {r["id"]: r for r in pic.rows}
+        out = states.drawn(c.d, by)
+        r, passed, likes = draw(c, pic, by, out, named)
+        if not r:
+            break
+        pages[r["id"]] = pages.get(r["id"]) or opened(c, r["id"])
         text = pic.written[r["id"]]
-        try:
-            path = account(c.d, c.cfg, r["id"], text)
-        except ValueError as e:
-            sys.exit(str(e))
-        pre = handed(c, pic, r, device, text, to_send(text), path)
+        path = account(c.d, c.cfg, r["id"], text)
+        pre = handed(c, pic, r, device, text, to_send(text), path, pages[r["id"]])
         file = (batches.read_listing(c, r["id"]) or "").split("---\n", 2)[-1].strip("\n")
         listing = batches.block(r["id"], "listing file", r, [k for k in c.header if k != "id"], file, c.is_copy(r))
-        made = batches.put(c, f"submitter-{r['id']}", pre, [listing], prompt=batches.PIPE / "confinement" / "submitter" / "prompt.md", result=path)
-        print(f"{made}\tsonnet\t{line(r)}")
-    else:
-        print("nothing is ready to send")
+        theirs = lambda rows: [x for x in rows if x["id"] == r["id"] or x["submission"] and party(x["on_behalf_of"]) == party(r["on_behalf_of"])]
+        # Opening the page takes time: the listing is marked only where its row, and what its party was sent, are still as they were.
+        with registry.locked(c.d / "registry.tsv", fcntl.LOCK_SH):
+            header, cells, _ = registry.parse(c.d / "registry.tsv")
+            if theirs(dict(zip(header, x)) for x in cells) == theirs(pic.rows):
+                made = batches.put(c, f"submitter-{r['id']}", pre, [listing], prompt=batches.PIPE / "confinement" / "submitter" / "prompt.md", result=path)
+    print(f"{made}\tsonnet\t{line(r)}" if made else "nothing is ready to send")
     for i, files in out.items():
-        print(f"drawn earlier, with no outcome recorded\t{line(by[i])}\t{files[-1].name}: `submission.py` records it `sent` where it went, or `released` where it did not")
+        print(f"drawn earlier, with no outcome recorded\t{line(by[i])}\tdrawn {when(mark(files[-1]))}: a submitter may still be at it; once it is known, `submission.py` records it `sent` where it went, or `released` where it did not")
     for i in [x["id"] for x in ([r] if r else []) + passed.get(ALIKE, []) if likes.get(x["id"])]:
         print(f"looks like another\t{line(by[i])}\t" + "; ".join(f"{x} {by[x]['submission'] if x not in out else 'drawn'}" for x in likes[i])
               + ": where it is the same listing, `submission.py` records it `ruled` with same_listing; where it is not, --ids sends it")

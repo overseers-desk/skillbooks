@@ -46,6 +46,18 @@ def written(directory, cfg):
     return {m["id"]: m[0] for m in found if m}
 
 
+def drawn(directory, by):
+    """{id: the marks} of the listings drawn for a submitter with no outcome recorded. A mark is the submitter's input file, which bears the
+    listing's id, until submission.py adds .settled to its name; one of a listing recorded as sent is not counted, and counts again should the
+    registry lose that. `by` holds the rows by their ids."""
+    out = {}
+    for p in sorted((Path(directory) / "data" / "batches").glob("submitter-*.md")):
+        i = re.sub(r"^submitter-|-\d+-\d+-\d+$", "", p.stem)
+        if i in by and by[i]["submission"] != "sent":
+            out.setdefault(i, []).append(p)
+    return out
+
+
 def picture(directory):
     """Every listing of a campaign with its state: `rows`, `state` (id -> state), `shortlist` (its ids, in its order), `written`
     (as `written` gives it), and the shortlist's `sent` and `room` (shortlist.compute)."""

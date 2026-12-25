@@ -41,16 +41,16 @@ The command opens each listing again as its first act for it, with `bin/fetch.py
 
 ## The record of a sending
 
-The submitter's account of a listing's submission is the file `sending.records` places, or `submissions/{id}/account.md` in the campaign directory. Where the submission was sent, the account opens with one record of the sending, a YAML block between two `---` lines, which `bin/submission.py … sent` writes once the row is written; the form's questions and answers follow it. What the program cannot find is empty (null) in the record, and it says so and records the sending all the same, since a sending left unrecorded is made a second time. Its fields, in this order:
+The submitter's account of a listing's submission is the file `sending.records` places, or `submissions/{id}/account.md` in the campaign directory. Where the submission was sent, the account opens with one record of the sending, a YAML block between two `---` lines, which `bin/submission.py … sent` writes once the row is written, above all the submitter wrote there. What the program cannot find is empty (null) in the record, and it says so and records the sending all the same, since a sending left unrecorded is made a second time. Its fields, in this order:
 
 - `id`: the listing's registry id
 - `outcome`: `sent`
 - `at`: the time of the sending, as the row's `submission_at` holds it
 - `session`: who recorded it, as the row's `submission_session` holds it
 - `route`: where it was sent: the address filed at where one was given, and otherwise the row's `route`
-- `file`: the full path of the file sent: beside a text (`.md`) that `submissions.written` finds for the listing, the file of the same name with another ending, and otherwise the file it finds; empty where a text has no such file beside it, or several
-- `sha256`: the sha256 of that file's bytes
-- `commit`: the last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it: the text the file sent is made from, since a file made again from the same text may not hash the same. It is followed by `+dirty` where that file has changes not committed, and is empty where `submissions.written` finds no file for the listing or no commit of it is found
+- `file`: the full path of the file sent: for a listing drawn for a submitter, the one its input named, and else the one `submissions.written` leads to (beside a text (`.md`), the file of the same name with another ending; otherwise the file it finds). Empty where there is no such file, or several, and where the submission was made before the file was
+- `sha256`: the sha256 of that file's bytes, for a listing drawn as its input gave it, and empty with `file`
+- `commit`: the last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it: the text the file sent is made from, since a file made again from the same text may not hash the same. It is followed by `+dirty` where that file has changes not committed, and is empty where there is no such text, no commit of it is found, or the submission was made before the file was
 - `confirmation`: the publisher's reference or words, as the row's `notes_submission` holds them
 
 ```yaml

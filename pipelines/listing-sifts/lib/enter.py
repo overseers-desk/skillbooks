@@ -3,6 +3,7 @@
 
 Usage: enter.py <campaign-directory> match <searches file>
        enter.py <campaign-directory> enter <finds file> [<condition-checker result file (JSON Lines)>]
+       enter.py <campaign-directory> repeats [--dry-run]
 `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
 rule: the url, then the posting id that the url, a row's route or its listing file's `Apply:` line carries on a site resources/fetch/<kind>.yaml knows, then publisher
 with title and place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
@@ -12,6 +13,9 @@ line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (t
 `enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
 with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
 A find with no line is not entered. Where no condition is settled by reading, every find is entered without a result file.
+`repeats` settles every repeat the registry already holds, whatever state its rows are in, as the reader's write-back settles those of a
+row just read: each row removed is printed with the row it repeats and why that one stands, and the row that stands gains what it
+lacked. Where the configuration names a `repository`, what changed is committed and pushed. With --dry-run it is printed and nothing is written.
 """
 import fcntl, re, sys, time, unicodedata
 import urllib.parse
@@ -23,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 FETCH = HERE.parent / "resources" / "fetch"
 sys.path.insert(0, str(HERE))
 import registry as reg
-from conditions import conditions, reading
+from conditions import REPEAT, conditions, reading
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
 NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route",   # what a row the registry holds does not gain from another sight of its listing
@@ -67,9 +71,11 @@ def url_key(u):
 
 
 def applied_at(text):
-    """The address the `Apply:` line of a page or of a listing file gives (specs/listing-file.md); empty where there is none."""
-    m = re.search(r"^Apply: *(https?://\S+)", text, re.M)
-    return m[1] if m else ""
+    """The address the `Apply:` line of a page or of a listing file gives (specs/listing-file.md); empty where there is none. The line is one
+    of those the text opens with, up to its first empty line: further down the words are the publisher's, and may be of another listing."""
+    opening = re.split(r"\n[ \t]*\n|\n---\n", text.split("## Listing description\n", 1)[-1].lstrip("\n"), maxsplit=1)[0]
+    m = re.search(r"^Apply: *(https?://\S+)", opening, re.M)
+    return m[1].rstrip(".,;:!?)]}>'\"*") if m else ""
 
 
 def host_of(url):
@@ -101,13 +107,20 @@ def live(r):
     return r["submission"] == "sent" or not r["removed_by"] and r["submission"] != "closed"
 
 
-def standing(rows, written):
+def standing(rows, written, drawn=()):
     """(the row that stands, why) of the live rows that hold one listing (the methodology, Listings and their identity). `written` holds
-    the ids of the listings whose submission is written."""
-    rank = lambda r: {"sent": 0, "held": 1, "tried": 2}.get(r["submission"], 2 if r["id"] in written else 3)
+    the ids of the listings whose submission is written, and `drawn` those of the listings drawn for a submitter with no outcome recorded."""
+    rank = lambda r: 0 if r["submission"] == "sent" else 1 if r["id"] in drawn else {"held": 2, "tried": 3}.get(r["submission"], 3 if r["id"] in written else 4)
     first = min(rows, key=lambda r: (rank(r), len(r["id"]), r["id"]))   # ids are numbered in the order rows were entered
     tied = sum(rank(r) == rank(first) for r in rows) > 1
-    return first, ("it was sent", "it is held", "its submission is written", "it was entered first")[3 if tied else rank(first)]
+    return first, ("it was sent", "it was drawn to be sent, with no outcome recorded", "it is held", "its submission is written", "it was entered first")[4 if tied else rank(first)]
+
+
+def named_in(form, r):
+    """The id of the row that the notes of a row removed as a repeat name: the first in what was recorded of its submission, else the last
+    in what was found of it; empty where they name none. `form` is the campaign's `id_format`."""
+    said = [[i for i in re.findall(rf"\b{re.escape(reg.id_parts(form)[0])}\d+\b", r[c]) if i != r["id"]] for c in ("notes_submission", "notes_sweep")]
+    return said[0][0] if said[0] else said[1][-1] if said[1] else ""
 
 
 class Identity:
@@ -207,6 +220,14 @@ class Identity:
                     yield rid, bool(mine and theirs)
 
 
+def stands_for(cfg, by, ident, i):
+    """The id of the row that stands for a listing whose row was removed as a repeat: a live row that carries a posting id of it, else the
+    live row its notes name. The id given where the row is no repeat, or none is found. `by` holds the rows by id, `ident` their index."""
+    if by[i]["removed_by"] != REPEAT:
+        return i
+    return next((x for x in (*ident.same(by[i]), named_in(cfg["id_format"], by[i])) if x in by and live(by[x])), i)
+
+
 def load(directory):
     d = Path(directory).resolve()
     cfg = yaml.safe_load((d / "campaign.yaml").read_text()) or {}
@@ -279,9 +300,10 @@ def match(directory, path):
         elif rid.startswith("find:"):
             repeats += 1
         else:
+            rid = stands_for(cfg, held, ident, rid)
             sets = plans.setdefault(rid, {})
             sets |= gains({**held[rid], **sets}, f, copies)
-    stmts = [reg.update(held[rid], sets) for rid, sets in plans.items() if sets]
+    stmts = [reg.update(held[rid], sets, adds=("source",)) for rid, sets in plans.items() if sets]
     said = reg.write_rows(d, stmts)
     stamp = Path(path).stem
     out = d / "data" / "finds" / f"{stamp}.tsv"
@@ -374,6 +396,9 @@ def main():
         match(a[0], a[2])
     elif len(a) in (3, 4) and a[1] == "enter":
         enter(a[0], a[2], a[3] if a[3:] else None)
+    elif a[1:] in (["repeats"], ["repeats", "--dry-run"]):
+        import batches   # here, since batches imports this file
+        batches.repeats(a[0], dry="--dry-run" in a)
     else:
         sys.exit(__doc__)
 

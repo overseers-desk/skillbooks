@@ -211,9 +211,10 @@ shortlist:
 #                            # confirmation, and for one sent the record of the sending at its
 #                            # head: specs/working-folder.md), as a path from the campaign directory
 #                            # with {id} where the listing's id stands, or {folder} where the name of
-#                            # the folder that holds its written submission does
-#                            # (`../sent/{folder}/account.md`); without it, submissions/{id}/account.md
-#                            # in the campaign directory
+#                            # the folder that holds its written submission does, which has to hold
+#                            # the id by `submissions.written`, so that no two listings share an
+#                            # account (`../sent/{id}/account.md`); without it,
+#                            # submissions/{id}/account.md in the campaign directory
 #   browser_notes: ...       # a file of text, as a path from the campaign directory, that the
 #                            # submitter is given whole: how the right browser is recognised, and
 #                            # how the browser and the sites' forms behave

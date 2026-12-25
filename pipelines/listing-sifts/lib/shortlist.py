@@ -9,7 +9,7 @@ none; neither keeps a listing off the list. Without --all the list stops at `sho
 named on stderr.
 --unfitted prints instead, under the header `id`, the ids of the listings that wait for the fit judge (`waits`).
 """
-import re, sys
+import fcntl, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import fmean
@@ -243,15 +243,16 @@ def compute(directory, cfg):
     lower case -> when each submission to it was sent; `room`, such a party -> how many more submissions its limit takes now. Raises
     Fault where the configuration, the registry or the limits file keeps it from being computed."""
     stars_of, meets = standard(cfg)
+    path = directory / "registry.tsv"
     try:
-        header, cells, _ = registry.read(directory / "registry.tsv")
-    except SystemExit as e:   # registry.read exits on a row whose fields are not the header's
+        with registry.locked(path, fcntl.LOCK_SH):   # the limits file too is rewound while git pulls
+            (header, cells, _), caps, sent = registry.parse(path), read_caps(directory), {}
+    except SystemExit as e:   # registry.parse exits on a row whose fields are not the header's
         raise Fault(e.code) from None
     for need in ["id", "title", "value", "fit", "removed_by", "submission", "submission_at", "on_behalf_of"]:
         if need not in header:
             raise Fault(f"registry.tsv has no column `{need}`")
 
-    caps, sent = read_caps(directory), {}
     rows, candidates, waiting, unstarred = [], [], [], []
     for row in (dict(zip(header, c)) for c in cells):
         rows.append(row)

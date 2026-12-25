@@ -1,20 +1,11 @@
 """What became of a campaign's listings: those to whose submission something happened, counted by what it was, and named."""
-import re
-
 from batches import esc
 from conditions import REPEAT
-from registry import id_parts
+from enter import named_in
 from sending import WAITS_FOR
 from shortlist import sent_at
 
 ORDER = ("sent", "held", "tried", "closed", "ruled out")   # how the counts are ordered, by the word each opens with; any other follows
-
-
-def repeated(cfg, r):
-    """The id of the row a repeat's notes name: the first in what was recorded of its submission, else the last in what was found of it."""
-    form = re.escape(id_parts(cfg["id_format"])[0]) + r"\d+\b"
-    said = [[i for i in re.findall(rf"\b{form}", r[c]) if i != r["id"]] for c in ("notes_submission", "notes_sweep")]
-    return said[0][0] if said[0] else said[1][-1] if said[1] else ""
 
 
 def became(r, state):
@@ -52,7 +43,7 @@ def text(run, since=None):
         for r in groups[g]:
             more = [r["submission_at"], r["status"]] if g == "sent" else [r["route"], r["notes_submission"]] if g.startswith("held") else [r["submission_at"], r["notes_submission"]]
             if g == "ruled out":
-                same = repeated(pic.cfg, r) if r["removed_by"] == REPEAT else ""
+                same = named_in(pic.cfg["id_format"], r) if r["removed_by"] == REPEAT else ""
                 more = [r["removed_by"] + (f": repeats {same} ({became(by[same], pic.state[same])})" if same in by else ""), r["notes_submission"]]
             lines.append("\t".join([r["id"], r["on_behalf_of"], r["title"], *more]))
     return "\n".join(lines)
