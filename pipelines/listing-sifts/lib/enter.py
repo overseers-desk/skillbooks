@@ -4,7 +4,7 @@
 Usage: enter.py <campaign-directory> match <searches file>
        enter.py <campaign-directory> enter <finds file> [<condition-checker result file (JSON Lines)>]
 `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
-rule: the url, then the posting id that the url or a row's route carries on a site resources/fetch/<kind>.yaml knows, then publisher
+rule: the url, then the posting id that the url, a row's route or its listing file's `Apply:` line carries on a site resources/fetch/<kind>.yaml knows, then publisher
 with title and place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
 new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the condition checker, and the count of new finds of each search
 goes into the run's report file as its `new` column (specs/searches.md). Printed: the counts, then a
@@ -66,6 +66,12 @@ def url_key(u):
     return host_of(u.strip()) + p.path.rstrip("/") + ("?" + urllib.parse.urlencode(q) if q else "")
 
 
+def applied_at(text):
+    """The address the `Apply:` line of a page or of a listing file gives (specs/listing-file.md); empty where there is none."""
+    m = re.search(r"^Apply: *(https?://\S+)", text, re.M)
+    return m[1] if m else ""
+
+
 def host_of(url):
     try:
         return (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
@@ -105,9 +111,11 @@ def standing(rows, written):
 
 
 class Identity:
-    """The registry's rows (and the finds taken in since) indexed by each way a listing is known."""
+    """The registry's rows (and the finds taken in since) indexed by each way a listing is known. `directory` is the campaign's, for the
+    addresses its listing files hold; without it the rows' own are all that is known."""
 
-    def __init__(self, cfg, rows):
+    def __init__(self, cfg, rows, directory=None):
+        self.directory = directory
         self.sites = (kind_yaml(cfg) or {}).get("sites", [])
         self.by_url, self.by_post, self.by_name = {}, {}, {}
         for r in rows:
@@ -123,13 +131,26 @@ class Identity:
         m = re.search(s.get("skill_arg", "(?!)"), url)
         return f"{s['name']}:{m.group(1)}" if m else None
 
+    def carried(self, at):
+        """The posting ids an address carries: of the site it is at, or else of one whose id an address elsewhere shows."""
+        own = self.post_id(at)
+        return [own] if own else [f"{s['name']}:{m[1]}" for s in self.sites if (m := re.search(s.get("elsewhere", "(?!)"), at))]
+
+    def given(self, r):
+        """The address on the `Apply:` line of a read row's listing file, where it carries a posting id that the row's url and route lack;
+        empty otherwise."""
+        url, route = (set(self.carried(r.get(c) or "")) for c in ("url", "route"))
+        if not self.directory or not r.get("route") or route - url:   # a route with an id of its own is that address already
+            return ""
+        p = Path(self.directory) / "listings" / f"{r['id']}.md"
+        at = applied_at(p.read_text(errors="replace")) if p.exists() else ""
+        return at if set(self.carried(at)) - url else ""
+
     def posts(self, r):
-        """The posting ids a row's url and route carry. A closed row's route is left out: a copy closes while its original is still open."""
-        found = []
-        for at in (r.get("url") or "", r.get("route") or "" if r.get("submission") != "closed" else ""):
-            own = self.post_id(at)
-            found += [own] if own else [f"{s['name']}:{m[1]}" for s in self.sites if (m := re.search(s.get("elsewhere", "(?!)"), at))]
-        return list(dict.fromkeys(found))
+        """The posting ids a row carries in its url, in its route and in its listing file's `Apply:` line. Of a closed row the url's alone:
+        a copy closes while its original is still open."""
+        at = [r.get("url") or ""] + ([r.get("route") or "", self.given(r)] if r.get("submission") != "closed" else [])
+        return list(dict.fromkeys(p for a in at for p in self.carried(a)))
 
     def same(self, r):
         """{row id: posting id} of the other rows that carry a posting id this row carries."""
@@ -238,7 +259,7 @@ def report_new(path, counts):
 def match(directory, path):
     d, cfg, header, rows = load(directory)
     held = {r["id"]: r for r in rows}
-    ident, copies = Identity(cfg, rows), republishers(cfg)
+    ident, copies = Identity(cfg, rows, d), republishers(cfg)
     fh, finds = tsv(path)
     new, plans, unsettled, repeats = [], {}, [], 0
     for f in finds:
@@ -290,7 +311,7 @@ def enter(directory, finds_path, result_path):
     known = conditions(cfg, ("read", "score"))
     if bad := [c for c in fh if c not in SIDE and c not in header]:
         sys.exit(f"the finds file has columns the registry lacks: {', '.join(bad)}")
-    ident, today = Identity(cfg, rows), time.strftime("%Y-%m-%d")
+    ident, today = Identity(cfg, rows, d), time.strftime("%Y-%m-%d")
     stmts, entered, skipped = [], [], {"no line": 0, "now held": 0, "unknown condition": 0}
     for f in finds:
         r = result.get(f["key"])

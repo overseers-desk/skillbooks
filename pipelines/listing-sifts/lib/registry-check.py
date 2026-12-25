@@ -147,10 +147,15 @@ def check_registry(cfg, header, rows):
                 find("values", rid, f"{column} holds {cell!r}, which is not among its listed values")
 
 
-def check_repeats(cfg, rows, has):
-    """The live rows that carry the posting id of another live row, each named with the one that stands."""
+def check_identity(cfg, directory, rows, has):
+    """The live rows whose route lacks the listing's own address, which their listing file gives, and those that carry the posting id of another live row,
+    each named with the one that stands."""
     by, seen = {r["id"]: r for r in rows if live(r)}, set()
-    for post, ids in Identity(cfg, by.values()).by_post.items():
+    ident = Identity(cfg, by.values(), directory)
+    for r in by.values():
+        if r["submission"] != "sent" and (at := ident.given(r)):
+            find("route", r["id"], f"route is {r['route']}, where the listing file gives the listing's own address, {at}")
+    for post, ids in ident.by_post.items():
         first, why = standing([by[i] for i in ids], has)
         for i in ids:
             if i != first["id"] and i not in seen:
@@ -175,7 +180,7 @@ def main():
     check_configuration(cfg, directory)
     check_registry(cfg, header, rows)
     if not set(CORE) - set(header) and cfg.get("id_format"):
-        check_repeats(cfg, [r for r in rows if r["_width"] >= len(header)], written(directory, cfg) or {})
+        check_identity(cfg, directory, [r for r in rows if r["_width"] >= len(header)], written(directory, cfg) or {})
     for path in directory.glob("*-limits.tsv"):
         lines = [l for l in path.read_text().split("\n") if l.strip()]
         if not lines or lines[0].split("\t") != ["on_behalf_of", "limit", "days", "stated"]:

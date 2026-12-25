@@ -80,12 +80,12 @@ class Campaign:
     @functools.cached_property
     def index(self):
         """The rows by each way a listing is known, without those that repeat another's listing."""
-        return enter.Identity(self.cfg, [r for r in self.rows if r["removed_by"] != REPEAT])
+        return enter.Identity(self.cfg, [r for r in self.rows if r["removed_by"] != REPEAT], self.d)
 
     @functools.cached_property
     def live(self):
         """The live rows alone, by each way a listing is known."""
-        return enter.Identity(self.cfg, [r for r in self.rows if enter.live(r)])
+        return enter.Identity(self.cfg, [r for r in self.rows if enter.live(r)], self.d)
 
     @functools.cached_property
     def written(self):
@@ -806,6 +806,8 @@ def reader(c, row, b, l, fill, pg, others):
     m = re.fullmatch(r'(\d+)/(\d+) (".*")', lim)
     if lim and not m:
         raise ValueError(f"limit {lim!r} is not `number/days \"words\"`")
+    if set(c.ident.carried(at := enter.applied_at("\n".join(pg["lines"])))) - set(c.ident.carried(sets["route"])):
+        sets["route"] = at   # the site's own field for it names the listing at its publisher's, and what the reader gave does not
     same, more = repeat(c, {**c.by[row["id"]], **sets, "removed_by": removed}, others)
     if same:
         removed, words, label = REPEAT, same, "listing read: it repeats another row's and is removed"

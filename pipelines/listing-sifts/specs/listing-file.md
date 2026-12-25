@@ -51,6 +51,8 @@ scored_by: {model that scored it, once Fit has}
  estimate one rests on, with its basis.)
 ```
 
+A line `Apply: {address}` in the listing description, or in the head of the page it was taken from, gives the address a submission goes to, where the site keeps it apart from the listing's own page. `bin/fetch.py` writes it where the kind's fetch yaml names the field under that label. The reader's `route` is that address, and `bin/batches.py apply` puts it there where the reader gave one that does not carry the listing's identifier.
+
 `bin/fetch.py` writes into the head of each page it saves the date (`fetched:`) and the route that opened it (`fetched_by:`, one of `skill`, `interface`, `plain` or `dump` for the route that opened it, `results` where a find's text from a search was saved by `bin/enter.py`; the search's own page files say `skill`, `interface` or `page`, by how the search read the site), and the listing file carries them as `fetched` and `fetch_method`. A condition settled by a program on a value the registry records gets no closing line: the row holds both the condition and the value.
 
 The Fit table names each figure, so that a `value` list put out of order is put right from the listing files.

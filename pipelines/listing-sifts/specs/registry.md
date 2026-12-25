@@ -103,4 +103,5 @@ These assertions apply to the core columns. `bin/registry-check.py` runs them on
 4. No two rows share the same `url`, those closed or removed as `same_listing` apart.
 5. Every row with a `fit` also has a `value`.
 6. Every `submission` is one of its four words, and every one but `closed` has a `submission_at`.
-7. No row repeats the listing of another, by the identifier a platform gives it in the row's `url` or `route`; each repeat is named with the row that stands.
+7. No row repeats the listing of another, by the identifier a platform gives it in the row's `url` or `route` or on the `Apply:` line of its listing file; each repeat is named with the row that stands.
+8. No `route` lacks the listing's own address where the `Apply:` line of its listing file gives it.

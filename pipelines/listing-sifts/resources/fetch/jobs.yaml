@@ -17,7 +17,7 @@
 #   interface   see the first one below: match (regex on the url, named groups fill {braces}), url, method, headers,
 #               send (request body), list + pick (the answer is a list; the item whose key equals value), absent
 #               (closed | next: what an answer without the listing means), closed_status, closed_when
-#               ([{path, in | empty | set}]), head (label: path), text ([{path, label, html, unescape} | {path, each: {label, html}}])
+#               ([{path, in | empty | set}]), head (label: path; the address a submission goes to is labelled `Apply`), text ([{path, label, html, unescape} | {path, each: {label, html}}])
 # Paths are dotted; a number picks from a list.
 
 pace: 2.0            # seconds between requests to one host, with a little jitter

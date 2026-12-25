@@ -116,7 +116,7 @@ The listing file it writes has its front matter from the row and the page (`fetc
 | condition checker, `--again` | removed | `removed_by`, where the row had none or one of the conditions handed; the listing file's closing line for it |
 | | stands | `removed_by` cleared where it named one of the conditions handed; that closing line taken out |
 | condition checker, `--finds` | | nothing: `bin/enter.py enter` reads the result file and enters each find with the `removed_by` its line gives |
-| reader | `listing` | the values given, `route` as `none stated` where none is, `removed_by` where given, a limit as a row of the limits file, then the listing file |
+| reader | `listing` | the values given, `route` as `none stated` where none is, or as the page's `Apply:` line gives it where the reader's lacks the listing's identifier (`specs/listing-file.md`), `removed_by` where given, a limit as a row of the limits file, then the listing file |
 | | `listing`, and another row holds the same listing | as above; and the one of the two rows that repeats the other, be it the row read or the one held before, gets `removed_by` `same_listing`, and a line of its `notes_sweep` and its listing file's closing line name the row that stands, which gains the repeat's sources and any value it lacks (the methodology, "Listings and their identity") |
 | | `closed` | `submission` `closed`, its time and session, and `words` as `notes_submission` |
 | | `not a listing` | the row taken out of the registry, and its saved page deleted |
