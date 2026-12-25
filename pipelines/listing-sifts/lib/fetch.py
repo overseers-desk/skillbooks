@@ -56,6 +56,7 @@ THREADS = 8            # hosts opened side by side, one thread each; a default, 
 WRITE_EVERY = 60       # seconds between two writes of what was found: registry.py rewrites the whole registry for each call, so what is found meanwhile goes in one, and a run that is killed loses no more
 AGAIN = 30 * 60        # seconds after which `open` looks again for the rows that wait, and orders them anew
 REST = 15 * 60         # seconds a host that failed `stop_after` rows in a row is left alone before it is tried once more
+BESIDE = 20            # seconds between two looks at how many runs of this file share the sites' pace
 SHARE = 0.05           # of the rows opened in the learned order, how many are drawn at random from all that wait, by which that order can be checked
 AT_RANDOM = "(drawn at random)"   # what the log says of one
 REFUSES = re.compile(r"HTTP (?:429|999)\b|\bsign.?in\b|authwall|checkpoint|challenge|blocking this address", re.I)   # a site's words that refuse the caller, not the row
@@ -88,7 +89,7 @@ def ended(code):
 
 def under_way(campaign, command):
     """The runs of a command of this file on a campaign that are alive, as its fetch.log tells them."""
-    return [r for r in runlog.runs(Path(campaign) / "data" / "fetch.log", "fetch.py") if r.state == "working" and f" {command}" in r.cmd]
+    return [r for r in runlog.runs(Path(campaign) / "data" / "fetch.log", "fetch.py") if r.state == "working" and command in r.cmd.split()]
 
 
 # ---- the registry, only through registry.py
@@ -210,10 +211,11 @@ def dig(obj, path):
 # ---- pace and requests
 
 class Pace:
-    """One request at a time to a host, a gap after each."""
+    """One request at a time to a host, a gap after each. `runs` counts the runs of this file under way on the campaign: they do not see each
+    other's requests, so each leaves as many gaps after its own as there are runs."""
 
-    def __init__(self, default):
-        self.default, self.locks, self.guard = default, {}, threading.Lock()
+    def __init__(self, runs):
+        self.runs, self.share, self.at, self.locks, self.guard = runs, 1, 0, {}, threading.Lock()
 
     def lock(self, host):
         with self.guard:
@@ -224,7 +226,9 @@ class Pace:
             try:
                 return do()
             finally:
-                time.sleep(gap * random.uniform(0.9, 1.3))
+                if time.time() > self.at + BESIDE:
+                    self.at, self.share = time.time(), max(1, self.runs())
+                time.sleep(gap * self.share * random.uniform(0.9, 1.3))
 
 
 class Refused(Exception):
@@ -283,14 +287,14 @@ def one(s):
 # ---- routes: each returns ("ok", text, extension) | ("closed", why) | ("fail", why)
 
 class Opener:
-    def __init__(self, cfg):
+    def __init__(self, cfg, campaign):
         self.cfg = cfg
-        self.pace = Pace(cfg.get("pace", 2.0))
+        self.pace = Pace(lambda: sum(len(under_way(campaign, command)) for command in COMMANDS))
         self.command = cfg.get("overseer_command")
         self.have_serialiser = bool(self.command) and shutil.which(self.command) is not None
         self.queues = {}   # a lock per site for the overseer, which paces the calls itself
         self.guard = threading.Lock()
-        self.hold = None
+        self.hold = campaign / "data" / "pages" / "HOLD"
         self.last_list = {}    # the last list an interface answered with, by address
 
     def gap(self, site):
@@ -895,8 +899,7 @@ KINDS = {"skill": search_skill, "api": search_api, "boards": search_boards, "pag
 
 def cmd_search(campaign, args):
     camp, cfg = load_kind(campaign)
-    op = Opener(cfg)
-    op.hold = campaign / "data" / "pages" / "HOLD"
+    op = Opener(cfg, campaign)
     if not op.have_serialiser:
         log(f"{op.command or 'no overseer command'} is not on PATH: the skill searches are skipped")
     regcols = load(campaign)[2]
@@ -968,7 +971,7 @@ def cmd_open(campaign, args):
     except Fault as e:
         sys.exit(str(e))
     pages = campaign / "data" / "pages"
-    op = Opener(cfg)
+    op = Opener(cfg, campaign)
     if not op.have_serialiser:
         log(f"{op.command or 'no overseer command'} is not on PATH: the skill and dump routes are skipped")
     have = lambda i: any(p.exists() for p in page_files(campaign, i))
@@ -989,7 +992,6 @@ def cmd_open(campaign, args):
 
     stop = threading.Event()
     refused, over, rests = args.refused, set(args.without), {}   # why a site refused; the hosts not called again in the run; a host left alone -> until when
-    op.hold = pages / "HOLD"
 
     def refuse(g, why):
         log(g, "refused:", why)
