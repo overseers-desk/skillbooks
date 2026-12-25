@@ -40,7 +40,8 @@ The queue (<folder>/queue.tsv, or the one --queue names) has a header line and a
            identifier of a post whose application folder's newest document is meant
 The queue is read again on each pass: a post added is taken up, and one taken out is not started.
 
-It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen. An attempt at a post is <folder>/runs/<post>/<n>/:
+It writes <folder>/status.tsv on each pass and <folder>/batch.log as things happen, with the commit of the pipeline as the batch starts and
+as it ends, and the documents made while that changed. An attempt at a post is <folder>/runs/<post>/<n>/:
 run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
 has ended, or cut.txt where it was cut off, by the batch or, where errors kept ending an agent's turn, by `examine.py next`. A run is one
 `claude -p` process in the pipeline's folder whose one agent, the relay, carries out what `examine.py next` prints. A run whose room,
@@ -178,15 +179,16 @@ def cut_yaml(text, paths, name):
     return "\n".join(out) + "\n"
 
 
-def pipeline_commit():
-    """The commit the pipeline's folder is at, marked where its files differ from it."""
-    head = subprocess.run(["git", "-C", str(PIPE), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or "no commit"
+def pipeline():
+    """HIRE's version, and the commit that last changed the pipeline's folder, marked where its files differ from it."""
+    head = subprocess.run(["git", "-C", str(PIPE), "log", "-1", "--format=%H", "--", "."], capture_output=True, text=True).stdout.strip() or "no commit"
     dirty = subprocess.run(["git", "-C", str(PIPE), "status", "--porcelain", "--", "."], capture_output=True, text=True).stdout.strip()
-    return head + (" with changes not committed" if dirty else "")
+    return (re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1),
+            head + (" with changes not committed" if dirty else ""))
 
 
-def build(folder, s, row, n, known, text):
-    """The room and the attempt folder of attempt n at a post; text names the pipeline's commit."""
+def build(folder, s, row, n, known):
+    """The room and the attempt folder of attempt n at a post."""
     post = row["post"]
     if not s.get("commit"):
         s = dict(s, commit=git(s, "rev-parse", "HEAD").decode().strip())
@@ -230,6 +232,7 @@ def build(folder, s, row, n, known, text):
     for i, data in enumerate(held, 1):
         (att / f"held-{i}.md").write_bytes(data)
     session = str(uuid.uuid4())
+    hire, commit = pipeline()
     home = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
     run = {"post": post, "title": row["title"], "party": row["party"], "room": str(room), "app": str(app),
            "app_in_room": str(app.relative_to(room)), "listing": row["listing"], "registry": s["registry"],
@@ -237,7 +240,7 @@ def build(folder, s, row, n, known, text):
            "renderings": [x if os.path.isabs(x) else str(room / x) for x in s["renderings"]],
            "held": [str(att / f"held-{i}.md") for i in range(1, len(held) + 1)], "skill": s["skill"],
            "writer_type": s["writer_type"], "reader_type": s["reader_type"], "ceremony": s["ceremony"], "model": s["model"],
-           "commit": s["commit"], "hire": re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1), "pipeline": text,
+           "commit": s["commit"], "hire": hire, "pipeline": commit,
            "session": session, "subagents": str(home / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(PIPE)) / session / "subagents")}
     (att / "run.json").write_text(json.dumps(run, indent=1, ensure_ascii=False) + "\n")
     command = shlex.join(["python3", str(PIPE / "bin" / "examine.py"), "next", str(att)])
@@ -500,7 +503,11 @@ def main():
         logf.write(line + "\n")
         logf.flush()
 
-    procs, checks, unbuilt, paused_until, halted, failed = {}, {}, {}, 0.0, None, []
+    procs, checks, unbuilt, paused_until, halted, failed, straddled = {}, {}, {}, 0.0, None, [], []
+
+    def close():
+        hire, commit = pipeline()
+        say(f"HIRE {hire} at {commit}" + (f"; made while the pipeline changed: {' '.join(straddled)}" if straddled else ""))
 
     def stop(signum, _):
         for p, _ in checks.values():
@@ -510,6 +517,7 @@ def main():
             cut(att, "the batch was stopped while it ran")
         status(folder, queue, unbuilt, paused_until, halted)
         say(f"stopped by signal {signum}; {len(procs)} runs cut off")
+        close()
         sys.exit(130)
 
     signal.signal(signal.SIGTERM, stop)
@@ -527,8 +535,8 @@ def main():
                 cut(att, "the batch ended while it ran")
             elif (att / "end.txt").exists():
                 copy_out(att, s, row, say)
-    hire, text = re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1), pipeline_commit()
-    say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {text}, {s['model']}, "
+    hire, commit = pipeline()
+    say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {commit}, {s['model']}, "
         f"the candidate's repository at {s['commit'][:9] if s.get('commit') else 'its HEAD as each run starts'}")
     while True:
         try:
@@ -557,6 +565,9 @@ def main():
                 copy_out(att, s, row, say)
                 if not line.startswith("done"):
                     failed.append((time.time(), f"{post} {line}"))
+                elif (was := json.loads((att / "run.json").read_text())["pipeline"]) != (now := pipeline()[1]):
+                    straddled.append(post)
+                    say(f"{post}: made while the pipeline went from {was} to {now}")
             else:
                 why = limit(att)
                 if why and why[0] == "wait":
@@ -605,7 +616,7 @@ def main():
                     say(f"{post}: the page's check says: {seen[:200]}")
                 atts = attempts(folder, post)
                 try:
-                    att = build(folder, s, row, int(atts[-1].name) + 1 if atts else 1, known, text)
+                    att = build(folder, s, row, int(atts[-1].name) + 1 if atts else 1, known)
                 except Unbuilt as e:
                     unbuilt[post] = str(e)
                     say(f"{post}: not built: {e}")
@@ -621,6 +632,7 @@ def main():
             and (a[-1] / "copy.txt").read_text().startswith("left in the room")]
     if left:
         say("left in their rooms: " + " ".join(left))
+    close()
     sys.exit(3 if halted else 4 if left else 0)
 
 
