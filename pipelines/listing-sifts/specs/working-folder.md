@@ -72,6 +72,8 @@ confirmation: Your submission was received. Reference RS-2026-0193.
 ---
 ```
 
+Under it stands what the submitter wrote. The questions the form asked are a table there, under the header `| Question | Answer | How reached | Entry |`, which `bin/transition.py … report --answers` prints. `Entry` names what the answer rests on: the profile's file and its entry, followed by `unconfirmed` where the profile says the applicant has not confirmed or read it; or the registry's column, the `sending` choice or the submission. An account written before the table had this header is read as far as it has a table with a column of questions, or of fields, and one of answers.
+
 ## Naming convention
 
 Campaign directories are named `{name}.sifts`, where `{name}` is the applicant's lowercase-hyphenated name for what is being evaluated. The `.sifts` suffix identifies it as a SIFTS campaign directory. Examples:

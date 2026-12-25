@@ -1,13 +1,14 @@
-"""What became of a campaign's listings: those to whose submission something happened, counted by what it was, and named; what each search
-brought; and how the opening of pages goes."""
+"""What became of a campaign's listings: those to whose submission something happened, counted by what it was, and named; what the submitters
+answered; what each search brought; and how the opening of pages goes."""
 import json, re
 from collections import Counter, defaultdict
 from datetime import datetime
 
-import enter, fetch, order, runlog
+import enter, fetch, order, runlog, sending
 from batches import esc
 from conditions import REPEAT
 from enter import named_in
+from registry import cell
 from sending import WAITS_FOR
 from shortlist import sent_at
 
@@ -75,6 +76,44 @@ def reach(pic, by, top):
 
 def table(head, rows):
     return "\n".join("\t".join(map(str, r)) for r in [head, *rows])
+
+
+def questions(text):
+    """[question, answer, how it was reached, the entry it rests on] for each row of an account's tables of questions, whose header the
+    submitter's prompt gives. An older account's is known by a column of questions, or of fields, beside one of answers; what it lacks is empty."""
+    split = lambda x: [cell(v.replace("\\|", "|")) for v in re.split(r"(?<!\\)\|", x.strip().removeprefix("|"))]
+    out, at, lines = [], None, text.split("\n")
+    for x, after in zip(lines, [*lines[1:], ""]):
+        if not x.lstrip().startswith("|"):
+            at = None
+        elif re.fullmatch(r"\s*\|[\s:|-]*-[\s:|-]*", after):
+            head, at = [v.lower() for v in split(x)], []
+            for words in ("question|field", "answer", r"how\b|source", "entry"):
+                at.append(next((n for w in words.split("|") for n, v in enumerate(head) if n not in at and re.search(w, v)), None))
+            at = None if None in at[:2] else at
+        elif at and not re.fullmatch(r"[\s:|-]*", x):
+            row = split(x)
+            out.append(["" if n is None else "".join(row[n:n + 1]) for n in at])
+    return out
+
+
+def answers(run, since=None):
+    """Each question the submitters answered, a line each, for a person to read down against the applicant's record: of the listings given to
+    the run, else of those sent; with `since`, of what happened from that time on. The accounts not read are named under them."""
+    pic, rows, left = run.picture(), [], []
+    by = {r["id"]: r for r in pic.rows}
+    if none := [i for i in run.ids or [] if i not in by]:
+        return "no row of the registry is " + ", ".join(none)
+    if wrong := sending.shared(pic.cfg):
+        return wrong
+    for r in [by[i] for i in run.ids] if run.ids else [r for r in pic.rows if r["submission"] == "sent"]:
+        if since and not ((at := sent_at(r["submission_at"])) and at >= since):
+            continue
+        path = sending.account(run.directory, pic.cfg, r["id"], (pic.written or {}).get(r["id"]))
+        found = questions(path.read_text()) if path.exists() else []
+        rows += [[r["id"], r["on_behalf_of"], *x] for x in found]
+        left += [] if found else [f"not read\t{r['id']}\t" + (f"no table of questions and answers in {path}" if path.exists() else f"no account at {path}")]
+    return "\n".join([table(["id", "on_behalf_of", "question", "answer", "how reached", "entry"], rows), *left])
 
 
 def searches(run, since=None):

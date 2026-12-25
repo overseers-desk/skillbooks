@@ -34,6 +34,8 @@ A report:
   --since TIME      only what happened from that ISO date or date-time on
   --ids J1,J2       of those listings, whatever happened to them; for one, the columns of its row
   --top N           count what became of the first N of the shortlist
+  --answers         instead: each question answered in sending them, with the answer, how it was reached and the entry of the record it
+                    rests on, to be read for one that goes against the record; of the listings --ids names, or of all that were sent
   --searches        instead: what each search returned, what was new, and how many of those are wanted so far
   --fetching        instead: pages an hour by site and route, and the faults by kind
 
@@ -609,7 +611,7 @@ def main():
     ap = argparse.ArgumentParser(usage=__doc__)
     ap.add_argument("campaign")
     ap.add_argument("names", nargs="*", choices=[[], *NAMES, "report"], metavar="name")
-    for flag in ("--auto", "--detach", "--wait", "--open-only", "--searches", "--fetching", "--dry-run"):
+    for flag in ("--auto", "--detach", "--wait", "--open-only", "--answers", "--searches", "--fetching", "--dry-run"):
         ap.add_argument(flag, action="store_true")
     for flag in ("--every", "--limit", "--top"):
         ap.add_argument(flag, type=int)
@@ -620,8 +622,8 @@ def main():
     report, apart = a.names == ["report"], module("runs")
     if a.auto and a.names or a.every and not a.auto or (a.source or a.search) and "search" not in a.names or a.search and not a.source:
         ap.error("--auto takes no name, --every goes with --auto, --source with search, and --search with --source")
-    if "report" in a.names and not report or (a.since or a.top or a.searches or a.fetching) and not report:
-        ap.error("report is asked for alone, and --since, --top, --searches and --fetching go with it")
+    if "report" in a.names and not report or (a.since or a.top or a.answers or a.searches or a.fetching) and not report:
+        ap.error("report is asked for alone, and --since, --top, --answers, --searches and --fetching go with it")
     if a.open_only and a.names != ["readable"]:
         ap.error("--open-only goes with readable alone")
     if a.until == "now":
@@ -643,8 +645,9 @@ def main():
         sys.exit(f"campaign.yaml cannot be read: {e}")
     if report or not a.names and not a.auto:
         try:
-            if a.searches or a.fetching:
-                return print(module("report").searches(run, a.since) if a.searches else module("report").fetching(run, a.since))
+            for part in ("answers", "searches", "fetching"):
+                if getattr(a, part):
+                    return print(getattr(module("report"), part)(run, a.since))
             return print(module("report").text(run, a.since, a.top) if report else overview(run))
         except shortlist.Fault as e:
             sys.exit(str(e))
