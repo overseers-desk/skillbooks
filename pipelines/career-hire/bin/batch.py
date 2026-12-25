@@ -5,7 +5,8 @@ Runs HIRE once for each post of a queue, N runs at a time, and returns when ever
 a file holding a number (<folder>/jobs, or the one --jobs-file names) overrides it and is read on each pass, 0 letting the running ones
 end and starting none. It can be stopped and started again: a post whose run has ended is passed over, and a run that was cut off starts
 again from step 1 in a fresh room, twice at most, a cut by a usage limit not counted. BREAK runs failing close together stop the batch
-from starting more.
+from starting more. As it ends it names the posts whose run was stopped or cut off for good and those whose CV was left in its room, and
+its exit status is then 4; it is 3 where the batch stopped before it was through, and else 0.
 
 The settings file (<folder>/settings.json, or the one --settings names) holds what every run of the batch shares:
   candidate          the candidate's repository; where the file gives none, the repository the settings file is in
@@ -47,7 +48,7 @@ has ended, or cut.txt where it was cut off, by the batch or, where API errors ke
 `claude -p` process in the pipeline's folder whose one agent, the relay, carries out what `examine.py next` prints. A run whose room,
 attempt folder and transcripts show no change for STALL seconds, or that has run LONGEST seconds, is ended with its process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
 """
-import argparse, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
+import argparse, contextlib, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -56,7 +57,8 @@ PIPE = Path(__file__).resolve().parent.parent
 STALL, LONGEST, PASS, ATTEMPTS = 20 * 60, 2 * 3600, 30, 2
 BREAK = (4, 15 * 60)  # this many runs failing within this many seconds stop the batch: at a limit no reset names, every run fails at once
 COLUMNS = ("post", "folder", "title", "party", "listing", "held")
-DOCUMENTS = {".md", ".txt", ".tsv", ".csv", ".prompt", ".reply", ".pdf", ".docx", ".tex", ".typ", ".html", ".json", ".yaml", ".png", ".jpg", ".jpeg", ".svg"}
+DOCUMENTS = {".md", ".txt", ".tsv", ".csv", ".prompt", ".reply", ".pdf", ".docx", ".tex", ".typ", ".typst", ".html", ".htm", ".xml", ".json", ".yaml", ".yml", ".xlsx",
+             ".log", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
 # questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
@@ -180,11 +182,14 @@ def cut_yaml(text, paths, name):
 
 
 def pipeline():
-    """HIRE's version, and the commit that last changed the pipeline's folder, marked where its files differ from it."""
-    head = subprocess.run(["git", "-C", str(PIPE), "log", "-1", "--format=%H", "--", "."], capture_output=True, text=True).stdout.strip() or "no commit"
-    dirty = subprocess.run(["git", "-C", str(PIPE), "status", "--porcelain", "--", "."], capture_output=True, text=True).stdout.strip()
-    return (re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1),
-            head + (" with changes not committed" if dirty else ""))
+    """HIRE's version, and the commit that last changed the pipeline's folder, marked where its files differ from it. The status takes no
+    lock, which another session's commit would meet."""
+    ask = lambda *args: subprocess.run(["git", "--no-optional-locks", "-C", str(PIPE), *args, "--", "."], capture_output=True, text=True).stdout.strip()
+    try:
+        return (re.search(r"^Version (\S+)$", (PIPE / "methodology" / "hire.md").read_text(), re.M).group(1),
+                (ask("log", "-1", "--format=%H") or "no commit") + (" with changes not committed" if ask("status", "--porcelain") else ""))
+    except Exception as e:
+        return "unread", f"a commit that could not be read ({e})"
 
 
 def build(folder, s, row, n, known):
@@ -346,6 +351,16 @@ def final(folder, post):
     return None
 
 
+@contextlib.contextmanager
+def whole(folder):
+    """Removes a folder that an exception kept from being written whole."""
+    try:
+        yield
+    except Exception:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+
+
 def stays(p):
     """Whether a file or a folder of an ended run stays in its room: a file unless it is a document (a name ending in DOCUMENTS, no
     interpreter on its first line), a folder where the run built it to look at its own pages or where it is a copy of another project's
@@ -354,6 +369,8 @@ def stays(p):
         held = {x.name for x in p.iterdir()}
         return (p.name in ("render", "preview", ".git") or {"HEAD", "objects", "refs"} <= held
                 or bool(held & {".git", ".gitignore"}) and any(n.upper().startswith(("README", "LICEN")) for n in held))
+    if not p.is_file():  # a pipe, which would never be read to its end, or a link to nothing
+        return True
     with p.open("rb") as f:
         return p.suffix.lower() not in DOCUMENTS or f.read(2) == b"#!"
 
@@ -378,25 +395,32 @@ def place(app, s, row):
         left.extend(str(p.relative_to(app)) for p in here)
         return [p.name for p in here]
 
-    shutil.copytree(app, stage, ignore=ignore)
-    for suffix in (".md", ".pdf"):
-        (stage / docs[0].with_suffix(suffix).name).rename(stage / (name + suffix))
-    stage.rename(dest)
+    with whole(stage):
+        shutil.copytree(app, stage, ignore=ignore)
+        for suffix in (".md", ".pdf"):
+            (stage / docs[0].with_suffix(suffix).name).rename(stage / (name + suffix))
+        stage.rename(dest)
     return f"placed at {dest}" + (f"; left in the room: {', '.join(left)}" if left else "")
 
 
 def copy_out(att, s, row, say):
-    """An ended run's application folder, placed in the candidate's repository or copied to the batch's destination, unless something is there already."""
+    """An ended run's application folder, placed in the candidate's repository or copied to the batch's destination, unless something is
+    there already. One that cannot be filed is left in its room, and the batch goes on."""
     if (att / "copy.txt").exists() or not (att / "end.txt").read_text().startswith("done"):
         return
-    app = Path(json.loads((att / "run.json").read_text())["app"])
-    if s.get("document_name"):
-        did = place(app, s, row)
-    elif (dest := Path(s["destination"]) / row["folder"]).exists():
-        did = f"left in the room: {dest} exists"
-    else:
-        shutil.copytree(app, dest)
-        did = f"copied to {dest}"
+    try:
+        app = Path(json.loads((att / "run.json").read_text())["app"])
+        if s.get("document_name"):
+            did = place(app, s, row)
+        elif (dest := Path(s["destination"]) / row["folder"]).exists():
+            did = f"left in the room: {dest} exists"
+        else:
+            with whole(dest):
+                shutil.copytree(app, dest)
+            did = f"copied to {dest}"
+    except Exception as e:
+        did = f"left in the room: {type(e).__name__}: {str(e)[:500]}"
+    did = " ".join(did.encode(errors="replace").decode().split())
     (att / "copy.txt").write_text(did + "\n")
     say(f"{row['post']}: {did}")
 
@@ -506,8 +530,13 @@ def main():
     procs, checks, unbuilt, paused_until, halted, failed, straddled = {}, {}, {}, 0.0, None, [], []
 
     def close():
+        """The log's last lines; returns the posts that got no document and will get none."""
+        lost = [r["post"] for r in queue if (final(folder, r["post"]) or "").startswith(("stopped", "cut off"))]
+        if lost:
+            say("stopped or cut off for good: " + " ".join(lost))
         hire, commit = pipeline()
         say(f"HIRE {hire} at {commit}" + (f"; made while the pipeline changed: {' '.join(straddled)}" if straddled else ""))
+        return lost
 
     def stop(signum, _):
         for p, _ in checks.values():
@@ -632,8 +661,8 @@ def main():
             and (a[-1] / "copy.txt").read_text().startswith("left in the room")]
     if left:
         say("left in their rooms: " + " ".join(left))
-    close()
-    sys.exit(3 if halted else 4 if left else 0)
+    lost = close()
+    sys.exit(3 if halted else 4 if left or lost else 0)
 
 
 if __name__ == "__main__":
