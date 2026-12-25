@@ -22,7 +22,7 @@
 
 pace: 2.0            # seconds between requests to one host, with a little jitter
 min_chars: 200       # a plain or dumped page with less text than this counts as empty
-stop_after: 2        # failures in a row on one host stop that host for the rest of the run
+stop_after: 2        # after this many failures in a row a host is left alone for a while, and after as many again for the rest of the run
 
 # The command that queues and paces every call to a browser or a skill, found on PATH. Where it names none or is not found,
 # the skill and dump routes are skipped and a row's note says so.

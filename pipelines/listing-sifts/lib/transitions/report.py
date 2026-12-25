@@ -97,7 +97,7 @@ def searches(run, since=None):
             ended[key] = line.get("stopped", "")
         for f in enter.tsv(finds)[1] if finds.exists() else []:
             row = by.get(ident.find(f)[0])
-            found[source, f.get("search", "")].update(read=int(bool(row and row["route"])), wanted=int(bool(row and row["id"] in want)))   # a Counter keeps the first value it is given as it is
+            found[source, f.get("search", "")].update(read=int(bool(row and row["route"])), wanted=int(bool(row and row["id"] in want)))   # an empty Counter would keep the True and False
 
     def what(source, n):
         listed = asked.get(source, [])

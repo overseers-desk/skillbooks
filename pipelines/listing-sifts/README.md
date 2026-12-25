@@ -34,8 +34,9 @@ which prints how many listings are in each state, how much of the work is ready,
 | open and read what was found, and score it | `readable scorable` |
 | open pages only, and read them later | `readable --open-only` |
 | have the submissions of the shortlist written | `shortlisted` |
-| leave any of these to go on without you | the same, with `--detach`, and `--until 07:30` where it is to end by a time |
-| be told when it ends; let it end sooner | `--wait`; `--until now` |
+| leave any of these to go on without you | the same, with `--detach`, and `--until 07:30` where it is to end by a time; `--auto` in place of the names works every state the campaign lets run |
+| be told when it ends | `--wait` |
+| let it end sooner; cut it off at once | `--until now`; `systemctl --user stop` and the unit shown beside it, or `kill` and its pid |
 | know what became of the listings, what each search brought, how the opening goes | `report`; `report --searches`; `report --fetching` |
 
 **Call a single program for one step it does not take:**

@@ -79,7 +79,7 @@ def run(run):
         had = set(pic.written)
         if over:   # the look after the command's end, so that what it wrote last is committed too
             log.close()
-            if rows and not mine:   # looked at again in an hour, it would fail again
+            if rows and not mine:   # a later pass would start it again to the same end
                 run.finish(f"the campaign's command for submissions ended ({child.returncode}) with none written; data/transition-shortlisted.log holds what it said")
             return run.say(f"shortlisted: the campaign's command ended ({child.returncode})") or child.returncode != 0
         if child is None:

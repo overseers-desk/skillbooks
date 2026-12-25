@@ -44,7 +44,8 @@ A run ends by itself, and says why, when nothing more is ready, at --until, when
 resets more than a day away or too late to leave an hour before --until (one that resets sooner is waited out), when the disk is nearly
 full, and when failures come one after another. It then reports what it did, what it left and what is not committed. Nothing starts it
 again, and one a reboot cut off is shown as that. A listing cut off stays in its state.
-Runs are told from their log, data/transition.log. To cut a run off at once: systemctl --user stop <its unit>, or Ctrl-C.
+Runs are told from their log, data/transition.log. To cut a run off at once: systemctl --user stop <its unit>, or kill <its pid>, both shown
+with it; the agents at work are ended.
 """
 import argparse, contextlib, copy, fcntl, importlib, os, re, shutil, signal, subprocess, sys, threading, time
 from collections import Counter

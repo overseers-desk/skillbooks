@@ -99,8 +99,8 @@ def ask(place):
 def run(by, state, job, batches):
     """Call an agent on each batch, [(input file, model, how many listings)], for the run `by`, at most as many at once as it gives the state,
     and return (the result files that came back, why the work ends before its batches or None). A batch whose agent fails or meets a usage
-    limit has no result file: its listings stay as they were. A limit the run waits out is waited out, and the batches not yet called
-    are called after it."""
+    limit has no result file: its listings stay as they were. A limit the run does not end on is waited out, and the batches not yet
+    called are called after it."""
     todo, running, back, paused_until, halted = list(batches), {}, [], 0.0, None
     env = dict(os.environ, CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS="1")
     while (todo or running) and not halted:

@@ -16,7 +16,7 @@ finds, and they are entered.
 folder can be named; one that carries a mark keeps it, and one that a run has in hand is passed over.
 A searches file carries its mark in its report, in the column `entered`: when it was entered, or `no: <why>`. One with none waits, and
 one with a mark is not matched again, since that would bring back rows taken out as no listing.
-`match` and `enter` are the two steps of `take`. `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
+`match` and `enter` are the first and last steps of `take`. `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
 rule: the url, then the posting id that the url, a row's route or its listing file's `Apply:` line carries on a site resources/fetch/<kind>.yaml knows, then publisher
 with title and place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
 new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the condition checker, and the count of new finds of each search
