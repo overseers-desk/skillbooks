@@ -9,6 +9,8 @@ What `pipelines/career-hire/bin/batch.py` has made on a given machine at a given
 | 2026-12-23 16:33 | 2026-12-23 18:03 | A | 16 | 15.5 | 65 | 43.3 | 22 | 23.4 | 19% | 6.79 | 0.5.4 | less of it |
 | 2026-12-24 01:30 | 2026-12-24 11:00 | A | 8 | 7.4 | 210 | 22.1 | 20 | 6.2 | 55% | 7.11 | 0.5.5 | listing searches and page fetches |
 | 2026-12-24 12:30 | 2026-12-24 14:00 | A | 16 | 14.2 | 58 | 38.7 | 23 | 25.5 | 13% | 6.72 | 0.5.5 | LinkedIn page fetches of a job sweep; from 12:48 a debug build of a terminal, a file synchroniser and Chrome |
+| 2026-12-24 23:50 | 2026-12-25 01:05 | A | 16 | 14.7 | 53 | 42.4 | 23 | 23.4 | 14% | 7.12 | 0.5.5 | LinkedIn page fetches of a job sweep |
+| 2026-12-25 01:30 | 2026-12-25 03:50 | A | 8 | 7.5 | 51 | 21.9 | 20 | 8.5 | 43% | 6.96 | 0.5.5 | LinkedIn page fetches and reading of a job sweep |
 
 Times are Central European. "At once, mean" is the runs' own time divided by the stretch: a run's place stands empty for up to a minute between two runs, and under 0.5.5 while its post's page is opened. Dollars are at API prices.
 
@@ -20,6 +22,9 @@ Times are Central European. "At once, mean" is the runs' own time divided by the
 - Under 0.5.5, 16 set gave 14.2 at once: the other places waited on their posts' pages, above all LinkedIn's, which open about one a minute for the whole machine.
 - With the processor nearly full (5% idle), 16 at once gave no more than 12 or 13 had.
 - Eight at once left more than half of the processor idle.
+
+- Two batches on one account made 269 CVs, for 1,870 dollars at API prices, before the account's weekly limit stopped the second: 144 on 24 December, 11:46 to 15:36, and 125 from 23:02 to 03:57 that night. The limit's message came at 03:57 on 25 December and gave 31 December, 10:00, as the reset. Other sessions used the account too, and how much of the week was spent before the first batch was not recorded, so this is no measure of what a full week holds.
+- The limit cut off five runs, between 4 and 17 minutes in. A run cut off starts again from step 1, so their work is lost.
 
 ## Adding a row
 
