@@ -16,7 +16,7 @@ The settings file (<folder>/settings.json, or the one --settings names) holds wh
   applications       the folder application folders sit in, there and in a room
   document_name      the name an ended run's document takes in the candidate's repository, with {date}, {time}, {post} and {slug} (the
                      folder's name after the post's identifier): the application's folder is then put under `applications` there, in
-                     one move, once the document and its PDF are made
+                     one move, once the document and its PDF are made, without the programs in it and without copied repositories
   destination        where an ended run's folder is copied as it is, where no `document_name` is given
   renderings         the files examine.py takes as --renderings, which replace template markup in the copies readers and judges are
                      shown: a path in the repository, or an absolute path
@@ -55,6 +55,7 @@ PIPE = Path(__file__).resolve().parent.parent
 STALL, LONGEST, PASS, ATTEMPTS = 20 * 60, 2 * 3600, 30, 2
 BREAK = (4, 15 * 60)  # this many runs failing within this many seconds stop the batch: at a limit no reset names, every run fails at once
 COLUMNS = ("post", "folder", "title", "party", "listing", "held")
+DOCUMENTS = {".md", ".txt", ".tsv", ".csv", ".prompt", ".reply", ".pdf", ".docx", ".tex", ".typ", ".html", ".json", ".yaml", ".png", ".jpg", ".jpeg", ".svg"}
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
 # questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
@@ -342,9 +343,21 @@ def final(folder, post):
     return None
 
 
+def stays(p):
+    """Whether a file or a folder of an ended run stays in its room. A file does unless it is a document, told by its name's ending, one of
+    DOCUMENTS, and by a first line that names no interpreter. A folder does where the run built it to look at its own pages, or where it is
+    a copy of another project's repository, told by git's own files at its top, beside a README or a licence or as in a bare repository."""
+    if p.is_dir():
+        held = {x.name for x in p.iterdir()}
+        return (p.name in ("render", "preview", ".git") or {"HEAD", "objects", "refs"} <= held
+                or bool(held & {".git", ".gitignore"}) and any(n.upper().startswith(("README", "LICEN")) for n in held))
+    with p.open("rb") as f:
+        return p.suffix.lower() not in DOCUMENTS or f.read(2) == b"#!"
+
+
 def place(app, s, row):
     """Put an ended run's application folder into the candidate's repository, its document under the name `document_name` gives, in one
-    move; says what it did. What a run built to look at its own pages stays behind."""
+    move; says what it did, and names what stays in the room."""
     dest = Path(s["candidate"]) / s["applications"] / row["folder"]
     docs = [p for p in app.glob("*.md") if re.match(r"\d{4}-?\d{2}-?\d{2}", p.name)]
     m = re.match(r"(\d{4})-?(\d{2})-?(\d{2})[T_-]?(\d{2}):?(\d{2})", docs[0].name) if len(docs) == 1 else None
@@ -355,11 +368,18 @@ def place(app, s, row):
     name = s["document_name"].format(date="-".join(m.groups()[:3]), time="".join(m.groups()[3:]), post=row["post"], slug=row["folder"].removeprefix(row["post"] + "-"))
     stage = dest.with_name(f".{dest.name}.being-placed")   # beside its place, so that the last step is one rename
     shutil.rmtree(stage, ignore_errors=True)
-    shutil.copytree(app, stage, ignore=shutil.ignore_patterns("render", "preview", ".git"))
+    left = []
+
+    def ignore(folder, names):
+        here = [Path(folder) / n for n in sorted(names) if stays(Path(folder) / n)]
+        left.extend(str(p.relative_to(app)) for p in here)
+        return [p.name for p in here]
+
+    shutil.copytree(app, stage, ignore=ignore)
     for suffix in (".md", ".pdf"):
         (stage / docs[0].with_suffix(suffix).name).rename(stage / (name + suffix))
     stage.rename(dest)
-    return f"placed at {dest}"
+    return f"placed at {dest}" + (f"; left in the room: {', '.join(left)}" if left else "")
 
 
 def copy_out(att, s, row, say):
