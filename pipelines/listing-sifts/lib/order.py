@@ -1,6 +1,7 @@
 """The order the listings waiting to be read are opened in: `open_order` in campaign.yaml. `newest`, the most recently posted first, holds
 where it says nothing. `learned` puts first the listings most like those the campaign wanted, by the words of the title and the places of
-`location`, with the most recently posted first among those that come out alike."""
+`location`, with the most recently posted first among those that come out alike. In both, the listings that could not be opened twice come
+last: a site is left alone after some failures in a row, and with those at the head every run would stop at them."""
 import math, re
 from collections import Counter
 
@@ -15,6 +16,11 @@ LEAST = 6      # a word, a pair of words or a place seen on fewer judged listing
 
 def newest(rows):
     return sorted(rows, key=lambda r: (r["date_posted"] or r["date_found"], r["date_found"]), reverse=True)
+
+
+def failed(row):
+    """Whether a listing could not be opened twice, as fetch.py noted it."""
+    return row["notes_sweep"].count(" not opened: ") > 1
 
 
 def wanted(pic):
@@ -45,6 +51,7 @@ def ordered(cfg, rows, picture):
     asked, rows = cfg.get("open_order") or ORDERS[0], newest(rows)
     if asked not in ORDERS:
         raise Fault(f"`open_order` is {asked!r}, neither {' nor '.join(ORDERS)}")
+    rows.sort(key=failed)
     if asked == "newest":
         return rows, False
     pic = picture()
@@ -52,4 +59,4 @@ def ordered(cfg, rows, picture):
     if len(judged) < ENOUGH or not want:
         return rows, False
     score = learned(judged, want)
-    return sorted(rows, key=lambda r: -round(score(r))), True
+    return sorted(rows, key=lambda r: (failed(r), -round(score(r)))), True
