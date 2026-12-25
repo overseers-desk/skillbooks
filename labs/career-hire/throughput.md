@@ -22,8 +22,8 @@ Times are Central European. "At once, mean" is the runs' own time divided by the
 - Under 0.5.5, 16 set gave 14.2 at once: the other places waited on their posts' pages, above all LinkedIn's, which open about one a minute for the whole machine.
 - With the processor nearly full (5% idle), 16 at once gave no more than 12 or 13 had.
 - Eight at once left 43 to 55% of the processor idle.
-- Two batches on one account made 269 CVs, for 1,870 dollars at API prices, before the account's weekly limit stopped the second: 144 on 24 December, 11:46 to 15:36, and 125 from 23:02 to 03:57 that night. The limit's message came at 03:57 on 25 December and gave 31 December, 10:00, as the reset. Other sessions used the account too, and how much of the week was spent before the first batch was not recorded, so this is no measure of what a full week holds.
-- The limit cut off five runs, between 4 and 17 minutes in. A run cut off starts again from step 1, so their work is lost.
+- Two batches on one account made 268 CVs, for 1,870 dollars at API prices, before the account's weekly limit stopped the second: 144 on 24 December, 11:46 to 15:36, and 124 from 23:02 to 03:57 that night. The limit's message came at 03:57 on 25 December and gave 31 December, 10:00, as the reset. Other sessions used the account too, and how much of the week was spent before the first batch was not recorded, so this is no measure of what a full week holds.
+- The limit cut off six runs. Five start again from step 1, their work lost. The sixth was in its last step, and `examine.py next` took the limit's message for the writer's account and ended the run as done.
 
 ## Adding a row
 
