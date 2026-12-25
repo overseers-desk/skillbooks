@@ -188,14 +188,13 @@ class Identity:
         return [a for a in at if host_of(a) and not site_of(self.copying, a)]
 
     def apart(self, r, s):
-        """Whether two rows that hold one number in an address are two postings: their routes carry posting ids of one platform, or an address
-        of each, at one site and holding the number, has in its path a number the other's has not."""
+        """Whether two rows that hold one number in an address are two postings: their routes carry posting ids of one platform, or each has an
+        address at one host holding that number, with a number in its path that the other's path lacks."""
         sites = lambda x: [(host_of(a), numbers(a), numbers(urllib.parse.urlsplit(a).path)) for a in self.addresses(x)]
         return bool(self.platforms(r) & self.platforms(s)) or any(h == k and a & b and m - n and n - m for h, a, m in sites(r) for k, b, n in sites(s))
 
     def numbered(self, r):
-        """{row id: number} of the other rows of a row's party that hold a uuid or a number of five digits or more that it holds, unless `apart`.
-        A number held in common may be one posting's, or a place's, a department's or the party's site's."""
+        """{row id: number} of the other rows of a row's party that hold a uuid or a number of five digits or more that it holds, unless `apart`."""
         if not (own := publisher(r["on_behalf_of"])):
             return {}
         if own not in self.by_number:
