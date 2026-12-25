@@ -14,6 +14,7 @@ A measurement that belongs to no round is one dated file in this folder: `baseli
 
 - `baseline-2026-12-09.md` measures how Sweep decides which listings to open. Before a listing is opened, a condition may remove it on what the source's results state; every listing left standing is read. Two errors follow from that choice: reading listings that turn out to be out of scope, and leaving closed listings that would have been in scope. A change to how listings are chosen for opening is worth making when it lowers one without raising the other, measured on the same population as the baseline it is compared with.
 - `first-reading-2026-12-22.md` weighs what a step costs against what it saves: it records why opened listings are read once and not first by a cheaper model.
+- `opening-order-2026-12-25.md` sets the order pages are opened in, as learned from the listings judged so far, against newest first.
 
 ## What stays outside this repository
 
