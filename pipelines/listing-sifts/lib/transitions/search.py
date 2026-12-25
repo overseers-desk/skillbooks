@@ -18,20 +18,21 @@ def run(run):
         return print(subprocess.run(command + ["--dry-run"], capture_output=True, text=True).stdout.rstrip())
     searching = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     run.say(f"search: searching (pid {searching.pid}; its progress is in data/fetch.log)")
-    n = 0
+    n, why = 0, ""
     while searching.poll() is None:
         for _ in range(LOOK // 2):
             if searching.poll() is None and not run.stopped("search"):
                 run.stop.wait(2)
         if searching.poll() is None and run.stopped("search"):
             run.end(searching)   # fetch.py writes its log line, and a report line for the search it was making
-        n, _ = run.follow(searching, " results", "result-pages", n)
+        n, why = run.follow(searching, " results", "result-pages", n)
     said = searching.stdout.read().split("\n")
     if other := "\n".join(x for x in said if not x.startswith("searches file: ")).strip():
         run.say(f"search: {other}")
     run.refused += [x.removeprefix("STOP ") for x in said if x.startswith("STOP ")]
     made = [Path(x.removeprefix("searches file: ")) for x in said if x.startswith("searches file: ")]   # a file another run wrote is the runner's to take
     if not made:
+        run.refused += [why] if why.startswith("error: ") else []
         return run.say("search: no search was made")
     for found in made:
         if run.stopped("search"):

@@ -907,6 +907,12 @@ def cmd_search(campaign, args):
     op = Opener(cfg, campaign)
     if not op.have_serialiser:
         log(f"{op.command or 'no overseer command'} is not on PATH: the skill searches are skipped")
+    if args.source:
+        lists = {s["name"]: len(s["searches"]) for s in camp.get("sources") or [] if s.get("name") and isinstance(s.get("searches"), list)}
+        if args.source not in lists:
+            sys.exit(f"no source named {args.source!r} lists searches; those that do: {', '.join(lists)}")
+        if max(args.search or [1]) > lists[args.source]:
+            sys.exit(f"{args.source} lists {lists[args.source]} searches, and not number {max(args.search)}")
     regcols = load(campaign)[2]
     held, stopped, shut = None, None, {}   # why no search is made any more; why one was not; a site that stopped -> why
     for src in camp.get("sources") or []:

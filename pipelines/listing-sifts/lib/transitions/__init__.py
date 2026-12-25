@@ -616,7 +616,7 @@ def main():
     try:
         until = moment(a.until) if a.until else None
     except ValueError as e:
-        ap.error(f"--until {a.until}: {e}")
+        ap.error(f"--until {a.until}: {e}; a time is 18:00, or an ISO date-time")
     run = Run(a.campaign, a.limit, registry.ids(a.ids) if a.ids else None, a.dry_run, a.source, a.search, a.open_only, until)
     if report or not a.names and not a.auto:
         try:
