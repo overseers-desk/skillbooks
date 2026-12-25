@@ -185,8 +185,8 @@ def handed(c, pic, r, device, text, sent, path, page):
 
 
 def told(pic, r):
-    """What whoever draws a listing is told of it, a line each: the listings of its party that are held for the applicant, their notes whole,
-    since what one asks may bear on this listing as well; its row; and the party's other submissions sent, held or tried."""
+    """What whoever draws a listing is told of it, a line each. The party's listings held for the applicant come with their notes whole, since
+    what one asks may bear on this listing as well."""
     cut = lambda v: batches.esc(v if len(v) <= SHOWN else v[:SHOWN] + "…")
     others = of_party(pic.rows, r)
     asks = [x for x in others if x["submission"] == "held" and x["notes_submission"].startswith("applicant:")]

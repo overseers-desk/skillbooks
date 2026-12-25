@@ -99,7 +99,7 @@ def questions(text):
 
 def answers(run, since=None):
     """Each question the submitters answered, a line each, for a person to read down against the applicant's record: of the listings given to
-    the run, else of those sent; with `since`, of what happened from that time on. The accounts not read are named under them."""
+    the run, else of those sent; where a time is given, of what happened from then on. The accounts not read are named under them."""
     pic, rows, left = run.picture(), [], []
     by = {r["id"]: r for r in pic.rows}
     if none := [i for i in run.ids or [] if i not in by]:
