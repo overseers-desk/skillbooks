@@ -171,7 +171,7 @@ def handed(c, pic, r, device, text, sent, path, page):
         ("Your account of it", f"Its path: {path}" + ("\n\nAn earlier attempt's account is there." if path.exists() else "")),
         ("The browser", f"The device: {device}" + (f"\n\n{(c.d / notes).read_text().strip()}" if notes else "")),
         ("The listing, opened again", page),
-        ("The `sending` choices", batches.yml(choice)),
+        ("The `sending` choices", "They are written for whoever runs the campaign: what one of them has posted, asked or arranged is that person's to do.\n\n" + batches.yml(choice)),
         ("The conditions", batches.yml(conds)),
         *([("Entries of the configuration's `other` that these name", batches.yml(other))] if other else []),
         ("Applicant profile", batches.profile_paths(c) + ("\n\n" + "\n\n".join(entries) if entries else "")),
