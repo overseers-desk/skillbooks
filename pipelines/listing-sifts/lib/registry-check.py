@@ -14,9 +14,11 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
-from conditions import AXES, STAGES, amount, conditions
+from conditions import AXES, REPEAT, STAGES, amount, conditions
+from enter import Identity, live, standing
 from registry import id_parts
 from shortlist import fit_of, number
+from states import written
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
         "value fit notes_fit removed_by route "
@@ -83,7 +85,7 @@ def check_registry(cfg, header, rows):
     if header[:len(CORE)] != CORE:
         find("header", "-", "the first columns are not the core columns in the registry format's order")
     width = len(header)
-    ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("submission") != "closed")
+    ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("submission") != "closed" and r.get("removed_by") != REPEAT)
     prefix, digits = id_parts(cfg.get("id_format") or "0")
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
     weighs = (cfg.get("value") or {}).get("weighs") or []
@@ -111,8 +113,8 @@ def check_registry(cfg, header, rows):
             find("id", rid, f"id is not in the configuration's format ({cfg.get('id_format')})")
         if not row.get("url"):
             find("url", rid, "empty url")
-        elif row.get("submission") != "closed" and live_urls[row["url"]] > 1:
-            find("url", rid, "url is shared with another row that is not closed")
+        elif row.get("submission") != "closed" and row.get("removed_by") != REPEAT and live_urls[row["url"]] > 1:
+            find("url", rid, "url is shared with another row that is neither closed nor removed as a repeat")
 
         value, fit = row.get("value", ""), row.get("fit", "")
         if fit and not value:
@@ -134,15 +136,26 @@ def check_registry(cfg, header, rows):
             find("submission", rid, f"submission is {row['submission']} and submission_at is empty")
         cond = row.get("removed_by", "")
         if cond:
-            if cond not in conds:
+            if cond not in conds and cond != REPEAT:
                 find("removed_by", rid, f"{cond!r} is not the id of a condition")
-            elif (conds[cond] or {}).get("field") in AXES:
+            elif (conds.get(cond) or {}).get("field") in AXES:
                 find("removed_by", rid, f"{cond!r} is a condition on stars or fit, which is applied by the shortlist and not written to a row")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")
             if cell and cell not in allowed:
                 find("values", rid, f"{column} holds {cell!r}, which is not among its listed values")
+
+
+def check_repeats(cfg, rows, has):
+    """The live rows that carry the posting id of another live row, each named with the one that stands."""
+    by, seen = {r["id"]: r for r in rows if live(r)}, set()
+    for post, ids in Identity(cfg, by.values()).by_post.items():
+        first, why = standing([by[i] for i in ids], has)
+        for i in ids:
+            if i != first["id"] and i not in seen:
+                seen.add(i)
+                find("repeat", i, f"repeats {first['id']} ({post}), " + ("and both were sent" if by[i]["submission"] == "sent" else f"which stands: {why}"))
 
 
 def main():
@@ -161,6 +174,8 @@ def main():
             rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
     check_configuration(cfg, directory)
     check_registry(cfg, header, rows)
+    if not set(CORE) - set(header) and cfg.get("id_format"):
+        check_repeats(cfg, [r for r in rows if r["_width"] >= len(header)], written(directory, cfg) or {})
     for path in directory.glob("*-limits.tsv"):
         lines = [l for l in path.read_text().split("\n") if l.strip()]
         if not lines or lines[0].split("\t") != ["on_behalf_of", "limit", "days", "stated"]:

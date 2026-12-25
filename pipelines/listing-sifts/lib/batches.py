@@ -29,7 +29,7 @@ SIZE = 5             # a researcher's or scorer's batch, where the runner names 
 FIT_SIZE = 40        # a fit judge's batch, where the runner names no size; a default
 sys.path.insert(0, str(HERE))
 import enter
-from conditions import conditions, reading
+from conditions import REPEAT, conditions, reading
 import registry as reg
 import shortlist
 import states
@@ -74,8 +74,22 @@ class Campaign:
         return out
 
     @functools.cached_property
+    def by(self):
+        return {r["id"]: r for r in self.rows}
+
+    @functools.cached_property
     def index(self):
-        return enter.Identity(self.cfg, self.rows)
+        """The rows by each way a listing is known, without those that repeat another's listing."""
+        return enter.Identity(self.cfg, [r for r in self.rows if r["removed_by"] != REPEAT])
+
+    @functools.cached_property
+    def live(self):
+        """The live rows alone, by each way a listing is known."""
+        return enter.Identity(self.cfg, [r for r in self.rows if enter.live(r)])
+
+    @functools.cached_property
+    def written(self):
+        return states.written(self.d, self.cfg) or {}
 
     def is_copy(self, row):
         return enter.first_source(row["source"]) in self.copies
@@ -651,7 +665,7 @@ def apply(c, a):
         sys.exit(f"apply takes result files, each with its input file beside it; there is no {', '.join(none)}")
     sweep, kind = c.sweep_columns()
     fill = PAGE_COLUMNS + [x for x in kind if x in sweep]
-    now, count, left, notes, stmts, after, given, taken = {r["id"]: r for r in c.rows}, {}, [], [], [], [], set(), set()
+    now, count, left, notes, stmts, after, given, taken = c.by, {}, [], [], [], [], set(), set()
     lines = []
     for result, inp in files:
         blocks, (got, bad) = parse_input(inp), reg.read_jsonl(result)
@@ -670,7 +684,7 @@ def apply(c, a):
         row = {"id": key, **b["row"]}
         if l.get("note", "").strip():
             notes.append(f"{key}\t{l['note'].strip()}")
-        pg = page(c, key) if b["text"] == "opened listing" else None
+        pg, others = page(c, key) if b["text"] == "opened listing" else None, []
         try:
             if held := [w for w in c.withheld if w.lower() in json.dumps(l, ensure_ascii=False).lower()]:
                 raise ValueError(f"it says {held[0]!r}, which the configuration withholds")
@@ -683,7 +697,7 @@ def apply(c, a):
             elif a.job == "condition-checker":
                 label, sets, then = checker(c, row, l)
             elif a.job == "reader":
-                label, sets, then = reader(c, row, b, l, fill, pg)
+                label, sets, then = reader(c, row, b, l, fill, pg, others)
             elif a.job == "researcher":
                 notes += [f"{key}\tanother open listing of its publisher: " + " | ".join(reg.cell(x.get(k, "")) for k in ("url", "title", "source_name")) for x in json.loads(l.get("others") or "[]")]
                 label, sets, then = researcher(c, row, l, notes, inp.read_text())
@@ -698,6 +712,11 @@ def apply(c, a):
         count[label] = count.get(label, 0) + 1
         if sets is not None:
             stmts.append(reg.update(row, sets, also=("url", "source", "notes_sweep") if sets is reg.DELETE else ()))
+            after.append((label, then))
+        for other, sets, then in others:
+            label = "a row that repeats a listing read: removed"
+            count[label] = count.get(label, 0) + 1
+            stmts.append(reg.update(other, sets))
             after.append((label, then))
     for (key, ok), (label, then) in zip(reg.write_rows(c.d, stmts), after):
         if ok:
@@ -715,6 +734,11 @@ def apply(c, a):
             print(f"{kind_}\t{x}")
     out = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True)
     print("conditions.py:", out.stdout.strip().split("\n")[-1], out.stderr.strip())
+
+
+def noted(row, text):
+    """The row's `notes_sweep` with a dated line added to it."""
+    return {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} {reg.cell(text)}") if x)}
 
 
 def removal(c, l):
@@ -736,37 +760,57 @@ def checker(c, row, l):
         return "unchanged", None, None
     sets, path = {"removed_by": removed}, listing_path(c.d, row["id"])
     if removed and not path.exists():   # a row with no listing file keeps the words in its own notes
-        sets["notes_sweep"] = "; ".join(x for x in (row.get("notes_sweep"), f"{today} removed by {removed}: {words}") if x)
+        sets |= noted(row, f"removed by {removed}: {words}")
     return ("removed" if removed else "cleared"), sets, lambda: path.exists() and close(c, row["id"], removed, words)
 
 
-def reader(c, row, b, l, fill, pg):
+def repeat(c, now, others):
+    """Hold a row just read, as it now is, against the live rows that carry a posting id it carries: the words that remove it as a repeat,
+    or None. Where it is the one that stands, the rows that repeat it go into `others`, each with its change and what follows it."""
+    by = {i: p for i, p in c.live.same(now).items() if enter.live(c.by[i])}   # a row read just before this one may have been removed
+    c.by[now["id"]] = now
+    c.live.add(now["id"], now)
+    if not by:
+        return None
+    first, why = enter.standing([c.by[i] for i in by] + [now] * enter.live(now), c.written)
+    if first is not now:
+        return f"repeats {first['id']} ({by[first['id']]}), which stands: {why}"
+    for i, p in by.items():
+        words, r = f"repeats {now['id']} ({p}), which stands: {why}", c.by[i]
+        others.append((r, {"removed_by": REPEAT, **noted(r, words)}, lambda i=i, words=words: read_listing(c, i) and close(c, i, REPEAT, words)))
+        c.by[i] = {**r, "removed_by": REPEAT}
+    return None
+
+
+def reader(c, row, b, l, fill, pg, others):
     verdict = l.get("page", "").strip()
     if verdict == "closed":
         return "closed", reg.submission("closed", l.get("words", "")), None
     if verdict == "not a listing":
         return "not a listing: row taken out, page deleted", reg.DELETE, lambda: drop_page(c, row["id"])
     if verdict == "not the listing":
-        words = reg.cell(l.get("words", ""))
-        return "not the listing: page deleted", {"notes_sweep": "; ".join(x for x in (row.get("notes_sweep"), f"{today} page was not the listing: {words}") if x)}, lambda: drop_page(c, row["id"])
+        return "not the listing: page deleted", noted(row, f"page was not the listing: {l.get('words', '')}"), lambda: drop_page(c, row["id"])
     if verdict != "listing":
         raise ValueError(f"page is {verdict!r}, none of listing, closed, not a listing, not the listing")
     sets = {"route": "none stated", **{k: reg.cell(l[k]) for k in fill if l.get(k, "").strip()}}   # filled, it marks the listing as read
-    removed = removal(c, l)
-    if removed:
-        sets["removed_by"] = removed
+    removed, words, label = removal(c, l), l.get("words", "").strip(), "listing read"
     text, lim = pick(l.get("lines", ""), pg), l.get("limit", "").strip()
     m = re.fullmatch(r'(\d+)/(\d+) (".*")', lim)
     if lim and not m:
         raise ValueError(f"limit {lim!r} is not `number/days \"words\"`")
+    if same := repeat(c, {**c.by[row["id"]], **sets, "removed_by": removed}, others):
+        removed, words, label = REPEAT, same, "listing read: it repeats another row's and is removed"
+        sets |= noted(row, same)
+    if removed:
+        sets["removed_by"] = removed
 
     def then():
         now = {**row, **sets}
         listing_path(c.d, row["id"]).unlink(missing_ok=True)   # one left by a condition that removed the listing unread
-        write_listing(c, now, pg, text, closing_lines(c, now, (removed, l.get("words", "").strip()) if removed else None, l.get("estimated", ""), l, l.get("note", "")))
+        write_listing(c, now, pg, text, closing_lines(c, now, (removed, words) if removed else None, l.get("estimated", ""), l, l.get("note", "")))
         if m:
             add_limit(c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})")
-    return "listing read", sets, then
+    return label, sets, then
 
 
 def researcher(c, row, l, notes, batch):
@@ -780,7 +824,7 @@ def researcher(c, row, l, notes, batch):
     if changes.get("url", row["url"]) != row["url"]:
         other, doubt = c.index.find({**row, **changes}, but=row["id"])
         if other:
-            raise ValueError(f"its original is the listing row {other} holds; the runner makes the two rows one")
+            raise ValueError(f"its original is the listing row {other} holds; the runner rules which of the two repeats the other")
         if doubt:
             notes.append(f"{row['id']}\tits original may be a listing the registry holds: {doubt}")
     shut = l.get("closed", "").strip()

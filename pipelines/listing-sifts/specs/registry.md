@@ -47,7 +47,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 
 | # | Field | Type | Written by | Read by | Purpose |
 |---|-------|------|------------|---------|---------|
-| 14 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing. Empty while the listing stands. A `shortlist` condition is not written here |
+| 14 | removed_by | text | The programs that settle conditions; Sweep; Investigate | Every phase, the shortlist | The `id`, as the configuration gives it, of the condition that removed the listing, or `same_listing` where the row repeats a listing another row holds (the methodology, "Listings and their identity"). Empty while the listing stands. A `shortlist` condition is not written here |
 | 15 | route | text | Sweep | Every phase, Submit | Where a submission goes: a web address (the form's, or else the page a submission is made from), an email address or a telephone number; the page's own words where it names a person and gives no address; `none stated` where it says nothing. The reader fills it for every listing and nothing fills it before, so it also shows that an AI has read the listing |
 | 16 | submission | enum: sent/held/tried/closed | Submit; whoever finds a listing closed | Every phase | What happened last to the listing's submission, one of the four words below. Empty where nothing has |
 | 17 | submission_at | ISO date-time with its offset | With `submission` | The shortlist, human review | When that happened. A date alone where the time is not known, and empty only for a `closed` whose day is not known |
@@ -95,11 +95,12 @@ Where the kind's spec names one, a TSV beside the registry, one row per limit, w
 
 ## Quality checklist
 
-These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, a column that decides a thing weighed holding an amount on every open row, `fit` two whole numbers from 0 to 100, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions.
+These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, a column that decides a thing weighed holding an amount on every open row, `fit` two whole numbers from 0 to 100, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions or `same_listing`.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.
 3. Every row has the expected number of tab-separated fields.
-4. No two rows that are not closed share the same `url`.
+4. No two rows share the same `url`, those closed or removed as `same_listing` apart.
 5. Every row with a `fit` also has a `value`.
 6. Every `submission` is one of its four words, and every one but `closed` has a `submission_at`.
+7. No row repeats the listing of another, by the identifier a platform gives it in the row's `url` or `route`; each repeat is named with the row that stands.

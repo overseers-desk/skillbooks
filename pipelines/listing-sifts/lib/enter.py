@@ -4,8 +4,8 @@
 Usage: enter.py <campaign-directory> match <searches file>
        enter.py <campaign-directory> enter <finds file> [<condition-checker result file (JSON Lines)>]
 `match` reads what `fetch.py search` wrote (specs/searches.md) and matches each line to the registry by the methodology's identity
-rule: the url, then the posting id the url carries on a site resources/fetch/<kind>.yaml knows, then publisher with title and
-place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
+rule: the url, then the posting id that the url or a row's route carries on a site resources/fetch/<kind>.yaml knows, then publisher
+with title and place compared as a reader would. A listing the registry holds gains its source and any value it lacks, through registry.py. The
 new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the condition checker, and the count of new finds of each search
 goes into the run's report file as its `new` column (specs/searches.md). Printed: the counts, then a
 line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
@@ -66,7 +66,10 @@ def url_key(u):
 
 
 def host_of(url):
-    return (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
+    try:
+        return (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
+    except ValueError:   # a route holds a page's words where it gives no address
+        return ""
 
 
 def site_of(sites, url):
@@ -84,6 +87,20 @@ def kind_yaml(cfg):
     kind = str(cfg.get("kind") or "")
     path = FETCH / f"{kind}.yaml"
     return yaml.safe_load(path.read_text()) or {} if re.fullmatch(r"[\w-]+", kind) and path.exists() else None
+
+
+def live(r):
+    """Whether a row counts among those that hold a listing: its submission was sent, or it is neither removed nor closed."""
+    return r["submission"] == "sent" or not r["removed_by"] and r["submission"] != "closed"
+
+
+def standing(rows, written):
+    """(the row that stands, why) of the live rows that hold one listing (the methodology, Listings and their identity). `written` holds
+    the ids of the listings whose submission is written."""
+    rank = lambda r: {"sent": 0, "held": 1, "tried": 2}.get(r["submission"], 2 if r["id"] in written else 3)
+    first = min(rows, key=lambda r: (rank(r), len(r["id"]), r["id"]))   # ids are numbered in the order rows were entered
+    tied = sum(rank(r) == rank(first) for r in rows) > 1
+    return first, ("it was sent", "it is held", "its submission is written", "it was entered first")[3 if tied else rank(first)]
 
 
 class Identity:
@@ -105,6 +122,15 @@ class Identity:
         m = re.search(s.get("skill_arg", "(?!)"), url)
         return f"{s['name']}:{m.group(1)}" if m else None
 
+    def posts(self, r):
+        """The posting ids a row's url and route carry. A closed row's route is left out: a copy closes while its original is still open."""
+        found = [self.post_id(r.get(c) or "") for c in (("url", "route") if r.get("submission") != "closed" else ("url",))]
+        return [p for p in dict.fromkeys(found) if p]
+
+    def same(self, r):
+        """{row id: posting id} of the other rows that carry a posting id this row carries."""
+        return {i: p for p in self.posts(r) for i in self.by_post.get(p, []) if i != r["id"]}
+
     def account(self, r):
         """`<site>:<account>` where the url's site gives each publisher an account that the url carries; `own:<host>` where the host bears the publisher's name; empty where neither."""
         url = r["url"]
@@ -125,8 +151,8 @@ class Identity:
     def add(self, rid, r):
         if r.get("url"):
             self.by_url.setdefault(url_key(r["url"]), []).append(rid)
-            if self.post_id(r["url"]):
-                self.by_post.setdefault(self.post_id(r["url"]), []).append(rid)
+        for p in self.posts(r):
+            self.by_post.setdefault(p, []).append(rid)
         for n in self.names(r):
             self.by_name.setdefault(n, []).append((rid, r.get("location", "")))
 
@@ -135,7 +161,7 @@ class Identity:
         first = lambda ids: next((i for i in ids if i != but), None)
         if f.get("url") and (rid := first(self.by_url.get(url_key(f["url"]), []))):
             return rid, "url"
-        for t in (f.get("url") and self.post_id(f["url"]), f.get("key")):
+        for t in (*self.posts(f), f.get("key")):
             if rid := first(self.by_post.get(t, [])):
                 return rid, "posting id"
         doubt = ""

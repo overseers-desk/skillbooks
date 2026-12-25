@@ -17,6 +17,7 @@ AXES = {"stars", "fit"}   # what a `shortlist` condition is on; bin/shortlist.py
 AMOUNT = re.compile(r"(?:[~>]|<=?)?(\d+(?:\.\d+)?)([km]?)(?:[-–—](\d+(?:\.\d+)?)([km]?))?(?:/([a-z]+))?")
 MAGNITUDE = {"": 1, "k": 1e3, "m": 1e6}
 STAGES = ("read", "score", "shortlist")
+REPEAT = "same_listing"   # what `removed_by` holds for a row that repeats a listing another row holds: no condition of the configuration, and never cleared here
 
 
 def conditions(cfg, stages=STAGES):
@@ -122,7 +123,7 @@ def settle(path, cfg, dry):
             continue
         rid, out = row[col["id"]], col["removed_by"]
         held = row[out]
-        if held and (held in kind or held not in conds):
+        if held and held != REPEAT and (held in kind or held not in conds):
             cond = kind.get(held)
             value = row[col[cond["field"]]] if cond else "-"
             if cond is None or fails(cond, value, cfg, dict(zip(header, row)))[0] is False:
