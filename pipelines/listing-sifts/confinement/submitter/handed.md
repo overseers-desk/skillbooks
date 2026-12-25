@@ -1,6 +1,7 @@
 What the submitter is handed, for one listing. `bin/batches.py prepare submitter` draws the listing and writes all of this into one file, whose path is all the submitter is given.
 
 - `prompt.md`, its last line naming the listing's account as the result file
+- the listing's id, with its title and party, and when and by which session it was drawn
 - the full paths of `bin/submission.py` and of the campaign directory
 - the file to attach, with its sha256; the text it is made from; and the names of what lies beside them, as what prepared the submission left it
 - the account's path, as `sending.records` gives it, and whether an earlier attempt's account is there
