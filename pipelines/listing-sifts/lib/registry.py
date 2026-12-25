@@ -23,9 +23,9 @@ def locked(path):
         f.close()
 
 
-def git(where, *args):
-    """git run in a folder, its output captured as text."""
-    return subprocess.run(["git", *args], cwd=where, capture_output=True, text=True)
+def git(where, *args, text=True):
+    """git run in a folder, its output captured as text, or as bytes where a carriage return in it matters."""
+    return subprocess.run(["git", *args], cwd=where, capture_output=True, text=text)
 
 
 def sql(directory, text):
@@ -90,6 +90,11 @@ def read_jsonl(path):
             continue
         lines.append({k: "" if v is None else v if isinstance(v, str) else json.dumps(v) for k, v in obj.items()})
     return lines, problems
+
+
+def ids(given):
+    """The ids a command line's --ids gives: those a file of that name lists, else the ones written there with commas between."""
+    return Path(given).read_text().split() if Path(given).is_file() else [i for i in given.split(",") if i]
 
 
 def cell(v):

@@ -306,7 +306,7 @@ def main():
     a = ap.parse_args()
     if a.auto and a.names or a.every and not a.auto or a.source and "search" not in a.names:
         ap.error("--auto takes no name, --every goes with --auto, and --source with search")
-    ids = (Path(a.ids).read_text().split() if Path(a.ids).is_file() else a.ids.split(",")) if a.ids else None
+    ids = registry.ids(a.ids) if a.ids else None
     run = Run(a.campaign, a.limit, ids, a.dry_run, a.source)
     if not a.names and not a.auto:
         try:

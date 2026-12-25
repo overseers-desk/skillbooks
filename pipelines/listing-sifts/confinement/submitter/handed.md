@@ -1,15 +1,15 @@
-What the submitter is handed, for one listing.
+What the submitter is handed, for one listing. `bin/batches.py prepare submitter` draws the listing and writes all of this into one file, whose path is all the submitter is given.
 
-- `prompt.md`, its last line naming the result file
-- the listing's registry row and its listing file
-- the submission's files as what prepared them left them, with the one to send named, and each file's checksum where it has one
-- the applicant profile: the files `applicant_profile` lists
-- the registry's rows for earlier submissions to the same publisher (the same `on_behalf_of`)
+- `prompt.md`, its last line naming the listing's account as the result file
+- the full paths of `bin/submission.py` and of the campaign directory
+- the file to attach, with its sha256; the text it is made from; and the names of what lies beside them, as what prepared the submission left it
+- the account's path, as `sending.records` gives it, and whether an earlier attempt's account is there
+- the browser: the device, and the text of the file `sending.browser_notes` names
+- what the listing's address showed when it was opened again for this input: open, closed or not opened, with the page's text or the words that show it
 - the configuration's `sending` choices, its `score` conditions, and the entries of its `other` and of the applicant profile they name
-- the campaign's limits file, where the kind has one
-- the kind's spec (`specs/{kind}.md`), for its stages of `status`
-- the folder for this submission's account: `{records}/{id}/` where `sending.records` names a folder, and `submissions/{id}/` in the campaign directory where it names none
-- `bin/submission.py` and the campaign directory's path
+- the paths of the files `applicant_profile` lists
+- the registry's rows of the same party (`on_behalf_of`) to whose submission something happened; how many it was sent, and the rows of the limits file for it with how many more they take now
+- the listing's registry row and its listing file, with what the scorer and the fit judge said of it
 - a browser, in which it works only in the tabs it opens, and access to the applicant's mail where a form sends a code to it
 
-Not handed: the methodology, what the applicant weighs and the rest of the configuration, the shortlist, other listings' files, and the other jobs' prompts. It changes no other file of the campaign, and writes nothing outside that folder but through `bin/submission.py` and the limits file.
+Not handed: the methodology, what the applicant weighs and the rest of the configuration, the shortlist, other listings' files, and the other jobs' prompts. It changes no other file of the campaign, and writes nothing outside the account's folder but through `bin/submission.py`.

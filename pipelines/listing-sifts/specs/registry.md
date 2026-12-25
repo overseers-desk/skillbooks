@@ -10,7 +10,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Delimiter and line-break conventions:** Tab (`\t`) separates fields; newline (`\n`) separates rows. Neither may appear inside a field value. When a field needs to represent a line break within its content (e.g. a multi-sentence note), use carriage return (`\r`) instead of newline. Standard tools (LibreOffice, Python `csv` with `delimiter='\t'`, pandas) read `\r` inside a field without treating it as a row boundary.
 
-**Programmatic access:** Read and change the registry through `bin/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused. Any other TSV an agent writes or changes for a campaign, such as the limits file, goes through Miller (`mlr`) by column name, not by joining fields by hand, so a missing value stays empty in its own column and does not shift the rest; one that others may write at the same time is changed under a lock on it (`flock`).
+**Programmatic access:** Read and change the registry through `bin/registry.py`, which takes the campaign directory and SQL statements for a table named `registry`. It reads and writes the file as it is, with no quoting, and holds a lock on it for the whole change, so two writers cannot erase each other's rows; one that goes round it can. It prints how many rows each statement changed. A value holding a tab or a newline is refused. Any other TSV an agent writes or changes for a campaign, such as a correction to the limits file, goes through Miller (`mlr`) by column name, not by joining fields by hand, so a missing value stays empty in its own column and does not shift the rest; one that others may write at the same time is changed under a lock on it (`flock`).
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a condition or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
@@ -52,7 +52,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 16 | submission | enum: sent/held/tried/closed | Submit; whoever finds a listing closed | Every phase | What happened last to the listing's submission, one of the four words below. Empty where nothing has |
 | 17 | submission_at | ISO date-time with its offset | With `submission` | The shortlist, human review | When that happened. A date alone where the time is not known, and empty only for a `closed` whose day is not known |
 | 18 | submission_session | text | With `submission` | Human review | The session that recorded it, by its id, or `user` where a person did |
-| 19 | notes_submission | text | With `submission` | Submit, human review | For `sent`, the reference the publisher gave or its words of confirmation; for `held`, on whom it waits and for what; for `tried`, what went wrong; for `closed`, the page's words |
+| 19 | notes_submission | text | With `submission` | Submit, human review | For `sent`, the reference the publisher gave or its words of confirmation; for `held`, the kind of thing it waits for (`account`, `figure`, `applicant`, `browser` or `other`), a colon, and on whom and for what; for `tried`, what went wrong, opening with `after <ISO date or date-time>: ` where it is known when it can be tried again; for `closed`, the page's words |
 | 20 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first submission on, by the kind's list of stages. Empty before it |
 | 21 | notes_target | text | Target, Submit | Human review | Free-text notes on submission preparation and progress |
 
@@ -62,10 +62,10 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 |---|---|---|
 | `sent` | The publisher confirmed the submission | It is submitted, and no other word replaces this one |
 | `held` | It waits on someone: an answer, a sign-in, a box only the applicant may tick | It is not sent until the hold is released, which empties the four cells. It keeps its place on the shortlist, and its submission is still written |
-| `tried` | It did not go through and waits on nobody, as when a site is down or a publisher's limit is reached | It is sent again, under a limit once the shortlist shows room |
+| `tried` | It did not go through and waits on nobody, as when a site is down or a publisher's limit is reached | It is sent again, once the time its note opens with has passed, or after every other listing where it gives none, and under a limit once there is room |
 | `closed` | The listing was found to take no more submissions | Nothing. Where it is found open again, the four cells are emptied |
 
-`bin/submission.py` writes the four cells, `submission` to `notes_submission`, together, and for a `sent` the record of the sending in the submitter's account (`specs/working-folder.md`); `bin/fetch.py` and `bin/batches.py` do so where they find a listing closed. Each write replaces the one before.
+`bin/submission.py` writes the four cells, `submission` to `notes_submission`, together; for a `sent` it also fills a `status` that is empty, and writes the record of the sending in the submitter's account (`specs/working-folder.md`). `bin/fetch.py` and `bin/batches.py` write the four where they find a listing closed. Each write replaces the one before.
 
 Columns 11–21 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
 
@@ -81,7 +81,7 @@ What a campaign weighs adds no column: it is a place in `value`. A column must n
 
 ## The limits file
 
-Where the kind's spec names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many submissions it accepts in the period; `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here.
+Where the kind's spec names one, a TSV beside the registry, one row per limit, with a header row of these columns: `on_behalf_of`, the party as the registry names it, matched ignoring capitals; `limit`, how many submissions it accepts in the period; `days`, the rolling period in days; `stated`, its words, and where and when it states them. How many are used is computed from the registry, and nothing else is kept here. `bin/submission.py … limit` adds a row, under the file's lock.
 
 ## Phase notes vs full artefacts
 

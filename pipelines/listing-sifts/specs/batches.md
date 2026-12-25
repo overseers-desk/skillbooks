@@ -1,10 +1,10 @@
 # Batches
 
-`bin/batches.py` prepares the input of the condition checker, the reader, the researcher, the scorer and the fit judge, and writes back what they return. This file gives the form of the input and the result files, so that the jobs' prompts and the program agree. When the runner calls the program is in the methodology.
+`bin/batches.py` prepares the input of the condition checker, the reader, the researcher, the scorer and the fit judge, and writes back what they return. It prepares the submitter's input too, one listing at a time; the submitter records its own outcome. This file gives the form of the input and the result files, so that the jobs' prompts and the program agree. When the runner calls the program is in the methodology.
 
 ## Where batches are kept
 
-A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign directory, where `{stamp}` is the date and time it was prepared and `{n}` its number among the batches prepared then, and its result file is the same name ending `.jsonl`, written by the agent. Nothing records a batch: a row's state is read from its registry row and its listing file alone, so a batch whose results never come back leaves its rows where they were, to be drawn again.
+A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign directory, where `{stamp}` is the date and time it was prepared and `{n}` its number among the batches prepared then, and its result file is the same name ending `.jsonl`, written by the agent. The submitter's is `submitter-{id}-{stamp}-{n}.md`, and its result file is the account of the listing's submission. Nothing else records a batch: a row's state is read from its registry row and its listing file alone, so a batch whose results never come back leaves its rows where they were, to be drawn again. The submitter's is the exception, since what its agent did cannot be taken back: a listing with an input file newer than its row's `submission_at` was drawn with no outcome recorded, and is not drawn again until one is. `bin/submission.py` adds `.settled` to the name of a file that would still be newer once it has recorded an outcome or a release.
 
 ## The finds file
 
@@ -23,6 +23,8 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 | `scorer` | scorable rows with no `value` and with a source background; with `--fill`, also the scored rows Fit goes back to (the methodology, Fit); with `--redo`, also every scored row |
 | `fit-judge` | rows with a `value` and no `fit` whose stars meet every `shortlist` condition that rests on them alone, or, with `--stars-from N`, are N or more; with `--redo`, also those that have a `fit` |
 
+| `submitter --device ID` | the first listing of the shortlist that nothing keeps from being sent, or the first such of `--ids` (the methodology, Submit) |
+
 No row that is removed, closed or submitted to is drawn for the researcher, the scorer or the fit judge.
 
 A batch of the condition checker ends at 50 listings or about 100,000 characters, and one of the reader at 50 listings or about 170,000 characters, whichever comes first, unless the runner gives other limits; a batch of result lines ends at the characters alone. A listing that would carry a batch past a limit opens the next batch, and one larger than the limit goes alone. A batch of the researcher or the scorer holds as many listings as the runner names with `--size`. A batch of the fit judge ends at 40 listings, or the number `--size` names, or at about 85,000 characters.
@@ -39,9 +41,10 @@ Before an opened page goes into any batch, `prepare` settles the campaign's `rea
    - for a find: the values the source's results showed, a `column: value` line each;
    - for a row: its filled columns, a `column: value` line each, then, for an opened listing, the page with each line prefixed by its number and `| ` (`12| text`), a page saved as JSON being first written out as text, each field under its name, and numbered as written; and for a listing description, the listing file's "Listing description" section;
    - for the researcher and the scorer (`Text: listing file`): the row's filled columns, then the listing file's sections up to its Fit section; for the scorer also a line `judge:` naming what is asked, the things it judges whose place in `value` is empty, and with `--redo` all of them, the `value` the row holds then being left out;
+   - for the submitter (`Text: listing file`): the row's filled columns, all of them, then the listing file after its front matter, its Fit section included;
    - for the fit judge (`Text: listing description`): `title`, `on_behalf_of` and `location`, then the listing file's "Listing description" section without its closing lines;
    - for a listing whose first source copies (the configuration's `republishes`), except in the fit judge's batches, a line `Copy: found at a source that republishes listings published elsewhere`.
-4. `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below; none for the fit judge, whose prompt gives them.
+4. `## Your result file`, and under it the keys a line of the result file may hold, separated by commas, in the order of the tables below; none for the fit judge, whose prompt gives them, nor for the submitter, whose result file is no JSON.
 5. The prompt's last line, with `{RESULT}` replaced by the result file's path.
 
 ## The result files

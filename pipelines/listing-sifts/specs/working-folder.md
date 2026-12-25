@@ -13,11 +13,11 @@
   listings/
     {id}.md                   # one per listing that was read, named by its registry id
   applicant-profile.md        # only if the profile lives here (the methodology, "The applicant profile")
-  submissions/{id}/           # the submitter's account of each attempt, where `sending.records` names no other folder; a sent one opens with the record of the sending
+  submissions/{id}/account.md # the submitter's account of a listing's submission, where `sending.records` names no other place; a sent one opens with the record of the sending
   data/                       # what programs and agents write in a run, ignored by version control
     pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
-    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call)
+    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); a submitter's input shows that its listing was drawn
     transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
     transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
     transition-open.ids       # the listings such a run handed on to the opening of pages
@@ -26,9 +26,9 @@
     transition-shortlisted.log         # what that command printed
 ```
 
-A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it but the submitter's accounts, where the configuration's `sending.records` names another folder.
+A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it but the submitter's accounts, where the configuration's `sending.records` places them elsewhere.
 
-`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return. The record is the registry, the listing files, `publishers.jsonl` and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. Anything else kept in the directory is the applicant's own.
+`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return. The record is the registry, the listing files, `publishers.jsonl` and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. It is left alone while a listing drawn for the submitter has no outcome recorded, since the input file under `data/batches/` is the one sign that the listing may have been sent. Anything else kept in the directory is the applicant's own.
 
 ## What the command that writes submissions is given
 
@@ -41,16 +41,16 @@ The command opens each listing again as its first act for it, with `bin/fetch.py
 
 ## The record of a sending
 
-The submitter's account of an attempt is a file in the listing's folder, `{records}/{id}/` or `submissions/{id}/`. Where the attempt was sent, the account opens with one record of the sending, a YAML block between two `---` lines, which `bin/submission.py … sent` writes once the row is written; the form's questions and answers follow it. Its fields, in this order:
+The submitter's account of a listing's submission is the file `sending.records` places, or `submissions/{id}/account.md` in the campaign directory. Where the submission was sent, the account opens with one record of the sending, a YAML block between two `---` lines, which `bin/submission.py … sent` writes once the row is written; the form's questions and answers follow it. What the program cannot find is empty (null) in the record, and it says so and records the sending all the same, since a sending left unrecorded is made a second time. Its fields, in this order:
 
 - `id`: the listing's registry id
 - `outcome`: `sent`
 - `at`: the time of the sending, as the row's `submission_at` holds it
 - `session`: who recorded it, as the row's `submission_session` holds it
 - `route`: where it was sent: the address filed at where one was given, and otherwise the row's `route`
-- `file`: the full path of the file sent, as `--file` gave it
+- `file`: the full path of the file sent: beside a text (`.md`) that `submissions.written` finds for the listing, the file of the same name with another ending, and otherwise the file it finds; empty where a text has no such file beside it, or several
 - `sha256`: the sha256 of that file's bytes
-- `commit`: the last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it: the text the file sent is made from, since a file made again from the same text may not hash the same. It is followed by `+dirty` where that file has changes not committed, and is empty (null) where `submissions.written` finds no file for the listing or no commit of it is found; the program says which, and records the sending all the same
+- `commit`: the last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it: the text the file sent is made from, since a file made again from the same text may not hash the same. It is followed by `+dirty` where that file has changes not committed, and is empty where `submissions.written` finds no file for the listing or no commit of it is found
 - `confirmation`: the publisher's reference or words, as the row's `notes_submission` holds them
 
 ```yaml

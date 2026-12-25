@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however
 from conditions import AXES, REPEAT, STAGES, amount, conditions
 from enter import Identity, live, standing
 from registry import id_parts
+from sending import SEVERAL
 from shortlist import fit_of, number
 from states import written
 
@@ -56,6 +57,13 @@ def check_configuration(cfg, directory):
                 find("configuration", "-", f"a `{s}` condition has no `id`")
             elif not c.get("removes"):
                 find("configuration", "-", f"condition {c['id']} has no `removes`")
+    sending = cfg.get("sending") or {}
+    if sending.get("records") and not re.search(r"\{(id|folder)\}", str(sending["records"])):
+        find("configuration", "-", "`sending.records` holds neither {id} nor {folder}, so every listing would have the same account")
+    if sending.get("browser_notes") and not (directory / sending["browser_notes"]).is_file():
+        find("configuration", "-", f"`sending.browser_notes` names {sending['browser_notes']}, which is not there")
+    if sending.get("several_ready") not in (None, *SEVERAL):
+        find("configuration", "-", f"`sending.several_ready` is neither {' nor '.join(SEVERAL)}")
     value = cfg.get("value") or {}
     if cfg.get("value") and not value.get("weighs"):
         find("configuration", "-", "`value` has no `weighs`")

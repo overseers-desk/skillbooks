@@ -2,7 +2,7 @@
 may be sent and sends nothing."""
 from shortlist import party, standing
 
-WHY_NOT = "a submission is sent by a session with a browser, one at a time; this command lists what may be sent"
+WHY_NOT = "a submission is sent by a session with a browser, one at a time; batches.py prepare submitter draws the next"
 
 
 def ready(run, pic):

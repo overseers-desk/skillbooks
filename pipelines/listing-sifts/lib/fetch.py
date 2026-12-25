@@ -2,7 +2,7 @@
 """Open the listings a SIFTS campaign has found and not yet read, and make the searches its sources list.
 
 Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--refresh] [--limit N] [--dry-run]
-       fetch.py <campaign-directory> check <id>
+       fetch.py <campaign-directory> check <id> [--look]
        fetch.py <campaign-directory> search [--source NAME] [--search N] [--dry-run]
 `open` takes the rows waiting to be read (an empty route, an empty removed_by, submission neither sent nor closed), or the rows whose ids
 --ids lists, one per line, optionally only those whose first source is NAME; --refresh, with --ids, fetches the listings again
@@ -15,7 +15,8 @@ of the url. Of a fetched page it saves the schema.org object the yaml names wher
 route shows closed gets submission = closed, unless it was sent; one no route opened gets a line in notes_sweep. Both go through registry.py. Progress goes to
 stderr and a count per host to stdout at the end.
 `check` opens one listing again, as `open --refresh` does, for whoever is about to write its submission; the last line it prints is
-`open`, `closed`, or `not opened`, where no route could tell.
+`open`, `closed`, or `not opened`, where no route could tell. With --look it writes nothing to the registry, and what showed a listing
+closed, or kept it from being opened, is on the line before the last.
 `search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry, printing
 `searches file: PATH` for each searches file as it starts it; --source
 takes one source, and --search N one search of its list, so that a source searched as a visitor would is taken search by search.
@@ -115,8 +116,8 @@ def alive(campaign):
 class Writes:
     """Statements for registry.py, sent in batches; each restates the state its row had to be in."""
 
-    def __init__(self, campaign):
-        self.campaign, self.pending, self.lock = campaign, [], threading.Lock()
+    def __init__(self, campaign, look=False):
+        self.campaign, self.look, self.pending, self.lock = campaign, look, [], threading.Lock()
 
     def add(self, row, sets):
         with self.lock:
@@ -126,7 +127,7 @@ class Writes:
 
     def flush(self):
         batch, self.pending = self.pending, []
-        if not batch:
+        if not batch or self.look:
             return
         for i, ok in write_rows(self.campaign, batch):
             if not ok:
@@ -951,7 +952,7 @@ def cmd_open(campaign, args):
         return
 
     pages.mkdir(parents=True, exist_ok=True)
-    writes = Writes(campaign)
+    writes = Writes(campaign, args.look)
     stop = threading.Event()
     reasons = []
     op.hold = pages / "HOLD"
@@ -982,6 +983,7 @@ def cmd_open(campaign, args):
                 count(g, "host stopped, not tried")
                 continue
             route, kind = res[0], res[1]
+            args.saw = kind, res[2]
             if kind == "ok":
                 text, ext = res[2], res[3]
                 tmp = pages / f".{i}.{ext}.part"
@@ -1040,6 +1042,9 @@ def cmd_check(campaign, args):
         cmd_open(campaign, args)
     except SystemExit as e:
         print("the opening stopped:", e.code)
+    if args.look:
+        kind, words = args.saw
+        return print("open" if kind == "ok" else f"{cell(words)}\n" + ("closed" if kind == "closed" else "not opened"))
     now = sql(campaign, f"SELECT submission FROM registry WHERE id = {lit(i)};")[0]
     saved = [p for p in page_files(campaign, i) if p.exists() and p.stat().st_mtime >= since - 1]
     print("closed" if now == "closed" else "open" if saved else "not opened")
@@ -1060,8 +1065,9 @@ def main():
     o.add_argument("--dry-run", action="store_true", help="say which route each row tries first; write nothing")
     c = sub.add_parser("check", help="open one listing again and say whether it is open")
     c.add_argument("want", nargs=1, metavar="id")
-    c.set_defaults(source=None, ids=None, refresh=True, limit=None, dry_run=False)
-    o.set_defaults(want=None)
+    c.add_argument("--look", action="store_true", help="write nothing to the registry")
+    c.set_defaults(source=None, ids=None, refresh=True, limit=None, dry_run=False, saw=("", "the opening stopped before the listing was reached"))
+    o.set_defaults(want=None, look=False)
     q = sub.add_parser("search", help="make the searches the campaign's sources list")
     q.add_argument("--source", help="only this source")
     q.add_argument("--search", type=int, help="only this search of the source's list, counted from 1")

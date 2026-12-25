@@ -190,17 +190,21 @@ class Identity:
             if rid := first(self.by_post.get(t, [])):
                 return rid, "posting id"
         doubt = ""
+        for rid, placed in self.named(f, but):
+            if placed:
+                return rid, "publisher, title and place"
+            doubt = f"{rid} has the publisher and title; its place or the find's is empty"
+        return None, doubt
+
+    def named(self, f, but=None):
+        """(row id, whether both name a place) of each row other than `but` that has the publisher and title of `f`, at a place that is the
+        same, or that one of the two leaves empty."""
         mine = set(words(f.get("location", "")))
         for n in self.names(f):
             for rid, place in self.by_name.get(n, []):
-                if rid == but:
-                    continue
                 theirs = set(words(place))
-                if mine and theirs and (mine <= theirs or theirs <= mine):
-                    return rid, "publisher, title and place"
-                if not mine or not theirs:
-                    doubt = f"{rid} has the publisher and title; its place or the find's is empty"
-        return None, doubt
+                if rid != but and (mine <= theirs or theirs <= mine):
+                    yield rid, bool(mine and theirs)
 
 
 def load(directory):

@@ -36,7 +36,9 @@ id_format: ...               # one example id: a prefix and a zero-padded number
 #   written: ...             # the file that shows a listing's submission is written, as a path from the
                              # campaign directory with {id} where the listing's id stands and * for any
                              # run of characters (`../proposals/{id}-*.md`); without it, a written
-                             # submission cannot be told from the registry's side
+                             # submission cannot be told from the registry's side. Where it is a text (.md),
+                             # what is sent is the file of the same name beside it with another ending;
+                             # any other file is itself what is sent
 
 # at_once:                   # how many agents work a state's listings at once when bin/transition.py
 #   readable: ...            # runs; it is read again on every pass, and 0, or no entry, stops that
@@ -46,7 +48,7 @@ id_format: ...               # one example id: a prefix and a zero-padded number
                              # the new finds; 0, or no entry, stops the search before it starts
 
 # repository:                # only where the campaign directory is kept in git
-#   commit_prefix: ...       # the words each commit of bin/transition.py opens with
+#   commit_prefix: ...       # the words each commit of bin/transition.py and bin/submission.py opens with
 
 # ---------------------------------------------------------------------------
 # SOURCES — where Sweep looks
@@ -186,7 +188,9 @@ shortlist:
 # (the methodology, Submit). What a form asks beyond the submission itself and
 # the applicant profile does not answer: terms and notices, optional boxes, who
 # acts where a form needs something the sender cannot do, and what is done with
-# a listing whose submission cannot be sent.
+# a listing whose submission cannot be sent. The keys from `records` to
+# `several_ready` are read by bin/batches.py prepare submitter and
+# bin/submission.py too.
 # ---------------------------------------------------------------------------
 
 # sending:
@@ -201,12 +205,24 @@ shortlist:
 #                            # answer can be put right at a later stage of the publisher's process,
 #                            # or worded so that it can
 #   questions: ...           # anything more on how an answer the form asks for is composed
-#   records: ...             # the folder, in the applicant's own files and outside the campaign's
-#                            # data/, where the submitter writes its account of each submission
+#   records: ...             # the file, in the applicant's own files and outside the campaign's
+#                            # data/, that is the submitter's account of a listing's submission
 #                            # (what the form showed, the answers given, the publisher's
 #                            # confirmation, and for one sent the record of the sending at its
-#                            # head: specs/working-folder.md), a folder {id}/ for each listing;
-#                            # without it, submissions/ in the campaign directory
+#                            # head: specs/working-folder.md), as a path from the campaign directory
+#                            # with {id} where the listing's id stands, or {folder} where the name of
+#                            # the folder that holds its written submission does
+#                            # (`../sent/{folder}/account.md`); without it, submissions/{id}/account.md
+#                            # in the campaign directory
+#   browser_notes: ...       # a file of text, as a path from the campaign directory, that the
+#                            # submitter is given whole: how the right browser is recognised, and
+#                            # how the browser and the sites' forms behave
+#   by_hand: [...]           # the parties the applicant sends to by hand, as `on_behalf_of` names them,
+#                            # whatever its capitals; no listing of theirs is drawn for the submitter
+#   several_ready: ...       # what is done where several listings of one party are ready to be sent:
+#                            # `asked`, none is drawn until the applicant has chosen among them, which
+#                            # is what holds without this key; `in_order`, they are drawn in the
+#                            # shortlist's order like any others, as far as the party's limit goes
 #   {name}: ...              # the choice, in a sentence or two
 
 # ---------------------------------------------------------------------------

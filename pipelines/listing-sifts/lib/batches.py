@@ -6,11 +6,15 @@ Usage: batches.py <campaign-directory> prepare condition-checker (--finds FILE |
        batches.py <campaign-directory> prepare researcher [--size N] [limits]
        batches.py <campaign-directory> prepare scorer [--fill | --redo] [--size N] [limits]
        batches.py <campaign-directory> prepare fit-judge [--redo] [--stars-from N] [--size N] [limits]
+       batches.py <campaign-directory> prepare submitter --device ID [--ids J1[,J2]] [--passed]
        batches.py <campaign-directory> apply JOB [--redo] RESULT-FILE...
 limits: --ids FILE (draw only from the rows whose ids the file lists), --batches N (stop after N batches), and for the condition
 checker, the reader and the fit judge --max-chars N, for the first two also --max-listings N.
 --redo draws the rows the job has judged already too, and lets `apply` put the new judgement in place of the one a row holds.
 --stars-from draws the rows from that many stars up, in place of those whose stars the shortlist's conditions let through.
+For the submitter `prepare` draws one listing, the next to be sent, for the browser on the device named, and says how many listings before
+it were passed over and why, naming them with --passed (the methodology, Submit). --ids, the ids or a file of them, names what to send
+whatever the order and the applicant's choice among a party's listings; a hold and a party's limit still keep it back.
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
 for each batch and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
@@ -442,12 +446,30 @@ def block(key, kind, row, cols, body=None, copy=False):
     return "\n".join(lines + ([""] + [body] if body is not None else []))
 
 
+def put(c, job, preface, texts, header=None, record="", prompt=None, result=None):
+    """Write one input file of a job and give its path. Its last line names the result file: `result`, or the file of the same name
+    ending .jsonl. The other arguments are as `emit` says."""
+    prompt = Path(prompt or PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    for n in itertools.count(1):
+        path = c.d / "data" / "batches" / f"{job}-{stamp}-{n}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            open(path, "x").close()
+            break
+        except FileExistsError:
+            continue
+    text = "\n".join(prompt[:-1]).rstrip() + "\n\n" + "\n".join(preface) + "\n## The listings\n\n" + "\n\n".join(texts) + "\n"
+    if header:
+        text += f"\n## Your result file\n\n{", ".join(header)}\n"
+    path.write_text(text + "\n" + prompt[-1].replace("{RESULT}", str(result or path.with_suffix(".jsonl"))) + "\n")
+    return path
+
+
 def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="", prompt=None):
     """Write the batches of `blocks` [(key, text)] and print each one's path; max_n is None where the characters alone end a batch.
     `record` stands where the prompt has {RECORD}; `prompt` is the path of a prompt other than the job's own."""
-    prompt = Path(prompt or PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
-    made, cur, size, stamp = 0, [], 0, time.strftime("%Y%m%d-%H%M%S")
-    groups = []
+    made, cur, size, groups = 0, [], 0, []
     for b in blocks:
         if cur and ((max_n and len(cur) >= max_n) or size + len(b[1]) > max_c):
             groups.append(cur)
@@ -456,21 +478,7 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="",
         size += len(b[1])
     groups += [cur] * bool(cur)
     for g in groups[:limit or None]:
-        n = 1
-        while True:
-            path = c.d / "data" / "batches" / f"{job}-{stamp}-{n}.md"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                open(path, "x").close()
-                break
-            except FileExistsError:
-                n += 1
-        result = path.with_suffix(".jsonl")
-        text = "\n".join(prompt[:-1]).rstrip() + "\n\n" + "\n".join(preface) + "\n## The listings\n\n" + "\n\n".join(t for _, t in g) + "\n"
-        if header:
-            text += f"\n## Your result file\n\n{", ".join(header)}\n"
-        path.write_text(text + "\n" + prompt[-1].replace("{RESULT}", str(result)) + "\n")
-        print(f"{path}\t{model}\t{len(g)} listings")
+        print(f"{put(c, job, preface, [t for _, t in g], header, record, prompt)}\t{model}\t{len(g)} listings")
         made += 1
     print(f"{len(blocks)} listings drawn into {len(groups)} batches; {made} written" + ("" if made == len(groups) else ", the rest left to be drawn again"))
 
@@ -478,6 +486,9 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="",
 # ---- prepare
 
 def prepare(c, a):
+    if a.job == "submitter":
+        import sending   # which takes much of this file
+        return sending.prepare(c, a.device, reg.ids(a.ids) if a.ids else [], a.passed)
     job, (sweep, kind) = a.job, c.sweep_columns()
     max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or CHARS.get(job)
     cols = sweep + ["submission", "removed_by"]
@@ -912,7 +923,8 @@ def fit_judge(c, row, now, l, redo):
 
 
 def add_limit(c, row, n, days, stated):
-    """One row of the kind's limits file, by column name, under the file's lock; none where the party already has that limit."""
+    """One row of the kind's limits file, by column name, under the file's lock; none where the party already has that limit. Gives the
+    file's name with the row, the one that was there or the new one; None where the kind has no such file."""
     spec = PIPE / "specs" / f"{c.kind}.md"
     name = re.search(r"`([\w-]+-limits\.tsv)`", spec.read_text()) if spec.exists() else None
     if not name:
@@ -924,11 +936,15 @@ def add_limit(c, row, n, days, stated):
         fcntl.flock(f, fcntl.LOCK_EX)
         text = f.read()
         head = text.split("\n")[0].split("\t") if text else ["on_behalf_of", "limit", "days", "stated"]
-        party, new = row["on_behalf_of"].strip(), None
-        have = [dict(zip(head, x.split("\t"))) for x in text.split("\n")[1:] if x]
-        if not any(h.get("on_behalf_of", "").lower() == shortlist.party(party) and h.get("limit") == n and h.get("days") == days for h in have):
-            new = dict(on_behalf_of=party, limit=n, days=days, stated=stated)
-            f.write(("" if text else "\t".join(head) + "\n") + ("\n" * (text != "" and not text.endswith("\n"))) + "\t".join(new.get(h, "") for h in head) + "\n")
+        party = row["on_behalf_of"].strip()
+        for x in filter(None, text.split("\n")[1:]):
+            h = dict(zip(head, x.split("\t")))
+            if h.get("on_behalf_of", "").lower() == shortlist.party(party) and h.get("limit") == n and h.get("days") == days:
+                return name[1], x
+        new = dict(on_behalf_of=party, limit=n, days=days, stated=reg.cell(stated))
+        new = "\t".join(new.get(h, "") for h in head)
+        f.write(("" if text else "\t".join(head) + "\n") + ("\n" * (text != "" and not text.endswith("\n"))) + new + "\n")
+        return name[1], new
 
 
 JOBS = ["condition-checker", "reader", "researcher", "scorer", "fit-judge"]
@@ -939,7 +955,7 @@ def main():
     p.add_argument("campaign")
     sub = p.add_subparsers(dest="cmd", required=True)
     pr = sub.add_parser("prepare")
-    pr.add_argument("job", choices=JOBS)
+    pr.add_argument("job", choices=[*JOBS, "submitter"])
     pr.add_argument("--ids")
     pr.add_argument("--finds")
     pr.add_argument("--again")
@@ -951,6 +967,8 @@ def main():
     pr.add_argument("--batches", type=int)
     pr.add_argument("--max-listings", type=int)
     pr.add_argument("--max-chars", type=int)
+    pr.add_argument("--device")
+    pr.add_argument("--passed", action="store_true")
     ap = sub.add_parser("apply")
     ap.add_argument("job", choices=JOBS)
     ap.add_argument("--redo", action="store_true")
@@ -958,8 +976,10 @@ def main():
     a = p.parse_args()
     if a.redo and a.job not in ("scorer", "fit-judge"):
         p.error("--redo is for the scorer and the fit judge")
+    if a.cmd == "prepare" and (a.job == "submitter") != bool(a.device):
+        p.error("the submitter, and no other job, takes --device: the browser its listing is sent from")
     c = Campaign(a.campaign)
-    if a.cmd == "prepare" and a.ids:
+    if a.cmd == "prepare" and a.ids and a.job != "submitter":
         named = set(Path(a.ids).read_text().split())
         c.rows = [r for r in c.rows if r["id"] in named]
     try:
