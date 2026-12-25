@@ -66,6 +66,7 @@ AGAIN = 120          # seconds after which a state with nothing ready is looked 
 HOUR = 3600
 FAR = 24 * HOUR      # a usage limit that resets later than this is not waited out
 SPARE = HOUR         # nor one whose reset leaves less than this before --until: about what one submission takes to write
+AT_ONCE = re.compile(r"^at_once:.*\n(?:[ \t]+.*\n|\s*\n)*", re.M)   # the block of campaign.yaml that a run may commit
 ROOM = 2 * 2 ** 30   # bytes free on the campaign's disk under which a run starts nothing new
 
 
@@ -199,10 +200,15 @@ class Run:
         yield did
         if os.environ.get(registry.KEPT) or not self.cfg().get("repository"):
             return
+        self.kept_out.pop("campaign.yaml", None)
         paths, was = self.record(), self.git("show", "HEAD:./campaign.yaml")
         if not was.returncode and (now := self.cfg().get("at_once")) != (yaml.safe_load(was.stdout) or {}).get("at_once"):
-            paths.append("campaign.yaml")   # a number changed while the run went on, which nobody may be there to commit
-            did.append(f"at_once is now {', '.join(f'{k} {v}' for k, v in (now or {}).items())}")
+            rest = lambda text: AT_ONCE.sub("", text, count=1).split()
+            if rest(was.stdout) == rest((self.directory / "campaign.yaml").read_text()):
+                paths.append("campaign.yaml")   # a number changed while the run went on, which nobody may be there to commit
+                did.append(f"at_once is now {', '.join(f'{k} {v}' for k, v in (now or {}).items())}")
+            elif self.log:   # somebody is changing more of it, and may be in the middle
+                self.kept_out["campaign.yaml"] = "more than at_once is changed in it, which is for whoever changed it to commit"
         self.commits([(paths, "; ".join(did) or "what a run of the campaign wrote")])
 
     def commits(self, pairs):
@@ -445,8 +451,8 @@ def module(name):
 
 def stopped_for(directory, state):
     """What campaign.yaml says beside a state's 0 under `at_once`."""
-    block = re.search(r"^at_once:.*\n((?:[ \t]+.*\n|\s*\n)*)", (directory / "campaign.yaml").read_text() + "\n", re.M)
-    m = re.search(rf"^\s+{state}:\s*0\s*#\s*(.+)$", block[1], re.M) if block else None
+    block = AT_ONCE.search((directory / "campaign.yaml").read_text() + "\n")
+    m = re.search(rf"^\s+{state}:\s*0\s*#\s*(.+)$", block[0], re.M) if block else None
     return f" ({m[1].strip()})" if m else ""
 
 
@@ -553,9 +559,9 @@ def account_for(run, names):
     if run.unpushed:
         lines.append(run.unpushed)
     for by_hook, words in ((False, "not committed"), (True, "not committed, refused by the repository's own hook and refused again on every pass")):
-        # git's own refusals open so, or are Run.commit's; a hook's words are its own
+        # git's own refusals open so, or are Run.commit's and Run.keep's; a hook's words are its own
         some = {"the campaign's record" if path == "registry.tsv" else Path(path).name: why for path, why in run.kept_out.items()
-                if by_hook != bool(re.search(r"\b(?:fatal|error): |a rebase or merge is open", why))}
+                if by_hook != bool(re.search(r"\b(?:fatal|error): |a rebase or merge is open|more than at_once", why))}
         for why in dict.fromkeys(some.values()):
             lines.append(f"{words}: {', '.join(p for p, w in some.items() if w == why)} ({why})")
     return lines
