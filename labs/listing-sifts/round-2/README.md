@@ -33,6 +33,12 @@ What the measurement cannot show:
 - The listings read were themselves opened in an order, newest first or by the learned number, so they are not a random draw of the listings that passed the check.
 - Exactly 0 is rare (49 and 12 listings in the later parts) and means that no word of the title or place had been seen often enough to count.
 
+## Where the number is kept
+
+Version 0.2.0 writes the assay into the registry, in the column `assay`, when a listing passes the title check. It is not worked out again when someone looks. There are two reasons. A listing's state is a predicate that SQL works out from the campaign's data files, and "its assay is above the cut-off" is such a predicate only where the number is in a file. And working the number out in SQL on every run was a concern: every title would be split into words each time, and `sqlite3` folds only the letters of ASCII where the program that works the number out folds accents too. That concern was not measured.
+
+A recorded assay is the one of the day the listing was entered. It does not follow what is learned from the listings read after it.
+
 ## How to run
 
     python3 -I assay-bands.py CAMPAIGN_FOLDER PIPELINE_LIB_FOLDER
