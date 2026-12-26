@@ -121,21 +121,21 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
 </section>
 
 <section>
-  <h2>The order a state's listings are taken in</h2>
-  <p>Where more listings wait in a state than a run works through, the order decides which are done first.</p>
+  <h2>The order listings are taken from each pool</h2>
+  <p>A pool is the listings that wait in one state. Where more wait than a run works through, the order decides which are taken first.</p>
   <div class="scroll"><table>
-    <thead><tr><th>State</th><th>Work</th><th>Order its listings are taken in</th><th>Set by</th></tr></thead>
+    <thead><tr><th>Input pool</th><th>Order its listings are taken in</th><th>Taken by</th><th>Set by</th></tr></thead>
     <tbody>
-    <tr><td>new find, no state yet</td><td>The condition checker judges its title line.</td><td>The searches files that wait are taken in the order of their names: by source, then by the time the search was made. The finds of one file are shuffled.</td><td><code>lib/enter.py</code>, <code>lib/batches.py</code></td></tr>
-    <tr class="way"><td>readable</td><td>Its page is opened.</td><td>The most recently posted first, by <code>date_posted</code>, or <code>date_found</code> where it has none. Where the settings give <code>open_order</code> as <code>learned</code> and 300 listings have been judged, the listings whose title and place are most like those the campaign wanted come first, and the most recently posted first among those alike. In both, a listing that could not be opened twice comes last.</td><td><code>open_order</code>; <code>lib/order.py</code></td></tr>
-    <tr class="way"><td>readable</td><td>An AI reads its saved page.</td><td>Shuffled, so that two runs seldom meet on one listing. The listings whose page is saved are read while the pages of the others are opened.</td><td><code>lib/batches.py</code></td></tr>
-    <tr class="way"><td>scorable</td><td>Its publisher is researched, it is scored, its fit is judged.</td><td>The listings read and still open are shuffled anew for each of the three jobs. The researcher takes, in that order, one listing of each publisher not yet researched, and that publisher's other listings wait for it. The scorer and the fit judge take theirs in that order. A scorer's judgement leans on the listings it has just scored, and the shuffling keeps listings of one kind from being scored in a row.</td><td><code>lib/batches.py</code></td></tr>
-    <tr class="way"><td>shortlisted</td><td>Its submission is written.</td><td>The shortlist's order: stars multiplied by fit, the highest first; then stars; then the id. As many are written at once as <code>at_once.shortlisted</code> says.</td><td>the shortlist; <code>at_once</code></td></tr>
-    <tr class="way"><td>submittable</td><td>Its submission is sent, one listing at a time.</td><td>The shortlist's order. A listing tried before, whose day of waiting is over and whose note gives no time, comes after all the others.</td><td>the shortlist; <code>lib/sending.py</code></td></tr>
-    <tr class="way"><td>held</td><td>What it waits for is settled.</td><td>None. Whoever settles a hold takes that listing.</td><td></td></tr>
+    <tr><td>new finds, no state yet</td><td>The searches files that wait are taken in the order of their names: by source, then by the time the search was made. The finds of one file are shuffled.</td><td>the condition checker</td><td><code>lib/enter.py</code>, <code>lib/batches.py</code></td></tr>
+    <tr class="way"><td>readable, page not saved</td><td>The most recently posted first, by <code>date_posted</code>, or <code>date_found</code> where it has none. Where the settings give <code>open_order</code> as <code>learned</code> and 300 listings have been judged, the listings whose title and place are most like those the campaign wanted come first, and the most recently posted first among those alike. In both, a listing that could not be opened twice comes last.</td><td>the opening of pages</td><td><code>open_order</code>; <code>lib/order.py</code></td></tr>
+    <tr class="way"><td>readable, page saved</td><td>Shuffled, so that two runs seldom meet on one listing.</td><td>the reader</td><td><code>lib/batches.py</code></td></tr>
+    <tr class="way"><td>scorable</td><td>Shuffled anew for each of the three jobs. The researcher takes, in that order, one listing of each publisher not yet researched, and that publisher's other listings wait for it. The scorer and the fit judge take theirs in that order. A scorer's judgement leans on the listings it has just scored, and the shuffling keeps listings of one kind from being scored in a row.</td><td>the researcher, the scorer, the fit judge</td><td><code>lib/batches.py</code></td></tr>
+    <tr class="way"><td>shortlisted</td><td>The shortlist's order: stars multiplied by fit, the highest first; then stars; then the id. As many are taken at once as <code>at_once.shortlisted</code> says.</td><td>the command that writes submissions</td><td>the shortlist; <code>at_once</code></td></tr>
+    <tr class="way"><td>submittable</td><td>The shortlist's order, one listing at a time. A listing tried before, whose day of waiting is over and whose note gives no time, comes after all the others.</td><td>the submitter</td><td>the shortlist; <code>lib/sending.py</code></td></tr>
+    <tr class="way"><td>held</td><td>None.</td><td>whoever settles the hold</td><td></td></tr>
     </tbody>
   </table></div>
-  <p>A source's searches are made in the order the settings list them, or the numbers <code>--search</code> gives. <code>bin/transition.py --ids</code> works the listings named, in the order given, and their pages are still opened in the order above. <code>--limit</code> works the first so many: for pages in the order above, for the other states in the registry's order, which is the order the listings were entered in.</p>
+  <p>A source's searches are made in the order the settings list them, or the numbers <code>--search</code> gives. <code>bin/transition.py --ids</code> takes the listings named, in the order given, and their pages are still opened in the order above. <code>--limit</code> takes the first so many: for pages in the order above, for the other pools in the registry's order, which is the order the listings were entered in.</p>
 </section>
 
 <section>
