@@ -211,7 +211,7 @@ def prepare(c, device, named, naming):
     while not made:
         pic = states.picture(c.d)
         if pic.written is None:
-            sys.exit("campaign.yaml names no `submissions.written`, so a written submission cannot be told")
+            sys.exit("campaign.json5 names no `submissions.written`, so a written submission cannot be told")
         by = {r["id"]: r for r in pic.rows}
         out = states.drawn(c.d, by)
         r, passed, likes = draw(c, pic, by, out, named)

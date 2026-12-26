@@ -35,7 +35,7 @@ Before an opened page goes into any batch, `prepare` settles the campaign's `rea
 ## The input file
 
 1. The job's `prompt.md`, without its last line.
-2. The items its `handed.md` lists, each under a heading `## ` naming it, as they stand: a part of the configuration as its YAML; the applicant profile's entries a condition or a choice names, as the profile holds them; a file of the pipeline, such as the kind's knowledge file, whole. A file the agent reads with its own tools is given by its path.
+2. The items its `handed.md` lists, each under a heading `## ` naming it, as they stand: a part of the configuration as YAML; the applicant profile's entries a condition or a choice names, as the profile holds them; a file of the pipeline, such as the kind's knowledge file, whole. A file the agent reads with its own tools is given by its path.
 3. `## The listings`, and under it, for each listing, a heading `### {key}`, a line saying which text follows (`Text: result line`, `Text: opened listing`, `Text: listing description` or `Text: listing file`; a row removed unopened is given as a result line), then:
    - for a find: the values the source's results showed, a `column: value` line each;
    - for a row: its filled columns, a `column: value` line each, then, for an opened listing, the page with each line prefixed by its number and `| ` (`12| text`), a page saved as JSON being first written out as text, each field under its name, and numbered as written; and for a listing description, the listing file's "Listing description" section;

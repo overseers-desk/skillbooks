@@ -4,8 +4,6 @@ where the campaign's configuration names a `repository`; nothing else in the pip
 import copy, os, re, subprocess, time
 from pathlib import Path
 
-import yaml
-
 import registry
 from transitions import AT_ONCE
 
@@ -25,15 +23,16 @@ def refusal(done):
 
 def keep(run, did):
     """What `Run.keep` does after its block: what changed is committed and pushed under the words the block added to `did`."""
-    run.kept_out.pop("campaign.yaml", None)
-    paths, was = record(run), git(run.directory, "show", "HEAD:./campaign.yaml")
-    if not was.returncode and (now := run.cfg().get("at_once")) != (yaml.safe_load(was.stdout) or {}).get("at_once"):
+    name = registry.SETTINGS
+    run.kept_out.pop(name, None)
+    paths, was = record(run), git(run.directory, "show", f"HEAD:./{name}")
+    if not was.returncode and (now := run.cfg().get("at_once")) != registry.settings(run.directory, was.stdout).get("at_once"):
         rest = lambda text: AT_ONCE.sub("", text, count=1).split()
-        if not run.settings.broken and rest(was.stdout) == rest((run.directory / "campaign.yaml").read_text()):
-            paths.append("campaign.yaml")   # a number changed while the run went on, which nobody may be there to commit
+        if not run.settings.broken and rest(was.stdout) == rest((run.directory / name).read_text()):
+            paths.append(name)   # a number changed while the run went on, which nobody may be there to commit
             did.append(f"at_once is now {', '.join(f'{k} {v}' for k, v in (now or {}).items())}")
         elif run.log:   # somebody is changing more of it, and may be in the middle
-            run.kept_out["campaign.yaml"] = "more than at_once is changed in it, which is for whoever changed it to commit"
+            run.kept_out[name] = "more than at_once is changed in it, which is for whoever changed it to commit"
     commits(run, [(paths, "; ".join(did) or "what a run of the campaign wrote")])
 
 

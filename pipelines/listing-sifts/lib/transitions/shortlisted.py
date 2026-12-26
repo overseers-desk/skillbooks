@@ -12,12 +12,12 @@ QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
 LOOK = 60        # seconds between two looks at what the command has written
 IDLE = 30 * 60   # a command that has written nothing for this long may be waiting at a usage limit, which only the account can say
 ASKS = 3         # how often a run asks the account; each time is a call of an agent, which spends
-WHY_NOT = "campaign.yaml names no `submissions.command`; this command lists the listings that wait for a submission"
+WHY_NOT = "campaign.json5 names no `submissions.command`; this command lists the listings that wait for a submission"
 
 
 def ready(run, pic):
     if pic.written is None:
-        return [], "campaign.yaml names no `submissions.written`, so a written submission cannot be told"
+        return [], "campaign.json5 names no `submissions.written`, so a written submission cannot be told"
     by = {r["id"]: r for r in pic.rows}
     rows = [by[i] for i in pic.shortlist if pic.state[i] == "shortlisted" or (pic.state[i] == "held" and i not in pic.written)]
     return rows, ""

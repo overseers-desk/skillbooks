@@ -40,12 +40,10 @@ import argparse, html as html_lib, json, random, re, shutil, signal, subprocess,
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
-import yaml
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import order, runlog
 from enter import FETCH, first_source, host_of, kind_yaml, load, page_files, republishers, site_of, words
-from registry import cell, lit, sql, submission, update, write_rows
+from registry import SETTINGS, cell, lit, settings, sql, submission, update, write_rows
 from shortlist import Fault
 from states import picture, unread
 
@@ -561,10 +559,10 @@ class Opener:
 
 def load_kind(campaign):
     """(the campaign's configuration, the yaml of its kind of listing)."""
-    camp = yaml.safe_load((campaign / "campaign.yaml").read_text()) or {}
+    camp = settings(campaign)
     if (spec := kind_yaml(camp)) is None:
         kind = str(camp.get("kind") or "")
-        sys.exit(f"{campaign / 'campaign.yaml'} has kind {kind!r}, and {FETCH / f'{kind}.yaml'} does not exist: write that file to fetch this kind of listing")
+        sys.exit(f"{campaign / SETTINGS} has kind {kind!r}, and {FETCH / f'{kind}.yaml'} does not exist: write that file to fetch this kind of listing")
     return camp, spec
 
 

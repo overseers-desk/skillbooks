@@ -1,6 +1,6 @@
 # The form of a job campaign
 
-What every campaign whose listings are jobs (`kind: jobs`) adds to the general forms of `registry.md` and `campaign-schema.yaml`. How job listings are published and read is in `knowledge/jobs.md`.
+What every campaign whose listings are jobs (`kind: jobs`) adds to the general forms of `registry.md` and `campaign-schema.json5`. How job listings are published and read is in `knowledge/jobs.md`.
 
 ## The core columns in a job campaign
 

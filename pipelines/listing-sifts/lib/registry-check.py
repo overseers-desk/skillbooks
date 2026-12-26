@@ -2,7 +2,7 @@
 """Check a SIFTS campaign's registry against its configuration and the registry format.
 
 Usage: registry-check.py <campaign-directory>
-Reads campaign.yaml, registry.tsv and any `*-limits.tsv` in the directory. Prints one line per finding, as
+Reads campaign.json5, registry.tsv and any `*-limits.tsv` in the directory. Prints one line per finding, as
 "check<TAB>row id<TAB>what is wrong", then the number of rows and a count per check. Exits 1 when
 there is a finding.
 The checks are the registry format's quality checklist and what follows from the campaign's configuration.
@@ -11,12 +11,10 @@ import fcntl, re, sys
 from collections import Counter
 from pathlib import Path
 
-import yaml
-
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 from conditions import AXES, REPEAT, STAGES, amount, conditions
 from enter import Identity, live, standing
-from registry import id_parts, locked
+from registry import id_parts, locked, settings
 from sending import SEVERAL, shared
 from shortlist import fit_of, number
 from states import drawn, written
@@ -75,7 +73,7 @@ def check_configuration(cfg, directory):
             find("configuration", "-", f"value.weighs name {name!r} is not lowercase words joined by underscores")
         key = "from" if entry.get("field") else "scale"
         scale = entry.get(key) or {}
-        if not scale or any(not isinstance(k, (int, float)) or isinstance(k, bool) or v is None or v == "" for k, v in scale.items()):
+        if not scale or any(number(k) is None or v is None or v == "" for k, v in scale.items()):   # a key is a string, as in JSON5 every key is
             find("configuration", "-", f"value.weighs {name}: `{key}` needs each figure as a number with its anchor")
     for name, n in Counter(names).items():
         if n > 1:
@@ -97,7 +95,7 @@ def check_registry(cfg, header, rows):
     prefix, digits = id_parts(cfg.get("id_format") or "0")
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
     weighs = (cfg.get("value") or {}).get("weighs") or []
-    scales = [{float(k) for k in (w.get("scale") or {}) if isinstance(k, (int, float)) and not w.get("field")} for w in weighs]
+    scales = [{number(k) for k in (w.get("scale") or {}) if number(k) is not None and not w.get("field")} for w in weighs]
     conds = conditions(cfg)
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
@@ -181,7 +179,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     directory = Path(sys.argv[1])
-    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+    cfg = settings(directory)
     # A field may hold \r as its own line break (registry format), so only \n ends a row.
     with locked(directory / "registry.tsv", fcntl.LOCK_SH), open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")

@@ -2,14 +2,12 @@
 """Settle a SIFTS campaign's conditions that a registry column's value decides, writing or clearing `removed_by`.
 
 Usage: conditions.py <campaign-directory> [--dry-run]
-Reads campaign.yaml and registry.tsv. Prints "id<TAB>condition<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose
+Reads campaign.json5 and registry.tsv. Prints "id<TAB>condition<TAB>value<TAB>set|cleared" per change, "unsettled: reason" lines for amounts whose
 currency or unit the configuration does not give, then a count. Conditions on stars or fit are the shortlist's. Where the configuration
 names a `repository`, what was changed is committed and pushed.
 """
 import contextlib, re, sys
 from pathlib import Path
-
-import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 import registry
@@ -96,7 +94,7 @@ def main():
     from transitions import by_hand   # which imports this file
     dry = "--dry-run" in sys.argv[1:]
     directory = Path(args[0])
-    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
+    cfg = registry.settings(directory)
     path = directory / "registry.tsv"
     with contextlib.nullcontext([]) if dry else by_hand(directory) as did, registry.locked(path):
         if n := settle(path, cfg, dry):
@@ -105,7 +103,7 @@ def main():
 
 def settle(path, cfg, dry):
     if not any(s in cfg for s in STAGES):
-        sys.exit("campaign.yaml has no `read`, `score` or `shortlist`")
+        sys.exit("campaign.json5 has no `read`, `score` or `shortlist`")
     header, cells, ends = registry.parse(path)
     for need in ("id", "submission", "removed_by"):
         if need not in header:

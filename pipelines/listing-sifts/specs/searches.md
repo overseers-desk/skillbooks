@@ -2,7 +2,7 @@
 
 **Applies to:** a source's searches in a Sweep: `bin/fetch.py <campaign-dir> search`, and what reads its files (`bin/enter.py match`).
 
-A run of `search` makes the searches of each source in `campaign.yaml` (`--search 3,5-7` makes only those of the source's list, by their places in it, so a source searched as a visitor would is taken search by search) and writes two files for that source into `data/searches/`, with one stamp for the run (`YYYYMMDD-HHMMSS`, local time of its start):
+A run of `search` makes the searches of each source in `campaign.json5` (`--search 3,5-7` makes only those of the source's list, by their places in it, so a source searched as a visitor would is taken search by search) and writes two files for that source into `data/searches/`, with one stamp for the run (`YYYYMMDD-HHMMSS`, local time of its start):
 
 ```
 data/searches/{source}-{stamp}.tsv          the listings the source's searches returned

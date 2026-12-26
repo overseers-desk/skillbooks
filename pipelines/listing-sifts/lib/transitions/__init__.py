@@ -39,7 +39,7 @@ A report:
   --searches        instead: what each search returned, what was new, and how many of those are wanted so far
   --fetching        instead: pages an hour by site and route, and the faults by kind
 
-How many agents work a state at once, and for search how many condition checkers, is `at_once` in campaign.yaml and nowhere else.
+How many agents work a state at once, and for search how many condition checkers, is `at_once` in campaign.json5 and nowhere else.
 It is read again on every pass, and 0, or no entry, stops that state, or search, for every run: nothing new starts, and what is running
 finishes. One run works a state at a time; a second one says so and leaves it.
 A run ends by itself, and says why, when nothing more is ready, at --until, when a site has refused it and the rest is done, when a usage limit
@@ -55,8 +55,6 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-import yaml
-
 import enter, pool, registry, runlog, shortlist, states
 from batches import parse_input
 
@@ -69,7 +67,7 @@ AGAIN = 120          # seconds after which a state with nothing ready is looked 
 HOUR = 3600
 FAR = 24 * HOUR      # a usage limit that resets later than this is not waited out
 SPARE = HOUR         # nor one whose reset leaves less than this before --until: about what one submission takes to write
-AT_ONCE = re.compile(r"^at_once:.*\n(?:[ \t]+.*\n|\s*\n)*", re.M)   # the block of campaign.yaml that a run may commit
+AT_ONCE = re.compile(r"^[ \t]*[\"']?at_once[\"']?[ \t]*:[ \t]*\{[^{}]*\}[ \t]*,?", re.M)   # the block of campaign.json5 that a run may commit
 ROOM = 2 * 2 ** 30   # bytes free on the campaign's disk under which a run starts nothing new
 
 
@@ -84,7 +82,7 @@ class Run:
         self.over = ""          # why nothing new starts any more
         self.refused = []       # what the sites that refused it said
         self.waits = 0.0        # until when a usage limit is waited out
-        self.settings = SimpleNamespace(at=0, cfg={}, broken=False)   # campaign.yaml as it last parsed, when it was changed then, and whether what it holds now does not parse
+        self.settings = SimpleNamespace(at=0, cfg={}, broken=False)   # campaign.json5 as it last parsed, when it was changed then, and whether what it holds now does not parse
         self.asked = []         # when the account was asked whether it is at a limit
         self.failures = 0       # calls of agents that failed since one last came back
         self.did = Counter()
@@ -144,20 +142,20 @@ class Run:
         """The configuration: as it last parsed, where what the file holds now does not, since somebody may have it half-changed."""
         s = self.settings
         try:
-            if (at := (self.directory / "campaign.yaml").stat().st_mtime_ns) != s.at:
-                if not (now := states.config(self.directory)):
-                    raise yaml.YAMLError("it is empty")
+            if (at := (self.directory / registry.SETTINGS).stat().st_mtime_ns) != s.at:
+                if not (now := registry.settings(self.directory)):
+                    raise registry.Fault(f"{registry.SETTINGS} holds nothing")
                 s.at, s.cfg, s.broken = at, now, False
-        except (yaml.YAMLError, OSError) as e:
+        except (registry.Fault, OSError) as e:
             if not s.cfg:
                 raise
             if not s.broken:
                 s.broken = True
-                Run.say(self, f"campaign.yaml does not parse, and what it last held stands until it does: {' '.join(str(e).split())[:200]}")   # not to who asked what a method had to say (`repository.heard`)
+                Run.say(self, f"{' '.join(str(e).split())[:200]}; what it last held stands until it does")   # not to who asked what a method had to say (`repository.heard`)
         return s.cfg
 
     def whole(self):
-        """Wait until campaign.yaml parses, before a program is started that reads it itself; no longer than until the run is stopped."""
+        """Wait until campaign.json5 parses, before a program is started that reads it itself; no longer than until the run is stopped."""
         while self.cfg() and self.settings.broken and self.log and not self.stop.wait(2):
             pass
 
@@ -324,9 +322,9 @@ def module(name):
 # ---- how things stand
 
 def stopped_for(directory, state):
-    """What campaign.yaml says beside a state's 0 under `at_once`."""
-    block = AT_ONCE.search((directory / "campaign.yaml").read_text() + "\n")
-    m = re.search(rf"^\s+{state}:\s*0\s*#\s*(.+)$", block[0], re.M) if block else None
+    """What campaign.json5 says beside a state's 0 under `at_once`, in the comment after it."""
+    block = AT_ONCE.search((directory / registry.SETTINGS).read_text())
+    m = re.search(rf"^[ \t]*[\"']?{state}[\"']?[ \t]*:[ \t]*0[ \t]*,?[ \t]*//[ \t]*(.+)$", block[0], re.M) if block else None
     return f" ({m[1].strip()})" if m else ""
 
 
@@ -374,7 +372,7 @@ def work(run, name, fed=lambda: False):
             print(mod.listing(run, run.picture()))
             return run.say(f"{name}: {mod.WHY_NOT}")
         if run.at_once(name) < 1:
-            return None if run.over else run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.yaml")
+            return None if run.over else run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.json5")
         with run.holding("open" if run.open_only else name) as mine:
             said = more = mine
             while more:
@@ -384,7 +382,7 @@ def work(run, name, fed=lambda: False):
                     break
             # A transition that could do nothing has said why itself; search says what it did.
             if mine and not said and name in UNATTENDED:
-                run.say(f"{name}: " + ("stopped" if run.stop.is_set() or run.over or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.yaml"
+                run.say(f"{name}: " + ("stopped" if run.stop.is_set() or run.over or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.json5"
                                        if run.at_once(name) < 1 else "nothing more is ready"))
     except (shortlist.Fault, SystemExit) as e:   # the libraries exit on a file they cannot read
         run.finish(f"{name}: {e}")
@@ -486,8 +484,10 @@ def main():
     run = Run(a.campaign, a.limit, registry.ids(a.ids) if a.ids else None, a.dry_run, a.source, a.search, a.open_only, until)
     try:
         run.cfg()
-    except (yaml.YAMLError, OSError) as e:
-        sys.exit(f"campaign.yaml cannot be read: {e}")
+    except registry.Fault as e:
+        sys.exit(str(e))
+    except OSError as e:
+        sys.exit(f"campaign.json5 cannot be read: {e}")
     if report or not a.names and not a.auto:
         try:
             for part in ("answers", "searches", "fetching"):

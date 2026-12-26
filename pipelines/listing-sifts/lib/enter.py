@@ -284,7 +284,7 @@ def stands_for(cfg, by, ident, i):
 
 def load(directory):
     d = Path(directory).resolve()
-    cfg = yaml.safe_load((d / "campaign.yaml").read_text()) or {}
+    cfg = reg.settings(d)
     header, cells, _ = reg.read(d / "registry.tsv")
     return d, cfg, header, [dict(zip(header, c)) for c in cells]
 
@@ -466,7 +466,7 @@ def take(directory, paths):
         sys.exit(f"no searches file of the campaign: {', '.join(missing)}")
     run, taken = Run(directory), False
     if run.at_once("search") < 1:
-        sys.exit("at_once.search is 0 in campaign.yaml, and no condition checker is called")
+        sys.exit("at_once.search is 0 in campaign.json5, and no condition checker is called")
     with run.holding("search") as mine:
         if not mine:
             sys.exit(1)   # `holding` has said which run works it

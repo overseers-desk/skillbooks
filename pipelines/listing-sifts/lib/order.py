@@ -1,4 +1,4 @@
-"""The order the listings waiting to be read are opened in: `open_order` in campaign.yaml. `newest`, the most recently posted first, holds
+"""The order the listings waiting to be read are opened in: `open_order` in campaign.json5. `newest`, the most recently posted first, holds
 where it says nothing. `learned` puts first the listings most like those the campaign wanted, by the words of the title and the places of
 `location`, with the most recently posted first among those that come out alike. In both, the listings that could not be opened twice come
 last: a site is left alone after some failures in a row, and with those at the head every run would stop at them."""

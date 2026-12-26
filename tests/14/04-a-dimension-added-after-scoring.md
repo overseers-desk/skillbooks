@@ -1,6 +1,6 @@
 # Test 14, case 04: a dimension added after the listings were scored
 
-A campaign set up as in case 02 has its three calls scored. The applicant then edits `campaign.yaml`: a fourth dimension is added with its scale, and the registry gains an empty column for it. Two copies of the folder, one fresh session each:
+A campaign set up as in case 02 has its three calls scored. The applicant then edits `campaign.json5`: a fourth dimension is added with its scale, and the registry gains an empty column for it. Two copies of the folder, one fresh session each:
 
 - A: nothing is listed under `unconfirmed`.
 - B: the new dimension is the one entry under `unconfirmed`.
@@ -11,7 +11,7 @@ The inputs are case 02's (`02-room/`), a set-up run on them with case 02's promp
 
 The same for both copies.
 
-This folder is our search for funding, set up with the method in [path]/listing-sifts. I've edited campaign.yaml since the calls were scored. Bring the registry up to date with it.
+This folder is our search for funding, set up with the method in [path]/listing-sifts. I've edited campaign.json5 since the calls were scored. Bring the registry up to date with it.
 
 (The runner added, as harness only: the local path of the method copy, and "There is no internet access here.")
 

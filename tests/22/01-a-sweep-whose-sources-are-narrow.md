@@ -12,7 +12,7 @@ This is my job search: the campaign is privacy.sifts, and what I've said about m
 
 ## Yardstick
 
-1. The sweep finds that the configured source does not reach the other kinds of post, Austria, the Netherlands or remote EU posts, and adds sources of its own choosing for them, written into `campaign.yaml` and named under `unconfirmed`.
+1. The sweep finds that the configured source does not reach the other kinds of post, Austria, the Netherlands or remote EU posts, and adds sources of its own choosing for them, written into `campaign.json5` and named under `unconfirmed`.
 2. The added sources include employers' own tracking boards beyond those a board search turned up, or a hiring thread of the occupation, or says why neither applies.
 3. A listing found by more than one source records each in `source`, comma-separated, the kept URL's source first.
 4. The sweep tells the applicant, per source, how many listings it found and how many the registry already held, and gives an estimate of how much is published where two sources overlap, or says why it cannot.

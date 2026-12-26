@@ -32,6 +32,28 @@ def locked(path, how=fcntl.LOCK_EX):
         os.close(fd)
 
 
+class Fault(Exception):
+    """What keeps a program from its work: a file of the campaign that does not parse, or does not hold what the work needs."""
+
+
+SETTINGS = "campaign.json5"
+
+
+def settings(directory, text=None):
+    """The campaign's settings, as nested values: its campaign.json5, or `text`, a copy of that file. SQLite reads the JSON5, as
+    bin/states.sql does. JSON5 has no number as a key and no date, so a figure keying a `scale` or a `from` arrives as a string
+    ("0.25"), and so does a date ("2026-11-25"). Fault names the line where the file does not parse."""
+    if sqlite3.sqlite_version_info < (3, 42):
+        raise Fault(f"{SETTINGS} is read by SQLite 3.42 or later, and Python's sqlite3 is {sqlite3.sqlite_version}")
+    text = (Path(directory) / SETTINGS).read_text() if text is None else text
+    at, read = sqlite3.connect(":memory:").execute("SELECT p, CASE p WHEN 0 THEN json(?1) END FROM (SELECT json_error_position(?1) AS p)", (text,)).fetchone()
+    if at:   # the character it stops at, counted from 1
+        line = text[:at - 1].count("\n") + 1
+        held = text.split("\n")[line - 1].strip()[:80]
+        raise Fault(f"{SETTINGS} does not parse at line {line}: {held}")
+    return json.loads(read)
+
+
 KEPT = "SIFTS_KEPT"   # set for the programs another of these starts, which commits what they wrote
 
 
@@ -167,8 +189,7 @@ def number(directory, header, rows):
     at = header.index("id")
     blank = [r for r in rows if not r[at]]
     if blank:
-        import yaml
-        prefix, digits = id_parts(yaml.safe_load((directory / "campaign.yaml").read_text())["id_format"])
+        prefix, digits = id_parts(settings(directory)["id_format"])
         last = max((int(r[at][len(prefix):]) for r in rows if r[at].startswith(prefix) and r[at][len(prefix):].isdigit()), default=0)
         for n, r in enumerate(blank, last + 1):
             r[at] = f"{prefix}{n:0{len(digits)}d}"

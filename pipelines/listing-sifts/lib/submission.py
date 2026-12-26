@@ -48,10 +48,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import batches, enter
 from conditions import REPEAT, conditions
-from registry import id_parts, kept, lit, session, sql, submission, update, write_rows
+from registry import id_parts, kept, lit, session, settings, sql, submission, update, write_rows
 from sending import WAITS_FOR, account, alike, mark, stages, to_send, when
 from shortlist import sent_at
-from states import config, drawn, written
+from states import drawn, written
 from transitions import Run, in_git
 
 WORD = {"sent": "sent", "held": "held", "tried": "tried", "closed": "closed", "ruled": "tried"}
@@ -293,7 +293,7 @@ def main():
     if len(sys.argv) == 7 and sys.argv[2] == "limit":
         return limit(sys.argv[1], *sys.argv[3:])
     campaign, id, outcome, sets, words = cells(sys.argv[1:])
-    cfg = attempt("campaign.yaml", config, campaign) or {}
+    cfg = attempt("campaign.json5", settings, campaign) or {}
     if outcome == "ruled" and sets["removed_by"] not in (*conditions(cfg), REPEAT):
         sys.exit(f"{sets['removed_by']} is the id of no condition; nothing written")
     if outcome == "status" and (known := stages(cfg)) and sets["status"] not in known:

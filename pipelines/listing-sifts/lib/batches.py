@@ -392,7 +392,7 @@ def entries(c, texts):
 
     def walk(node, name):
         if isinstance(node, dict) and isinstance(node.get("id"), str) and word(node["id"], texts):
-            out.append(f"### {name}: {node['id']}\n\n{yml(node)}")
+            out.append(f"### {name}: {node['id']}\n\n{yml(node, settings=False)}")
         elif isinstance(node, dict):
             for v in node.values():
                 walk(v, name)
@@ -421,8 +421,18 @@ def md_sections(text, named):
     return out
 
 
-def yml(x):
-    return "```yaml\n" + yaml.safe_dump(x, allow_unicode=True, sort_keys=False, width=100).rstrip() + "\n```"
+def yml(x, settings=True):
+    """x as YAML, fenced. Of what is taken from the settings, a key that is a figure ("0.25") and a value that is a date, which
+    campaign.json5 can hold only as strings, are shown as YAML shows a number and a date."""
+    return "```yaml\n" + yaml.safe_dump(as_yaml(x) if settings else x, allow_unicode=True, sort_keys=False, width=100).rstrip() + "\n```"
+
+
+def as_yaml(x):
+    if isinstance(x, dict):
+        return {yaml.safe_load(k) if isinstance(k, str) and re.fullmatch(r"-?(?:0|[1-9]\d*)(?:\.\d+)?", k) else k: as_yaml(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [as_yaml(v) for v in x]
+    return yaml.safe_load(x) if isinstance(x, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", x) else x
 
 
 def section(title, body):

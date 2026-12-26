@@ -2,10 +2,8 @@
 import glob, os, re, types
 from pathlib import Path
 
-import yaml
-
 import shortlist
-from registry import id_parts
+from registry import id_parts, settings
 
 ORDER = ("readable", "scorable", "shortlisted", "held", "submittable", "submitted", "dismissed", "discarded", "shelved", "closed")
 
@@ -27,11 +25,6 @@ def state_of(row, shortlisted, waits_for_fit, written):
     if row["value"] and not waits_for_fit:
         return "shelved"
     return "readable" if unread(row) else "scorable"
-
-
-def config(directory):
-    """The campaign's configuration, read anew."""
-    return yaml.safe_load((Path(directory) / "campaign.yaml").read_text()) or {}
 
 
 def written(directory, cfg):
@@ -62,7 +55,7 @@ def picture(directory, cfg=None):
     """Every listing of a campaign, by the configuration given or by the file's, with its state: `rows`, `state` (id -> state), `shortlist` (its ids, in its order), `written`
     (as `written` gives it), and the shortlist's `sent` and `room` (shortlist.compute)."""
     directory = Path(directory)
-    cfg = cfg or config(directory)
+    cfg = cfg or settings(directory)
     found = shortlist.compute(directory, cfg)
     order = [row["id"] for _, _, row in found["shortlist"]]
     on, waiting, has = set(order), set(found["waiting"]), written(directory, cfg)

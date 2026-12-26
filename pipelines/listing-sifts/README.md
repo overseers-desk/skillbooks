@@ -6,7 +6,7 @@ SIFTS finds the published calls an applicant could answer (job postings, grant c
 
 | Needs | Kind | Used by | Level |
 |---|---|---|---|
-| `python3`, with PyYAML | program | the pipeline's programs, in every run | depends |
+| `python3`, with PyYAML, and SQLite 3.42 or later in its `sqlite3` | program | the pipeline's programs, in every run | depends |
 | `pandoc` | program | `bin/fetch.py`, opening listings | depends |
 | `mlr` (Miller) | program | agents writing a table other than the registry | depends |
 | `claude`, signed in | program | `bin/transition.py`, calling agents | depends |
@@ -51,7 +51,7 @@ which prints how many listings are in each state, how much of the work is ready,
 | settle the conditions a value decides, after one changed | `bin/conditions.py <campaign-directory>` |
 | send a submission, and record what came of it | `bin/batches.py <campaign-directory> prepare submitter --device <id>`, then `bin/submission.py` |
 
-Each program's `--help` gives the rest. No script is written for a campaign: what differs between campaigns is in its `campaign.yaml`, and a step that seems to need one is a gap in these programs.
+Each program's `--help` gives the rest. No script is written for a campaign: what differs between campaigns is in its `campaign.json5`, and a step that seems to need one is a gap in these programs.
 
 `methodology/sifts.md` is ordered by phase. Its sections "The jobs", "The programs" and "The registry and the states of a row" serve every request; the rest depends on what was asked:
 

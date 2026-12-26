@@ -2,7 +2,7 @@
 """Print a SIFTS campaign's shortlist, computed from its registry and configuration.
 
 Usage: shortlist.py <campaign-directory> [--all | --unfitted]
-Reads campaign.yaml and registry.tsv. Prints a header line, then one line per listing as
+Reads campaign.json5 and registry.tsv. Prints a header line, then one line per listing as
 "id<TAB>title<TAB>stars<TAB>fit<TAB>submission<TAB>on_behalf_of<TAB>sent<TAB>left", the highest stars × fit first. `sent` is how many
 submissions that party has been sent, and `left` how many more its limit takes now, by the campaign's `*-limits.tsv`, empty where it has
 none; neither keeps a listing off the list. Without --all the list stops at `shortlist.size`. Rows left out for want of a figure are
@@ -14,15 +14,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from statistics import fmean
 
-import yaml
-
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 import registry
 from conditions import AXES, STAGES, amount, conditions
-
-
-class Fault(Exception):
-    """What keeps the shortlist from being computed: the configuration, the registry or the limits file."""
+from registry import Fault
 
 
 TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
@@ -205,7 +200,7 @@ def standard(cfg):
     """Two functions, by the configuration: stars(row), the row's stars, a ValueError where it has none; and meets(figures), whether
     the figures given, of `stars` and `fit`, meet every `shortlist` condition that rests on them alone."""
     if not any(s in cfg for s in STAGES):
-        raise Fault("campaign.yaml has no `read`, `score` or `shortlist`")
+        raise Fault("campaign.json5 has no `read`, `score` or `shortlist`")
     value = cfg.get("value") or {}
     weighs, formula = value.get("weighs") or [], value.get("formula")
     tree = parse_formula(formula) if formula is not None else None
@@ -286,9 +281,8 @@ def main():
         sys.exit(__doc__)
     show_all, unfitted = "--all" in sys.argv[1:], "--unfitted" in sys.argv[1:]
     directory = Path(args[0])
-    cfg = yaml.safe_load((directory / "campaign.yaml").read_text()) or {}
     try:
-        found = compute(directory, cfg)
+        found = compute(directory, registry.settings(directory))
     except Fault as e:
         sys.exit(str(e))
     for i, why in found["unstarred"]:
