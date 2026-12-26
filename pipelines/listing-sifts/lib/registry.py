@@ -5,7 +5,8 @@ Usage: registry.py <campaign-directory> < statements.sql
 The table is `registry` and every column is text. A SELECT prints its rows tab-separated. Any other statement prints how
 many rows it changed, so a write that restates its row's state prints 0 where the state no longer held.
 place(value, N, FIGURE) is `value` with its N-th place, counted from 1, holding FIGURE, or emptied by ''. joined(cell, NAMES) is a cell of
-names with commas between, with each of NAMES it lacks added.
+names with commas between, with each of NAMES it lacks added. assay(title, location) is the `assay` bin/enter.py would write on a listing
+entered now (lib/assay.py), and state(id) a listing's state (bin/states.sql); both are worked out before the registry is locked.
 A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
 
 Usage: registry.py <campaign-directory> cat <file>
@@ -209,8 +210,12 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     directory = Path(sys.argv[1])
-    path, sql, one, said = directory / "registry.tsv", [], "", []
-    for piece in sys.stdin.read().split(";"):
+    path, sql, one, said, text, pic = directory / "registry.tsv", [], "", [], sys.stdin.read(), None
+    if re.search(r"\b(assay|state)\s*\(", text):   # the states read the registry under its lock, so before this takes it
+        import assay, states
+        pic = states.picture(directory)
+        worth = assay.of(pic)
+    for piece in text.split(";"):
         one += piece + ";"
         if sqlite3.complete_statement(one):
             sql, one = sql + [one] * bool(one.strip("; \t\n")), ""
@@ -221,6 +226,9 @@ def main():
         db = sqlite3.connect(":memory:")
         db.create_function("place", 3, place)
         db.create_function("joined", 2, joined)
+        if pic:
+            db.create_function("assay", 2, lambda title, location: worth({"title": title or "", "location": location or ""}))
+            db.create_function("state", 1, pic.state.get)
         db.execute("CREATE TABLE registry (%s)" % ", ".join('"%s" TEXT' % c.replace('"', '""') for c in header))
         db.executemany("INSERT INTO registry VALUES (%s)" % ",".join("?" * len(header)), rows)
         db.execute("CREATE INDEX by_id ON registry (id)")   # a write of many rows names each by its id

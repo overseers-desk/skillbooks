@@ -1,7 +1,7 @@
-"""Openable: no AI has read the listing, and its page is not saved. fetch.py opens its page."""
+"""Openable: no AI has read the listing, its page is not saved, and its assay does not skip it. fetch.py opens its page."""
 import re, subprocess, sys
 
-import fetch, order
+import fetch
 from transitions import LIB
 
 SEEN = r"^\S+ \S+ (?:opened by|closed:) "   # how fetch.py's log says that a page was opened, or found closed
@@ -14,11 +14,11 @@ def ready(run, pic):
 
 
 def run(run):
-    """fetch.py opens the pages: of the listings --ids or --limit leaves, in that order, or of all that wait, in the campaign's `open_order`
-    (lib/order.py). None is started where another run is opening pages, or where this run has tried every listing that waits."""
+    """fetch.py opens the pages: of the listings --ids or --limit leaves, in that order, or of all that wait, in the order bin/states.sql
+    gives. None is started where another run is opening pages, or where this run has tried every listing that waits."""
     pic = run.picture()
     rows = ready(run, pic)[0]
-    ids = [r["id"] for r in run.narrowed("openable", order.ordered(pic.cfg, rows, lambda: pic)[0] if run.limit else rows)]
+    ids = [r["id"] for r in run.narrowed("openable", rows)]
     if not set(ids) - run.tried:   # what an opening before this one could not open waits for a later run, or for new rows
         return
     if others := fetch.under_way(run.directory, "open"):

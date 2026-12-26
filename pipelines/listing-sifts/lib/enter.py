@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """Match what a source's searches returned against a SIFTS campaign's registry, and enter the new finds.
 
-Usage: enter.py <campaign-directory> add <address> [<source>]
-       enter.py <campaign-directory> take <searches file>...
+Usage: enter.py <campaign-directory> take <searches file>...
        enter.py <campaign-directory> leave "<why>" <searches file>...
        enter.py <campaign-directory> match <searches file>
        enter.py <campaign-directory> enter <finds file> [<condition-checker result file (JSON Lines)>]
        enter.py <campaign-directory> repeats [--dry-run]
-`transition.py <campaign-directory> search` makes searches and enters what they returned; `add`, `take`, `leave` and `repeats` are for what it does not do.
-`add` enters one listing a person names by its address, with <source> saying how it came (`applicant` where it is not given); one the
-registry holds gains the source, and is named.
+`transition.py <campaign-directory> search` makes searches and enters what they returned; `take`, `leave` and `repeats` are for what it does not do.
 `take` does for a searches file that waits what `transition.py search` does for its own: it is matched, the condition checker is called on the new
 finds, and they are entered.
 `leave` marks searches files as not to be entered, and why. It takes any number of them, their reports among them, so that a whole
@@ -23,9 +20,10 @@ new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the
 goes into the run's report file as its `new` column (specs/searches.md). Printed: the counts, then a
 line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
 `enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
-with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.
+with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md. Each find that
+passed is given its `assay` (lib/assay.py), learned once for the call from the listings read when it starts.
 A find with no line is not entered. Where no condition is settled by reading, every find is entered without a result file. Once the
-registry holds every find of the file, its searches file is marked as entered.
+registry holds every find of the file, its searches file is marked as entered. A registry with no column `assay` is refused.
 `repeats` settles every repeat the registry already holds, whatever state its rows are in, as the reader's write-back settles those of a
 row just read: each row removed is printed with the row it repeats and why that one stands, and the row that stands gains what it
 lacked. With --dry-run it is printed and nothing is written.
@@ -46,7 +44,7 @@ import runlog
 from conditions import REPEAT, conditions, reading
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
-NOT_FILLED = ("id", "url", "source", "date_found", "submission", "removed_by", "route",   # what a row the registry holds does not gain from another sight of its listing
+NOT_FILLED = ("id", "url", "source", "date_found", "assay", "submission", "removed_by", "route",   # what a row the registry holds does not gain from another sight of its listing
               "submission_at", "submission_session", "notes_submission", "status", "value", "fit", "notes_fit", "notes_target", "notes_sweep")
 SUFFIX = {"inc", "incorporated", "ltd", "limited", "llc", "gmbh", "corp", "corporation", "co", "company", "sl", "sa", "plc", "pty", "ag", "bv", "srl", "the"}
 NUMBER = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d{5,}", re.I)   # a uuid, or a number: a shorter one is as often a year or a count
@@ -436,23 +434,6 @@ def insert(directory, rows):
     return out
 
 
-def add(directory, address, source="applicant"):
-    """Enter one listing by its address alone. Nothing shows yet whether a condition removes it, so it is opened and read like any other."""
-    d, cfg, header, rows = load(directory)
-    if not host_of(address):
-        sys.exit(f"{address} is no web address; nothing entered")
-    find, by, ident = {"key": "", "url": address, "source": source}, {r["id"]: r for r in rows}, Identity(cfg, rows, d)
-    rid, _ = ident.find(find)
-    if not rid:
-        rid = insert(d, [{"url": address, "source": source, "date_found": time.strftime("%Y-%m-%d")}])[address]
-        print(f"{rid} entered; `transition.py {directory} openable readable --ids {rid}` opens and reads it")
-        return f"{rid} entered, by its address"
-    row = by[rid := stands_for(cfg, by, ident, rid)]
-    print(f"{rid} holds it: {', '.join(filter(None, (row['title'], row['on_behalf_of']))) or row['url']}; `transition.py {directory} report --ids {rid}` says how it stands")
-    if (more := gains(row, find, republishers(cfg))) and reg.write_rows(d, [reg.update(row, more, adds=("source",))])[0][1]:
-        return f"{rid} was found again: {source}"
-
-
 def take(directory, paths):
     """Take searches files another run left through match, check and enter."""
     from transitions import Run, in_git, search   # here, since they import this file
@@ -485,6 +466,8 @@ def enter(directory, finds_path, result_path=None):
     fh, finds = tsv(finds_path)
     if not result_path and reading(cfg):
         sys.exit("the configuration has `score` conditions that reading settles: give the condition checker's result file, so that no find is entered with its title unchecked")
+    if "assay" not in header:
+        sys.exit("registry.tsv has no column `assay`: specs/registry.md gives the command that adds it; nothing entered")
     lines, bad = reg.read_jsonl(result_path) if result_path else ([{"key": f["key"]} for f in finds], [])
     for b in bad:
         print(b)
@@ -492,7 +475,8 @@ def enter(directory, finds_path, result_path=None):
     known = conditions(cfg, ("read", "score"))
     if bad := [c for c in fh if c not in SIDE and c not in header]:
         sys.exit(f"the finds file has columns the registry lacks: {', '.join(bad)}")
-    ident, today = Identity(cfg, rows, d), time.strftime("%Y-%m-%d")
+    import assay, states   # here, since assay imports this file
+    ident, today, worth = Identity(cfg, rows, d), time.strftime("%Y-%m-%d"), assay.of(states.picture(d)) if finds else None
     entered, skipped = [], {"no line": 0, "now held": 0, "unknown condition": 0}
     for f in finds:
         r = result.get(f["key"])
@@ -511,6 +495,8 @@ def enter(directory, finds_path, result_path=None):
                 row["removed_by"] = r["removed_by"].strip()
                 why = f"{today} removed by {row['removed_by']}: {r.get('words', '').strip()}"
                 row["notes_sweep"] = "; ".join(x for x in (row.get("notes_sweep"), why) if x)
+            elif a := worth(f):
+                row["assay"] = a
             entered.append((f, row))
             ident.add("find:" + f["key"], f)
     ids = insert(d, [row for _, row in entered]) if entered else {}
@@ -550,10 +536,10 @@ def main():
         return take(campaign, rest)
     if verb == "leave" and rest[1:]:
         return leave(campaign, rest[0], rest[1:])
-    if verb not in ("add", "match", "enter") or not 0 < len(rest) < (2 if verb == "match" else 3):
+    if verb not in ("match", "enter") or not 0 < len(rest) < (2 if verb == "match" else 3):
         sys.exit(__doc__)
     with by_hand(campaign) as did:
-        did.extend(filter(None, [match(campaign, *rest) if verb == "match" else enter(campaign, *rest) if verb == "enter" else add(campaign, *rest)]))
+        did.extend(filter(None, [match(campaign, *rest) if verb == "match" else enter(campaign, *rest)]))
 
 
 if __name__ == "__main__":

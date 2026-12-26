@@ -53,10 +53,12 @@
                                // the new finds; 0, or no entry, stops the search before it starts
   // },
 
-  // open_order: ...,          // the order openable listings are opened in: `newest`, the most recently
-                               // posted first, which holds without this key, or `learned`, those most
-                               // like the listings the campaign wanted first (the methodology, "The
-                               // order of a sweep")
+  // assay: {
+  //   cutoff: ...,            // a listing's page is opened only where its `assay` (specs/registry.md)
+                               // is above this figure, or empty; 0 without it. One in twenty of the
+                               // others is opened all the same, so that `bin/states.sql <campaign>
+                               // assay` shows what the cut-off loses
+  // },
 
   // repository: {             // only where the campaign directory is kept in git
   //   commit_prefix: ...,     // the words each commit of a program of the pipeline opens with

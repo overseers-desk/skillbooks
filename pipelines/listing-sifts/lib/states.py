@@ -26,14 +26,15 @@ def rows(directory, date=None):
 
 
 def picture(directory, cfg=None, date=None):
-    """Every listing of a campaign: `rows`, the registry's rows by column name; `state` and `of`, each id's state and `rows` line;
+    """Every listing of a campaign: `rows`, the registry's rows by column name, in the order of the `rows` output; `state` and `of`, each id's state and `rows` line;
     `ranking`, the ids on the ranking in its order; `written`, id -> text of each written submission, None where the configuration
     names no `submissions.written`. A row written between the two reads is left to the next picture."""
     directory = Path(directory)
     cfg = cfg or settings(directory)
     of = rows(directory, date)
     header, cells, _ = registry.read(directory / "registry.tsv")
-    found = [r for r in (dict(zip(header, c)) for c in cells) if r["id"] in of]
+    at = {i: n for n, i in enumerate(of)}
+    found = sorted((r for r in (dict(zip(header, c)) for c in cells) if r["id"] in at), key=lambda r: at[r["id"]])
     of = {r["id"]: of[r["id"]] for r in found}
     written = {i: x["text"] for i, x in of.items() if x["file"]} if (cfg.get("submissions") or {}).get("written") else None
     return types.SimpleNamespace(cfg=cfg, rows=found, of=of, state={i: x["state"] for i, x in of.items()},

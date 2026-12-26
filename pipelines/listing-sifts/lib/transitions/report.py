@@ -4,7 +4,7 @@ import json, re
 from collections import Counter, defaultdict
 from datetime import datetime
 
-import enter, fetch, order, runlog, sending
+import assay, enter, runlog, sending
 from batches import esc
 from conditions import REPEAT
 from enter import named_in
@@ -116,7 +116,7 @@ def searches(run, since=None):
     """What each search of a source brought, over the searches files made since a time: its place in the source's list as the campaign now
     has it, what it returned, how many of those the registry did not hold, how many of the new were read, and how many are wanted so far."""
     pic = run.picture()
-    by, want = {r["id"]: r for r in pic.rows}, order.wanted(pic)
+    by, want = {r["id"]: r for r in pic.rows}, assay.wanted(pic)
     ident = enter.Identity(pic.cfg, pic.rows)
     asked = {s["name"]: s["searches"] for s in pic.cfg.get("sources") or [] if isinstance(s.get("searches"), list)}
     found, waiting = defaultdict(Counter), {p.name for p in enter.waiting(run.directory)}
@@ -149,19 +149,14 @@ def kind_of(words):
 
 
 def fetching(run, since=None):
-    """Pages an hour by site and route, over the time each site was being opened; the faults by kind; and, where pages were opened in the
-    learned order, how many of those were wanted against those drawn at random."""
-    pages, faults, drawn, shut = defaultdict(list), defaultdict(list), {}, Counter()
+    """Pages an hour by site and route, over the time each site was being opened, and the faults by kind."""
+    pages, faults, shut = defaultdict(list), defaultdict(list), Counter()
     for r in runlog.runs(run.directory / "data" / "fetch.log", "fetch.py"):
-        learned = False
         for at, _, said in r.lines:
-            if said.startswith("order: "):
-                learned = said == "order: learned"
             if since and at.astimezone() < since:
                 continue
-            if m := re.match(r"(\S+) (\S+) opened by (\w+)(.*)", said):
-                pages[m[2], m[3]].append(at)
-                drawn[m[1]] = fetch.AT_RANDOM in m[4], learned
+            if m := re.match(r"\S+ (\S+) opened by (\w+)", said):
+                pages[m[1], m[2]].append(at)
             elif m := re.match(r"(\S+) (\S+) closed: ", said):
                 shut[m[2]] += 1
             elif m := re.match(r"\S+ (\S+) not opened: (.*)", said):
@@ -176,10 +171,4 @@ def fetching(run, since=None):
     out = [table(["site", "route", "pages", "an hour", "found closed", "last"], rows) if rows else "no page opened"]
     if faults:
         out += ["", table(["faults", "site", "kind", "last"], [[len(ats), site, kind, f"{max(ats):%d %b %H:%M}"] for (site, kind), ats in sorted(faults.items(), key=lambda x: -len(x[1]))[:40]])]
-    if any(learned for _, learned in drawn.values()):
-        pic = run.picture()
-        want, judged = order.wanted(pic), {r["id"] for r in pic.rows if r["route"] and pic.state[r["id"]] != "scorable"}
-        share = lambda ids: f"{sum(i in want for i in ids)} of {len(ids)} judged since are wanted" + (f" ({100 * sum(i in want for i in ids) / len(ids):.0f}%)" if ids else "")
-        out += ["", "opened in the learned order: " + share([i for i, (random, learned) in drawn.items() if learned and not random and i in judged]),
-                "drawn at random beside them: " + share([i for i, (random, learned) in drawn.items() if random and i in judged])]
     return "\n".join(out)

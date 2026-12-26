@@ -5,8 +5,9 @@ Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--withou
        fetch.py <campaign-directory> check (<id> | --ids FILE) [--look]
        fetch.py <campaign-directory> search [--source NAME] [--search 3,5-7] [--dry-run]
 `transition.py <campaign-directory> openable`, or `search`, calls these and does what follows them; called by hand they do this and no more.
-`open` takes the rows whose state is openable (bin/states.sql: no AI has read them and no page of theirs is saved) in the campaign's
-`open_order`, optionally only those whose first source is NAME, and looks every half hour for rows entered since, ordering them anew; or
+`open` takes the rows whose state is openable (bin/states.sql: no AI has read them, no page of theirs is saved, and their assay does not
+skip them) in the order bin/states.sql gives, optionally only those whose first source is NAME, and looks every half hour for rows
+entered since, ordering them anew; or
 the rows whose ids --ids lists, one per line, in the order they stand there. --without names sites to leave alone, as the log names them.
 --refresh, with --ids, fetches the listings again where a page is saved and replaces it. Each row is tried by the routes of its site in resources/fetch/<kind>.yaml (kind is the
 campaign configuration's `kind`), in order, until one returns the listing's text: the site's skill through the overseer command
@@ -36,12 +37,12 @@ the boot and the command with its arguments; LOG for each progress line printed 
 that refused (its words), interrupted (SIGINT or SIGTERM), or error and its message. To stop a run, write data/pages/HOLD (it stops before
 its next call, and the file is removed by hand afterwards), or send it SIGTERM. The log is append-only and is not a state of any listing.
 """
-import argparse, html as html_lib, json, random, re, shutil, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import argparse, html as html_lib, json, re, shutil, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import order, runlog
+import runlog
 from enter import FETCH, first_source, host_of, kind_yaml, load, page_files, republishers, site_of, words
 from registry import SETTINGS, cell, lit, settings, sql, submission, update, write_rows
 from registry import Fault
@@ -55,8 +56,6 @@ WRITE_EVERY = 60       # seconds between two writes of what was found: registry.
 AGAIN = 30 * 60        # seconds after which `open` looks again for the rows that wait, and orders them anew
 REST = 15 * 60         # seconds a host that failed `stop_after` rows in a row is left alone before it is tried once more
 BESIDE = 20            # seconds between two looks at how many runs of this file share the sites' pace
-SHARE = 0.05           # of the rows opened in the learned order, how many are drawn at random from all that wait, by which that order can be checked
-AT_RANDOM = "(drawn at random)"   # what the log says of one
 REFUSES = re.compile(r"HTTP (?:429|999)\b|\bsign.?in\b|authwall|checkpoint|challenge|blocking this address", re.I)   # a site's words that refuse the caller, not the row
 
 
@@ -124,8 +123,7 @@ class Writes:
 # ---- the rows
 
 def load_rows(campaign, args):
-    """(the rows to open, in their order, whether that order was learned)."""
-    learned = False
+    """The rows to open, in their order."""
     if args.ids or args.want:
         _, _, _, rows = load(campaign)
         want = args.want or Path(args.ids).read_text().split()
@@ -136,10 +134,10 @@ def load_rows(campaign, args):
         rows = [by[i] for i in dict.fromkeys(want) if i in by]
     else:
         pic = picture(campaign)
-        rows, learned = order.ordered(pic.cfg, [r for r in pic.rows if pic.state[r["id"]] == "openable"], lambda: pic)
+        rows = [r for r in pic.rows if pic.state[r["id"]] == "openable"]
     if args.source:
         rows = [r for r in rows if first_source(r["source"]) == args.source]
-    return rows[: args.limit] if args.limit else rows, learned
+    return rows[: args.limit] if args.limit else rows
 
 
 class Waiting:
@@ -149,21 +147,19 @@ class Waiting:
     def __init__(self, campaign, args, sites):
         self.campaign, self.args, self.sites = campaign, args, sites
         self.fixed = bool(args.ids or args.want or args.limit)
-        self.taken, self.hosts, self.lock, self.learned = set(), {}, threading.Lock(), None
+        self.taken, self.hosts, self.lock = set(), {}, threading.Lock()
         self.look()
 
     def look(self):
-        rows, learned = load_rows(self.campaign, self.args)
+        rows = load_rows(self.campaign, self.args)
         hosts = {}
         for r in rows:
             if r["id"] not in self.taken:
                 site = site_of(self.sites, r["url"])
                 hosts.setdefault(site["name"] if site else host_of(r["url"]) or "(no host)", []).append((r, site))
-        if learned != self.learned and not self.fixed:
-            log("order:", "learned" if learned else "newest first")
         with self.lock:
             self.hosts = {h: [x for x in items if x[0]["id"] not in self.taken] for h, items in hosts.items()}
-            self.learned, self.at = learned, time.time()
+            self.at = time.time()
 
     def again(self):
         if self.fixed or time.time() < self.at + AGAIN:
@@ -175,14 +171,13 @@ class Waiting:
             self.at = time.time()
 
     def take(self, host):
-        """The next row of a host, its site, and whether it was drawn at random; None where the host has none left."""
+        """The next row of a host and its site; None where the host has none left."""
         with self.lock:
             if not (items := self.hosts.get(host)):
                 return None
-            drawn = self.learned and random.random() < SHARE
-            row, site = items.pop(random.randrange(len(items)) if drawn else 0)
+            row, site = items.pop(0)
             self.taken.add(row["id"])
-            return row, site, drawn
+            return row, site
 
 
 # ---- the sites
@@ -1011,8 +1006,8 @@ def cmd_open(campaign, args):
     def work(g):
         failures = 0
         while not stop.is_set() and (item := rows.take(g)):
-            r, site, drawn = item
-            i, tail = r["id"], [AT_RANDOM] * drawn
+            r, site = item
+            i = r["id"]
             if not args.refresh and have(i):
                 count(g, "already saved")
                 continue
@@ -1035,7 +1030,7 @@ def cmd_open(campaign, args):
                 old.unlink(missing_ok=True)   # a refreshed page replaces the old one whichever form it had
                 tmp.replace(new)
                 count(g, f"opened by {route}")
-                log(i, g, "opened by", route, *tail)
+                log(i, g, "opened by", route)
             elif kind == "closed" and first_source(r["source"]) in copies:   # the copier's mark says nothing of the original
                 note = f"{time.strftime('%Y-%m-%d')} closed where it was copied"
                 writes.add(r, {"notes_sweep": r["notes_sweep"] + "; " + note if r["notes_sweep"] else note})

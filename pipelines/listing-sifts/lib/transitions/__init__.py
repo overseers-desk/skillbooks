@@ -14,7 +14,7 @@ on the result lines, and enters the finds; the pairs matching could not settle a
 (`openable readable`) are worked side by side, each taking up what the one before it brings.
 
 Use this for a state's work, however much waits. It calls the single commands (fetch.py, enter.py, batches.py, conditions.py) in their
-order, calls the agents, and commits. Call one of them by hand for what this does not do: one listing a person names (enter.py add), a
+order, calls the agents, and commits. Call one of them by hand for what this does not do: a
 searches file another run left (enter.py take), listings to open again before use (fetch.py check --ids), a condition judged again after its
 wording changed (batches.py prepare condition-checker --again, then apply).
 
@@ -68,7 +68,7 @@ FAR = 24 * HOUR      # a usage limit that resets later than this is not waited o
 SPARE = HOUR         # nor one whose reset leaves less than this before --until: about what one submission takes to write
 AT_ONCE = re.compile(r"^[ \t]*[\"']?at_once[\"']?[ \t]*:[ \t]*\{[^{}]*\}[ \t]*,?", re.M)   # the block of campaign.json5 that a run may commit
 ROOM = 2 * 2 ** 30   # bytes free on the campaign's disk under which a run starts nothing new
-SHOWN = ("openable", "readable", "scorable", "shortlisted", "held", "submittable", "submitted", "dismissed", "discarded", "shelved", "closed")   # the states' names, in the order the overview prints them
+SHOWN = ("openable", "readable", "scorable", "shortlisted", "held", "submittable", "submitted", "skipped", "dismissed", "discarded", "shelved", "closed")   # the states' names, in the order the overview prints them
 
 
 class Run:

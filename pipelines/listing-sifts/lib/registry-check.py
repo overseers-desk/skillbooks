@@ -63,6 +63,9 @@ def check_configuration(cfg, directory):
                 find("configuration", "-", f"a `{s}` condition has no `id`")
             elif not c.get("removes"):
                 find("configuration", "-", f"condition {c['id']} has no `removes`")
+    cut = (cfg.get("assay") or {}).get("cutoff", 0)
+    if isinstance(cut, bool) or not isinstance(cut, (int, float)):
+        find("configuration", "-", f"`assay.cutoff` is {cut!r}, no number")
     sending = cfg.get("sending") or {}
     if wrong := shared(cfg):
         find("configuration", "-", wrong)
@@ -96,6 +99,8 @@ def check_registry(cfg, header, rows):
             find("header", "-", f"no column `{column}`")
     if header[:len(CORE)] != CORE:
         find("header", "-", "the first columns are not the core columns in the registry format's order")
+    if "assay" not in header:
+        find("header", "-", "no column `assay`: specs/registry.md gives the command that adds it")
     width = len(header)
     ids, live_urls = Counter(r.get("id", "") for r in rows), Counter(r.get("url", "") for r in rows if r.get("submission") != "closed" and r.get("removed_by") != REPEAT)
     prefix, digits = id_parts(cfg.get("id_format") or "0")
@@ -144,6 +149,8 @@ def check_registry(cfg, header, rows):
                 if row.get(w["field"], "").strip() and amount(row[w["field"]], cfg, row)[0] is None:
                     find(w["field"], rid, f"{row[w['field']]!r} gives no amount for {w['name']}, which counts as if the column were empty")
 
+        if row.get("assay", "").strip() and not re.fullmatch(r"[-+]?(\d+\.?\d*|\.\d+)", row["assay"].strip()):   # as bin/states.sql reads it
+            find("assay", rid, f"assay holds {row['assay']!r}, which is no number")
         if row.get("submission") not in (None, "", "closed") and not row.get("submission_at"):
             find("submission", rid, f"submission is {row['submission']} and submission_at is empty")
         cond = row.get("removed_by", "")

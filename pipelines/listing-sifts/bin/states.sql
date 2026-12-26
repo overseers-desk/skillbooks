@@ -6,11 +6,14 @@ D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; P=$
 -- Every listing's state in a SIFTS campaign, worked out from the campaign's files and a date. Nothing is stored and nothing is written.
 -- Usage: bin/states.sql [campaign folder] [what] [date]
 --   what: `counts` (the default), how many listings are in each state;
---         a state's name, its listings in rank order, with why each is there and, for `shelved`, when it comes back;
+--         a state's name, its listings in rank order (`openable`: in the order their pages are opened), with why each is there and,
+--         for `shelved`, when it comes back;
 --         `names`, the registry's spellings that look like a party of the limits file and are not among its names;
+--         `assay`, by band of assay, how many listings were read and how many of those the campaign wanted (on the ranking, or sent,
+--         held or tried), so that a person sees what the cut-off loses;
 --         `fill`, each scored listing whose empty places the scorer could be asked, where some figures for them would let it on;
 --         `rows`, a header and a line for every listing, for programs: id state rank party room sent cap days stated stars fit starsok waits
---         text file drawn why. `waits` is 1 for a listing that waits for the fit judge; `text` is its written text, set where `file`, the one
+--         text file drawn why assay. `waits` is 1 for a listing that waits for the fit judge; `text` is its written text, set where `file`, the one
 --         file to send, is not as well; a submission counts as written exactly where `file` is set.
 --   date: the moment the states hold at (default now). A date with no time is midnight UTC; a time with no offset is UTC.
 -- It reads campaign.json5; registry.tsv and the limits file, both by `lib/registry.py . cat`, which holds the registry's lock while it reads;
@@ -56,9 +59,9 @@ CREATE TABLE asof(t REAL);
 INSERT INTO asof VALUES (julianday(coalesce(nullif(@asof, ''), 'now')));
 INSERT INTO fault SELECT 'the date ' || @asof || ' is not one sqlite3 reads (2027-01-25 or 2027-01-25T12:00:00Z)' FROM asof WHERE t IS NULL;
 CREATE TABLE statename(n INTEGER, state TEXT);
-INSERT INTO statename VALUES (1,'openable'), (2,'readable'), (3,'scorable'), (4,'shortlisted'), (5,'held'), (6,'submittable'), (7,'submitted'), (8,'dismissed'), (9,'discarded'), (10,'shelved'), (11,'closed');
-INSERT INTO fault SELECT 'there is no output ' || @show || '; the outputs are counts, names, fill, rows and the states: ' || (SELECT group_concat(state, ', ') FROM statename)
-  WHERE @show NOT IN ('counts', 'names', 'fill', 'rows') AND @show NOT IN (SELECT state FROM statename);
+INSERT INTO statename VALUES (1,'openable'), (2,'readable'), (3,'scorable'), (4,'shortlisted'), (5,'held'), (6,'submittable'), (7,'submitted'), (8,'skipped'), (9,'dismissed'), (10,'discarded'), (11,'shelved'), (12,'closed');
+INSERT INTO fault SELECT 'there is no output ' || @show || '; the outputs are counts, names, fill, rows, assay and the states: ' || (SELECT group_concat(state, ', ') FROM statename)
+  WHERE @show NOT IN ('counts', 'names', 'fill', 'rows', 'assay') AND @show NOT IN (SELECT state FROM statename);
 
 -- ---------------------------------------------------------------- settings: each key is read on one line here, so a rename is one edit
 CREATE TABLE kv AS SELECT replace(fullkey, '"', '') AS path, atom AS value FROM json_tree(json(CAST(readfile('campaign.json5') AS TEXT))) WHERE type NOT IN ('object', 'array');
@@ -73,7 +76,9 @@ CREATE TABLE setting AS SELECT
   (SELECT value FROM kv WHERE path = '$.quota.default.cap') AS dcap,
   (SELECT value FROM kv WHERE path = '$.quota.default.days') AS ddays,
   coalesce((SELECT value FROM kv WHERE path = '$.quota.write'), 100) AS write,
-  coalesce((SELECT value FROM kv WHERE path = '$.quota.send'), 100) AS send;
+  coalesce((SELECT value FROM kv WHERE path = '$.quota.send'), 100) AS send,
+  coalesce((SELECT value FROM kv WHERE path = '$.assay.cutoff'), 0) AS cutoff;
+CREATE TABLE readcond AS SELECT value AS id FROM kv WHERE path GLOB '$.read.conditions[[]*[]].id';   -- settled on the page's text
 CREATE VIEW kvw AS SELECT CAST(substr(path, 16, instr(substr(path, 16), ']') - 1) AS INTEGER) AS i,
                           substr(path, 16 + instr(substr(path, 16), ']') + 1) AS rest, value
                    FROM kv WHERE path LIKE '$.value.weighs[%';
@@ -100,6 +105,7 @@ INSERT INTO fault SELECT 'quota.default needs both cap, a whole number, and days
   WHERE (dcap IS NOT NULL OR ddays IS NOT NULL) AND NOT (typeof(dcap) = 'integer' AND dcap >= 0 AND typeof(ddays) = 'integer' AND ddays > 0);
 INSERT INTO fault SELECT 'quota.write and quota.send are percentages, numbers of 0 or more' FROM setting
   WHERE typeof(write) NOT IN ('integer', 'real') OR typeof(send) NOT IN ('integer', 'real') OR write < 0 OR send < 0;
+INSERT INTO fault SELECT 'assay.cutoff is a number' FROM setting WHERE typeof(cutoff) NOT IN ('integer', 'real');
 
 -- ---------------------------------------------------------------- registry.tsv, read once: each line as a JSON array of its cells, columns by the header
 -- A cell is reached by its place in the header (`cells ->> k`), since static SQL cannot name a column held in data.
@@ -110,7 +116,9 @@ CREATE TABLE col AS SELECT
   (SELECT k FROM header WHERE name = 'title') AS title, (SELECT k FROM header WHERE name = 'value') AS value,
   (SELECT k FROM header WHERE name = 'fit') AS fit, (SELECT k FROM header WHERE name = 'removed_by') AS removed_by,
   (SELECT k FROM header WHERE name = 'route') AS route, (SELECT k FROM header WHERE name = 'submission') AS submission,
-  (SELECT k FROM header WHERE name = 'submission_at') AS submission_at, (SELECT k FROM header WHERE name = 'notes_submission') AS notes_submission;
+  (SELECT k FROM header WHERE name = 'submission_at') AS submission_at, (SELECT k FROM header WHERE name = 'notes_submission') AS notes_submission,
+  (SELECT k FROM header WHERE name = 'date_found') AS date_found, (SELECT k FROM header WHERE name = 'date_posted') AS date_posted,
+  (SELECT k FROM header WHERE name = 'notes_sweep') AS notes_sweep, (SELECT k FROM header WHERE name = 'assay') AS assay;   -- a registry without it: every assay empty
 INSERT INTO fault SELECT 'registry.tsv has no column ' || c FROM (SELECT 'id' AS c UNION ALL SELECT 'on_behalf_of' UNION ALL SELECT 'title' UNION ALL SELECT 'value'
   UNION ALL SELECT 'fit' UNION ALL SELECT 'removed_by' UNION ALL SELECT 'route' UNION ALL SELECT 'submission' UNION ALL SELECT 'submission_at'
   UNION ALL SELECT 'notes_submission') WHERE c NOT IN (SELECT name FROM header) AND EXISTS (SELECT 1 FROM line);
@@ -121,6 +129,9 @@ CREATE TABLE registry AS WITH r AS MATERIALIZED (SELECT rowid AS n, jsonb('["' |
     cells ->> c.fit AS fit, cells ->> c.removed_by AS removed_by, cells ->> c.route AS route, cells ->> c.submission AS submission,
     cells ->> c.submission_at AS submission_at, cells ->> c.notes_submission AS notes_submission,
     lower(trim(cells ->> c.on_behalf_of, ' ' || char(9, 10, 13))) AS key, json_array_length(cells) AS nf,
+    CASE WHEN trim(cells ->> c.assay) REGEXP '^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)$' THEN CAST(trim(cells ->> c.assay) AS REAL) END AS assay,
+    coalesce(nullif(cells ->> c.date_posted, ''), cells ->> c.date_found) AS posted, cells ->> c.date_found AS date_found,
+    length(cells ->> c.notes_sweep) - length(replace(cells ->> c.notes_sweep, ' not opened: ', '')) > 13 AS failed,   -- could not be opened twice (fetch.py's note)
     CASE WHEN (cells ->> c.removed_by) = '' AND (cells ->> c.submission) <> 'closed' AND trim(cells ->> c.value, ' ' || char(9, 10, 13)) <> '' THEN cells END AS cells   -- kept only where a row can rank
   FROM r, col c;
 INSERT INTO fault SELECT 'registry.tsv line ' || n || ' has ' || nf || ' fields and the header ' || (SELECT count(*) FROM header)
@@ -418,11 +429,18 @@ CREATE TABLE quota AS SELECT l.*, coalesce(pos <= wn, NOT drawn) AS inw, coalesc
 UPDATE quota SET inw = 0 WHERE inw AND (SELECT size FROM setting) IS NOT NULL
   AND id NOT IN (SELECT id FROM quota WHERE inw ORDER BY rank LIMIT (SELECT CAST(size AS INTEGER) FROM setting));
 CREATE INDEX quota_id ON quota(id);
--- The state: the first WHEN that holds. A drawn listing is submittable whatever its place, since it is being sent.
+-- An assay not above the cut-off: such a listing is skipped unread, but for one in twenty, the number its id ends in a multiple of twenty,
+-- kept to be opened so that what the cut-off loses can be seen (`assay`).
+CREATE TABLE low AS SELECT id, CAST(substr(id, length(rtrim(id, '0123456789')) + 1) AS INTEGER) % 20 = 0 AS kept FROM registry
+  WHERE assay <= (SELECT cutoff FROM setting);
+CREATE INDEX low_id ON low(id);
+-- The state: the first WHEN that holds. A drawn listing is submittable whatever its place, since it is being sent. Of a listing no AI has
+-- read, removed: dismissed where a condition settled on the page's text removed it, skipped where any other did.
 CREATE TABLE state AS SELECT r.id, CASE
     WHEN r.submission = 'sent'                     THEN 'submitted'
-    WHEN r.removed_by <> '' AND r.route = ''       THEN 'dismissed'
-    WHEN r.removed_by <> ''                        THEN 'discarded'
+    WHEN r.removed_by <> '' AND r.route <> ''      THEN 'discarded'
+    WHEN r.removed_by IN (SELECT id FROM readcond) THEN 'dismissed'
+    WHEN r.removed_by <> ''                        THEN 'skipped'
     WHEN r.submission = 'closed'                   THEN 'closed'
     WHEN q.held IS NOT NULL                        THEN 'held'
     WHEN d.id IS NOT NULL                          THEN 'submittable'
@@ -433,10 +451,21 @@ CREATE TABLE state AS SELECT r.id, CASE
     WHEN q.id IS NOT NULL                          THEN 'shelved'
     WHEN r.value <> '' AND wt.id IS NULL           THEN 'shelved'
     WHEN r.route <> ''                             THEN 'scorable'
+    WHEN NOT lo.kept                               THEN 'skipped'
     WHEN pg.id IS NOT NULL                         THEN 'readable'
     ELSE                                                'openable'
-  END AS state FROM registry r LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN waits wt USING (id) LEFT JOIN page pg USING (id);
+  END AS state FROM registry r LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN waits wt USING (id) LEFT JOIN page pg USING (id)
+    LEFT JOIN low lo USING (id);
 CREATE INDEX state_id ON state(id);
+-- The order pages are opened in: the highest assay first, the most recently posted first among equals, with one of the listings kept below
+-- the cut-off after every nineteen of them (those kept among themselves the most recently posted first), so that what the cut-off loses is
+-- measured while a backlog lasts; then those with no assay, the most recently posted first; and last the listings that could not be opened
+-- twice, since a site is left alone after some failures in a row, and with those at the head every run stops at them.
+CREATE TABLE opening AS SELECT id, row_number() OVER (ORDER BY failed, assay IS NULL, CASE WHEN kept THEN 20 * j ELSE j + (j - 1) / 19 END, posted DESC, date_found DESC, n) AS k
+  FROM (SELECT s.id, r.failed, r.assay, r.posted, r.date_found, r.n, coalesce(lo.kept, 0) AS kept,
+          row_number() OVER (PARTITION BY r.failed, r.assay IS NULL, coalesce(lo.kept, 0) ORDER BY CASE WHEN NOT coalesce(lo.kept, 0) THEN r.assay END DESC, r.posted DESC, r.date_found DESC, r.n) AS j
+        FROM state s JOIN registry r USING (id) LEFT JOIN low lo USING (id) WHERE s.state = 'openable');
+CREATE INDEX opening_id ON opening(id);
 
 -- ---------------------------------------------------------------- why each listing is where it is, and when a shelved one comes back
 -- A listing at position p needs room r with ceil(r x pct / 100) >= p, that is r = floor((p - 1) x 100 / pct) + 1; room grows by one as each
@@ -460,6 +489,7 @@ CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room,
     CASE WHEN st.id IS NOT NULL THEN st.id NOT IN (SELECT id FROM failsbound WHERE needs_fit = 0) END AS starsok,
     wt.id IS NOT NULL AS waits, coalesce(wr.text, (SELECT min(t.text) FROM tosend t WHERE t.id = r.id), '') AS text, coalesce(wr.file, '') AS file, d.id IS NOT NULL AS drawn, CASE s.state
     WHEN 'submitted' THEN 'sent ' || r.submission_at
+    WHEN 'skipped' THEN coalesce('removed by ' || nullif(r.removed_by, ''), 'assay ' || printf('%g', r.assay) || ', not above the cut-off ' || (SELECT cutoff FROM setting))
     WHEN 'dismissed' THEN 'removed by ' || r.removed_by
     WHEN 'discarded' THEN 'removed by ' || r.removed_by
     WHEN 'closed' THEN 'closed: ' || r.notes_submission
@@ -469,9 +499,10 @@ CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room,
     WHEN 'shelved' THEN coalesce(b.why || '; ' || b.back, (SELECT 'no stars: ' || why FROM unstarred u WHERE u.id = r.id),
                                  (SELECT 'not met: ' || group_concat(coalesce(f.name, f.cond), ', ') FROM failsbound f WHERE f.id = r.id))
     WHEN 'scorable' THEN CASE WHEN wt.id IS NOT NULL THEN 'waits for the fit judge' ELSE 'read, not scored' END
-    ELSE '' END AS why, r.n, r.title
+    ELSE CASE WHEN lo.kept THEN 'assay ' || printf('%g', r.assay) || ', not above the cut-off: one in twenty kept' ELSE '' END END AS why, CASE WHEN r.assay IS NOT NULL THEN printf('%g', r.assay) END AS assay, o.k, r.n, r.title
   FROM registry r JOIN state s USING (id) LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN back b USING (id) LEFT JOIN waits wt USING (id)
-    LEFT JOIN stars st USING (id) LEFT JOIN fitv fv USING (id) LEFT JOIN written wr USING (id) LEFT JOIN party p ON p.key = r.key LEFT JOIN allow al ON al.party = p.party;
+    LEFT JOIN stars st USING (id) LEFT JOIN fitv fv USING (id) LEFT JOIN written wr USING (id) LEFT JOIN party p ON p.key = r.key LEFT JOIN allow al ON al.party = p.party
+    LEFT JOIN low lo USING (id) LEFT JOIN opening o USING (id);
 
 -- ---------------------------------------------------------------- fill: places the scorer could be asked
 -- Of a scored listing on its way (not removed, not closed, not sent), the empty places of the things the scorer judges (neither retired nor decided by a
@@ -508,8 +539,13 @@ INSERT INTO took SELECT 'computed', NOT EXISTS (SELECT 1 FROM fault);
 -- ---------------------------------------------------------------- outputs: only the one named prints
 SELECT n.state, (SELECT count(*) FROM state s WHERE s.state = n.state) FROM statename n WHERE @show = 'counts' ORDER BY n.n;
 .headers on
-SELECT id, rank, coalesce(party, '') AS party, round(stars, 2) AS stars, round(fit) AS fit, why, title FROM listing WHERE state = @show ORDER BY rank IS NULL, rank, n;
-SELECT id, state, rank, party, room, sent, cap, days, stated, stars, fit, starsok, waits, text, file, drawn, why FROM listing WHERE @show = 'rows' ORDER BY n;
+SELECT id, rank, coalesce(party, '') AS party, round(stars, 2) AS stars, round(fit) AS fit, why, title FROM listing WHERE state = @show ORDER BY rank IS NULL, rank, k, n;
+SELECT id, state, rank, party, room, sent, cap, days, stated, stars, fit, starsok, waits, text, file, drawn, why, assay FROM listing WHERE @show = 'rows' ORDER BY k, n;
+WITH b(n, band) AS (VALUES (1, 'below -5'), (2, '-5 up to 0'), (3, '0'), (4, 'above 0 to 5'), (5, 'above 5 to 10'), (6, 'above 10'))
+SELECT b.band, count(x.id) AS read, coalesce(sum(x.wanted), 0) AS wanted FROM b LEFT JOIN (SELECT id, CASE WHEN assay < -5 THEN 1 WHEN assay < 0 THEN 2 WHEN assay = 0 THEN 3 WHEN assay <= 5 THEN 4 WHEN assay <= 10 THEN 5 ELSE 6 END AS n,
+               id IN (SELECT id FROM ranked) OR (submission IN ('sent', 'held', 'tried') AND removed_by <> 'same_listing') AS wanted
+             FROM registry WHERE @show = 'assay' AND route <> '' AND assay IS NOT NULL) x ON x.n = b.n
+  WHERE @show = 'assay' GROUP BY b.n ORDER BY b.n;
 SELECT a.id, group_concat(a.name, ',') AS ask FROM (SELECT * FROM asked ORDER BY id, i) a WHERE a.id IN (SELECT id FROM fill) GROUP BY a.id ORDER BY a.id;
 -- names: registry spellings, among parties with listings on the ranking, that look like another and are not among a listed party's names: like a
 -- party of the limits file (`of` is `listed party`, `looks_like` its names), or like another such spelling (`of` is `spelling`, each pair once,

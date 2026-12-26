@@ -56,6 +56,12 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 | 20 | status | text | Submit (updated over time) | Human review | Progress through the publisher's process, from the first submission on, by the kind's list of stages. Empty before it |
 | 21 | notes_target | text | Target, Submit | Human review | Free-text notes on submission preparation and progress |
 
+### Entry
+
+| # | Field | Type | Written by | Read by | Purpose |
+|---|-------|------|------------|---------|---------|
+| 22 | assay | number, or empty | `bin/enter.py`, once, when it enters the listing | `bin/states.sql` | Over the words of the title, their pairs and the places of `location`, how much likelier each was on the listings the campaign wanted than on the others it had read and scored, as logarithms added up (`lib/assay.py`). Empty where the check of the title removed the listing, or fewer than 300 listings were scored, or none was wanted. A listing is opened only where it is empty or above the configuration's `assay.cutoff`, and one in twenty of the others all the same; pages are opened the highest assay first, with one of those kept below the cut-off after every nineteen, then those with none. It stands last, after the kind's columns |
+
 `submission` records what happened, and no column says what follows from it: whether a listing is submitted, may be sent or waits is computed from the row when someone looks.
 
 | `submission` | What happened | What follows |
@@ -67,11 +73,17 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 
 `bin/submission.py` writes the four cells, `submission` to `notes_submission`, together; for a `sent` it also fills a `status` that is empty, and writes the record of the sending in the submitter's account (`specs/working-folder.md`). `bin/fetch.py` and `bin/batches.py` write the four where they find a listing closed. Each write replaces the one before.
 
+A registry made before `assay` has none: `bin/states.sql` reads every assay as empty, so every listing waits to be opened, and `bin/enter.py enter` enters nothing. This adds the column and fills it for the listings that wait to be opened:
+
+```
+echo "ALTER TABLE registry ADD COLUMN assay; UPDATE registry SET assay = assay(title, location) WHERE state(id) = 'openable';" | bin/registry.py <campaign-directory>
+```
+
 Columns 11–21 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.
 
 ## The kind's columns
 
-After column 21 come the columns of the campaign's kind of listing, as its spec lists them, so that every campaign of one kind has a registry of the same shape. A kind with no spec of its own defines its columns in the campaign configuration. Examples for such kinds:
+Between column 21 and `assay` come the columns of the campaign's kind of listing, as its spec lists them, so that every campaign of one kind has a registry of the same shape. A kind with no spec of its own defines its columns in the campaign configuration. Examples for such kinds:
 
 **Grant campaigns** might add: `programme`, `amount`, `deadline`, `eligibility_region`.
 
@@ -95,7 +107,7 @@ Where the kind's spec names one, a TSV beside the registry, one row per party, w
 
 ## Quality checklist
 
-These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, a column that decides a thing weighed holding an amount on every open row, `fit` two whole numbers from 0 to 100, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions or `same_listing`.
+These assertions apply to the core columns. `bin/registry-check.py` runs them on a campaign directory, together with the checks that follow from the campaign's configuration: every id in the configuration's format, `value` holding no more places than the configuration lists and each filled place a figure on its scale, a column that decides a thing weighed holding an amount on every open row, `fit` two whole numbers from 0 to 100, `assay` a number or empty, a column whose values the configuration or the kind's spec lists holding one of them, and every `removed_by` naming one of the configuration's conditions or `same_listing`.
 
 1. Every row has a non-empty `id` that is unique within the registry.
 2. Every row has a non-empty `url`.
