@@ -7,6 +7,11 @@ many rows it changed, so a write that restates its row's state prints 0 where th
 place(value, N, FIGURE) is `value` with its N-th place, counted from 1, holding FIGURE, or emptied by ''. joined(cell, NAMES) is a cell of
 names with commas between, with each of NAMES it lacks added.
 A row inserted with an empty `id` is given the next one in the campaign's `id_format`.
+
+Usage: registry.py <campaign-directory> cat <file>
+prints a file of the campaign as it stands while the registry is kept from being written, then a line holding \\x04 alone, so that
+what reads it from a pipe tells a file read whole from one cut short. A file that is not there prints that line alone; one that
+cannot be read prints no such line.
 """
 import fcntl, json, os, re, sqlite3, subprocess, sys
 from contextlib import contextmanager
@@ -170,6 +175,16 @@ def number(directory, header, rows):
 
 
 def main():
+    if len(sys.argv) == 4 and sys.argv[2] == "cat":
+        try:
+            with locked(Path(sys.argv[1]) / "registry.tsv", fcntl.LOCK_SH):
+                text = (Path(sys.argv[1]) / sys.argv[3]).read_bytes()
+        except FileNotFoundError:
+            text = b""
+        except OSError as e:
+            sys.exit(f"registry.py: {sys.argv[3]} in {sys.argv[1]}: {e.strerror}")
+        sys.stdout.buffer.write(text + b"\n" * (text[-1:] not in (b"", b"\n")) + b"\x04\n")
+        return
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     directory = Path(sys.argv[1])
