@@ -1,5 +1,7 @@
 #!/bin/sh
 export STATES_DIR=$(cd -- "$(dirname -- "$0")" && pwd); T=$(mktemp /tmp/states_sql.XXXXXX); tail -n +3 "$0" > "$T"; sqlite3 :memory: -batch -init "$T" </dev/null; R=$?; rm -f "$T"; exit $R
+-- This file is protected by the pipeline's INVARIANTS.md: no change deletes it, or moves a state's predicate into a program, unless the owner has first changed that line.
+-- SQL is chosen so that every state is declared by a predicate; in a program a state's boundary can stay hidden until it is found too late, so convenience is no reason to move one.
 -- Print how many listings of a SIFTS campaign are in each state. Run it in the campaign directory; it takes no argument and writes nothing.
 -- A submittable listing, told by the file of its submission, is counted as shortlisted, and one held back from sending as held. No column holds a state: a listing's state is the first WHEN below that holds.
 .bail on
