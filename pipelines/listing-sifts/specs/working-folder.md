@@ -15,7 +15,7 @@
   applicant-profile.md        # only if the profile lives here (the methodology, "The applicant profile")
   submissions/{id}/account.md # the submitter's account of a listing's submission, where `sending.records` names no other place; a sent one opens with the record of the sending
   data/                       # what programs and agents write in a run, ignored by version control
-    pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer); a listing not read is readable where its page is here, openable where not
+    pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer); a listing not read, removed or skipped is readable where its page is here, openable where not
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
     searches/                 # what each source's searches returned, and each file's report with its mark (specs/searches.md)
     finds/{name}.tsv          # the new finds of a searches file, for the condition checker (specs/batches.md)

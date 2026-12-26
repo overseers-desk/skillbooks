@@ -1,6 +1,6 @@
 # SIFTS
 
-SIFTS finds the published calls an applicant could answer (job postings, grant calls, calls for papers, tenders) and records every one it finds. It reads those that meet the applicant's conditions, researches their publishers, and judges what each is worth to the applicant and how well the applicant fits it. It then computes a shortlist and submits to it. Every judgement can be traced to a saved copy of the listing, and a change of the applicant's mind is answered by recomputing, not by reading again. The campaign's files stay in a folder of the applicant's own.
+SIFTS finds the published calls an applicant could answer (job postings, grant calls, calls for papers, tenders) and records every one it finds. Of those that meet the applicant's conditions, it reads all but the ones whose title and place make them unlikely to be wanted, researches their publishers, and judges what each is worth to the applicant and how well the applicant fits it. It then computes a shortlist and submits to it. Every judgement can be traced to a saved copy of the listing, and a change of the applicant's mind is answered by recomputing, not by reading again. The campaign's files stay in a folder of the applicant's own.
 
 ## Requirements
 
@@ -44,7 +44,7 @@ which prints how many listings are in each state, how much of the work is ready,
 | To | Call |
 |---|---|
 | see why each listing of a state is there, and when a shelved one comes back | `bin/states.sql <campaign-directory> <state>` |
-| enter one listing a person names | `bin/enter.py <campaign-directory> add <address>` |
+| see what the cut-off on the assay loses | `bin/states.sql <campaign-directory> assay` |
 | enter what an earlier run's searches returned, or say that it is not to be entered | `bin/enter.py <campaign-directory> take <searches file>`, or `leave "<why>" <searches file>...` |
 | see whether listings read long ago are still open | `bin/fetch.py <campaign-directory> check --ids <file>` |
 | judge a condition again after its wording changed | `bin/batches.py <campaign-directory> prepare condition-checker --again <condition>`, an agent on each batch, then `apply` |
