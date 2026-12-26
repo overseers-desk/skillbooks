@@ -15,15 +15,15 @@
   applicant-profile.md        # only if the profile lives here (the methodology, "The applicant profile")
   submissions/{id}/account.md # the submitter's account of a listing's submission, where `sending.records` names no other place; a sent one opens with the record of the sending
   data/                       # what programs and agents write in a run, ignored by version control
-    pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer)
+    pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer); a listing not read is readable where its page is here, openable where not
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
     searches/                 # what each source's searches returned, and each file's report with its mark (specs/searches.md)
     finds/{name}.tsv          # the new finds of a searches file, for the condition checker (specs/batches.md)
     batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); a submitter's input shows that its listing was drawn; asked.call, what the account last answered when a run asked it whether it was at a limit
     transition.log            # append-only record of each run of bin/transition.py: start, what was finished, end and why
-    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, searching, or opening pages alone (open), with its pid
+    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
     transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
-    transition-open.ids       # the listings such a run handed on to the opening of pages, where --ids or --limit named them
+    transition-open.ids       # the listings the run working openable handed on to bin/fetch.py open, where --ids or --limit named them
     transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
     transition-shortlisted.at_once     # the number of submissions that command is to write at once
     transition-shortlisted.log         # what that command printed

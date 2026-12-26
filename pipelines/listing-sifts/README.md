@@ -31,8 +31,8 @@ which prints how many listings are in each state, how much of the work is ready,
 | To | Call `bin/transition.py <campaign-directory>` with |
 |---|---|
 | sweep every source, or some searches of one | `search`, or `search --source NAME --search 3,5-7` |
-| open and read what was found, and score it | `readable scorable` |
-| open pages only, and read them later | `readable --open-only` |
+| open and read what was found, and score it | `openable readable scorable` |
+| open pages only, and read them later | `openable` |
 | have the submissions of the shortlist written | `shortlisted` |
 | leave any of these to go on without you | the same, with `--detach`, and `--until 07:30` where it is to end by a time; `--auto` in place of the names works every state the campaign lets run |
 | be told when it ends | `--wait` |

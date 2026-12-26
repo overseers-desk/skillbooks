@@ -18,7 +18,7 @@ A batch's input file is `data/batches/{job}-{stamp}-{n}.md` in the campaign dire
 |---|---|
 | `condition-checker --finds FILE` | the new finds `bin/enter.py match` left in FILE, each by the key that file gives it; these are not rows yet |
 | `condition-checker --again ID[,ID…]` | every row removed by one of the named conditions, and every row neither removed nor closed: each with its listing description, or with its columns where it has no listing file |
-| `reader` | readable rows whose page is saved |
+| `reader` | readable rows |
 | `researcher` | scorable rows with no source background; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
 | `scorer` | scorable rows with no `value` and with a source background; with `--fill`, also the scored rows Fit goes back to (the methodology, Fit); with `--redo`, also every scored row |
 | `fit-judge` | rows with a `value` and no `fit` whose stars meet every `shortlist` condition that rests on them alone, or, with `--stars-from N`, are N or more; with `--redo`, also those that have a `fit` |

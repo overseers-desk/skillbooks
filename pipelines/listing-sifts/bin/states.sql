@@ -14,10 +14,10 @@ D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; P=$
 --         file to send, is not as well; a submission counts as written exactly where `file` is set.
 --   date: the moment the states hold at (default now). A date with no time is midnight UTC; a time with no offset is UTC.
 -- It reads campaign.json5; registry.tsv and the limits file, both by `lib/registry.py . cat`, which holds the registry's lock while it reads;
--- the files beside the written submissions, by a shell glob; and the submitters' inputs in data/batches. Line 2 checks that campaign.json5
--- parses, and hands on the limits file's name, the one the kind's spec names in backquotes before ", in the form `registry.md` gives a limits
--- file", and the folders the written submissions lie in. A campaign with no limits file (none yet, or its kind names none) has none: every
--- party takes quota.default. Any fault in what it reads stops it with a line naming the fault and a non-zero exit.
+-- the files beside the written submissions and the pages saved in data/pages, by shell globs; and the submitters' inputs in data/batches. Line 2
+-- checks that campaign.json5 parses, and hands on the limits file's name, the one the kind's spec names in backquotes before ", in the form
+-- `registry.md` gives a limits file", and the folders the written submissions lie in. A campaign with no limits file (none yet, or its kind
+-- names none) has none: every party takes quota.default. Any fault in what it reads stops it with a line naming the fault and a non-zero exit.
 .bail on
 .headers off
 .mode list
@@ -28,12 +28,14 @@ CREATE TABLE line(t TEXT);
 CREATE TABLE lline(t TEXT);
 CREATE TABLE fl(name TEXT);
 CREATE TABLE ml(name TEXT);
+CREATE TABLE pl(name TEXT);
 .mode ascii
 .separator "\037" "\n"
 .import "|python3 \"$STATES_LIB/registry.py\" . cat registry.tsv" line
 .import '|if [ -n "$STATES_LIMITS" ]; then python3 "$STATES_LIB/registry.py" . cat "$STATES_LIMITS"; else printf "\004\n"; fi' lline
 .import '|IFS=; for f in $STATES_GLOB; do [ -f "$f" ] && printf "%s\n" "$f"; done; echo .' fl
 .import '|for f in data/batches/submitter-*.md; do [ -f "$f" ] && printf "%s\n" "$f"; done; echo .' ml
+.import '|for f in data/pages/*.md data/pages/*.json; do [ -f "$f" ] && printf "%s\n" "$f"; done; echo .' pl
 .mode list
 .separator "\t" "\n"
 -- Each input ends with its sentinel, \x04 or '.', or it was not read whole; the sentinel is then taken off.
@@ -41,10 +43,12 @@ INSERT INTO fault SELECT 'registry.tsv was not read whole' WHERE coalesce((SELEC
 INSERT INTO fault SELECT 'the limits file was not read whole' WHERE coalesce((SELECT t FROM lline ORDER BY rowid DESC LIMIT 1), '') <> char(4);
 INSERT INTO fault SELECT 'the written submissions were not listed' WHERE coalesce((SELECT name FROM fl ORDER BY rowid DESC LIMIT 1), '') <> '.';
 INSERT INTO fault SELECT 'data/batches was not listed' WHERE coalesce((SELECT name FROM ml ORDER BY rowid DESC LIMIT 1), '') <> '.';
+INSERT INTO fault SELECT 'data/pages was not listed' WHERE coalesce((SELECT name FROM pl ORDER BY rowid DESC LIMIT 1), '') <> '.';
 DELETE FROM line WHERE rowid = (SELECT max(rowid) FROM line);
 DELETE FROM lline WHERE rowid = (SELECT max(rowid) FROM lline);
 DELETE FROM fl WHERE rowid = (SELECT max(rowid) FROM fl);
 DELETE FROM ml WHERE rowid = (SELECT max(rowid) FROM ml);
+DELETE FROM pl WHERE rowid = (SELECT max(rowid) FROM pl);
 INSERT INTO fault SELECT 'there is no registry.tsv, or it is empty' WHERE NOT EXISTS (SELECT 1 FROM line) AND NOT EXISTS (SELECT 1 FROM fault);
 
 -- ---------------------------------------------------------------- the date and what to print
@@ -52,7 +56,7 @@ CREATE TABLE asof(t REAL);
 INSERT INTO asof VALUES (julianday(coalesce(nullif(@asof, ''), 'now')));
 INSERT INTO fault SELECT 'the date ' || @asof || ' is not one sqlite3 reads (2027-01-25 or 2027-01-25T12:00:00Z)' FROM asof WHERE t IS NULL;
 CREATE TABLE statename(n INTEGER, state TEXT);
-INSERT INTO statename VALUES (1,'readable'), (2,'scorable'), (3,'shortlisted'), (4,'held'), (5,'submittable'), (6,'submitted'), (7,'dismissed'), (8,'discarded'), (9,'shelved'), (10,'closed');
+INSERT INTO statename VALUES (1,'openable'), (2,'readable'), (3,'scorable'), (4,'shortlisted'), (5,'held'), (6,'submittable'), (7,'submitted'), (8,'dismissed'), (9,'discarded'), (10,'shelved'), (11,'closed');
 INSERT INTO fault SELECT 'there is no output ' || @show || '; the outputs are counts, names, fill, rows and the states: ' || (SELECT group_concat(state, ', ') FROM statename)
   WHERE @show NOT IN ('counts', 'names', 'fill', 'rows') AND @show NOT IN (SELECT state FROM statename);
 
@@ -352,7 +356,7 @@ CREATE TABLE allow AS SELECT *, CAST(room * w / 100.0 AS INTEGER) + (room * w / 
   FROM (SELECT i.*, cap - sentin - drawn_n AS raw, max(0, cap - sentin - drawn_n) AS room, (SELECT write FROM setting) AS w, (SELECT send FROM setting) AS s FROM inperiod i);
 CREATE INDEX allow_party ON allow(party);
 
--- ---------------------------------------------------------------- the files on disk: written submissions
+-- ---------------------------------------------------------------- the files on disk: written submissions and saved pages
 CREATE TABLE wpat AS SELECT written AS pat, rtrim(id_format, '0123456789') AS prefix, substr(written, 1, instr(written, '{id}') - 1) AS pre FROM setting
   WHERE instr(written, '{id}') > 0;
 INSERT INTO fault SELECT 'submissions.written: the part before {id} holds a wildcard or no folder' FROM wpat
@@ -382,6 +386,9 @@ CREATE TABLE written AS SELECT id, min(file) AS file, (SELECT min(text) FROM tos
   FROM tosend a WHERE file IS NOT NULL GROUP BY id;
 CREATE INDEX written_id ON written(id);
 CREATE INDEX tosend_id ON tosend(id, text);   -- a listing's text where no file to send stands beside it (`rows`)
+-- A saved page: data/pages/<id>.md, or <id>.json, a skill's answer as it came.
+CREATE TABLE page AS SELECT DISTINCT substr(name, 12, length(name) - CASE WHEN name LIKE '%.json' THEN 16 ELSE 14 END) AS id FROM pl;
+CREATE INDEX page_id ON page(id);
 
 -- ---------------------------------------------------------------- held, the allowances, and every listing's state
 -- A tried listing waits until the time its note opens with (`after <ISO time>:`), else a day after the attempt.
@@ -426,8 +433,9 @@ CREATE TABLE state AS SELECT r.id, CASE
     WHEN q.id IS NOT NULL                          THEN 'shelved'
     WHEN r.value <> '' AND wt.id IS NULL           THEN 'shelved'
     WHEN r.route <> ''                             THEN 'scorable'
-    ELSE                                                'readable'
-  END AS state FROM registry r LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN waits wt USING (id);
+    WHEN pg.id IS NOT NULL                         THEN 'readable'
+    ELSE                                                'openable'
+  END AS state FROM registry r LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN waits wt USING (id) LEFT JOIN page pg USING (id);
 CREATE INDEX state_id ON state(id);
 
 -- ---------------------------------------------------------------- why each listing is where it is, and when a shelved one comes back

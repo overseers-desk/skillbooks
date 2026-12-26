@@ -6,12 +6,12 @@ Usage: transition.py <campaign-directory>                 what is in each state,
                                                           work every state the campaign lets run unattended; with --every, look again
                                                           after that long when nothing is ready, until stopped
        transition.py <campaign-directory> report          what became of the listings
-A name is a state whose work is done: readable (the page is opened and read), scorable (the publisher is researched, the listing scored
-and its fit judged) or shortlisted (the submission is written, by the command the campaign gives as `submissions.command`). submittable
-lists what may be sent, since a session with a browser sends. search is no state, since a find has no row yet, and runs only when named:
-it makes the searches, matches what they returned, has the condition checker settle what reading settles on the result lines, and enters
-the finds; the pairs matching could not settle are listed, for a person to decide. Names given together (`readable scorable`) are worked
-side by side, each taking up what the one before it brings.
+A name is a state whose work is done: openable (the page is opened and saved), readable (the saved page is read), scorable (the publisher is
+researched, the listing scored and its fit judged) or shortlisted (the submission is written, by the command the campaign gives as
+`submissions.command`). submittable lists what may be sent, since a session with a browser sends. search is no state, since a find has no
+row yet, and runs only when named: it makes the searches, matches what they returned, has the condition checker settle what reading settles
+on the result lines, and enters the finds; the pairs matching could not settle are listed, for a person to decide. Names given together
+(`openable readable`) are worked side by side, each taking up what the one before it brings.
 
 Use this for a state's work, however much waits. It calls the single commands (fetch.py, enter.py, batches.py, conditions.py) in their
 order, calls the agents, and commits. Call one of them by hand for what this does not do: one listing a person names (enter.py add), a
@@ -21,7 +21,6 @@ wording changed (batches.py prepare condition-checker --again, then apply).
 Narrowing a run:
   --source NAME     with search: that source alone
   --search 3,5-7    with search and --source: those searches of its list
-  --open-only       with readable: open the pages and call no agent, whatever `at_once.readable` is
   --ids J1,J2       these listings only; or a file of ids, a line each, whose order is the order pages are opened in
   --limit N         at most N listings of each name, for a trial
   --dry-run         say what would be done; write nothing and call no agent
@@ -39,9 +38,9 @@ A report:
   --searches        instead: what each search returned, what was new, and how many of those are wanted so far
   --fetching        instead: pages an hour by site and route, and the faults by kind
 
-How many agents work a state at once, and for search how many condition checkers, is `at_once` in campaign.json5 and nowhere else.
-It is read again on every pass, and 0, or no entry, stops that state, or search, for every run: nothing new starts, and what is running
-finishes. One run works a state at a time; a second one says so and leaves it.
+How many agents work a state at once, and for search how many condition checkers, is `at_once` in campaign.json5 and nowhere else; openable
+calls none, and any number above 0 lets it run. It is read again on every pass, and 0, or no entry, stops that state, or search, for every
+run: nothing new starts, and what is running finishes. One run works a state at a time; a second one says so and leaves it.
 A run ends by itself, and says why, when nothing more is ready, at --until, when a site has refused it and the rest is done, when a usage limit
 resets more than a day away or too late to leave an hour before --until (one that resets sooner is waited out), when the disk is nearly
 full, when failures come one after another, and when an hour and a half passes with no submission written. It then reports what it did, what it left and what is not committed. Nothing starts it
@@ -60,24 +59,24 @@ from batches import limits_file, parse_input
 
 LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
-NAMES = ("readable", "scorable", "shortlisted", "submittable", "search")
-UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
-FEEDS = ("search", "readable", "scorable", "shortlisted", "submittable")   # each brings listings to those after it
+NAMES = ("openable", "readable", "scorable", "shortlisted", "submittable", "search")
+UNATTENDED = ("openable", "readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
+FEEDS = ("search", "openable", "readable", "scorable", "shortlisted", "submittable")   # each brings listings to those after it
 AGAIN = 120          # seconds after which a state with nothing ready is looked at again, while one that feeds it is being worked
 HOUR = 3600
 FAR = 24 * HOUR      # a usage limit that resets later than this is not waited out
 SPARE = HOUR         # nor one whose reset leaves less than this before --until: about what one submission takes to write
 AT_ONCE = re.compile(r"^[ \t]*[\"']?at_once[\"']?[ \t]*:[ \t]*\{[^{}]*\}[ \t]*,?", re.M)   # the block of campaign.json5 that a run may commit
 ROOM = 2 * 2 ** 30   # bytes free on the campaign's disk under which a run starts nothing new
-SHOWN = ("readable", "scorable", "shortlisted", "held", "submittable", "submitted", "dismissed", "discarded", "shelved", "closed")   # the states' names, in the order the overview prints them
+SHOWN = ("openable", "readable", "scorable", "shortlisted", "held", "submittable", "submitted", "dismissed", "discarded", "shelved", "closed")   # the states' names, in the order the overview prints them
 
 
 class Run:
     """One call of transition.py on a campaign: where it works, what narrows it, and what every transition does the same way."""
 
-    def __init__(self, directory, limit=None, ids=None, dry_run=False, source=None, searches=None, open_only=False, until=None):
+    def __init__(self, directory, limit=None, ids=None, dry_run=False, source=None, searches=None, until=None):
         self.directory = Path(directory).resolve()
-        self.limit, self.ids, self.dry_run, self.source, self.searches, self.open_only, self.until = limit, ids, dry_run, source, searches, open_only, until
+        self.limit, self.ids, self.dry_run, self.source, self.searches, self.until = limit, ids, dry_run, source, searches, until
         self.stop = threading.Event()
         self.log = None         # data/transition.log, while main has a run under way
         self.over = ""          # why nothing new starts any more
@@ -164,8 +163,6 @@ class Run:
         """How many agents the campaign lets work a state's listings at once, read anew each time; 0 where it gives none, or this run starts nothing new."""
         if self.over:
             return 0
-        if self.open_only:
-            return 1
         try:
             return int((self.cfg().get("at_once") or {}).get(state) or 0)
         except ValueError:
@@ -338,7 +335,7 @@ def overview(run):
     pic = run.picture()
     count = {s: sum(1 for v in pic.state.values() if v == s) for s in SHOWN}
     lines = [f"{'state':<12}{'listings':>9}{'ready':>8}{'at once':>9}"]
-    for state in SHOWN[:6]:
+    for state in SHOWN[:7]:
         ready, number, note = "", "", ""
         if state in NAMES:
             rows, note = module(state).ready(run, pic)
@@ -350,7 +347,7 @@ def overview(run):
         elif state == "held":
             note = "each waits on someone; notes_submission says on whom"
         lines.append(f"{state:<12}{count[state]:>9,}{ready:>8}{number:>9}   {note}".rstrip())
-    lines.append(" · ".join(f"{s} {count[s]:,}" for s in SHOWN[6:]))
+    lines.append(" · ".join(f"{s} {count[s]:,}" for s in SHOWN[7:]))
     apart = module("runs")
     all_ = apart.all_of(run.directory)
     shown = [r for r in all_ if r.state == "working" or datetime.now() - r.last < timedelta(days=1)] or all_[-1:]
@@ -377,7 +374,7 @@ def work(run, name, fed=lambda: False):
             return run.say(f"{name}: {mod.WHY_NOT}")
         if run.at_once(name) < 1:
             return None if run.over else run.say(f"{name}: stopped, at_once.{name} is 0 in campaign.json5")
-        with run.holding("open" if run.open_only else name) as mine:
+        with run.holding(name) as mine:
             said = more = mine
             while more:
                 more = fed()   # asked before the work is looked for, so that what came last is not missed
@@ -458,7 +455,7 @@ def main():
     ap = argparse.ArgumentParser(usage=__doc__)
     ap.add_argument("campaign")
     ap.add_argument("names", nargs="*", choices=[[], *NAMES, "report"], metavar="name")
-    for flag in ("--auto", "--detach", "--wait", "--open-only", "--answers", "--searches", "--fetching", "--dry-run"):
+    for flag in ("--auto", "--detach", "--wait", "--answers", "--searches", "--fetching", "--dry-run"):
         ap.add_argument(flag, action="store_true")
     for flag in ("--every", "--limit", "--top"):
         ap.add_argument(flag, type=int)
@@ -471,8 +468,6 @@ def main():
         ap.error("--auto takes no name, --every goes with --auto, --source with search, and --search with --source")
     if "report" in a.names and not report or (a.since or a.top or a.answers or a.searches or a.fetching) and not report:
         ap.error("report is asked for alone, and --since, --top, --answers, --searches and --fetching go with it")
-    if a.open_only and a.names != ["readable"]:
-        ap.error("--open-only goes with readable alone")
     if a.until == "now":
         return apart.let_end(a.campaign, a.names)
     if a.wait and a.detach:
@@ -485,7 +480,7 @@ def main():
         until = moment(a.until) if a.until else None
     except ValueError as e:
         ap.error(f"--until {a.until}: {e}; a time is 18:00, or an ISO date-time")
-    run = Run(a.campaign, a.limit, registry.ids(a.ids) if a.ids else None, a.dry_run, a.source, a.search, a.open_only, until)
+    run = Run(a.campaign, a.limit, registry.ids(a.ids) if a.ids else None, a.dry_run, a.source, a.search, until)
     try:
         run.cfg()
     except registry.Fault as e:
@@ -515,7 +510,7 @@ def main():
     if unit := apart.unit():
         run.note("UNIT", unit)
     try:
-        if not run.open_only:
+        if a.names != ["openable"]:   # the one state that calls no agent
             run.say(f"the account it spends: {pool.account()}")
         go(run, a.names, a.every)
         if signalled and apart.going_down():

@@ -114,9 +114,6 @@ class Campaign:
     def is_copy(self, row):
         return enter.first_source(row["source"]) in self.copies
 
-    def has_page(self, i):
-        return any(p.exists() for p in enter.page_files(self.d, i))
-
     def written_by(self, *phases):
         """The registry's columns, the id apart, that their spec says one of the phases is the first to write, in the registry's order."""
         text = (PIPE / "specs" / "registry.md").read_text()
@@ -356,7 +353,7 @@ def failing_read(c, text):
 
 
 def settle_read(c, rows):
-    """Remove by program every row (Found, with a page saved) that fails a `read` condition; the rows left."""
+    """Remove by program every readable row that fails a `read` condition; the rows left."""
     left, stmts, plan = [], [], {}
     for r in rows:
         pg = page(c, r["id"])
@@ -533,7 +530,9 @@ def prepare(c, a):
         else:
             again(c, a, cols, header, max_n, max_c)
     elif job == "reader":
-        rows = settle_read(c, found_with_page(c))
+        rows = [r for r in c.rows if (c.of.get(r["id"]) or {}).get("state") == "readable"]
+        random.shuffle(rows)
+        rows = settle_read(c, rows)
         header = ["key", "page", "lines", *PAGE_COLUMNS, *[x for x in kind if x in sweep], "limit", "removed_by", "words", "estimated", "note"]
         field = [x for x in conditions(c.cfg, ("score",)).values() if x.get("field")]
         pre = ([settling()] + conditions_items(c, reading(c.cfg)) + [section("Conditions a program settles", yml(field)), columns_item(c),
@@ -626,12 +625,6 @@ def fit_of(cell):
 def fit_from(line):
     """The `fit` cell a fit judge's result line gives, "subject,role"."""
     return ",".join(line.get(x, "").strip() for x in ("subject", "role"))
-
-
-def found_with_page(c):
-    rows = [r for r in c.rows if (c.of.get(r["id"]) or {}).get("state") == "readable" and c.has_page(r["id"])]
-    random.shuffle(rows)
-    return rows
 
 
 def again(c, a, cols, header, max_n, max_c):

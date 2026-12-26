@@ -65,11 +65,6 @@ def page_files(directory, i):
     return [Path(directory) / "data" / "pages" / f"{i}.{e}" for e in ("md", "json")]
 
 
-def saved(directory):
-    """The ids of the listings with a page saved."""
-    return {p.stem for p in (Path(directory) / "data" / "pages").glob("*.*") if p.suffix in (".md", ".json")}
-
-
 # ---- identity
 
 def words(s):
@@ -450,7 +445,7 @@ def add(directory, address, source="applicant"):
     rid, _ = ident.find(find)
     if not rid:
         rid = insert(d, [{"url": address, "source": source, "date_found": time.strftime("%Y-%m-%d")}])[address]
-        print(f"{rid} entered; `transition.py {directory} readable --ids {rid}` opens and reads it")
+        print(f"{rid} entered; `transition.py {directory} openable readable --ids {rid}` opens and reads it")
         return f"{rid} entered, by its address"
     row = by[rid := stands_for(cfg, by, ident, rid)]
     print(f"{rid} holds it: {', '.join(filter(None, (row['title'], row['on_behalf_of']))) or row['url']}; `transition.py {directory} report --ids {rid}` says how it stands")

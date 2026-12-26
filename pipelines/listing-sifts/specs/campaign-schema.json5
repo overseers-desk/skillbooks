@@ -43,8 +43,9 @@
   // },
 
   // at_once: {                // how many agents work a state's listings at once when bin/transition.py
-  //   readable: ...,          // runs; it is read again on every pass, and 0, or no entry, stops that
-  //   scorable: ...,          // state's work for every session, what is running being left to finish.
+  //   openable: ...,          // runs; it is read again on every pass, and 0, or no entry, stops that
+  //   readable: ...,          // state's work for every session, what is running being left to finish.
+  //   scorable: ...,          // openable calls no agent: any number above 0 lets its pages be opened.
                                // The reason for a 0 goes beside it as a comment (`0,   // until the
                                // applicant has read the drafts`), and is shown with the state
   //   shortlisted: ...,       // how many submissions are written at once
@@ -52,7 +53,7 @@
                                // the new finds; 0, or no entry, stops the search before it starts
   // },
 
-  // open_order: ...,          // the order the pages that wait are opened in: `newest`, the most recently
+  // open_order: ...,          // the order openable listings are opened in: `newest`, the most recently
                                // posted first, which holds without this key, or `learned`, those most
                                // like the listings the campaign wanted first (the methodology, "The
                                // order of a sweep")

@@ -40,7 +40,7 @@ def paces(r):
 def standing(r):
     """How a run stands, in a few lines."""
     named = next((text for _, kind, text in r.lines if kind == "UNIT"), "")
-    what = " ".join(names_of(r.cmd)) + " (pages only)" * ("--open-only" in r.cmd)
+    what = " ".join(names_of(r.cmd))
     head = {"working": f"working since {r.since:%d %b %H:%M}, pid {r.pid}", "ended": f"ended {r.last:%d %b %H:%M}", "reboot": f"{runlog.REBOOT}, last heard {r.last:%d %b %H:%M}",
             "killed": f"killed, last heard {r.last:%d %b %H:%M}" + (f"; `journalctl --user -u {named}` may say by what" if named else ""), "elsewhere": f"on {r.host}, last heard {r.last:%d %b %H:%M}"}[r.state]
     lines = [f"{what}: {head}" + (f": {r.why}" if r.state == "ended" else "") + (f" [{named}]" if named else ""), f"  {paces(r)}"]
@@ -85,11 +85,11 @@ def detach(run, names, args):
         sys.exit("--detach needs systemd-run, which is not on PATH")
     if subprocess.run(["loginctl", "show-user", str(os.getuid()), "--property=Linger", "--value"], capture_output=True, text=True).stdout.strip() != "yes":
         sys.exit("a logout would end the run, since the user's services end with the session: `loginctl enable-linger` keeps them, once for good")
-    if busy := [r for r in under_way(run.directory, names or UNATTENDED) if ("--open-only" in r.cmd) == run.open_only]:
+    if busy := under_way(run.directory, names or UNATTENDED):
         sys.exit(f"{' '.join(names_of(busy[0].cmd))} is being worked by pid {busy[0].pid}, since {busy[0].since:%d %b %H:%M}")
     # the campaign's folder in the name, with what tells it from another of the same name
     slug = re.sub(r"[^A-Za-z0-9]+", "-", run.directory.name) + "-" + hashlib.sha256(str(run.directory).encode()).hexdigest()[:4]
-    name = "-".join(["sifts", slug, *(["open"] if run.open_only else names or ["auto"])])
+    name = "-".join(["sifts", slug, *(names or ["auto"])])
     began = datetime.now().replace(microsecond=0)
     made = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={name}", f"--working-directory={os.getcwd()}", "--property=KillMode=mixed",
                            f"--property=TimeoutStopSec={STOP + 60}", *(f"--setenv={k}" for k in ENVIRONMENT if os.environ.get(k)),
