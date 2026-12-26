@@ -43,6 +43,7 @@ which prints how many listings are in each state, how much of the work is ready,
 
 | To | Call |
 |---|---|
+| see why each listing of a state is there, and when a shelved one comes back | `bin/states.sql <campaign-directory> <state>` |
 | enter one listing a person names | `bin/enter.py <campaign-directory> add <address>` |
 | enter what an earlier run's searches returned, or say that it is not to be entered | `bin/enter.py <campaign-directory> take <searches file>`, or `leave "<why>" <searches file>...` |
 | see whether listings read long ago are still open | `bin/fetch.py <campaign-directory> check --ids <file>` |

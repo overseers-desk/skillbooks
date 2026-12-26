@@ -396,7 +396,7 @@ CREATE TABLE heldwhy AS SELECT * FROM (
   FROM ranked k JOIN registry r USING (id) LEFT JOIN tried t ON t.id = k.id) WHERE why IS NOT NULL;
 CREATE INDEX heldwhy_id ON heldwhy(id);
 -- Each party's line: its listings on the ranking in rank order. Positions count neither sent listings (off the ranking) nor drawn ones;
--- `pos` counts listings on a recorded hold, `posnh` does not. Inside the write allowance: pos <= W, then cut at shortlist.size over the whole
+-- `pos` counts listings on a recorded hold, `posnh` does not. Inside the write share: pos <= W, then cut at shortlist.size over the whole
 -- ranking. A send place: no recorded hold, and posnh <= S. A party of sending.by_hand is sent to by the applicant and no submitter, so its
 -- listing with a send place is held for him rather than submittable; it takes its place like any other.
 CREATE TABLE line0 AS SELECT k.id, k.stars, k.fit, k.score, p.party, row_number() OVER (ORDER BY k.score DESC, k.stars DESC, k.id) AS rank,
@@ -442,7 +442,7 @@ CREATE TABLE back AS SELECT id, party, why, CASE WHEN pct = 0 OR need > cap - dr
           CAST((CASE WHEN q.written THEN q.posnh ELSE q.pos END - 1) * 100.0 / nullif(CASE WHEN q.written THEN al.s ELSE al.w END, 0) AS INTEGER) + 1 AS need,
           CASE WHEN q.written THEN 'written, with no send place: ' || q.posnh || CASE q.posnh % 10 WHEN 1 THEN 'st' WHEN 2 THEN 'nd' WHEN 3 THEN 'rd' ELSE 'th' END
                  || ' not held in its party''s line, which has ' || al.sn || ' send places'
-               ELSE 'outside the write allowance: ' || q.pos || CASE q.pos % 10 WHEN 1 THEN 'st' WHEN 2 THEN 'nd' WHEN 3 THEN 'rd' ELSE 'th' END
+               ELSE 'outside the write share: ' || q.pos || CASE q.pos % 10 WHEN 1 THEN 'st' WHEN 2 THEN 'nd' WHEN 3 THEN 'rd' ELSE 'th' END
                  || ' in its party''s line, which may have ' || al.wn || ' written' END
           || ' (limit ' || al.cap || ' in ' || al.days || ' days; ' || al.sentin || ' sent in the period, ' || al.drawn_n || ' drawn)' AS why
         FROM quota q JOIN state st USING (id) JOIN allow al USING (party) WHERE st.state = 'shelved' AND @show NOT IN ('counts', 'names', 'fill')) a;
@@ -457,7 +457,7 @@ CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room,
     WHEN 'closed' THEN 'closed: ' || r.notes_submission
     WHEN 'held' THEN coalesce(q.held, 'written, with a send place, and sent by hand (sending.by_hand)')
     WHEN 'submittable' THEN CASE WHEN d.id IS NOT NULL THEN 'drawn for a submitter: ' || d.mark ELSE 'written, with a send place' END
-    WHEN 'shortlisted' THEN 'inside the write allowance' || CASE WHEN q.wn IS NOT NULL THEN ': ' || q.pos || ' of ' || q.wn ELSE '' END
+    WHEN 'shortlisted' THEN 'inside the write share' || CASE WHEN q.wn IS NOT NULL THEN ': ' || q.pos || ' of ' || q.wn ELSE '' END
     WHEN 'shelved' THEN coalesce(b.why || '; ' || b.back, (SELECT 'no stars: ' || why FROM unstarred u WHERE u.id = r.id),
                                  (SELECT 'not met: ' || group_concat(coalesce(f.name, f.cond), ', ') FROM failsbound f WHERE f.id = r.id))
     WHEN 'scorable' THEN CASE WHEN wt.id IS NOT NULL THEN 'waits for the fit judge' ELSE 'read, not scored' END

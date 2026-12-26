@@ -1,6 +1,6 @@
 You are sending one submission for an applicant to the publisher of one listing, through the route the listing gives, and recording what came of it. The submission has been prepared and is ready to send; your part is to send it as it was prepared, answer what the form asks beyond it, and record the attempt. The work ends when the submission has gone through and the publisher's confirmation is recorded, or when you have stopped short of sending and said why.
 
-Everything you are given is in this file or named in it by its path: first of all the id of your listing, then the recording program, the file to send, where your account goes, the browser and what is known of it and of the sites, the listing as it was opened again just now, the campaign's `sending` choices and its conditions, the applicant profile, what has been submitted to the same party and its limits, and, last, the listing's row and its listing file. Read the whole file before you open the form.
+Everything you are given is in this file or named in it by its path: first of all the id of your listing, then the recording program, the file to send, where your account goes, the browser and what is known of it and of the sites, the listing as it was opened again just now, the campaign's `sending` choices and its conditions, the applicant profile, what has been submitted to the same party and its limit, and, last, the listing's row and its listing file. Read the whole file before you open the form.
 
 ## Sending it
 

@@ -8,7 +8,7 @@
 {name}.sifts/
   campaign.json5              # the applicant's choices, and where the applicant profile is
   registry.tsv                # SIFTS registry
-  {party}-limits.tsv          # publishers' limits on submissions, where the kind has them; the kind's spec names it
+  {limits file}.tsv           # parties' limits on submissions, one row to a party, where the kind has them; the kind's spec names it
   publishers.jsonl            # research on publishers, a line each time one is researched: name, account, researched (date), public
   listings/
     {id}.md                   # one per listing that was read, named by its registry id
@@ -37,7 +37,7 @@ A campaign is one applicant's evaluation of one kind of listing, kept in one suc
 
 `bin/transition.py` starts the configuration's `submissions.command` in the campaign directory, and keeps two files current while it runs, so that a command that reads them on each of its passes needs no restart.
 
-- **The queue**, a TSV with a header line: `id`; `title`; `on_behalf_of`; `listing`, the full path of the listing file; and `sent`, the ids, separated by spaces, of the listings of the same party whose submission was sent and is on file. Its rows are the shortlisted listings with no submission written, the held ones among them, in the shortlist's order. A listing leaves it once its submission is written, and it is emptied to its header where `at_once.shortlisted` is 0, or the run is to start nothing new: the command then starts none, and ends when the ones it is writing are written, or at once where it is writing none.
+- **The queue**, a TSV with a header line: `id`; `title`; `on_behalf_of`; `listing`, the full path of the listing file; and `sent`, the ids, separated by spaces, of the listings of the same party whose submission was sent and is on file. Its rows are the shortlisted listings, in the ranking's order. A listing leaves it once its submission is written, and it is emptied to its header where `at_once.shortlisted` is 0, or the run is to start nothing new: the command then starts none, and ends when the ones it is writing are written, or at once where it is writing none.
 - **The number**, a file holding how many submissions to write at once.
 
 The command waits at a usage limit by itself, and nothing it is given tells the run so. After half an hour with no submission written the run asks the account, by a call of an agent on nothing, and ends where the limit resets too late to be waited out. It asks three times at most, half an hour apart or more, and ends where an hour and a half has then passed with nothing written.

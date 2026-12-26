@@ -16,7 +16,7 @@ Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<address fi
   held      it waits on someone; the note says on whom and for what. It is not sent until it is released. A form that was sent and
             gave no confirmation is held, since it may have gone.
   tried     it was not sent, and waits on nobody; the note says what went wrong. It is to be sent again: once a time has passed,
-            where the note opens with it (`after <ISO date or date-time>: `), and else after every other listing.
+            where the note opens with it (`after <ISO date or date-time>: `), and else a day after the attempt.
   closed    the listing takes no more submissions; the note is the page's words.
   ruled     the form or the listing shows that a condition removes the listing: `tried`, and removed_by becomes the condition's id.
             For a row that repeats a listing another row holds, the id is `same_listing` and the note names that row first, which is the
