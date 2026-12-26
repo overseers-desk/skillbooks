@@ -2,7 +2,7 @@
 input of the submitter that sends it."""
 import fcntl, hashlib, os, re, subprocess, sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import batches, enter, registry, states
@@ -81,10 +81,13 @@ def alike(ident, by, r):
 
 
 def later(r):
-    """Whether a `tried` listing waits: True until the time its note opens with, `after <ISO date or date-time>:`, False from then on, and None where it gives none."""
+    """Whether a `tried` listing waits: True until the time its note opens with, `after <ISO date or date-time>:`, and False from then on. Where it
+    gives none, True for a day after the attempt, and None from then on."""
     m = re.match(r"after (\S+?):?(?:\s|$)", r["notes_submission"], re.I)
-    at = sent_at(m[1]) if m else None
-    return None if at is None else at > datetime.now(timezone.utc)
+    if at := sent_at(m[1]) if m else None:
+        return at > datetime.now(timezone.utc)
+    tried = sent_at(r["submission_at"])
+    return True if tried and tried + timedelta(days=1) > datetime.now(timezone.utc) else None
 
 
 def draw(c, pic, by, out, named):

@@ -1,6 +1,6 @@
 # SIFTS — evaluating listings and submitting to them
 
-Version 0.1.5
+Version 0.1.6
 
 This text is for whoever runs SIFTS: the jobs, the order of the work, and the rules the runner applies. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else of the pipeline. Paths are from the pipeline's folder.
 
@@ -257,7 +257,7 @@ Submit sends each prepared submission to its publisher by the route the listing 
 - one whose party has several ready, until the applicant has chosen among them, unless `sending.several_ready` says they are sent in order. The runner puts the choice with the shortlist's figures beside each, and records those not chosen as held for the applicant, since the draw would otherwise come to them next;
 - one that repeats a listing another row holds, and one that looks like a listing sent, held or drawn already, or like one that is ready and comes before it, where no identifier tells the two apart: by party, title and place, or, within a party, by a number of five digits or more or a uuid that an address of both holds. Such a number may be the posting's own, and may be that of a place, a department or the party's site, so it removes nothing. Two addresses at one site that both hold it, and whose paths each have a number the other's has not, are two postings and no pair. The draw names those that look like another, for the runner to rule on;
 - one with no file to attach;
-- one that was `tried`, until the time its note opens with; one whose note gives no time comes after every other listing.
+- one that was `tried`, until the time its note opens with; one whose note gives no time waits a day from the attempt, and then comes after every other listing.
 
 It says how many it passed over for each reason, and names them with `--passed`. `--ids` names the listing to send, whatever the order and the applicant's choice among a party's listings, and also where it looks like another. A hold, a limit, a party sent to by hand, and another row of the same listing already sent, held or drawn still keep it back. The listing's page is opened again as the input is written, and what it showed goes into the input. A listing that looks closed is drawn like any other, since the submitter settles that on the publisher's own page.
 
