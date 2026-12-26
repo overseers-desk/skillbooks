@@ -16,7 +16,7 @@ Version 0.1.6: every listing that passed the title check is opened, the most rec
 
 ## Outcome
 
-Measured on 27 December 2026 on the job campaign's registry (tables in `assay-bands-2026-12-27.md`). A listing is wanted where `order.wanted` says so: on the shortlist, or its submission held, tried or sent, and no repeat of another row. For the listings with an assay of 0 and below:
+Measured on 26 December 2026 on the job campaign's registry (tables in `assay-bands-2026-12-26.md`). A listing is wanted where `order.wanted` says so: on the shortlist, or its submission held, tried or sent, and no repeat of another row. For the listings with an assay of 0 and below:
 
 | Split | Listings | Wanted | Openings saved | Wanted lost |
 |---|---|---|---|---|

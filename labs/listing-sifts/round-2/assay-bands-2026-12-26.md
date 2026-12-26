@@ -1,4 +1,4 @@
-# Assay bands: what a cut-off at 0 saves and loses, 27 December 2026
+# Assay bands: what a cut-off at 0 saves and loses, 26 December 2026
 
 Measured with `assay-bands.py` on the job campaign's registry as it stood on the day, with the `lib/` of the pipeline's working copy at version 0.1.6 (`order.features`, `order.learned`, `order.wanted`, `states.picture`). The listings read are those with `route` filled and a state other than `scorable`, sorted by (date found, `id`); the number is learned on the earlier part and applied to the later part. A listing is wanted where `order.wanted` says so: on the shortlist, or its submission held, tried or sent, and no repeat of another row. Columns: openings saved is the band's share of all listings in the later part; wanted lost is the band's share of all wanted; the next two are the band's share of the wanted divided by its share of the scored (`value` filled), and its share of the scored divided by its share of the listings.
 
