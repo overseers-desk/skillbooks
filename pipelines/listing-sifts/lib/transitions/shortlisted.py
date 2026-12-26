@@ -1,11 +1,9 @@
-"""Shortlisted: scored, its fit judged, and on the shortlist. Its submission is written, by the command the campaign names for it. A
-held listing's is written too: a hold stops the sending alone."""
+"""Shortlisted: its state by bin/states.sql. Its submission is written, by the command the campaign names for it."""
 import subprocess, time
 
 import pool
 from batches import listing_path
 from registry import kept
-from shortlist import party
 from transitions import in_git
 
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
@@ -19,8 +17,7 @@ def ready(run, pic):
     if pic.written is None:
         return [], "campaign.json5 names no `submissions.written`, so a written submission cannot be told"
     by = {r["id"]: r for r in pic.rows}
-    rows = [by[i] for i in pic.shortlist if pic.state[i] == "shortlisted" or (pic.state[i] == "held" and i not in pic.written)]
-    return rows, ""
+    return [by[i] for i in pic.ranking if pic.state[i] == "shortlisted"], ""
 
 
 def listing(run, pic):
@@ -28,16 +25,16 @@ def listing(run, pic):
 
 
 def queue(run, pic, rows):
-    """Write the queue the campaign's command takes: the listings to write a submission for, in the shortlist's order, each with its
+    """Write the queue the campaign's command takes: the listings to write a submission for, in the ranking's order, each with its
     listing file and the listings of the same party whose submission was sent and is on file. It is written whole and put in place
     in one move, since the command reads it while it runs."""
     sent = {}
     for r in pic.rows:
-        if r["submission"] == "sent" and r["id"] in pic.written:
-            sent.setdefault(party(r["on_behalf_of"]), []).append(r["id"])
+        if r["submission"] == "sent" and pic.of[r["id"]]["text"]:
+            sent.setdefault(pic.of[r["id"]]["party"], []).append(r["id"])
     path = run.directory / "data" / "transition-shortlisted.queue.tsv"
     lines = ["\t".join(QUEUE)] + ["\t".join([r["id"], r["title"], r["on_behalf_of"], str(listing_path(run.directory, r["id"])),
-                                             " ".join(sent.get(party(r["on_behalf_of"]), []))]) for r in rows]
+                                             " ".join(sent.get(pic.of[r["id"]]["party"], []))]) for r in rows]
     path.with_suffix(".new").write_text("\n".join(lines) + "\n")
     path.with_suffix(".new").replace(path)
     return path

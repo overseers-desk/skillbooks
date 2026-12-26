@@ -1,64 +1,40 @@
-"""The states of a listing. No column holds one: a listing's state is the first of `state_of`'s lines that holds for its row."""
-import glob, os, re, types
+"""The states of a listing, as bin/states.sql gives them. Every predicate is there; this file runs it and reads what it prints."""
+import os, subprocess, types
 from pathlib import Path
 
-import shortlist
-from registry import id_parts, settings
+import registry
+from registry import Fault, settings
 
-ORDER = ("readable", "scorable", "shortlisted", "held", "submittable", "submitted", "dismissed", "discarded", "shelved", "closed")
-
-
-def unread(row):
-    """Whether a row waits to be read, as far as the row tells: no route, removed by no condition, and neither sent nor closed."""
-    return not row["route"].strip() and not row["removed_by"] and row["submission"] not in ("sent", "closed")
+SQL = Path(__file__).resolve().parent.parent / "bin" / "states.sql"
 
 
-def state_of(row, shortlisted, waits_for_fit, written):
-    if row["submission"] == "sent":
-        return "submitted"
-    if row["removed_by"]:
-        return "discarded" if row["route"] else "dismissed"   # `route` is filled by the reader alone, so it shows the listing was read
-    if row["submission"] == "closed":
-        return "closed"
-    if shortlisted:
-        return "held" if row["submission"] == "held" else "submittable" if written else "shortlisted"
-    if row["value"] and not waits_for_fit:
-        return "shelved"
-    return "readable" if unread(row) else "scorable"
+def output(directory, what, date=None):
+    """The lines of one output of bin/states.sql, each by its header's names. It reads the registry under the registry's lock, so no
+    caller holds that lock meanwhile (registry.locked). Fault, with what it said, where it stops."""
+    p = subprocess.run(["sh", str(SQL), str(directory), what, *([date] if date else [])], capture_output=True)
+    if p.returncode:
+        said = [x for x in p.stderr.decode(errors="replace").split("\n") if x.strip() and not x.startswith("Runtime error")]   # sqlite3's own line after a fault's
+        raise Fault(" ".join(" ".join(said).split()) or f"bin/states.sql exited {p.returncode}")
+    head, *lines = p.stdout.decode().split("\n")[:-1] or [""]   # only a newline ends a line: a cell may hold a carriage return
+    return [dict(zip(head.split("\t"), x.split("\t"))) for x in lines]
 
 
-def written(directory, cfg):
-    """The listings whose submission is written, each id with the file `submissions.written` names for it; None where the configuration names none."""
-    pattern = (cfg.get("submissions") or {}).get("written")
-    if not pattern:
-        return None
-    prefix, _ = id_parts(cfg["id_format"])
-    place = lambda p: os.path.normpath(os.path.join(os.path.abspath(directory), p))   # as written, with no link followed
-    form = re.compile(re.escape(place(pattern)).replace(r"\{id\}", f"(?P<id>{re.escape(prefix)}\\d+)").replace(r"\*", "[^/]*"))
-    found = (form.fullmatch(place(p)) for p in glob.glob(os.path.join(os.path.abspath(directory), pattern.replace("{id}", "*"))))
-    return {m["id"]: m[0] for m in found if m}
+def rows(directory, date=None):
+    """{id: its `rows` line}, `text` and `file` as absolute paths, with no link followed."""
+    place = lambda p: p and os.path.normpath(os.path.join(os.path.abspath(directory), p))
+    return {x["id"]: {**x, "text": place(x["text"]), "file": place(x["file"])} for x in output(directory, "rows", date)}
 
 
-def drawn(directory, by):
-    """{id: the marks} of the listings drawn for a submitter with no outcome recorded. A mark is the submitter's input file, which bears the
-    listing's id, until submission.py adds .settled to its name; one of a listing recorded as sent is not counted, and counts again should the
-    registry lose that. `by` holds the rows by their ids."""
-    out = {}
-    for p in sorted((Path(directory) / "data" / "batches").glob("submitter-*.md")):
-        i = re.sub(r"^submitter-|-\d+-\d+-\d+$", "", p.stem)
-        if i in by and by[i]["submission"] != "sent":
-            out.setdefault(i, []).append(p)
-    return out
-
-
-def picture(directory, cfg=None):
-    """Every listing of a campaign, by the configuration given or by the file's, with its state: `rows`, `state` (id -> state), `shortlist` (its ids, in its order), `written`
-    (as `written` gives it), and the shortlist's `sent` and `room` (shortlist.compute)."""
+def picture(directory, cfg=None, date=None):
+    """Every listing of a campaign: `rows`, the registry's rows by column name; `state` and `of`, each id's state and `rows` line;
+    `ranking`, the ids on the ranking in its order; `written`, id -> text of each written submission, None where the configuration
+    names no `submissions.written`. A row written between the two reads is left to the next picture."""
     directory = Path(directory)
     cfg = cfg or settings(directory)
-    found = shortlist.compute(directory, cfg)
-    order = [row["id"] for _, _, row in found["shortlist"]]
-    on, waiting, has = set(order), set(found["waiting"]), written(directory, cfg)
-    state = {r["id"]: state_of(r, r["id"] in on, r["id"] in waiting, r["id"] in (has or ())) for r in found["rows"]}
-    return types.SimpleNamespace(cfg=cfg, rows=found["rows"], state=state, shortlist=order, written=has, waiting=waiting,
-                                 sent=found["sent"], room=found["room"])
+    of = rows(directory, date)
+    header, cells, _ = registry.read(directory / "registry.tsv")
+    found = [r for r in (dict(zip(header, c)) for c in cells) if r["id"] in of]
+    of = {r["id"]: of[r["id"]] for r in found}
+    written = {i: x["text"] for i, x in of.items() if x["file"]} if (cfg.get("submissions") or {}).get("written") else None
+    return types.SimpleNamespace(cfg=cfg, rows=found, of=of, state={i: x["state"] for i, x in of.items()},
+                                 ranking=sorted((i for i, x in of.items() if x["rank"]), key=lambda i: int(of[i]["rank"])), written=written)

@@ -6,16 +6,16 @@ Usage: batches.py <campaign-directory> prepare condition-checker (--finds FILE |
        batches.py <campaign-directory> prepare researcher [--size N] [limits]
        batches.py <campaign-directory> prepare scorer [--fill | --redo] [--size N] [limits]
        batches.py <campaign-directory> prepare fit-judge [--redo] [--stars-from N] [--size N] [limits]
-       batches.py <campaign-directory> prepare submitter --device ID [--ids J1[,J2]] [--passed]
+       batches.py <campaign-directory> prepare submitter --device ID [--ids J1[,J2]]
        batches.py <campaign-directory> apply JOB [--redo] RESULT-FILE...
 limits: --ids FILE (draw only from the rows whose ids the file lists), --batches N (stop after N batches), and for the condition
 checker, the reader and the fit judge --max-chars N, for the first two also --max-listings N.
 --redo draws the rows the job has judged already too, and lets `apply` put the new judgement in place of the one a row holds.
 --stars-from draws the rows from that many stars up, in place of those whose stars the shortlist's conditions let through.
-For the submitter `prepare` draws one listing, the next to be sent, for the browser on the device named. It prints the listing's row and what
-else of its party was sent, held or tried, and says how many listings before it were passed over and why, naming them with --passed (the
-methodology, Submit). --ids, the ids or a file of them, names what to send whatever the order and the applicant's choice among a party's
-listings; a hold and a party's limit still keep it back.
+--fill asks the scorer the empty places bin/states.sql's `fill` names.
+For the submitter `prepare` draws one listing, the first on the ranking whose state is submittable and that is not drawn, for the browser on
+the device named, and prints its row and what else of its party was sent, held or tried (the methodology, Submit). --ids, the ids or a file
+of them, names what to send, each drawn where its state is submittable.
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
 for each batch and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
@@ -40,7 +40,6 @@ sys.path.insert(0, str(HERE))
 import enter
 from conditions import REPEAT, conditions, reading
 import registry as reg
-import shortlist
 import states
 
 PAGE_COLUMNS = ["title", "source_name", "on_behalf_of", "date_posted", "location", "route"]
@@ -69,11 +68,6 @@ class Campaign:
         self.gained = {}   # {id: what a row gained from its repeats earlier in this write}, which a later statement on it restates
 
     @functools.cached_property
-    def standard(self):
-        """The (stars, meets) pair of `shortlist.standard` for this campaign."""
-        return shortlist.standard(self.cfg)
-
-    @functools.cached_property
     def withheld(self):
         """The words nothing written of a listing may hold: what the profile entries named under the configuration's `withheld` say."""
         out = []
@@ -99,13 +93,19 @@ class Campaign:
         return enter.Identity(self.cfg, [r for r in self.rows if enter.live(r)], self.d)
 
     @functools.cached_property
+    def of(self):
+        """Each listing's `rows` line of bin/states.sql (states.rows); asked once, and not while the registry's lock is held."""
+        return states.rows(self.d)
+
+    @functools.cached_property
     def written(self):
-        return states.written(self.d, self.cfg) or {}
+        """id -> text of each listing whose submission is written."""
+        return {i: x["text"] for i, x in self.of.items() if x["file"]}
 
     @functools.cached_property
     def drawn(self):
-        """The marks of the listings drawn for a submitter with no outcome recorded (states.drawn)."""
-        return states.drawn(self.d, self.by)
+        """The ids of the listings drawn for a submitter with no outcome recorded."""
+        return {i for i, x in self.of.items() if x["drawn"] == "1"}
 
     def locked(self):
         """For a `with`: the registry's lock, which is that of every file of the campaign's record (registry.locked)."""
@@ -515,7 +515,7 @@ def emit(c, job, model, preface, blocks, header, max_n, max_c, limit, record="",
 def prepare(c, a):
     if a.job == "submitter":
         import sending   # here, since sending imports this file
-        return sending.prepare(c, a.device, reg.ids(a.ids) if a.ids else [], a.passed)
+        return sending.prepare(c, a.device, reg.ids(a.ids) if a.ids else [])
     job, (sweep, kind) = a.job, c.sweep_columns()
     max_n, max_c = a.max_listings or MAX_LISTINGS, a.max_chars or CHARS.get(job)
     cols = sweep + ["submission", "removed_by"]
@@ -568,7 +568,9 @@ def prepare(c, a):
             emit(c, job, "sonnet", pre, items, header, a.size or SIZE, 10 ** 9, a.batches)
         elif job == "scorer":
             header, cols = ["key", "judged", "notes", "model", "note"], c.written_by("Sweep", "Investigate") + ["submission"] + ["value"] * (not a.redo) + ["judge"]
-            items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, a.fill, a.redo)) and researched(read_listing(c, r["id"]))]
+            fill = states.output(c.d, "fill") if a.fill else []
+            fill = {x["id"]: x["ask"].split(",") for x in fill}
+            items = [(r["id"], block(r["id"], "listing file", {**r, "judge": ", ".join(j)}, cols, shown(r), c.is_copy(r))) for r in rows if (j := to_judge(c, r, fill, a.redo)) and researched(read_listing(c, r["id"]))]
             weighs, other = [w for w in (c.cfg.get("value") or {}).get("weighs") or [] if not w.get("field")], c.cfg.get("other") or {}
             prof = entries(c, yaml.safe_dump([weighs, other], allow_unicode=True))[1]
             pre = [section("What the applicant weighs", yml(weighs)), section("Other choices of the configuration", yml(other)),
@@ -597,40 +599,37 @@ def judged(c):
 
 def to_judge(c, r, fill, redo):
     """The things weighed that the scorer is asked of a researched row: all it judges where the row is not scored yet, and with `redo` whether it
-    is or not. Of a row scored already, with `fill`, those whose place is empty and that the applicant has agreed to, where some figure
-    for them would let the row on to the shortlist."""
-    places, weighs = r["value"].split(","), [w for w in (c.cfg.get("value") or {}).get("weighs") or []]
+    is or not; of a row scored already, what `fill` (bin/states.sql's `fill`, by id) names for it."""
     if redo or not r["value"].strip():
         return [w["name"] for w in judged(c)]
-    at = {w["name"]: "".join(places[n:n + 1]).strip() for n, w in enumerate(weighs)}
-    asked = [w for w in judged(c) if not at[w["name"]] and w["name"] not in (c.cfg.get("unconfirmed") or [])]
-    if not fill or not asked:
-        return []
-    (stars, meets), fit = c.standard, shortlist.fit_of(r["fit"])
-    for figures in itertools.product(*(w["scale"] for w in asked)):
-        filled = {**at, **{w["name"]: str(f) for w, f in zip(asked, figures)}}
-        try:
-            if meets({"stars": stars({**r, "value": ",".join(filled.values())}), **({} if fit is None else {"fit": fit})}):
-                return [w["name"] for w in asked]
-        except ValueError:   # another place is still empty
-            continue
-    return []
+    return fill.get(r["id"], [])
 
 
 def to_fit(c, r, redo, stars_from):
-    """Whether the fit judge takes a row: its stars meet the `shortlist` conditions that rest on them alone, or are `stars_from` or more
-    where that is given, and it has no `fit`, or `redo` is given."""
-    stars, meets = c.standard
-    if stars_from is not None:
-        meets = lambda f: f["stars"] >= stars_from
-    try:
-        return bool(r["value"].strip()) and shortlist.waits({**r, "fit": "" if redo else r["fit"]}, stars(r), meets)
-    except ValueError:
-        return False
+    """Whether the fit judge takes a row: one that waits for it (bin/states.sql's `waits`); with `redo` or `stars_from`, a person's choice,
+    one with stars that meet the `shortlist` conditions resting on them alone (`starsok`), or are `stars_from` or more where that is
+    given, and with no `fit` unless `redo` is given."""
+    x = c.of.get(r["id"]) or {}
+    if not redo and stars_from is None:
+        return x.get("waits") == "1"
+    meets = x.get("starsok") == "1" if stars_from is None else bool(x.get("stars")) and float(x["stars"]) >= stars_from
+    return bool(r["value"].strip()) and bool(x.get("stars")) and (redo or not x["fit"]) and meets
+
+
+def fit_of(cell):
+    """A listing's fit, 0 to 100, from its `fit` cell, "subject,role", as bin/states.sql reads it; None where the cell does not hold the two."""
+    m = re.fullmatch(r"(\d{1,3}),(\d{1,3})", cell.strip())
+    two = [int(x) for x in m.groups()] if m else []
+    return (two[0] * two[1]) ** 0.5 if two and max(two) <= 100 else None
+
+
+def fit_from(line):
+    """The `fit` cell a fit judge's result line gives, "subject,role"."""
+    return ",".join(line.get(x, "").strip() for x in ("subject", "role"))
 
 
 def found_with_page(c):
-    rows = [r for r in c.rows if states.unread(r) and c.has_page(r["id"])]
+    rows = [r for r in c.rows if (c.of.get(r["id"]) or {}).get("state") == "readable" and c.has_page(r["id"])]
     random.shuffle(rows)
     return rows
 
@@ -987,10 +986,10 @@ def fit_judge(c, row, now, l, redo):
     """The two judgements as the row's `fit`, "subject,role". The Fit section is written here, ahead of the row, since `fit` puts the row in its next state."""
     if now["submission"] == "closed" or now["removed_by"] or not now["value"].strip():
         raise ValueError(CHANGED)
-    if shortlist.fit_of(now["fit"]) is not None and not redo:
+    if fit_of(now["fit"]) is not None and not redo:
         raise ValueError("it has a fit already, which --redo replaces")
-    figure = shortlist.fit_from(l)
-    if shortlist.fit_of(figure) is None:
+    figure = fit_from(l)
+    if fit_of(figure) is None:
         raise ValueError(f"subject and role {figure!r} are not two whole numbers from 0 to 100")
     by, kept, notes = fit_section(c, row["id"])
     names = [w["name"] for w in (c.cfg.get("value") or {}).get("weighs") or []]
@@ -1020,7 +1019,7 @@ def add_limit(c, row, n, days, stated):
         party = row["on_behalf_of"].strip()
         for x in filter(None, text.split("\n")[1:]):
             h = dict(zip(head, x.split("\t")))
-            if h.get("on_behalf_of", "").lower() == shortlist.party(party) and h.get("limit") == n and h.get("days") == days:
+            if h.get("on_behalf_of", "").lower() == party.strip().lower() and h.get("limit") == n and h.get("days") == days:
                 return name, x
         new = dict(on_behalf_of=party, limit=n, days=days, stated=reg.cell(stated))
         new = "\t".join(new.get(h, "") for h in head)
@@ -1038,7 +1037,7 @@ def drop_limit(c, row, n, days):
                 text = f.read()
         head, *lines = text.split("\n")
         cells = lambda x: dict(zip(head.split("\t"), x.split("\t")))
-        theirs = [x for x in lines if x and shortlist.party(cells(x).get("on_behalf_of", "")) == shortlist.party(row["on_behalf_of"])]
+        theirs = [x for x in lines if x and cells(x).get("on_behalf_of", "").strip().lower() == row["on_behalf_of"].strip().lower()]
         gone = [x for x in theirs if (cells(x).get("limit"), cells(x).get("days")) == (n, days)]
         if gone:
             rewrite(c.d / name, "\n".join([head, *(x for x in lines if x not in gone)]))
@@ -1066,7 +1065,6 @@ def main():
     pr.add_argument("--max-listings", type=int)
     pr.add_argument("--max-chars", type=int)
     pr.add_argument("--device")
-    pr.add_argument("--passed", action="store_true")
     ap = sub.add_parser("apply")
     ap.add_argument("job", choices=JOBS)
     ap.add_argument("--redo", action="store_true")
@@ -1086,7 +1084,7 @@ def main():
             return prepare(c, a)
         with transitions.by_hand(a.campaign) as did:
             did.append(apply(c, a) if a.cmd == "apply" else prepare(c, a) or f"what preparing the {a.job}'s batches wrote")
-    except shortlist.Fault as e:
+    except reg.Fault as e:
         sys.exit(str(e))
 
 

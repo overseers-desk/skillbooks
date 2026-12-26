@@ -2,7 +2,7 @@
 """Record what happened to the submission of one listing of a SIFTS campaign, in its registry row, through registry.py.
 
 Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<address filed at>]
-       submission.py <campaign-directory> <id> held <time> "<note>" --for account|figure|applicant|browser|other
+       submission.py <campaign-directory> <id> held <time> "<note>"
        submission.py <campaign-directory> <id> tried|closed <time> "<note>"
        submission.py <campaign-directory> <id> ruled <time> "<note>" <condition id>
        submission.py <campaign-directory> <id> released
@@ -13,8 +13,8 @@ Usage: submission.py <campaign-directory> <id> sent <time> "<note>" [<address fi
             the kind's list. The record of the sending goes at the head of the submitter's account (specs/working-folder.md, "The record
             of a sending"). What cannot be found for it is said and left empty, and the sending is recorded all the same. For a listing
             recorded as sent already, it writes the record its account lacks, and is refused where the account has one.
-  held      it waits on someone; the note says on whom and for what, and --for what kind of thing it is, which opens the note. It is not
-            sent until it is released. A form that was sent and gave no confirmation is held for `other`, since it may have gone.
+  held      it waits on someone; the note says on whom and for what. It is not sent until it is released. A form that was sent and
+            gave no confirmation is held, since it may have gone.
   tried     it was not sent, and waits on nobody; the note says what went wrong. It is to be sent again: once a time has passed,
             where the note opens with it (`after <ISO date or date-time>: `), and else after every other listing.
   closed    the listing takes no more submissions; the note is the page's words.
@@ -38,7 +38,7 @@ Where the campaign's configuration names a `repository`, each call commits the r
 remote and says whether it is there, since another session's commit may have carried it. After `sent` and `held` it names the rows
 that repeat the listing or look like it.
 """
-import hashlib, re, subprocess, sys
+import functools, hashlib, re, subprocess, sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -46,18 +46,29 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import batches, enter
+import batches, enter, states
 from conditions import REPEAT, conditions
 from registry import id_parts, kept, lit, session, settings, sql, submission, update, write_rows
-from sending import WAITS_FOR, account, alike, mark, stages, to_send, when
-from shortlist import sent_at
-from states import drawn, written
+from sending import account, alike, mark, marks, sent_at, stages, when
 from transitions import Run, in_git
 
 WORD = {"sent": "sent", "held": "held", "tried": "tried", "closed": "closed", "ruled": "tried"}
 CELLS = ("submission", "submission_at", "submission_session", "notes_submission")
 READ = (*CELLS, "status", "removed_by", "url", "route", "on_behalf_of")
 TRIES = 3   # how often a sending is written again where the row changed between being read and written
+
+
+@functools.cache
+def listings(campaign):
+    """Each listing's `rows` line of bin/states.sql, asked once in a call (states.rows)."""
+    return states.rows(campaign)
+
+
+def campaign_of(campaign):
+    """The campaign's registry and configuration (batches.Campaign), with the `rows` lines this call asked for."""
+    c = batches.Campaign(campaign)
+    c.of = listings(campaign)
+    return c
 
 
 def time_of(at):
@@ -80,26 +91,22 @@ def time_of(at):
 
 def cells(args):
     """(campaign, id, outcome, the cells to write, the outcome's name in a commit) of the command line."""
-    kind = ""
-    if "--for" in args[:-1]:
-        n = args.index("--for")
-        kind, args = args[n + 1], args[:n] + args[n + 2:]
-    if len(args) == 3 and args[2] == "released" and not kind:
+    if len(args) == 3 and args[2] == "released":
         return *args, dict.fromkeys(CELLS, ""), "released"
-    if len(args) == 4 and args[2] == "status" and args[3].strip() and not kind:
+    if len(args) == 4 and args[2] == "status" and args[3].strip():
         return *args[:3], {"status": args[3]}, f"now {args[3]}"
     if len(args) not in (5, 6) or args[2] not in WORD:
         sys.exit(__doc__)
     campaign, id, outcome, at, note, *extra = args
-    if (outcome == "ruled") != bool(extra) and outcome != "sent" or (outcome == "held") != bool(kind) or kind and kind not in WAITS_FOR:
+    if (outcome == "ruled") != bool(extra) and outcome != "sent":
         sys.exit(__doc__)
     at = time_of(at)
     if not note.strip():
         sys.exit("the note is empty; nothing written")
-    sets = submission(WORD[outcome], f"{kind}: {note}" if kind else note, at)
+    sets = submission(WORD[outcome], note, at)
     if extra:
         sets["removed_by" if outcome == "ruled" else "url"] = extra[0]
-    return campaign, id, outcome, sets, f"held for {kind}" if kind else f"ruled out by {extra[0]}" if outcome == "ruled" else outcome
+    return campaign, id, outcome, sets, f"ruled out by {extra[0]}" if outcome == "ruled" else outcome
 
 
 def attempt(what, do, *args):
@@ -110,13 +117,13 @@ def attempt(what, do, *args):
         print(f"{what}: {type(e).__name__}: {e}")
 
 
-def what_was_sent(id, at, text, m):
+def what_was_sent(id, at, text, file, m):
     """(the file sent, its sha256, the text it is made from) of a sending made at the time `at`: what the mark `m` says the submitter was
-    handed, else the file the written submission `text` gives. What is not known of them is None, and it says why: there is no such file,
-    or it was made after the sending."""
+    handed, else the written submission's `file` and `text` (bin/states.sql). What is not known of them is None, and it says why: there is
+    no such file, or it was made after the sending."""
     if m and m["file"] and at and at >= m["at"].replace(microsecond=0):
         return m["file"], m["sha256"], text
-    sent = Path(m["file"]) if m and m["file"] else attempt("the file sent", to_send, text) if text else None
+    sent = Path(m["file"]) if m and m["file"] else Path(file) if file else None
     if not sent or not sent.exists():
         print(f"{id}: " + (f"no one file stands beside {text} to be the one sent" if text else "`submissions.written` finds no file for it, so the record's commit is empty") + "; the record's file is empty")
         return None, None, text
@@ -127,11 +134,13 @@ def what_was_sent(id, at, text, m):
 
 
 def place(campaign, cfg, id, m):
-    """(the submitter's account of a listing's submission, the written submission): those the mark `m` names, else those the configuration gives."""
+    """(the submitter's account of a listing's submission, the written submission, the file sent): those the mark `m` names, else those
+    the configuration gives."""
     if m and m["account"]:
-        return Path(m["account"]), m["text"]
-    text = attempt("the written submission", lambda: (written(campaign, cfg) or {}).get(id))
-    return attempt("sending.records", account, campaign, cfg, id, text) or account(campaign, {}, id, text), text
+        return Path(m["account"]), m["text"], m["file"]
+    x = attempt("the written submission", lambda: listings(campaign).get(id)) or {}
+    text = x.get("text") or None
+    return attempt("sending.records", account, campaign, cfg, id, text) or account(campaign, {}, id, text), text, x.get("file")
 
 
 def record_in(head, id):
@@ -146,8 +155,8 @@ def record_in(head, id):
 
 def put_record(campaign, cfg, id, row, m=None):
     """Write the record of a sending at the head of the submitter's account, from the row as it was just written, and leave what the account holds under it."""
-    head, text = place(campaign, cfg, id, m)
-    file, sha256, text = what_was_sent(id, sent_at(row["submission_at"]), text, m)
+    head, text, file = place(campaign, cfg, id, m)
+    file, sha256, text = what_was_sent(id, sent_at(row["submission_at"]), text, file, m)
     record = {"id": id, "outcome": "sent", "at": row["submission_at"], "session": row["submission_session"], "route": row["address"], "file": file,
               "sha256": sha256, "commit": attempt("the text's commit", repo.text_commit, text) if text and (repo := in_git(cfg)) else None, "confirmation": row["notes_submission"]}
     head.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +167,7 @@ def put_record(campaign, cfg, id, row, m=None):
 
 def stands(campaign, id, note):
     """(the row a repeat's note names, what that row gains from the repeat); exits where the note names no row that stands for the listing."""
-    c = batches.Campaign(campaign)
+    c = campaign_of(campaign)
     named = [i for i in re.findall(rf"\b{re.escape(id_parts(c.cfg['id_format'])[0])}\d+\b", note) if i in c.by and i != id]
     if not named or id not in c.by:
         sys.exit(f"{id}: the note names no other row of the registry, and `{REPEAT}` needs the one that stands; nothing written")
@@ -212,7 +221,7 @@ def write(campaign, cfg, id, outcome, sets):
 def sent_already(campaign, cfg, id, was, m):
     """A second `sent`. Where the account opens with the record of the sending it is refused, naming the record; where it does not, the
     record is written there from the row. The row stays as it is, but for a `status` it lacks, and is carried to the remote again."""
-    head, _ = place(campaign, cfg, id, m)
+    head, *_ = place(campaign, cfg, id, m)
     held, stage = record_in(head, id), first_stage(cfg)
     if stage and not was["status"] and write_rows(campaign, [update({"id": id, **was}, {"status": stage}, also=READ)])[0][1]:
         was = {**was, "status": stage}
@@ -229,7 +238,7 @@ def clear_marks(id, outcome, was, marks):
     """Clear the marks of a listing drawn for a submitter that the outcome settles, and say of the others that it may have been sent.
     Any outcome recorded by the session that drew it settles its mark. Another session settles it by a `released` that finds nothing
     recorded since the draw: one that finds a hold or another outcome ends that, and leaves the mark. A `sent` clears none, since the row
-    then says it (states.drawn)."""
+    then says it."""
     for p, m in marks if outcome not in ("sent", "status") else ():
         since = was["submission"] and (was["submission"] == "held" or (sent_at(was["submission_at"]) or m["at"]) >= m["at"])
         if (not since) if outcome == "released" else m["session"] == session():
@@ -256,7 +265,7 @@ def carry_row(campaign, cfg, id, row, words, now):
 
 def likenesses(campaign, id):
     """Name the live rows that repeat a listing whose submission was just sent or held, or that look like it, since each would be sent as well."""
-    c = batches.Campaign(campaign)
+    c = campaign_of(campaign)
     by, me = {r["id"]: r for r in c.rows if enter.live(r)}, c.by[id]
     same = {i: post for i, post in c.live.same(me).items() if by[i]["submission"] != "sent"}
     settled = lambda i: f", once the draw of {i} is settled" if i in c.drawn else ""
@@ -299,18 +308,18 @@ def main():
     if outcome == "status" and (known := stages(cfg)) and sets["status"] not in known:
         sys.exit(f"{sets['status']} is none of the stages of `status` ({', '.join(known)}); nothing written")
     was = look(campaign, id)
-    marks = attempt("the marks of its draw", lambda: [(p, mark(p)) for p in drawn(campaign, {id: {**was, "submission": ""}}).get(id, [])]) or []   # the row's submission blanked, so that the marks a `sent` left are found too
-    last = max((m for _, m in marks), key=lambda m: m["at"], default=None)
+    drawn = attempt("the marks of its draw", lambda: [(p, mark(p)) for p in marks(campaign, id)]) or []
+    last = max((m for _, m in drawn), key=lambda m: m["at"], default=None)
     if outcome == "sent" and was["submission"] == "sent":
         return sent_already(campaign, cfg, id, was, last)
-    for _, m in marks if outcome == "ruled" else ():
+    for _, m in drawn if outcome == "ruled" else ():
         if m["session"] != session():
             sys.exit(f"{id} was drawn {when(m)}, with no outcome recorded, and may have been sent; nothing written. Record it `sent` where it went, or `released` where it did not, and then rule on it")
     row, now = write(campaign, cfg, id, outcome, sets)
     print(id, outcome, "recorded in the registry")
     if outcome == "sent":
         attempt("the record of the sending", put_record, campaign, cfg, id, row, last)
-    attempt("the marks of its draw", clear_marks, id, outcome, was, marks)
+    attempt("the marks of its draw", clear_marks, id, outcome, was, drawn)
     attempt("the commit", carry_row, campaign, cfg, id, row, words, now)
     if outcome in ("sent", "held"):
         attempt("the rows like it", likenesses, campaign, id)

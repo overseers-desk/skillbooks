@@ -7,7 +7,7 @@ from collections import Counter
 
 from conditions import REPEAT
 from enter import words
-from shortlist import Fault
+from registry import Fault
 
 ORDERS = ("newest", "learned")
 ENOUGH = 300   # listings judged before an order is learned from them; until then the newest are opened first
@@ -24,9 +24,9 @@ def failed(row):
 
 
 def wanted(pic):
-    """The ids of the listings the campaign wanted, of those judged so far: on the shortlist, or their submission held, tried or sent. A
+    """The ids of the listings the campaign wanted, of those judged so far: on the ranking, or their submission held, tried or sent. A
     row that repeats another's listing is not one."""
-    return {r["id"] for r in pic.rows if r["submission"] in ("held", "tried", "sent") and r["removed_by"] != REPEAT} | set(pic.shortlist)
+    return {r["id"] for r in pic.rows if r["submission"] in ("held", "tried", "sent") and r["removed_by"] != REPEAT} | set(pic.ranking)
 
 
 def features(row):

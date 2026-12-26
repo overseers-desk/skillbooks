@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
 import registry
 
-AXES = {"stars", "fit"}   # what a `shortlist` condition is on; bin/shortlist.py applies it, and nothing marks a row for it
+AXES = {"stars", "fit"}   # what a `shortlist` condition is on; bin/states.sql applies it, and nothing marks a row for it
 AMOUNT = re.compile(r"(?:[~>]|<=?)?(\d+(?:\.\d+)?)([km]?)(?:[-–—](\d+(?:\.\d+)?)([km]?))?(?:/([a-z]+))?")
 MAGNITUDE = {"": 1, "k": 1e3, "m": 1e6}
 STAGES = ("read", "score", "shortlist")

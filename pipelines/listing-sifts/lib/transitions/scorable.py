@@ -7,8 +7,9 @@ JOBS = ("researcher", "scorer", "fit-judge")
 
 def ready(run, pic):
     rows = [r for r in pic.rows if pic.state[r["id"]] == "scorable"]
-    fit = sum(r["id"] in pic.waiting for r in rows)
-    done = sum(r["id"] not in pic.waiting and (f := listing_path(run.directory, r["id"])).exists() and researched(f.read_text(errors="replace")) for r in rows)
+    waiting = {r["id"] for r in rows if pic.of[r["id"]]["waits"] == "1"}
+    fit = len(waiting)
+    done = sum(r["id"] not in waiting and (f := listing_path(run.directory, r["id"])).exists() and researched(f.read_text(errors="replace")) for r in rows)
     return rows, f"{len(rows) - fit - done} to research, {done} to score, {fit} for fit"
 
 

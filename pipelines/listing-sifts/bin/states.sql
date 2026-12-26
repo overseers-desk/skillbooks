@@ -9,7 +9,9 @@ D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; P=$
 --         a state's name, its listings in rank order, with why each is there and, for `shelved`, when it comes back;
 --         `names`, the registry's spellings that look like a party of the limits file and are not among its names;
 --         `fill`, each scored listing whose empty places the scorer could be asked, where some figures for them would let it on;
---         `rows`, a header and a line for every listing, for programs.
+--         `rows`, a header and a line for every listing, for programs: id state rank party room sent cap days stated stars fit starsok waits
+--         text file drawn why. `waits` is 1 for a listing that waits for the fit judge; `text` is its written text, set where `file`, the one
+--         file to send, is not as well; a submission counts as written exactly where `file` is set.
 --   date: the moment the states hold at (default now). A date with no time is midnight UTC; a time with no offset is UTC.
 -- It reads campaign.json5; registry.tsv and the limits file, both by `lib/registry.py . cat`, which holds the registry's lock while it reads;
 -- the files beside the written submissions, by a shell glob; and the submitters' inputs in data/batches. Line 2 checks that campaign.json5
@@ -379,6 +381,7 @@ CREATE TABLE tosend AS SELECT t.id, t.name AS text,
 CREATE TABLE written AS SELECT id, min(file) AS file, (SELECT min(text) FROM tosend b WHERE b.id = a.id AND b.file = min(a.file)) AS text
   FROM tosend a WHERE file IS NOT NULL GROUP BY id;
 CREATE INDEX written_id ON written(id);
+CREATE INDEX tosend_id ON tosend(id, text);   -- a listing's text where no file to send stands beside it (`rows`)
 
 -- ---------------------------------------------------------------- held, the allowances, and every listing's state
 -- A tried listing waits until the time its note opens with (`after <ISO time>:`), else a day after the attempt.
@@ -447,7 +450,7 @@ CREATE INDEX back_id ON back(id);
 -- Every listing as the outputs print it: the `rows` columns, then its row number and title for the lists.
 CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room, al.sentin AS sent, al.cap, al.days, al.stated, st.stars, fv.fit,
     CASE WHEN st.id IS NOT NULL THEN st.id NOT IN (SELECT id FROM failsbound WHERE needs_fit = 0) END AS starsok,
-    coalesce(wr.text, '') AS text, coalesce(wr.file, '') AS file, d.id IS NOT NULL AS drawn, CASE s.state
+    wt.id IS NOT NULL AS waits, coalesce(wr.text, (SELECT min(t.text) FROM tosend t WHERE t.id = r.id), '') AS text, coalesce(wr.file, '') AS file, d.id IS NOT NULL AS drawn, CASE s.state
     WHEN 'submitted' THEN 'sent ' || r.submission_at
     WHEN 'dismissed' THEN 'removed by ' || r.removed_by
     WHEN 'discarded' THEN 'removed by ' || r.removed_by
@@ -498,7 +501,7 @@ INSERT INTO took SELECT 'computed', NOT EXISTS (SELECT 1 FROM fault);
 SELECT n.state, (SELECT count(*) FROM state s WHERE s.state = n.state) FROM statename n WHERE @show = 'counts' ORDER BY n.n;
 .headers on
 SELECT id, rank, coalesce(party, '') AS party, round(stars, 2) AS stars, round(fit) AS fit, why, title FROM listing WHERE state = @show ORDER BY rank IS NULL, rank, n;
-SELECT id, state, rank, party, room, sent, cap, days, stated, stars, fit, starsok, text, file, drawn, why FROM listing WHERE @show = 'rows' ORDER BY n;
+SELECT id, state, rank, party, room, sent, cap, days, stated, stars, fit, starsok, waits, text, file, drawn, why FROM listing WHERE @show = 'rows' ORDER BY n;
 SELECT a.id, group_concat(a.name, ',') AS ask FROM (SELECT * FROM asked ORDER BY id, i) a WHERE a.id IN (SELECT id FROM fill) GROUP BY a.id ORDER BY a.id;
 -- names: registry spellings, among parties with listings on the ranking, that look like another and are not among a listed party's names: like a
 -- party of the limits file (`of` is `listed party`, `looks_like` its names), or like another such spelling (`of` is `spelling`, each pair once,

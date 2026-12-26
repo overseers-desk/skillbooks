@@ -44,8 +44,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import order, runlog
 from enter import FETCH, first_source, host_of, kind_yaml, load, page_files, republishers, site_of, words
 from registry import SETTINGS, cell, lit, settings, sql, submission, update, write_rows
-from shortlist import Fault
-from states import picture, unread
+from registry import Fault
+from states import picture
 
 HERE = Path(__file__).resolve().parent
 ROUTES = ("skill", "interface", "plain", "dump")
@@ -125,9 +125,9 @@ class Writes:
 
 def load_rows(campaign, args):
     """(the rows to open, in their order, whether that order was learned)."""
-    _, cfg, _, rows = load(campaign)
     learned = False
     if args.ids or args.want:
+        _, _, _, rows = load(campaign)
         want = args.want or Path(args.ids).read_text().split()
         by = {r["id"]: r for r in rows}
         for i in want:
@@ -135,7 +135,8 @@ def load_rows(campaign, args):
                 log(i, "is not in the registry")
         rows = [by[i] for i in dict.fromkeys(want) if i in by]
     else:
-        rows, learned = order.ordered(cfg, [r for r in rows if unread(r)], lambda: picture(campaign))
+        pic = picture(campaign)
+        rows, learned = order.ordered(pic.cfg, [r for r in pic.rows if pic.state[r["id"]] == "readable"], lambda: pic)
     if args.source:
         rows = [r for r in rows if first_source(r["source"]) == args.source]
     return rows[: args.limit] if args.limit else rows, learned

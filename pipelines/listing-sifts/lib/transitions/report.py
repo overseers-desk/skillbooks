@@ -9,8 +9,7 @@ from batches import esc
 from conditions import REPEAT
 from enter import named_in
 from registry import cell
-from sending import WAITS_FOR
-from shortlist import sent_at
+from sending import sent_at
 
 ORDER = ("sent", "held", "tried", "closed", "ruled out")   # how the counts are ordered, by the word each opens with; any other follows
 IDLE = 15 * 60   # seconds between two pages of a site after which the site was not being opened
@@ -22,9 +21,6 @@ def became(r, state):
         return "sent"
     if r["removed_by"]:
         return "ruled out"
-    if r["submission"] == "held":
-        kind = r["notes_submission"].split(":")[0]
-        return f"held for {kind}" if kind in WAITS_FOR else "held, for no kind of thing named"
     return r["submission"] or state
 
 
@@ -33,7 +29,7 @@ def ordered(groups):
 
 
 def text(run, since=None, top=None):
-    """The report: a line of counts, how far down the shortlist submissions are written, then the listings of each count, a line each. With
+    """The report: a line of counts, how far down the ranking submissions are written, then the listings of each count, a line each. With
     `since`, only what happened from that time on; with ids given to the run, those listings whatever happened to them, and for one id
     its row, a column a line."""
     pic = run.picture()
@@ -63,14 +59,14 @@ def text(run, since=None, top=None):
 
 
 def reach(pic, by, top):
-    """How far down the shortlist submissions are written, in a line, and with `top` what became of its first listings."""
+    """How far down the ranking submissions are written, in a line, and with `top` what became of its first listings."""
     if pic.written is None:
         return []
-    without = [n for n, i in enumerate(pic.shortlist, 1) if i not in pic.written and by[i]["submission"] != "sent"]
-    lines = [f"the shortlist holds {len(pic.shortlist):,}; " + (f"the first with no submission written is number {without[0]:,}" if without else "every submission is written")]
+    without = [n for n, i in enumerate(pic.ranking, 1) if i not in pic.written]
+    lines = [f"the ranking holds {len(pic.ranking):,}; " + (f"the first with no submission written is number {without[0]:,}" if without else "every submission is written")]
     if top:
-        count = Counter(became(by[i], pic.state[i]) for i in pic.shortlist[:top])
-        lines.append(f"of its first {min(top, len(pic.shortlist))}: " + " · ".join(f"{count[g]} {g}" for g in ordered(count)))
+        count = Counter(became(by[i], pic.state[i]) for i in pic.ranking[:top])
+        lines.append(f"of its first {min(top, len(pic.ranking))}: " + " · ".join(f"{count[g]} {g}" for g in ordered(count)))
     return lines
 
 

@@ -33,7 +33,7 @@ A run that goes on without the session:
 A report:
   --since TIME      only what happened from that ISO date or date-time on
   --ids J1,J2       of those listings, whatever happened to them; for one, the columns of its row
-  --top N           count what became of the first N of the shortlist
+  --top N           count what became of the first N of the ranking
   --answers         instead: each question answered in sending them, with the answer, how it was reached and the entry of the record it
                     rests on, to be read for one that goes against the record; of the listings --ids names, or of all that were sent
   --searches        instead: what each search returned, what was new, and how many of those are wanted so far
@@ -55,7 +55,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-import enter, pool, registry, runlog, shortlist, states
+import enter, pool, registry, runlog, states
 from batches import parse_input
 
 LIB = Path(__file__).resolve().parent.parent
@@ -69,6 +69,7 @@ FAR = 24 * HOUR      # a usage limit that resets later than this is not waited o
 SPARE = HOUR         # nor one whose reset leaves less than this before --until: about what one submission takes to write
 AT_ONCE = re.compile(r"^[ \t]*[\"']?at_once[\"']?[ \t]*:[ \t]*\{[^{}]*\}[ \t]*,?", re.M)   # the block of campaign.json5 that a run may commit
 ROOM = 2 * 2 ** 30   # bytes free on the campaign's disk under which a run starts nothing new
+SHOWN = ("readable", "scorable", "shortlisted", "held", "submittable", "submitted", "dismissed", "discarded", "shelved", "closed")   # the states' names, in the order the overview prints them
 
 
 class Run:
@@ -171,6 +172,8 @@ class Run:
             return 0
 
     def picture(self):
+        """The campaign's listings and their states (states.picture), once campaign.json5 parses."""
+        self.whole()
         return states.picture(self.directory, self.cfg())
 
     def narrowed(self, state, rows):
@@ -332,9 +335,9 @@ def overview(run):
     """The campaign's states, a line each: how many listings are in it, how many of them its work could take now, and how many agents
     the campaign lets work it at once; then the runs, those under way and those of the last day, and what waits for a person."""
     pic = run.picture()
-    count = {s: sum(1 for v in pic.state.values() if v == s) for s in states.ORDER}
+    count = {s: sum(1 for v in pic.state.values() if v == s) for s in SHOWN}
     lines = [f"{'state':<12}{'listings':>9}{'ready':>8}{'at once':>9}"]
-    for state in states.ORDER[:6]:
+    for state in SHOWN[:6]:
         ready, number, note = "", "", ""
         if state in NAMES:
             rows, note = module(state).ready(run, pic)
@@ -346,7 +349,7 @@ def overview(run):
         elif state == "held":
             note = "each waits on someone; notes_submission says on whom"
         lines.append(f"{state:<12}{count[state]:>9,}{ready:>8}{number:>9}   {note}".rstrip())
-    lines.append(" · ".join(f"{s} {count[s]:,}" for s in states.ORDER[6:]))
+    lines.append(" · ".join(f"{s} {count[s]:,}" for s in SHOWN[6:]))
     apart = module("runs")
     all_ = apart.all_of(run.directory)
     shown = [r for r in all_ if r.state == "working" or datetime.now() - r.last < timedelta(days=1)] or all_[-1:]
@@ -384,7 +387,7 @@ def work(run, name, fed=lambda: False):
             if mine and not said and name in UNATTENDED:
                 run.say(f"{name}: " + ("stopped" if run.stop.is_set() or run.over or name in run.ended else f"stopped, at_once.{name} is 0 in campaign.json5"
                                        if run.at_once(name) < 1 else "nothing more is ready"))
-    except (shortlist.Fault, SystemExit) as e:   # the libraries exit on a file they cannot read
+    except (registry.Fault, SystemExit) as e:   # the libraries exit on a file they cannot read
         run.finish(f"{name}: {e}")
     except Exception as e:   # said in the log, where a run nobody watches is read
         run.finish(f"{name}: a fault of the program, {type(e).__name__}: {e}")
@@ -494,7 +497,7 @@ def main():
                 if getattr(a, part):
                     return print(getattr(module("report"), part)(run, a.since))
             return print(module("report").text(run, a.since, a.top) if report else overview(run))
-        except shortlist.Fault as e:
+        except registry.Fault as e:
             sys.exit(str(e))
     if a.detach:
         at = f"{datetime.fromtimestamp(until):%Y-%m-%dT%H:%M:%S}" if until else ""   # 18:00 means the same day once the run has begun

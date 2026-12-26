@@ -2,7 +2,7 @@
 """Check a SIFTS campaign's registry against its configuration and the registry format.
 
 Usage: registry-check.py <campaign-directory>
-Reads campaign.json5, registry.tsv and any `*-limits.tsv` in the directory. Prints one line per finding, as
+Reads campaign.json5 and registry.tsv, and what bin/states.sql says of them and of the limits file. Prints one line per finding, as
 "check<TAB>row id<TAB>what is wrong", then the number of rows and a count per check. Exits 1 when
 there is a finding.
 The checks are the registry format's quality checklist and what follows from the campaign's configuration.
@@ -15,9 +15,10 @@ sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however
 from conditions import AXES, REPEAT, STAGES, amount, conditions
 from enter import Identity, live, standing
 from registry import id_parts, locked, settings
-from sending import SEVERAL, shared
-from shortlist import fit_of, number
-from states import drawn, written
+from batches import fit_of
+from registry import Fault
+from sending import shared
+import states
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
         "value fit notes_fit removed_by route "
@@ -29,6 +30,13 @@ findings = []
 
 def find(check, row_id, what):
     findings.append((check, row_id, what))
+
+
+def number(cell):
+    try:
+        return float(cell.strip().replace("−", "-"))
+    except ValueError:
+        return None
 
 
 def plain(value):
@@ -60,8 +68,6 @@ def check_configuration(cfg, directory):
         find("configuration", "-", wrong)
     if sending.get("browser_notes") and not (directory / sending["browser_notes"]).is_file():
         find("configuration", "-", f"`sending.browser_notes` names {sending['browser_notes']}, which is not there")
-    if sending.get("several_ready") not in (None, *SEVERAL):
-        find("configuration", "-", f"`sending.several_ready` is neither {' nor '.join(SEVERAL)}")
     value = cfg.get("value") or {}
     if cfg.get("value") and not value.get("weighs"):
         find("configuration", "-", "`value` has no `weighs`")
@@ -153,11 +159,12 @@ def check_registry(cfg, header, rows):
                 find("values", rid, f"{column} holds {cell!r}, which is not among its listed values")
 
 
-def check_identity(cfg, directory, rows, has):
+def check_identity(cfg, directory, rows, has, out):
     """The live rows whose route lacks the listing's own address, which their listing file gives; those that carry the posting id of another live row,
-    each named with the one that stands; and those that hold a number that another of their party holds."""
+    each named with the one that stands; and those that hold a number that another of their party holds. `has` holds the ids of the listings
+    whose submission is written, and `out` those drawn with no outcome recorded."""
     by, seen = {r["id"]: r for r in rows if live(r)}, set()
-    ident, out = Identity(cfg, by.values(), directory), drawn(directory, by)
+    ident = Identity(cfg, by.values(), directory)
     for r in by.values():
         if r["submission"] != "sent" and (at := ident.given(r)):
             find("route", r["id"], f"route is {r['route']}, where the listing file gives the listing's own address, {at}")
@@ -191,16 +198,12 @@ def main():
             rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
     check_configuration(cfg, directory)
     check_registry(cfg, header, rows)
-    if not set(CORE) - set(header) and cfg.get("id_format"):
-        check_identity(cfg, directory, [r for r in rows if r["_width"] >= len(header)], written(directory, cfg) or {})
-    for path in directory.glob("*-limits.tsv"):
-        lines = [l for l in path.read_text().split("\n") if l.strip()]
-        if not lines or lines[0].split("\t") != ["on_behalf_of", "limit", "days", "stated"]:
-            find("limits", path.name, "the header is not on_behalf_of, limit, days, stated")
-        for line in lines[1:]:
-            c = line.split("\t") + [""] * 4
-            if not c[0].strip() or not c[1].isdigit() or not c[2].isdigit() or int(c[2]) == 0:
-                find("limits", path.name, f"row {c[0]!r}: a party, a whole limit and a period of days are needed")
+    try:   # it stops on a fault of the limits file, the settings or the registry, and says which
+        of = states.rows(directory)
+    except Fault as e:
+        of = find("states", "-", f"bin/states.sql: {e}; the repeats are not checked")
+    if of is not None and not set(CORE) - set(header) and cfg.get("id_format"):
+        check_identity(cfg, directory, [r for r in rows if r["_width"] >= len(header)], {i for i, x in of.items() if x["file"]}, {i for i, x in of.items() if x["drawn"] == "1"})
     for check, rid, what in findings:
         print(f"{check}\t{rid}\t{what}")
     print(f"{len(rows)} rows checked; {len(findings)} findings" + ("" if findings else "."))

@@ -28,4 +28,4 @@ A job campaign's registry carries these after the core columns, in this order.
 
 ## The limits file
 
-A job campaign keeps employers' limits on applications in `employer-limits.tsv`, in the form `registry.md` gives a limits file.
+A job campaign keeps employers' limits on applications in `employers.tsv`, in the form `registry.md` gives a limits file.
