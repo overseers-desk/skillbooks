@@ -5,6 +5,7 @@ import copy, os, re, subprocess, time
 from pathlib import Path
 
 import registry
+from batches import limits_file
 from transitions import AT_ONCE
 
 OPEN = "a rebase or merge is open in the campaign's repository"
@@ -79,8 +80,8 @@ def submissions(run, pic, ids):
 
 def record(run):
     """The files and folders that are the campaign's record, those that are there."""
-    return [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in run.directory.glob("*-limits.tsv")))
-            if (at := run.directory / p).is_file() or at.is_dir() and any(at.iterdir())]   # git refuses the whole command over an empty folder
+    return [p for p in ("registry.tsv", "listings", "publishers.jsonl", limits_file(run.cfg().get("kind")))
+            if p and (at := run.directory / p).is_file() or at.is_dir() and any(at.iterdir())]   # git refuses the whole command over an empty folder
 
 
 def opened(run):

@@ -56,7 +56,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import enter, pool, registry, runlog, states
-from batches import parse_input
+from batches import limits_file, parse_input
 
 LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
@@ -278,7 +278,9 @@ class Run:
                 for key in parse_input(path):
                     self.drawn[(job, key)] = self.drawn.get((job, key), 0) + 1
         if back:
-            limits = {f: f.read_text().split("\n") for f in self.directory.glob("*-limits.tsv")}
+            name = limits_file(self.cfg().get("kind"))
+            limits = lambda: (self.directory / name).read_text().split("\n") if name and (self.directory / name).exists() else []
+            before = limits()
             with self.keep() as did:
                 wrote = self.lib("batches.py", "apply", job, *back)
                 lines = wrote.stdout.split("\n")
@@ -287,9 +289,8 @@ class Run:
             self.say(f"{job}: " + (", ".join(counts) or "nothing written" if not wrote.returncode else "writing back failed: " + " ".join(wrote.stderr.split())[-300:]))
             for line in [x for x in lines if x.startswith(("left\t", "note\t"))][:12]:
                 self.say(f"{job}: {line[:240]}")
-            for f, before in limits.items():   # a limit is read off a listing's words, and a person checks each new one
-                for line in [x for x in f.read_text().split("\n") if x and x not in before]:
-                    self.say(f"{job}: new in {f.name}: {line[:240]}")
+            for line in [x for x in limits() if x and x not in before]:   # a limit is read off a listing's words, and a person checks each new one
+                self.say(f"{job}: new in {name}: {line[:240]}")
         if why:
             self.say(f"{state}: {self.over or why}")
             self.ended.add(state)

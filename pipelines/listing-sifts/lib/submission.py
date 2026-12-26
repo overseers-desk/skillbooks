@@ -285,16 +285,17 @@ def limit(campaign, id, number, days, words):
     if id not in c.by:
         sys.exit(f"{id}: no row of the registry; nothing written")
     row, period = c.by[id], f"{number} submissions in {days} days"
-    if words == "--remove":
-        name, gone, left = batches.drop_limit(c, row, number, days)
-        if not gone:
-            sys.exit(f"{row['on_behalf_of']} has no limit of {period}; nothing written" + "".join(f"\nit has: {x}" for x in left))
-        print("\n".join([f"taken out of {name}: {x}" for x in gone] + [f"{name} still holds: {x}" for x in left]))
-        return carry(campaign, c.cfg, name, f"{row['on_behalf_of']} has no limit of {period}", "the removal", lambda lines: not set(gone) & set(lines))
-    if not (held := batches.add_limit(c, row, number, days, f"{words} (listing {id}, {row['route'] or row['url']}; read {batches.today})")):
+    remove = words == "--remove"
+    if not (done := batches.set_limit(c, row, *(("", "", None) if remove else (number, days, f"{words} (listing {id}, {row['route'] or row['url']}; read {batches.today})")))):
         sys.exit("nothing written")
-    print(f"{held[0]} holds: {held[1]}")
-    carry(campaign, c.cfg, held[0], f"{row['on_behalf_of']} takes {period}", "the limit", lambda lines: held[1] in lines)
+    name, line, was = done
+    if remove:
+        if not (was and was["cap"]):
+            sys.exit(f"{row['on_behalf_of']} has no limit; nothing written")
+        print(f"taken out of {name}: {was['cap']}/{was['days']}; {name} holds: {line}")
+        return carry(campaign, c.cfg, name, f"{row['on_behalf_of']} has no limit", "the removal", lambda lines: line in lines)
+    print(f"{name} holds: {line}")
+    carry(campaign, c.cfg, name, f"{row['on_behalf_of']} takes {period}", "the limit", lambda lines: line in lines)
 
 
 def main():

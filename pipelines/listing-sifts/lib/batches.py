@@ -908,7 +908,7 @@ def reader(c, row, b, l, fill, pg, others, stands):
         listing_path(c.d, row["id"]).unlink(missing_ok=True)   # one left by a condition that removed the listing unread
         write_listing(c, now, pg, text, closing_lines(c, now, (removed, words) if removed else None, l.get("estimated", ""), l, l.get("note", "")))
         if m:
-            add_limit(c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})")
+            set_limit(c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})", replace=False)
     return label, sets, then
 
 
@@ -999,49 +999,41 @@ def fit_judge(c, row, now, l, redo):
     return "judged", {"fit": figure}, None
 
 
-def limits_file(c):
-    """The name of the kind's limits file, as its spec gives it; None where the kind has none."""
-    spec = PIPE / "specs" / f"{c.kind}.md"
-    name = re.search(r"`([\w-]+-limits\.tsv)`", spec.read_text()) if spec.exists() else None
+def limits_file(kind):
+    """The name of the kind's limits file, as its spec gives it (the one in backquotes before ", in the form `registry.md` gives a limits
+    file", as bin/states.sql reads it); None where the kind has none."""
+    spec = PIPE / "specs" / f"{kind}.md"
+    name = re.search(r"`([^`]+)`, in the form `registry.md` gives a limits file", spec.read_text()) if spec.exists() else None
     return name and name[1]
 
 
-def add_limit(c, row, n, days, stated):
-    """One row of the kind's limits file, by column name, under the registry's lock; none where the party already has that limit. Gives the
-    file's name with the row, the one that was there or the new one; None where the kind has no such file."""
-    if not (name := limits_file(c)):
-        print(f"{row['id']}: the kind's spec names no limits file; the limit {n}/{days} is not recorded", file=sys.stderr)
+def set_limit(c, row, cap, days, stated=None, replace=True):
+    """Set the limit of the row's party in the kind's limits file, under the registry's lock: the file is rewritten whole. The party is the
+    `party` of the listing's line of bin/states.sql, asked before the lock is taken. Its row, where `names` is the party, gets `cap`, `days`
+    and `stated` (where given); else a row is added whose `names` is the listing's `on_behalf_of`. Empty `cap` and `days` take the limit
+    out; no row is added for that. Where the party has another limit and `replace` is false, it is said and not written. Gives (the file's
+    name, the party's line now, the row it had before or None); None where the kind has no such file."""
+    if not (name := limits_file(c.kind)):
+        print(f"{row['id']}: the kind's spec names no limits file; the limit {cap}/{days} is not recorded", file=sys.stderr)
         return
-    with c.locked(), open(c.d / name, "a+") as f:
-        f.seek(0)
-        text = f.read()
-        head = text.split("\n")[0].split("\t") if text else ["on_behalf_of", "limit", "days", "stated"]
-        party = row["on_behalf_of"].strip()
-        for x in filter(None, text.split("\n")[1:]):
-            h = dict(zip(head, x.split("\t")))
-            if h.get("on_behalf_of", "").lower() == party.strip().lower() and h.get("limit") == n and h.get("days") == days:
-                return name, x
-        new = dict(on_behalf_of=party, limit=n, days=days, stated=reg.cell(stated))
-        new = "\t".join(new.get(h, "") for h in head)
-        f.write(("" if text else "\t".join(head) + "\n") + ("\n" * (text != "" and not text.endswith("\n"))) + new + "\n")
-        return name, new
-
-
-def drop_limit(c, row, n, days):
-    """Take a limit of the row's party out of the kind's limits file, under the registry's lock: (the file's name, the lines taken out, the
-    party's lines that stay). Without the file, or such a line, nothing is taken out."""
-    name, text = limits_file(c), ""
+    party = states.rows(c.d).get(row["id"], {}).get("party") or row["on_behalf_of"].strip().lower()
     with c.locked():
-        if name and (c.d / name).exists():
-            with open(c.d / name, newline="") as f:
-                text = f.read()
-        head, *lines = text.split("\n")
-        cells = lambda x: dict(zip(head.split("\t"), x.split("\t")))
-        theirs = [x for x in lines if x and cells(x).get("on_behalf_of", "").strip().lower() == row["on_behalf_of"].strip().lower()]
-        gone = [x for x in theirs if (cells(x).get("limit"), cells(x).get("days")) == (n, days)]
-        if gone:
-            rewrite(c.d / name, "\n".join([head, *(x for x in lines if x not in gone)]))
-    return name, gone, [x for x in theirs if x not in gone]
+        p = c.d / name
+        head, *lines = (p.read_text() if p.exists() else "names\tcap\tdays\tstated\n").rstrip("\n").split("\n")
+        rows = [dict(zip(head.split("\t"), x.split("\t"))) for x in lines]
+        mine = next((x for x in rows if x.get("names") == party), None)
+        was = mine and dict(mine)
+        if mine and mine.get("cap") and (mine["cap"], mine["days"]) != (cap, days) and not replace:
+            print(f"{row['id']}: {row['on_behalf_of']} has {mine['cap']}/{mine['days']} in {name}, and the page says {cap}/{days}: not written; `submission.py … limit` replaces it")
+            return name, "\t".join(mine.get(k, "") for k in head.split("\t")), was
+        if mine is None and cap:
+            rows.append(mine := {"names": row["on_behalf_of"].strip()})
+        if mine is not None:
+            mine |= {"cap": cap, "days": days, **({} if stated is None else {"stated": reg.cell(stated)})}
+        text = "\n".join([head, *("\t".join(x.get(k, "") for k in head.split("\t")) for x in rows)]) + "\n"
+        if not p.exists() or p.read_text() != text:
+            rewrite(p, text)
+        return name, "\t".join((mine or {}).get(k, "") for k in head.split("\t")), was
 
 
 JOBS = ["condition-checker", "reader", "researcher", "scorer", "fit-judge"]
