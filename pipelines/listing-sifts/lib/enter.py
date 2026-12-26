@@ -468,7 +468,9 @@ def take(directory, paths):
     if run.at_once("search") < 1:
         sys.exit("at_once.search is 0 in campaign.yaml, and no condition checker is called")
     with run.holding("search") as mine:
-        for p in map(Path, paths if mine else []):
+        if not mine:
+            sys.exit(1)   # `holding` has said which run works it
+        for p in map(Path, paths):
             if said := marked(p):
                 print(f"{p.name} carries the mark `{said}`: nothing is taken")
             elif p.resolve() not in {x.resolve() for x in waiting(directory)}:
