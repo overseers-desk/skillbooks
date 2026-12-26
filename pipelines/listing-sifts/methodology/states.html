@@ -121,6 +121,24 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
 </section>
 
 <section>
+  <h2>The order a state's listings are taken in</h2>
+  <p>Where more listings wait in a state than a run works through, the order decides which are done first.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>State</th><th>Work</th><th>Order its listings are taken in</th><th>Set by</th></tr></thead>
+    <tbody>
+    <tr><td>new find, no state yet</td><td>The condition checker judges its title line.</td><td>The searches files that wait are taken in the order of their names: by source, then by the time the search was made. The finds of one file are shuffled.</td><td><code>lib/enter.py</code>, <code>lib/batches.py</code></td></tr>
+    <tr class="way"><td>readable</td><td>Its page is opened.</td><td>The most recently posted first, by <code>date_posted</code>, or <code>date_found</code> where it has none. Where the settings give <code>open_order</code> as <code>learned</code> and 300 listings have been judged, the listings whose title and place are most like those the campaign wanted come first, and the most recently posted first among those alike. In both, a listing that could not be opened twice comes last.</td><td><code>open_order</code>; <code>lib/order.py</code></td></tr>
+    <tr class="way"><td>readable</td><td>An AI reads its saved page.</td><td>Shuffled. The listings whose page is saved are read while the pages of the others are opened.</td><td><code>lib/batches.py</code></td></tr>
+    <tr class="way"><td>scorable</td><td>Its publisher is researched, it is scored, its fit is judged.</td><td>The listings read and still open are shuffled anew for each of the three jobs. The researcher takes, in that order, one listing of each publisher not yet researched, and that publisher's other listings wait for it. The scorer and the fit judge take theirs in that order.</td><td><code>lib/batches.py</code></td></tr>
+    <tr class="way"><td>shortlisted</td><td>Its submission is written.</td><td>The shortlist's order: stars multiplied by fit, the highest first; then stars; then the id. As many are written at once as <code>at_once.shortlisted</code> says.</td><td>the shortlist; <code>at_once</code></td></tr>
+    <tr class="way"><td>submittable</td><td>Its submission is sent, one listing at a time.</td><td>The shortlist's order. A listing tried before, whose day of waiting is over and whose note gives no time, comes after all the others.</td><td>the shortlist; <code>lib/sending.py</code></td></tr>
+    <tr class="way"><td>held</td><td>What it waits for is settled.</td><td>None. Whoever settles a hold takes that listing.</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>A source's searches are made in the order the settings list them, or the numbers <code>--search</code> gives. <code>bin/transition.py --ids</code> works the listings named, in the order given, and their pages are still opened in the order above. <code>--limit</code> works the first so many: for pages in the order above, for the other states in the registry's order, which is the order the listings were entered in.</p>
+</section>
+
+<section>
   <h2>How many are in each state now</h2>
   <p>Run <a href="../bin/transition.py"><code>bin/transition.py</code></a> with the campaign directory. It prints the count for each state and how much of its work is ready, and writes nothing. The predicates above are the lines of <code>state_of</code> in <a href="../lib/states.py"><code>lib/states.py</code></a>.</p>
 </section>
