@@ -1040,7 +1040,7 @@ def cmd_open(campaign, args):
                 if r["submission"] != "sent":
                     writes.add(r, submission("closed", str(res[2])))
                 count(g, "found closed")
-                log(i, g, "closed:", res[2], *tail)
+                log(i, g, "closed:", res[2])
             else:
                 note = f"{time.strftime('%Y-%m-%d')} not opened: {res[2]}".replace("\t", " ").replace("\n", " ").replace("\r", " ")
                 writes.add(r, {"notes_sweep": r["notes_sweep"] + "; " + note if r["notes_sweep"] else note})
