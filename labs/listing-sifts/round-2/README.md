@@ -4,7 +4,7 @@ Version 0.2.0 of SIFTS names the number that orders the pages to open the assay,
 
 ## Hypothesis
 
-A cut-off at 0 loses under 10% of the listings that reach the shortlist and saves over half of the page openings.
+A cut-off at 0 loses under 10% of the listings the campaign wanted and saves over half of the page openings.
 
 ## Boundary
 
@@ -25,7 +25,7 @@ Measured on 27 December 2026 on the job campaign's registry (tables in `assay-ba
 
 On each split the hypothesis held: under 10% of the wanted lost and over half of the openings saved. Above 0, the share of listings wanted is 5.87% and 7.39%, against 0.36% and 0.42% at 0 and below.
 
-Both splits fall inside one day's finds, a day on which a great many listings were found, so the figures depend on how that day is ordered. The listings are ordered by (date found, `id`). With the day left in the registry's order, the 70 to 30 split gives 7,801 of 18,151 at 0 and below, 41 wanted of 841 (0.53%), 43.0% of openings saved and 4.9% of the wanted lost: the loss is still under 10% and the saving is under half, so the hypothesis does not hold under that ordering.
+Both splits fall inside one day's finds, a day on which a great many listings were found, so the figures depend on how that day is ordered. The listings are ordered by (date found, `id`). With the day left in the registry's order, the 70 to 30 split gives 7,801 of 18,151 at 0 and below, 41 wanted (0.53% of those listings, and 4.9% of the 841 wanted), 43.0% of openings saved and 4.9% of the wanted lost: the loss is still under 10% and the saving is under half, so the hypothesis does not hold under that ordering.
 
 What the measurement cannot show:
 
@@ -43,4 +43,4 @@ A recorded assay is the one of the day the listing was entered. It does not foll
 
     python3 -I assay-bands.py CAMPAIGN_FOLDER PIPELINE_LIB_FOLDER
 
-`CAMPAIGN_FOLDER` is the campaign's folder, `PIPELINE_LIB_FOLDER` the pipeline's `lib/`. The program needs `features`, `learned` and `wanted` of `order.py` and `picture` of `states.py`, and writes nothing.
+`CAMPAIGN_FOLDER` is the campaign's folder, `PIPELINE_LIB_FOLDER` the pipeline's `lib/`. The program needs `features`, `learned` and `wanted` of `order.py` and `picture` of `states.py` as version 0.1.6 has them (the repository at commit 01ed91a9), and writes nothing. Version 0.2.0 keeps the three in `assay.py`.

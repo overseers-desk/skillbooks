@@ -310,7 +310,7 @@ def by_hand(directory):
 
 def in_git(cfg):
     """The module that commits, pushes and takes in the campaign's record, where the configuration names a `repository`; None where it
-    names none. The one place that imports it, so that a campaign kept otherwise runs no git."""
+    names none."""
     if cfg.get("repository"):
         import repository   # here, since it imports this file; and only for a campaign kept in git
         return repository

@@ -1,6 +1,6 @@
 """A listing's assay: over the words of its title, their pairs and the places of its `location`, how much likelier each was on the
 listings the campaign wanted than on the others it read, as logarithms added up. `bin/enter.py enter` writes it on each listing it
-enters that passed the check of its title, and bin/states.sql opens a listing only where it is above the campaign's `assay.cutoff`."""
+enters that passed the check of its title, and bin/states.sql counts a listing openable only where it is above the campaign's `assay.cutoff`."""
 import math, re
 from collections import Counter
 
@@ -23,8 +23,7 @@ def features(row):
 
 
 def learned(judged, want):
-    """A function giving a listing's score: over its features, how much likelier each was on the judged listings that were wanted than on the
-    others, as logarithms added up."""
+    """A function giving a listing's assay, learned from the `judged` listings, of which `want` holds the ids of those wanted."""
     yes, no = Counter(), Counter()
     for r in judged:
         (yes if r["id"] in want else no).update(features(r))

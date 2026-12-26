@@ -4,9 +4,9 @@ opening only the listings above a cut-off would save and lose.
 
     assay-bands.py CAMPAIGN_FOLDER PIPELINE_LIB_FOLDER
 
-The listings read are those with `route` filled and a state other than `scorable`, sorted by `date_found`. The number is learned on the
-earlier part and applied to the later part. Wanted for learning is `order.wanted`; "wanted" is `order.wanted` (on the shortlist, or submission held, tried or sent, and no repeat of another row);
-"scored" is `value` filled. The listings are ordered by (`date_found`, `id`). Splits: half and half, and 70 to 30."""
+The listings read are those with `route` filled and a state other than `scorable`, ordered by (`date_found`, `id`). The number is learned
+on the earlier part and applied to the later part. "Wanted" is `order.wanted` (on the shortlist, or submission held, tried or sent, and no
+repeat of another row), for learning and for the tables; "scored" is `value` filled. Splits: half and half, and 70 to 30."""
 import sys
 
 campaign, lib = sys.argv[1:3]
