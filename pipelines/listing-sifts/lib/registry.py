@@ -17,7 +17,7 @@ from pathlib import Path
 @contextmanager
 def locked(path, how=fcntl.LOCK_EX):
     """For a `with`: the registry at the path locked for this process, or with LOCK_SH kept from being written. The lock is on the
-    campaign's folder: a writer replaces the file, and so does git where the remote changed it (transitions.Run.take_in). One process
+    campaign's folder: a writer replaces the file, and so does git where the remote changed it (repository.take_in). One process
     asks for it once at a time: a second `with` inside the first, or a program called inside it that takes the lock, waits for ever."""
     fd = os.open(Path(path).parent, os.O_RDONLY)
     try:
@@ -25,12 +25,6 @@ def locked(path, how=fcntl.LOCK_EX):
         yield
     finally:
         os.close(fd)
-
-
-def git(where, *args, text=True, env={}):
-    """git run in a folder, its output captured as text, or as bytes where a carriage return in it matters; its messages in English, which
-    transitions.Run reads. `env` adds to the environment."""
-    return subprocess.run(["git", *args], cwd=where, capture_output=True, text=text, env={**os.environ, "LC_ALL": "C", **env})
 
 
 KEPT = "SIFTS_KEPT"   # set for the programs another of these starts, which commits what they wrote

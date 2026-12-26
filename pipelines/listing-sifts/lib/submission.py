@@ -48,11 +48,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import batches, enter
 from conditions import REPEAT, conditions
-from registry import git, id_parts, kept, lit, session, sql, submission, update, write_rows
+from registry import id_parts, kept, lit, session, sql, submission, update, write_rows
 from sending import WAITS_FOR, account, alike, mark, stages, to_send, when
 from shortlist import sent_at
 from states import config, drawn, written
-from transitions import OPEN, Run
+from transitions import Run, in_git
 
 WORD = {"sent": "sent", "held": "held", "tried": "tried", "closed": "closed", "ruled": "tried"}
 CELLS = ("submission", "submission_at", "submission_session", "notes_submission")
@@ -110,19 +110,6 @@ def attempt(what, do, *args):
         print(f"{what}: {type(e).__name__}: {e}")
 
 
-def text_commit(text):
-    """The last commit that changed the written submission, in the repository that holds it, followed by +dirty where the file has
-    changes not committed; None where there is none. Prints why where it gives None or +dirty."""
-    p = git(Path(text).parent, "log", "-1", "--format=%H", "--", text)
-    if p.returncode or not p.stdout.strip():
-        print(f"{text}: no commit of it is found ({' '.join(p.stderr.split()) or 'never committed'}); the record's commit is empty")
-        return None
-    if git(Path(text).parent, "status", "--porcelain", "--", text).stdout.strip():
-        print(f"{text} has changes not committed; the record's commit is its last one, marked +dirty")
-        return p.stdout.strip() + "+dirty"
-    return p.stdout.strip()
-
-
 def what_was_sent(id, at, text, m):
     """(the file sent, its sha256, the text it is made from) of a sending made at the time `at`: what the mark `m` says the submitter was
     handed, else the file the written submission `text` gives. What is not known of them is None, and it says why: there is no such file,
@@ -162,7 +149,7 @@ def put_record(campaign, cfg, id, row, m=None):
     head, text = place(campaign, cfg, id, m)
     file, sha256, text = what_was_sent(id, sent_at(row["submission_at"]), text, m)
     record = {"id": id, "outcome": "sent", "at": row["submission_at"], "session": row["submission_session"], "route": row["address"], "file": file,
-              "sha256": sha256, "commit": attempt("the text's commit", text_commit, text) if text else None, "confirmation": row["notes_submission"]}
+              "sha256": sha256, "commit": attempt("the text's commit", repo.text_commit, text) if text and (repo := in_git(cfg)) else None, "confirmation": row["notes_submission"]}
     head.parent.mkdir(parents=True, exist_ok=True)
     rest = head.read_text() if head.exists() else ""
     batches.rewrite(head, "---\n" + yaml.safe_dump(record, sort_keys=False, allow_unicode=True, width=10**6) + "---\n\n" + rest)
@@ -254,23 +241,9 @@ def clear_marks(id, outcome, was, marks):
 
 def carry(campaign, cfg, name, words, what, there):
     """Commit the campaign's file of that name and push it, where the configuration names a `repository`, and say whether the remote
-    now holds what was written, whichever commit carried it: `there` tells it from the lines of the remote's copy."""
-    if not cfg.get("repository"):
-        return
-    run = Run(campaign)
-    mine = run.commit([name], words)
-    remote = run.git("rev-parse", "--abbrev-ref", "@{upstream}").stdout.strip()
-    if not remote:
-        return print(f"{what} is NOT on the remote: {OPEN}" if run.opened() else f"{what} is on no remote: the campaign's branch follows none")
-    run.push()
-    run.git("fetch", "-q")
-    copy = git(run.directory, "show", f"{remote}:./{name}", text=False)
-    if copy.returncode:
-        print(f"{what}: the remote's copy cannot be read ({' '.join(copy.stderr.decode().split())})")
-    elif there(copy.stdout.decode().split("\n")):
-        print(f"{what} is on the remote" + ("" if mine else ", carried by another commit than this call's"))
-    else:
-        print(f"{what} is NOT on the remote; the same call made again commits and pushes once more")
+    now holds what was written (repository.carry)."""
+    if repo := in_git(cfg):
+        repo.carry(Run(campaign), name, words, what, there)
 
 
 def carry_row(campaign, cfg, id, row, words, now):

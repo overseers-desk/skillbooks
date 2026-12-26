@@ -1,12 +1,12 @@
 """Shortlisted: scored, its fit judged, and on the shortlist. Its submission is written, by the command the campaign names for it. A
 held listing's is written too: a hold stops the sending alone."""
 import subprocess, time
-from pathlib import Path
 
 import pool
 from batches import listing_path
 from registry import kept
 from shortlist import party
+from transitions import in_git
 
 QUEUE = ("id", "title", "on_behalf_of", "listing", "sent")
 LOOK = 60        # seconds between two looks at what the command has written
@@ -71,12 +71,8 @@ def run(run):
             if new := sorted(set(pic.written) - had):
                 run.done("submissions", len(new))
                 mine, heard = mine + len(new), time.time()
-            uncommitted |= set(new)
-            folders = {i: str(Path(pic.written[i]).parent) for i in sorted(uncommitted) if i in pic.written}
-            with run.keep() as did:
-                run.commits([([f], f"the submission of {i} written") for i, f in folders.items()])
-                did.append("the listings found closed as their submission was to start")
-            uncommitted = {i for i, f in folders.items() if f in run.kept_out}
+            if repo := in_git(run.cfg()):
+                uncommitted = repo.submissions(run, pic, uncommitted | set(new))
         had = set(pic.written)
         if over:   # the look after the command's end, so that what it wrote last is committed too
             log.close()

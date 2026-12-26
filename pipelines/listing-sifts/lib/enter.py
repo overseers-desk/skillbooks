@@ -460,7 +460,7 @@ def add(directory, address, source="applicant"):
 
 def take(directory, paths):
     """Take searches files another run left through match, check and enter."""
-    from transitions import Run, search   # here, since they import this file
+    from transitions import Run, in_git, search   # here, since they import this file
     of = {p.resolve() for p in searches_files(directory)}
     if missing := [p for p in paths if Path(p).resolve() not in of]:
         sys.exit(f"no searches file of the campaign: {', '.join(missing)}")
@@ -480,8 +480,8 @@ def take(directory, paths):
                 taken = True
         if taken:
             search.settle(run)
-            if run.cfg().get("repository"):
-                print("the campaign's record:", run.carried())
+            if repo := in_git(run.cfg()):
+                print("the campaign's record:", repo.carried(run))
 
 
 

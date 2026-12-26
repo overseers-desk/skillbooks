@@ -49,7 +49,7 @@ again, and one a reboot cut off is shown as that. A listing cut off stays in its
 Runs are told from their log, data/transition.log. To cut a run off at once: systemctl --user stop <its unit>, or kill <its pid>, both shown
 with it; the agents at work are ended.
 """
-import argparse, contextlib, copy, fcntl, importlib, os, re, shutil, signal, subprocess, sys, threading, time
+import argparse, contextlib, fcntl, importlib, os, re, shutil, signal, subprocess, sys, threading, time
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -63,7 +63,6 @@ from batches import parse_input
 LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
 NAMES = ("readable", "scorable", "shortlisted", "submittable", "search")
-OPEN = "a rebase or merge is open in the campaign's repository"
 UNATTENDED = ("readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
 FEEDS = ("search", "readable", "scorable", "shortlisted", "submittable")   # each brings listings to those after it
 AGAIN = 120          # seconds after which a state with nothing ready is looked at again, while one that feeds it is being worked
@@ -154,7 +153,7 @@ class Run:
                 raise
             if not s.broken:
                 s.broken = True
-                Run.say(self, f"campaign.yaml does not parse, and what it last held stands until it does: {' '.join(str(e).split())[:200]}")   # not to who asked what a method had to say (`heard`)
+                Run.say(self, f"campaign.yaml does not parse, and what it last held stands until it does: {' '.join(str(e).split())[:200]}")   # not to who asked what a method had to say (`repository.heard`)
         return s.cfg
 
     def whole(self):
@@ -221,159 +220,8 @@ class Run:
         committed and pushed under the words the block adds to the list it is given, unless whoever started this program does it."""
         did = []
         yield did
-        if os.environ.get(registry.KEPT) or not self.cfg().get("repository"):
-            return
-        self.kept_out.pop("campaign.yaml", None)
-        paths, was = self.record(), self.git("show", "HEAD:./campaign.yaml")
-        if not was.returncode and (now := self.cfg().get("at_once")) != (yaml.safe_load(was.stdout) or {}).get("at_once"):
-            rest = lambda text: AT_ONCE.sub("", text, count=1).split()
-            if not self.settings.broken and rest(was.stdout) == rest((self.directory / "campaign.yaml").read_text()):
-                paths.append("campaign.yaml")   # a number changed while the run went on, which nobody may be there to commit
-                did.append(f"at_once is now {', '.join(f'{k} {v}' for k, v in (now or {}).items())}")
-            elif self.log:   # somebody is changing more of it, and may be in the middle
-                self.kept_out["campaign.yaml"] = "more than at_once is changed in it, which is for whoever changed it to commit"
-        self.commits([(paths, "; ".join(did) or "what a run of the campaign wrote")])
-
-    def commits(self, pairs):
-        """Commit each (paths, words) on its own, by the campaign's `repository`, and push where one was committed; a list of whether
-        each was committed, empty where the configuration names no `repository`."""
-        if not self.cfg().get("repository"):
-            return []
-        done, busy = [], ""
-        for paths, words in pairs:
-            ok, said = (False, []) if busy else self.heard("commit", paths, words)   # another session's git, waited for once, is not waited for again for each of the others
-            done.append(ok)
-            why = busy or (said[-1].partition("): ")[2] if said else "")
-            if said and self.kept_out.get(paths[0]) != why:   # tried again on every pass, and said once
-                self.say(said[-1])
-            self.kept_out.pop(paths[0], None)
-            if why:
-                self.kept_out[paths[0]] = why
-            busy = busy or why * (why == OPEN or "index.lock" in why)
-        if any(done):
-            said = self.heard("push")[1]
-            self.unpushed = next((x for x in said if x.startswith("committed and not pushed")), "")
-            for x in said:
-                self.say(x)
-        return done
-
-    def heard(self, name, *args):
-        """(what a method of this run gives, the lines it had to say), which are left to the caller to say."""
-        apart, said = copy.copy(self), []
-        apart.say = said.append
-        return getattr(apart, name)(*args), said
-
-    def git(self, *args, **env):
-        return registry.git(self.directory, *args, env=env)
-
-    def record(self):
-        """The files and folders that are the campaign's record, those that are there."""
-        return [p for p in ("registry.tsv", "listings", "publishers.jsonl", *(f.name for f in self.directory.glob("*-limits.tsv")))
-                if (at := self.directory / p).is_file() or at.is_dir() and any(at.iterdir())]   # git refuses the whole command over an empty folder
-
-    def opened(self):
-        """Whether a rebase or a merge is open in the campaign's repository."""
-        # REBASE_HEAD outlives a rebase a person settled with --continue; the sequencer's folders and MERGE_HEAD do not
-        return any((self.directory / self.git("rev-parse", "--git-path", d).stdout.strip()).exists() for d in ("rebase-merge", "rebase-apply", "MERGE_HEAD"))
-
-    def changed(self, paths):
-        return bool(self.git("status", "--porcelain", "--", *paths).stdout.strip())
-
-    # The methods below are for whoever holds the registry's lock; each gives why git refused, or None.
-
-    def committed(self, paths, words):
-        """Commit what changed under the paths, by the campaign's `repository`."""
-        prefix = (self.cfg().get("repository") or {}).get("commit_prefix")
-        done = self.git("add", "--", *paths)
-        if not done.returncode:
-            # --only: what a session has staged beside these paths is not swept in.
-            done = self.git("commit", "-q", "--only", "-m", ": ".join(filter(None, [prefix, words])), "--", *paths)
-        if done.returncode:
-            # nothing of it stays staged for another session's commit to take
-            return refusal(done) + ("; and it is still staged" if self.git("reset", "-q", "--", *paths).returncode else "")
-
-    def recorded(self):
-        """Commit what stands uncommitted of the campaign's record."""
-        if self.changed(paths := self.record()):
-            return self.committed(paths, "what the campaign's programs wrote")
-
-    def rebased(self):
-        """Put the branch's own commits after what was fetched, and bring into the checkout the files the remote changed. Git's own rebase
-        takes every file back and puts it forward again; here no other file is touched, so nobody's unfinished change is set aside."""
-        here, there = (self.git("rev-parse", x).stdout.strip() for x in ("HEAD", "@{upstream}"))
-        if not there:   # someone's rebase, begun since `opened` looked, has no branch checked out
-            return OPEN if self.git("symbolic-ref", "-q", "HEAD").returncode else "the campaign's branch follows none on a remote"
-        if not self.git("merge-base", "--is-ancestor", there, here).returncode:
-            return
-        tip = there
-        for own in self.git("rev-list", "--reverse", "--topo-order", "--no-merges", f"{there}..{here}").stdout.split():
-            merged = self.git("merge-tree", "--write-tree", "--name-only", "--no-messages", f"--merge-base={own}^", tip, own)
-            if merged.returncode:
-                return "conflict in " + ", ".join(merged.stdout.split("\n")[1:6]).strip(", ") if merged.returncode == 1 else refusal(merged)
-            tree = merged.stdout.strip()
-            if tree != self.git("rev-parse", tip + "^{tree}").stdout.strip():   # else the remote has it already
-                name, mail, when, words = self.git("log", "-1", "--date=raw", "--format=%an%x00%ae%x00%ad%x00%B", own).stdout.split("\0", 3)
-                tip = self.git("commit-tree", tree, "-p", tip, "-m", words.strip("\n"), GIT_AUTHOR_NAME=name, GIT_AUTHOR_EMAIL=mail, GIT_AUTHOR_DATE=when).stdout.strip()
-        self.git("update-index", "-q", "--refresh")
-        # The files first, which git refuses where one is changed and not committed; then the branch, which it refuses where someone committed meanwhile.
-        for step in (("read-tree", "-m", "-u", here, tip), ("update-ref", "-m", "pull: the branch's own commits after the remote's", "HEAD", tip, here)):
-            if (done := self.git(*step)).returncode:
-                return refusal(done)
-
-    def commit(self, paths, words):
-        """Commit what changed under the paths; says so, and commits nothing, where git refuses."""
-        if self.git("rev-parse", "--is-inside-work-tree").returncode:
-            return False
-        for wait in [5] * 12 + [0]:   # another session's commit or pull is over within seconds; a minute is waited before giving up
-            with registry.locked(self.directory / "registry.tsv"):   # no commit between a run's reading of the branch and its moving it
-                if not self.changed(paths):
-                    return False
-                why = OPEN if self.opened() else self.committed(paths, words)
-            if not why:
-                return True
-            if why != OPEN and "index.lock" not in why and "still staged" not in why:
-                break
-            time.sleep(wait)
-        self.say(f"not committed ({words}): {why}")
-        return False
-
-    def push(self):
-        """Push what was committed, taking in first what others pushed meanwhile; says so where it is not pushed."""
-        for left in (2, 1, 0):
-            if not self.git("push", "-q").returncode:
-                return
-            if left:
-                self.git("fetch", "-q")   # before the lock is taken: a network can keep it waiting
-                if why := self.take_in():
-                    return self.say(f"committed and not pushed: {why}")
-        self.say("committed and not pushed; the next write-back pushes it")
-
-    def take_in(self):
-        """Take in what was fetched; why it could not be, or None. The registry's lock is held, since git replaces the registry's file where
-        the remote changed it, and what stands uncommitted of the campaign's record is committed first, so that it is merged with what the remote changed."""
-        end = time.monotonic() + 30   # seconds another session's git is waited for
-        while True:
-            with registry.locked(self.directory / "registry.tsv"):
-                if self.opened():
-                    why = OPEN
-                else:
-                    self.recorded()
-                    why = self.rebased()
-            if not why:
-                return
-            passing = why == OPEN or "index.lock" in why or "cannot lock ref" in why
-            if not passing or time.monotonic() > end:
-                return "what others pushed could not be taken in, and " + (f"the next write-back tries again ({why})" if passing else f"a person settles it ({why})")
-            time.sleep(1)
-
-    def carried(self):
-        """Where the campaign's record is, in words: on the remote, where every commit made here has reached it."""
-        if self.kept_out:
-            return "NOT committed: " + "; ".join(self.kept_out.values())
-        if self.git("rev-parse", "@{upstream}").returncode:
-            return f"committed, and NOT on the remote: {OPEN}" if self.opened() else "committed, and on no remote, since the campaign's branch follows none"
-        self.git("fetch", "-q")
-        return "on the remote" if not self.git("merge-base", "--is-ancestor", "HEAD", "@{upstream}").returncode else self.unpushed or "committed, and NOT on the remote; the next call that writes pushes it"
+        if not os.environ.get(registry.KEPT) and (repo := in_git(self.cfg())):
+            repo.keep(self, did)
 
     @contextlib.contextmanager
     def holding(self, state):
@@ -450,11 +298,6 @@ class Run:
         return self.stop.is_set() or state in self.ended or self.at_once(state) < 1
 
 
-def refusal(done):
-    """What a git command that failed says of why, on one line and without git's hints."""
-    return " ".join(" ".join(l for l in (done.stderr or done.stdout).split("\n") if not l.startswith("hint:")).split())[:300]
-
-
 @contextlib.contextmanager
 def by_hand(directory):
     """For a `with` around what a command called by hand writes: committed and pushed as a run's write-back is, under the words the block adds
@@ -462,8 +305,16 @@ def by_hand(directory):
     run = Run(directory)
     with run.keep() as did:
         yield did
-    if did and not os.environ.get(registry.KEPT) and run.cfg().get("repository"):
-        print("the campaign's record:", run.carried())
+    if did and not os.environ.get(registry.KEPT) and (repo := in_git(run.cfg())):
+        print("the campaign's record:", repo.carried(run))
+
+
+def in_git(cfg):
+    """The module that commits, pushes and takes in the campaign's record, where the configuration names a `repository`; None where it
+    names none. The one place that imports it, so that a campaign kept otherwise runs no git."""
+    if cfg.get("repository"):
+        import repository   # here, since it imports this file; and only for a campaign kept in git
+        return repository
 
 
 def module(name):
@@ -579,14 +430,8 @@ def account_for(run, names):
         lines += ["left: " + ", ".join(left)] if left else []
     except (Exception, SystemExit) as e:
         lines.append(f"left: not counted ({e})")
-    if run.unpushed:
-        lines.append(run.unpushed)
-    for by_hook, words in ((False, "not committed"), (True, "not committed, refused by the repository's own hook and refused again on every pass")):
-        # git's own refusals open so, or are Run.commit's and Run.keep's; a hook's words are its own
-        some = {"the campaign's record" if path == "registry.tsv" else Path(path).name: why for path, why in run.kept_out.items()
-                if by_hook != bool(re.search(r"\b(?:fatal|error): |a rebase or merge is open|more than at_once", why))}
-        for why in dict.fromkeys(some.values()):
-            lines.append(f"{words}: {', '.join(p for p, w in some.items() if w == why)} ({why})")
+    if repo := in_git(run.cfg()):
+        lines += repo.left_out(run)
     return lines
 
 
