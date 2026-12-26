@@ -37,7 +37,7 @@ the boot and the command with its arguments; LOG for each progress line printed 
 that refused (its words), interrupted (SIGINT or SIGTERM), or error and its message. To stop a run, write data/pages/HOLD (it stops before
 its next call, and the file is removed by hand afterwards), or send it SIGTERM. The log is append-only and is not a state of any listing.
 """
-import argparse, html as html_lib, json, re, shutil, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import argparse, html as html_lib, json, random, re, shutil, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
