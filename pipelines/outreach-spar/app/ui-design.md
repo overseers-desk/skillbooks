@@ -181,6 +181,12 @@ Log output matters during a dispatch run, so it lives in an on-demand window rat
 
 Contact states derive from the filesystem per `specs/state-machine.md` §States; the GUI stores nothing separately and adds no derivation rules of its own. The application scans the filesystem on startup and when the user triggers a refresh (via the Check Email button or after a dispatch completes). If the platform provides a filesystem monitoring facility, use it to trigger automatic refreshes; otherwise rely on manual refresh.
 
+## Queueing and counting
+
+The app queues and counts through the code in `bin/`. `_enqueue_prepared` (`app/ui/dispatch-controller.tcl`) puts the rows a transition class prepares on the app's one `spar::Dispatcher`, and `app/spar-ui` sets the send caps where it creates that Dispatcher.
+
+Ready tasks are counted in two places: `_transition_entry` (`app/ui/campaign-model.tcl`) for the tree, and the filter before a dispatch (`app/ui/dispatch-controller.tcl`). Each adds the class's `campaign_tasks` to the per-contact tasks; the comment on `campaign_tasks` in `bin/transitions/base.tcl` says why.
+
 ## Scope exclusions (planned for future versions)
 
 - Campaign YAML editing from within the UI

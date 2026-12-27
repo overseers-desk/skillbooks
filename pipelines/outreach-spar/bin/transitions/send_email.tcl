@@ -462,7 +462,8 @@ proc ::spar::ses::send_one {opts} {
 #
 # Per-row LinkedIn send through the overseer's
 # POST /run (contract: docs/ducks-protocol.md in the Matter repository,
-# the runner's design home). The overseer owns the logged-in browser, the profile
+# the runner's design home; docs/overseer-protocol.md in the overseer's
+# own repository is its job layer, not this contract). The overseer owns the logged-in browser, the profile
 # lock, and the linkedin.com rate gate; this helper asks it to run one
 # send primitive and interprets the primitive's result. Fail-fast rule:
 # GET /health is probed first, and an absent or unhealthy overseer is

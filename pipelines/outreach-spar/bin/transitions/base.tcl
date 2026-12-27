@@ -101,9 +101,11 @@ oo::class create ::spar::transitions::Transition {
     # contacts, and T0's work is not among them: its tasks are the census
     # sources in each segment's sweep.yaml, and a segment being swept for
     # the first time has no roster, so it contributes no contacts at all.
-    # Every ready-task assembly (both front ends, report and dispatch)
-    # folds this in beside the eligible walk, so a campaign-level
-    # transition needs no special case in either dispatch path.
+    # Every ready-task assembly (both front ends, report and dispatch,
+    # and spar-progress) folds this in beside the eligible walk, so a
+    # campaign-level transition needs no special case in either dispatch
+    # path. One that leaves it out shows no tasks for a transition that
+    # has work.
     #
     # Returns task dicts of the same shape spar::_task builds. Default
     # empty, so every contact-driven T-id inherits it unchanged.
