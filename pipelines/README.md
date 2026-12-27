@@ -18,7 +18,7 @@ The top level of a pipeline's folder is closed: it holds the files and the folde
 ```
 <pipeline>/
 ├── README.md
-├── CLAUDE.md
+├── AGENTS.md
 ├── INVARIANTS.md
 ├── methodology/
 ├── confinement/
@@ -39,7 +39,7 @@ The top level of a pipeline's folder is closed: it holds the files and the folde
   | /serialised-browsing | skill | `<the job that reads web pages>` | recommends |
 
   A row names the thing as its user installs it, a program by its command and a skill by its name, with no path, and with a version only where a real minimum exists. The level is one of the three Debian gives a package's dependencies: depends, where no run goes without it; recommends, where the methodology says what is done in its absence; suggests, for an optional addition. A kind is a program, a skill, or an account or a service where the pipeline needs one.
-- **`CLAUDE.md`** tells a session working on the pipeline what each part is, and imports `INVARIANTS.md`.
+- **`AGENTS.md`** tells a session working on the pipeline what each part is, and imports `INVARIANTS.md`.
 - **`INVARIANTS.md`** holds the rules for changing the pipeline. Someone running the pipeline does not read it.
 - **`methodology/`** is the methodology's text: the order of work, what each stage receives and hands on, and what to do when something happens. Its files sit directly in it, with no folders inside. A methodology that divides cleanly by stage has a file for each stage beside a file for what holds across stages; one that does not is a single file.
 - **`confinement/`** has one folder for each type of job an agent is given in a run. The folder holds that job's prompt and the list of whatever else is handed with it, and an agent doing the job is given those and nothing else from the pipeline. Every prompt the pipeline puts to an agent lives here, whoever or whatever hands it over. A text handed to more than one job is kept in `shared/` beside the job folders and linked into each of them.

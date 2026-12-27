@@ -10,11 +10,11 @@ event list, the event cache) lives in the user's own repository and is handed to
 as a data root at run time. Nothing naming the user's cities, interests or decisions
 belongs under `almanac/`.
 
-Repository-wide invariants are in `INVARIANTS.md` beside this file, imported below. Each methodology's own `INVARIANTS.md` is imported by that directory's `CLAUDE.md`, so it arrives in context when you work there.
+Repository-wide invariants are in `INVARIANTS.md` beside this file, imported below. Each methodology's own `INVARIANTS.md` is imported by that directory's `CLAUDE.md` (`AGENTS.md` in a pipeline), so it arrives in context when you work there.
 
 @INVARIANTS.md
 
-`pipelines/` holds methodologies written as pipelines, each stage handing a named thing to the next, one folder each with its own `CLAUDE.md`.
+`pipelines/` holds methodologies written as pipelines, each stage handing a named thing to the next, one folder each with its own `AGENTS.md`.
 
 `labs/` holds versions of a methodology that are being compared with each other. Nothing in it is a methodology to follow.
 
