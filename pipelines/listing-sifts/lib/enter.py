@@ -41,7 +41,7 @@ FETCH = HERE.parent / "resources" / "fetch"
 sys.path.insert(0, str(HERE))
 import registry as reg
 import runlog
-from conditions import REPEAT, conditions, reading
+from conditions import REPEAT, first_source, reading, removable, republishers
 
 SIDE = ("search", "key", "page")                    # a searches file's columns that are no registry column
 NOT_FILLED = ("id", "url", "source", "date_found", "assay", "submission", "removed_by", "route",   # what a row the registry holds does not gain from another sight of its listing
@@ -148,6 +148,7 @@ class Identity:
         copying = {s.get("site") or s["name"] for s in cfg.get("sources") or [] if s.get("republishes")}
         self.copying = [s for s in self.sites if s["name"] in copying]
         self.by_url, self.by_post, self.by_name, self.of_party, self.by_number = {}, {}, {}, {}, {}
+        self.post_sites = {}
         for r in rows:
             self.add(r["id"], r)
 
@@ -233,7 +234,9 @@ class Identity:
     def add(self, rid, r):
         if r.get("url"):
             self.by_url.setdefault(url_key(r["url"]), []).append(rid)
-        for p in self.posts(r):
+        posts = self.identifiers(r)
+        self.post_sites[rid] = {p.partition(":")[0] for p in posts}
+        for p in posts:
             self.by_post.setdefault(p, []).append(rid)
         for n in self.names(r):
             self.by_name.setdefault(n, []).append((rid, r.get("location", "")))
@@ -241,16 +244,28 @@ class Identity:
         self.of_party.setdefault(own, {})[rid] = r
         self.by_number.pop(own, None)
 
+    def identifiers(self, r):
+        """A search result's key can identify a posting even when the address omits the platform's id."""
+        posts = self.posts(r)
+        key = r.get("key", "")
+        if key and key not in posts and any(key.startswith(s["name"] + ":") for s in self.sites):
+            posts.append(key)
+        return posts
+
     def find(self, f, but=None):
         """(row id, how) where a row other than `but` holds the find; (None, '') where it does not; (None, reason) where a pair is unsettled."""
         first = lambda ids: next((i for i in ids if i != but), None)
         if f.get("url") and (rid := first(self.by_url.get(url_key(f["url"]), []))):
             return rid, "url"
-        for t in (*self.posts(f), f.get("key")):
+        posts = self.identifiers(f)
+        for t in posts:
             if rid := first(self.by_post.get(t, [])):
                 return rid, "posting id"
         doubt = ""
+        sites = {p.partition(":")[0] for p in posts}
         for rid, placed in self.named(f, but):
+            if sites & self.post_sites[rid]:   # same platform but no common posting id
+                continue
             if placed:
                 return rid, "publisher, title and place"
             doubt = f"{rid} has the publisher and title; its place or the find's is empty"
@@ -280,15 +295,6 @@ def load(directory):
     cfg = reg.settings(d)
     header, cells, _ = reg.read(d / "registry.tsv")
     return d, cfg, header, [dict(zip(header, c)) for c in cells]
-
-
-def republishers(cfg):
-    return {s["name"] for s in cfg.get("sources") or [] if s.get("republishes")}
-
-
-def first_source(cell):
-    """The source a listing was first found at: the first of its `source` cell's names."""
-    return cell.split(",")[0].strip()
 
 
 def gains(row, seen, copies):
@@ -468,11 +474,11 @@ def enter(directory, finds_path, result_path=None):
         sys.exit("the configuration has `score` conditions that reading settles: give the condition checker's result file, so that no find is entered with its title unchecked")
     if "assay" not in header:
         sys.exit("registry.tsv has no column `assay`: specs/registry.md gives the command that adds it; nothing entered")
-    lines, bad = reg.read_jsonl(result_path) if result_path else ([{"key": f["key"]} for f in finds], [])
+    lines, bad = reg.read_jsonl(result_path, reg.withheld(d, cfg)) if result_path else ([{"key": f["key"]} for f in finds], [])
     for b in bad:
         print(b)
     result = {l["key"]: l for l in lines}
-    known = conditions(cfg, ("read", "score"))
+    known = removable(cfg)
     if bad := [c for c in fh if c not in SIDE and c not in header]:
         sys.exit(f"the finds file has columns the registry lacks: {', '.join(bad)}")
     import assay, states   # here, since assay imports this file

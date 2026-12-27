@@ -122,9 +122,17 @@ def rebased(run):
         return OPEN if git(run.directory, "symbolic-ref", "-q", "HEAD").returncode else "the campaign's branch follows none on a remote"
     if not git(run.directory, "merge-base", "--is-ancestor", there, here).returncode:
         return
+    # A merge may contain changes that neither parent holds. Only replay a linear history.
+    history = git(run.directory, "rev-list", "--reverse", "--parents", f"{there}..{here}")
+    if history.returncode:
+        return refusal(history)
+    commits = [line.split() for line in history.stdout.splitlines()]
+    for own, *parents in commits:
+        if len(parents) != 1:
+            return f"cannot replay local {'merge' if parents else 'root'} commit {own} automatically"
     tip = there
-    for own in git(run.directory, "rev-list", "--reverse", "--topo-order", "--no-merges", f"{there}..{here}").stdout.split():
-        merged = git(run.directory, "merge-tree", "--write-tree", "--name-only", "--no-messages", f"--merge-base={own}^", tip, own)
+    for own, parent in commits:
+        merged = git(run.directory, "merge-tree", "--write-tree", "--name-only", "--no-messages", f"--merge-base={parent}", tip, own)
         if merged.returncode:
             return "conflict in " + ", ".join(merged.stdout.split("\n")[1:6]).strip(", ") if merged.returncode == 1 else refusal(merged)
         tree = merged.stdout.strip()
@@ -178,8 +186,7 @@ def take_in(run):
             if opened(run):
                 why = OPEN
             else:
-                recorded(run)
-                why = rebased(run)
+                why = recorded(run) or rebased(run)
         if not why:
             return
         passing = why == OPEN or "index.lock" in why or "cannot lock ref" in why

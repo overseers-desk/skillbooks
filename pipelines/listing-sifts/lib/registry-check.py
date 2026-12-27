@@ -12,10 +12,10 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))  # found beside this file however Python was started
-from conditions import AXES, REPEAT, STAGES, amount, conditions
+from conditions import REPEAT, STAGES, amount, conditions, removable
 from enter import Identity, live, standing
 from registry import id_parts, locked, settings
-from batches import fit_of
+from batches import fit_lines, fit_of
 from registry import Fault
 from sending import shared
 import states
@@ -107,7 +107,7 @@ def check_registry(cfg, header, rows):
     id_form = re.compile(re.escape(prefix) + r"\d{%d,}" % len(digits))
     weighs = (cfg.get("value") or {}).get("weighs") or []
     scales = [{number(k) for k in (w.get("scale") or {}) if number(k) is not None and not w.get("field")} for w in weighs]
-    conds = conditions(cfg)
+    conds = removable(cfg)
     listed = dict(CORE_VALUES, **{c: set(map(plain, v)) for c, v in (cfg.get("values") or {}).items()})
 
     for column in [c for c in listed if c not in CORE_VALUES]:
@@ -156,14 +156,32 @@ def check_registry(cfg, header, rows):
         cond = row.get("removed_by", "")
         if cond:
             if cond not in conds and cond != REPEAT:
-                find("removed_by", rid, f"{cond!r} is not the id of a condition")
-            elif (conds.get(cond) or {}).get("field") in AXES:
-                find("removed_by", rid, f"{cond!r} is a condition on stars or fit, which is applied by the shortlist and not written to a row")
+                find("removed_by", rid, f"{cond!r} is not the id of a removal condition")
 
         for column, allowed in listed.items():
             cell = row.get(column, "")
             if cell and cell not in allowed:
                 find("values", rid, f"{column} holds {cell!r}, which is not among its listed values")
+
+
+def check_evidence(cfg, directory, rows):
+    """Report a missing listing or a Fit table left out of step with the row by an interrupted write."""
+    weighs = (cfg.get("value") or {}).get("weighs") or []
+    for row in rows:
+        if not row.get("route"):
+            continue
+        rid = row["id"]
+        path = directory / "listings" / f"{rid}.md"
+        if not path.is_file():
+            find("route", rid, f"route is filled but listings/{rid}.md is missing")
+            continue
+        _, lines, _ = fit_lines(cfg, path.read_text())
+        values = row.get("value", "").split(",")
+        figures = {w.get("name"): values[i] if i < len(values) else "" for i, w in enumerate(weighs)}
+        figures["fit"] = row.get("fit", "")
+        for name, line in lines.items():
+            if name in figures and line.split("|")[2].strip() != figures[name].strip():
+                find("Fit", rid, f"the figure for {name} in the listing file disagrees with the registry")
 
 
 def check_identity(cfg, directory, rows, has, out):
@@ -197,16 +215,20 @@ def main():
     # A field may hold \r as its own line break (registry format), so only \n ends a row.
     with locked(directory / "registry.tsv", fcntl.LOCK_SH), open(directory / "registry.tsv", newline="\n") as f:
         lines = f.read().split("\n")
-    header = lines[0].split("\t")
-    rows = []
-    for n, line in enumerate(lines[1:], 2):
-        if line:
-            cells = line.split("\t")
-            rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
+        header = lines[0].split("\t")
+        rows = []
+        for n, line in enumerate(lines[1:], 2):
+            if line:
+                cells = line.split("\t")
+                rows.append(dict(zip(header, cells), _line=n, _width=len(cells)))
+        check_evidence(cfg, directory, rows)
     check_configuration(cfg, directory)
     check_registry(cfg, header, rows)
     try:   # it stops on a fault of the limits file, the settings or the registry, and says which
-        of = states.rows(directory)
+        of = {x["id"]: x for x in states.output(directory, "check")}
+        for rid, x in of.items():
+            if x["undefined"]:
+                find("shortlist", rid, f"undefined bound at {x['undefined']}")
     except Fault as e:
         of = find("states", "-", f"bin/states.sql: {e}; the repeats are not checked")
     if of is not None and not set(CORE) - set(header) and cfg.get("id_format"):

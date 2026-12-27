@@ -12,6 +12,7 @@ D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; P=$
 --         `assay`, by band of assay, how many listings were read and how many of those the campaign wanted (on the ranking, or sent,
 --         held or tried), so that a person sees what the cut-off loses;
 --         `fill`, each scored listing whose empty places the scorer could be asked, where some figures for them would let it on;
+--         `check`, the file, draw and undefined bounds for the registry checker;
 --         `rows`, a header and a line for every listing, for programs: id state rank party room sent cap days stated stars fit starsok waits
 --         text file drawn why assay. `waits` is 1 for a listing that waits for the fit judge; `text` is its written text, set where `file`, the one
 --         file to send, is not as well; a submission counts as written exactly where `file` is set.
@@ -32,8 +33,10 @@ CREATE TABLE lline(t TEXT);
 CREATE TABLE fl(name TEXT);
 CREATE TABLE ml(name TEXT);
 CREATE TABLE pl(name TEXT);
+CREATE TABLE fold(letter TEXT PRIMARY KEY, folded TEXT);
 .mode ascii
 .separator "\037" "\n"
+.import '|python3 "$STATES_LIB/registry.py" . casefold' fold
 .import "|python3 \"$STATES_LIB/registry.py\" . cat registry.tsv" line
 .import '|if [ -n "$STATES_LIMITS" ]; then python3 "$STATES_LIB/registry.py" . cat "$STATES_LIMITS"; else printf "\004\n"; fi' lline
 .import '|IFS=; for f in $STATES_GLOB; do [ -f "$f" ] && printf "%s\n" "$f"; done; echo .' fl
@@ -42,6 +45,7 @@ CREATE TABLE pl(name TEXT);
 .mode list
 .separator "\t" "\n"
 -- Each input ends with its sentinel, \x04 or '.', or it was not read whole; the sentinel is then taken off.
+INSERT INTO fault SELECT 'the Unicode case table was not read whole' WHERE NOT EXISTS (SELECT 1 FROM fold WHERE letter = char(4));
 INSERT INTO fault SELECT 'registry.tsv was not read whole' WHERE coalesce((SELECT t FROM line ORDER BY rowid DESC LIMIT 1), '') <> char(4);
 INSERT INTO fault SELECT 'the limits file was not read whole' WHERE coalesce((SELECT t FROM lline ORDER BY rowid DESC LIMIT 1), '') <> char(4);
 INSERT INTO fault SELECT 'the written submissions were not listed' WHERE coalesce((SELECT name FROM fl ORDER BY rowid DESC LIMIT 1), '') <> '.';
@@ -60,8 +64,8 @@ INSERT INTO asof VALUES (julianday(coalesce(nullif(@asof, ''), 'now')));
 INSERT INTO fault SELECT 'the date ' || @asof || ' is not one sqlite3 reads (2027-01-25 or 2027-01-25T12:00:00Z)' FROM asof WHERE t IS NULL;
 CREATE TABLE statename(n INTEGER, state TEXT);
 INSERT INTO statename VALUES (1,'openable'), (2,'readable'), (3,'scorable'), (4,'shortlisted'), (5,'held'), (6,'submittable'), (7,'submitted'), (8,'skipped'), (9,'dismissed'), (10,'discarded'), (11,'shelved'), (12,'closed');
-INSERT INTO fault SELECT 'there is no output ' || @show || '; the outputs are counts, names, fill, rows, assay and the states: ' || (SELECT group_concat(state, ', ') FROM statename)
-  WHERE @show NOT IN ('counts', 'names', 'fill', 'rows', 'assay') AND @show NOT IN (SELECT state FROM statename);
+INSERT INTO fault SELECT 'there is no output ' || @show || '; the outputs are counts, names, fill, rows, check, assay and the states: ' || (SELECT group_concat(state, ', ') FROM statename)
+  WHERE @show NOT IN ('counts', 'names', 'fill', 'rows', 'check', 'assay') AND @show NOT IN (SELECT state FROM statename);
 
 -- ---------------------------------------------------------------- settings: each key is read on one line here, so a rename is one edit
 CREATE TABLE kv AS SELECT replace(fullkey, '"', '') AS path, atom AS value FROM json_tree(json(CAST(readfile('campaign.json5') AS TEXT))) WHERE type NOT IN ('object', 'array');
@@ -91,7 +95,7 @@ CREATE TABLE unconfirmed AS SELECT value AS name FROM kv WHERE path GLOB '$.unco
 CREATE TABLE bound AS
   WITH c AS (SELECT substr(path, 1, instr(path, ']')) AS cond, substr(path, instr(path, ']') + 2) AS rest, value FROM kv
              WHERE path GLOB '$.*.conditions[[]*[]].*')
-  SELECT f.cond, (SELECT value FROM c i WHERE i.cond = f.cond AND i.rest = 'id') AS name, f.value AS field, b.rest AS side, b.value AS expr
+  SELECT f.cond || '.' || b.rest AS cond, (SELECT value FROM c i WHERE i.cond = f.cond AND i.rest = 'id') AS name, f.value AS field, b.rest AS side, b.value AS expr
   FROM c f JOIN c b ON b.cond = f.cond AND b.rest IN ('floor', 'ceiling')
   WHERE f.rest = 'field' AND f.value IN ('stars', 'fit');
 CREATE TABLE weigh AS SELECT i, max(CASE rest WHEN 'name' THEN value END) AS name, max(CASE rest WHEN 'field' THEN value END) AS field,
@@ -155,10 +159,22 @@ CREATE TABLE emp0 AS SELECT n AS e, trim(cells ->> (SELECT k FROM lheader WHERE 
 INSERT INTO fault SELECT 'the limits file, line ' || e || ' (' || names || '): cap ' || quote(cap) || ' and days ' || quote(days) || ' are not both whole numbers, days above 0, nor both empty'
   FROM emp0 WHERE NOT ((cap = '' AND days = '') OR (cap REGEXP '^[0-9]+$' AND days REGEXP '^[0-9]+$' AND CAST(days AS INTEGER) > 0));
 CREATE TABLE emp AS SELECT e, names, CAST(nullif(cap, '') AS INTEGER) AS cap, CAST(nullif(days, '') AS INTEGER) AS days, stated FROM emp0;
-CREATE TABLE empname AS WITH RECURSIVE sp(e, rest, name) AS (
+CREATE TABLE spelling AS WITH RECURSIVE sp(e, rest, name) AS (
     SELECT e, names || ';', NULL FROM emp
     UNION ALL SELECT e, substr(rest, instr(rest, ';') + 1), lower(trim(substr(rest, 1, instr(rest, ';') - 1), ' ' || char(9, 10, 13))) FROM sp WHERE rest <> '')
   SELECT DISTINCT e, name FROM sp WHERE name <> '';
+-- SQLite lower() handles ASCII. Fold each distinct non-ASCII spelling once, including expansions such as ß to ss.
+CREATE TABLE folded AS WITH RECURSIVE names(s) AS (
+    SELECT key FROM registry UNION SELECT name FROM by_hand UNION SELECT name FROM spelling),
+  parts(s, rest, result) AS (
+    SELECT s, s, '' FROM names WHERE length(s) <> length(CAST(s AS BLOB))
+    UNION ALL SELECT s, substr(rest, 2), result || coalesce(f.folded, substr(rest, 1, 1))
+    FROM parts LEFT JOIN fold f ON f.letter = substr(rest, 1, 1) WHERE rest <> '')
+  SELECT s, result FROM parts WHERE rest = '';
+CREATE UNIQUE INDEX folded_s ON folded(s);
+UPDATE registry SET key = result FROM folded WHERE key = s;
+UPDATE by_hand SET name = result FROM folded WHERE name = s;
+CREATE TABLE empname AS SELECT DISTINCT e, coalesce(result, name) AS name FROM spelling LEFT JOIN folded ON name = s;
 CREATE INDEX empname_name ON empname(name);
 INSERT INTO fault SELECT 'the limits file: the name "' || name || '" is under more than one party (lines ' || group_concat(e, ', ') || ')'
   FROM empname GROUP BY name HAVING count(DISTINCT e) > 1;
@@ -222,6 +238,7 @@ CREATE TABLE rpn AS SELECT eid, CAST(key AS INTEGER) + 1 AS j, substr(value, 1, 
 CREATE INDEX rpn_ej ON rpn(eid, j);
 CREATE TABLE rpnlen AS SELECT eid, max(j) AS n FROM rpn GROUP BY eid;
 -- A fault in a formula or bound: a token that is not arithmetic, an unclosed bracket, a name the settings do not give it.
+INSERT INTO fault SELECT 'empty expression ' || eid FROM expr WHERE eid NOT IN (SELECT eid FROM rpnlen);
 INSERT INTO fault
   SELECT 'expression ' || eid || ': not arithmetic or brackets unbalanced' FROM rpn0 WHERE bad
   UNION ALL SELECT 'formula: ' || val || ' is not a name under value.weighs' FROM tok WHERE eid = 'stars' AND kind = 'v' AND val NOT IN (SELECT name FROM weigh)
@@ -295,18 +312,19 @@ CREATE TABLE unstarred AS
   SELECT id, 'value holds more places than value.weighs lists' AS why FROM place GROUP BY id HAVING max(i) >= (SELECT count(*) FROM weigh)
   UNION SELECT id, 'value place ' || (i + 1) || ' (' || name || ') is no number' FROM rowfig WHERE badcell;
 -- Rows with the same figures have the same stars, so the formula is worked once for each set of figures, on the first row that has it.
-CREATE TABLE figset AS SELECT id, group_concat(coalesce(printf('%!.17g', v), '-'), '|') AS figs FROM (SELECT id, v FROM rowfig ORDER BY id, i) GROUP BY id;
+CREATE TABLE figset AS SELECT id, group_concat(CASE WHEN v IS NULL THEN '-' ELSE printf('%!.17g', v) END, '|') AS figs FROM (SELECT id, v FROM rowfig ORDER BY id, i) GROUP BY id;
 CREATE TABLE firstof AS SELECT figs, min(id) AS id FROM figset GROUP BY figs;
 INSERT INTO fig SELECT r.id, r.name, r.v FROM rowfig r JOIN firstof f USING (id);
 INSERT INTO job SELECT id, 'stars' FROM firstof WHERE EXISTS (SELECT 1 FROM expr WHERE eid = 'stars');
-CREATE TABLE ev1 AS SELECT s.id, e.v, e.d FROM ev e JOIN firstof f ON f.id = e.id JOIN figset s ON s.figs = f.figs;
-INSERT INTO fault SELECT DISTINCT 'expression stars: leaves ' || d || ' figures on the stack, not one' FROM ev1 WHERE d <> 1;
-CREATE TABLE stars AS
-  SELECT id, v AS stars FROM ev1 WHERE id NOT IN (SELECT id FROM unstarred) AND v IS NOT NULL
-  UNION ALL   -- no formula: plain addition of the places not retired
-  SELECT r.id, sum(r.v) FROM rowfig r JOIN weigh w ON w.i = r.i
+-- Both the ranking and --fill evaluate the same figures, by formula or by addition of all active places.
+CREATE VIEW evaluated AS SELECT id, v, d FROM ev
+  UNION ALL
+  SELECT f.id, sum(f.v), 1 FROM fig f JOIN weigh w ON w.name = f.name
   WHERE NOT EXISTS (SELECT 1 FROM expr WHERE eid = 'stars') AND NOT w.retired
-  GROUP BY r.id HAVING count(r.v) = count(*) AND r.id NOT IN (SELECT id FROM unstarred);
+  GROUP BY f.id HAVING count(f.v) = count(*);
+CREATE TABLE ev1 AS SELECT s.id, e.v, e.d FROM evaluated e JOIN firstof f ON f.id = e.id JOIN figset s ON s.figs = f.figs;
+INSERT INTO fault SELECT DISTINCT 'expression stars: leaves ' || d || ' figures on the stack, not one' FROM ev1 WHERE d <> 1;
+CREATE TABLE stars AS SELECT id, v AS stars FROM ev1 WHERE id NOT IN (SELECT id FROM unstarred) AND v IS NOT NULL;
 INSERT INTO unstarred SELECT id, 'a figure the formula needs is missing, or it divides by zero' FROM cand
   WHERE id NOT IN (SELECT id FROM stars) AND id NOT IN (SELECT id FROM unstarred);
 
@@ -321,9 +339,11 @@ DELETE FROM fig;
 INSERT INTO fig SELECT id, 'stars', stars FROM stars;
 INSERT INTO fig SELECT id, 'fit', fit FROM fitv WHERE id IN (SELECT id FROM stars);
 INSERT INTO job SELECT s.id, b.cond FROM stars s JOIN bneeds b WHERE b.needs_fit = 0 OR s.id IN (SELECT id FROM fitv);
-CREATE TABLE ev2 AS SELECT * FROM ev;
-CREATE TABLE failsbound AS SELECT e.id, e.eid AS cond, bn.name, bn.needs_fit FROM ev2 e JOIN bneeds bn ON bn.cond = e.eid JOIN fig f ON f.id = e.id AND f.name = bn.field
-  WHERE CASE bn.side WHEN 'floor' THEN f.v < e.v ELSE f.v > e.v END;
+-- Use the same comparison on actual and hypothetical figures. An undefined bound cannot admit a listing.
+CREATE VIEW failed AS SELECT e.id, e.eid AS cond, bn.name, bn.needs_fit, e.v IS NULL AS undefined
+  FROM ev e JOIN bneeds bn ON bn.cond = e.eid JOIN fig f ON f.id = e.id AND f.name = bn.field
+  WHERE e.v IS NULL OR CASE bn.side WHEN 'floor' THEN f.v < e.v ELSE f.v > e.v END;
+CREATE TABLE failsbound AS SELECT * FROM failed;
 CREATE INDEX failsbound_id ON failsbound(id);
 -- On the ranking: stars and a fit, every bound met; not sent, since a sent listing counts against its party's limit instead.
 CREATE TABLE ranked AS SELECT s.id, s.stars, f.fit, s.stars * f.fit AS score, c.on_behalf_of, c.key, c.submission FROM stars s JOIN fitv f USING (id) JOIN cand c USING (id)
@@ -336,7 +356,7 @@ CREATE INDEX stars_id ON stars(id);
 CREATE INDEX fitv_id ON fitv(id);
 
 -- ---------------------------------------------------------------- parties and their limits
--- A registry name belongs to a party of the limits file when it is one of its names, lower-cased and trimmed; any other name is a party of its own.
+-- A registry name belongs to a party of the limits file when it is one of its names, case-folded and trimmed; any other name is a party of its own.
 CREATE TABLE party AS SELECT key, coalesce((SELECT 'e' || min(e) FROM empname WHERE empname.name = key), 'k:' || key) AS party
   FROM (SELECT DISTINCT key FROM registry UNION SELECT name FROM by_hand);
 CREATE INDEX party_key ON party(key);
@@ -425,9 +445,10 @@ CREATE TABLE line1 AS SELECT l.*, a.wn, a.sn,
     CASE WHEN NOT drawn THEN sum(NOT drawn) OVER win END AS pos,
     CASE WHEN NOT drawn AND held IS NULL THEN sum(NOT drawn AND held IS NULL) OVER win END AS posnh
   FROM line0 l JOIN allow a USING (party) WINDOW win AS (PARTITION BY l.party ORDER BY l.rank ROWS UNBOUNDED PRECEDING);
-CREATE TABLE quota AS SELECT l.*, coalesce(pos <= wn, NOT drawn) AS inw, coalesce(posnh <= sn, posnh IS NOT NULL) AS place FROM line1 l;
-UPDATE quota SET inw = 0 WHERE inw AND (SELECT size FROM setting) IS NOT NULL
-  AND id NOT IN (SELECT id FROM quota WHERE inw ORDER BY rank LIMIT (SELECT CAST(size AS INTEGER) FROM setting));
+CREATE TABLE quota AS WITH shares AS (
+    SELECT l.*, coalesce(pos <= wn, NOT drawn) AS share, coalesce(posnh <= sn, posnh IS NOT NULL) AS place FROM line1 l),
+  places AS (SELECT *, CASE WHEN share THEN sum(share) OVER (ORDER BY rank) END AS write_pos FROM shares)
+  SELECT *, share AND (size IS NULL OR write_pos <= CAST(size AS INTEGER)) AS inw FROM places CROSS JOIN (SELECT size FROM setting);
 CREATE INDEX quota_id ON quota(id);
 -- An assay not above the cut-off: such a listing is skipped unread, but for one in twenty, the number its id ends in a multiple of twenty,
 -- kept to be opened so that what the cut-off loses can be seen (`assay`).
@@ -482,7 +503,7 @@ CREATE TABLE back AS SELECT id, party, why, CASE WHEN pct = 0 OR need > cap - dr
                ELSE 'outside the write share: ' || q.pos || CASE q.pos % 10 WHEN 1 THEN 'st' WHEN 2 THEN 'nd' WHEN 3 THEN 'rd' ELSE 'th' END
                  || ' in its party''s line, which may have ' || al.wn || ' written' END
           || ' (limit ' || al.cap || ' in ' || al.days || ' days; ' || al.sentin || ' sent in the period, ' || al.drawn_n || ' drawn)' AS why
-        FROM quota q JOIN state st USING (id) JOIN allow al USING (party) WHERE st.state = 'shelved' AND @show NOT IN ('counts', 'names', 'fill')) a;
+        FROM quota q JOIN state st USING (id) JOIN allow al USING (party) WHERE st.state = 'shelved' AND @show NOT IN ('counts', 'names', 'fill', 'check')) a;
 CREATE INDEX back_id ON back(id);
 -- Every listing as the outputs print it: the `rows` columns, then its row number and title for the lists.
 CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room, al.sentin AS sent, al.cap, al.days, al.stated, st.stars, fv.fit,
@@ -496,8 +517,10 @@ CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room,
     WHEN 'held' THEN coalesce(q.held, 'written, with a send place, and sent by hand (sending.by_hand)')
     WHEN 'submittable' THEN CASE WHEN d.id IS NOT NULL THEN 'drawn for a submitter: ' || d.mark ELSE 'written, with a send place' END
     WHEN 'shortlisted' THEN 'inside the write share' || CASE WHEN q.wn IS NOT NULL THEN ': ' || q.pos || ' of ' || q.wn ELSE '' END
-    WHEN 'shelved' THEN coalesce(b.why || '; ' || b.back, (SELECT 'no stars: ' || why FROM unstarred u WHERE u.id = r.id),
-                                 (SELECT 'not met: ' || group_concat(coalesce(f.name, f.cond), ', ') FROM failsbound f WHERE f.id = r.id))
+    WHEN 'shelved' THEN coalesce(CASE WHEN NOT q.written AND q.share AND NOT q.inw
+                                   THEN 'rank ' || q.rank || ', position ' || q.write_pos || ' inside write shares, beyond shortlist.size ' || q.size || ', back when a place opens or the size increases' END,
+                                 b.why || '; ' || b.back, (SELECT 'no stars: ' || why FROM unstarred u WHERE u.id = r.id),
+                                 (SELECT 'not met: ' || group_concat(coalesce(f.name, f.cond) || CASE WHEN f.undefined THEN ' (undefined ' || f.cond || ')' ELSE '' END, ', ') FROM failsbound f WHERE f.id = r.id))
     WHEN 'scorable' THEN CASE WHEN wt.id IS NOT NULL THEN 'waits for the fit judge' ELSE 'read, not scored' END
     ELSE CASE WHEN lo.kept THEN 'assay ' || printf('%g', r.assay) || ', not above the cut-off: one in twenty kept' ELSE '' END END AS why, CASE WHEN r.assay IS NOT NULL THEN printf('%g', r.assay) END AS assay, o.k, r.n, r.title
   FROM registry r JOIN state s USING (id) LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN back b USING (id) LEFT JOIN waits wt USING (id)
@@ -519,17 +542,16 @@ DELETE FROM job;
 DELETE FROM fig;
 INSERT INTO fig SELECT c.id || '#' || c.n, r.name, coalesce(json_extract(c.figs, '$.' || r.name), r.v) FROM combo c JOIN rowfig r ON r.id = c.id;
 INSERT INTO job SELECT id || '#' || n, 'stars' FROM combo WHERE EXISTS (SELECT 1 FROM expr WHERE eid = 'stars');
-CREATE TABLE ev3 AS SELECT * FROM ev;
+CREATE TABLE ev3 AS SELECT id, v FROM evaluated;
 DELETE FROM job;
 DELETE FROM fig;
 INSERT INTO fig SELECT e.id, 'stars', e.v FROM ev3 e WHERE e.v IS NOT NULL;
 INSERT INTO fig SELECT e.id, 'fit', f.fit FROM ev3 e JOIN combo c ON c.id || '#' || c.n = e.id JOIN fitv f ON f.id = c.id WHERE e.v IS NOT NULL;
 INSERT INTO job SELECT e.id, b.cond FROM ev3 e JOIN combo c ON c.id || '#' || c.n = e.id JOIN bneeds b
   WHERE e.v IS NOT NULL AND (b.needs_fit = 0 OR c.id IN (SELECT id FROM fitv));
-CREATE TABLE ev4 AS SELECT * FROM ev;
+CREATE TABLE failed_combo AS SELECT DISTINCT id FROM failed;
 CREATE TABLE fill AS SELECT DISTINCT c.id FROM combo c JOIN ev3 e ON e.id = c.id || '#' || c.n
-  WHERE e.v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ev4 x JOIN bneeds bn ON bn.cond = x.eid JOIN fig f ON f.id = x.id AND f.name = bn.field
-                                        WHERE x.id = e.id AND CASE bn.side WHEN 'floor' THEN f.v < x.v ELSE f.v > x.v END);
+  WHERE e.v IS NOT NULL AND e.id NOT IN (SELECT id FROM failed_combo);
 
 -- What is computed stops here where any of it is at fault.
 .once /dev/stderr
@@ -541,6 +563,8 @@ SELECT n.state, (SELECT count(*) FROM state s WHERE s.state = n.state) FROM stat
 .headers on
 SELECT id, rank, coalesce(party, '') AS party, round(stars, 2) AS stars, round(fit) AS fit, why, title FROM listing WHERE state = @show ORDER BY rank IS NULL, rank, k, n;
 SELECT id, state, rank, party, room, sent, cap, days, stated, stars, fit, starsok, waits, text, file, drawn, why, assay FROM listing WHERE @show = 'rows' ORDER BY k, n;
+SELECT id, file, drawn, (SELECT group_concat(cond, ', ') FROM failsbound f WHERE f.id = l.id AND f.undefined) AS undefined
+  FROM listing l WHERE @show = 'check';
 WITH b(n, band) AS (VALUES (1, 'below -5'), (2, '-5 up to 0'), (3, '0'), (4, 'above 0 to 5'), (5, 'above 5 to 10'), (6, 'above 10'))
 SELECT b.band, count(x.id) AS read, coalesce(sum(x.wanted), 0) AS wanted FROM b LEFT JOIN (SELECT id, CASE WHEN assay < -5 THEN 1 WHEN assay < 0 THEN 2 WHEN assay = 0 THEN 3 WHEN assay <= 5 THEN 4 WHEN assay <= 10 THEN 5 ELSE 6 END AS n,
                id IN (SELECT id FROM ranked) OR (submission IN ('sent', 'held', 'tried') AND removed_by <> 'same_listing') AS wanted
@@ -555,20 +579,20 @@ SELECT a.id, group_concat(a.name, ',') AS ask FROM (SELECT * FROM asked ORDER BY
 CREATE TABLE ending(e TEXT);
 INSERT INTO ending VALUES (' inc'), (' ltd'), (' llc'), (' gmbh'), (' corp'), (' corporation'), (' co'), (' company'), (' limited'), (' plc'), (' sa'), (' sl'), (' ag'), (' bv'), (' srl'), (' pte'), (' pty'), (' oy'), (' ab'), (' as');
 CREATE TABLE spelled AS WITH RECURSIVE
-  raw(name) AS (SELECT DISTINCT on_behalf_of FROM ranked WHERE @show = 'names' UNION SELECT DISTINCT trim(n.name) FROM empname n WHERE @show = 'names'),
-  n0(name, s) AS (SELECT name, trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(lower(name),
+  raw(name, folded) AS (SELECT DISTINCT on_behalf_of, key FROM ranked WHERE @show = 'names' UNION SELECT DISTINCT name, name FROM empname WHERE @show = 'names'),
+  n0(name, s) AS (SELECT name, trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(folded,
                     ',', ''), '.', ''), '''', ''), '’', ''), '!', ''), '(', ' '), ')', ' '), '-', ' '), '/', ' '), '_', ' '), '&', ' and '), '  ', ' ')) FROM raw),
   n1(name, s, k) AS (SELECT name, replace(replace(s, '  ', ' '), '  ', ' '), 0 FROM n0
                      UNION ALL SELECT name, substr(s, 1, length(s) - length(e)), k + 1 FROM n1 JOIN ending ON s LIKE '%' || e AND length(s) > length(e) WHERE k < 2)
   SELECT name, s FROM n1 WHERE NOT EXISTS (SELECT 1 FROM ending WHERE n1.s LIKE '%' || e AND length(n1.s) > length(e) AND n1.k < 2);
 CREATE VIEW alike AS SELECT a.name AS spelling, b.name AS other, CASE WHEN a.s = b.s THEN 1 WHEN replace(a.s, ' ', '') = replace(b.s, ' ', '') THEN 2 ELSE 3 END AS how
   FROM spelled a JOIN spelled b ON a.name <> b.name AND (a.s = b.s OR replace(a.s, ' ', '') = replace(b.s, ' ', '') OR a.s LIKE b.s || ' %' OR b.s LIKE a.s || ' %')
-  WHERE a.name IN (SELECT on_behalf_of FROM ranked) AND lower(trim(a.name)) NOT IN (SELECT name FROM empname);
+  WHERE a.name IN (SELECT on_behalf_of FROM ranked WHERE key NOT IN (SELECT name FROM empname));
 SELECT spelling, on_ranking, looks_like, "of", CASE how WHEN 1 THEN 'same once normalised' WHEN 2 THEN 'same without spaces' ELSE 'one word more' END AS how FROM (
   SELECT l.spelling, (SELECT count(*) FROM ranked WHERE on_behalf_of = l.spelling) AS on_ranking, em.names AS looks_like, 'listed party' AS "of", min(l.how) AS how, em.e AS k
     FROM alike l JOIN empname n ON n.name = lower(trim(l.other)) JOIN emp em ON em.e = n.e GROUP BY l.spelling, em.e
   UNION ALL
   SELECT l.spelling, (SELECT count(*) FROM ranked WHERE on_behalf_of IN (l.spelling, l.other)), l.other, 'spelling', l.how, NULL
-    FROM alike l WHERE l.spelling < l.other AND l.other IN (SELECT on_behalf_of FROM ranked) AND lower(trim(l.other)) NOT IN (SELECT name FROM empname)
-      AND lower(trim(l.spelling)) <> lower(trim(l.other)))
+    FROM alike l WHERE l.spelling < l.other AND l.other IN (SELECT on_behalf_of FROM ranked WHERE key NOT IN (SELECT name FROM empname))
+      AND (SELECT key FROM ranked WHERE on_behalf_of = l.spelling) <> (SELECT key FROM ranked WHERE on_behalf_of = l.other))
 ORDER BY "of", k, looks_like, spelling;

@@ -24,6 +24,20 @@ def conditions(cfg, stages=STAGES):
     return {c["id"]: c for s in stages for c in (cfg.get(s) or {}).get("conditions") or [] if c and c.get("id")}
 
 
+def republishers(cfg):
+    return {s["name"] for s in cfg.get("sources") or [] if s.get("republishes")}
+
+
+def first_source(cell):
+    """The source a listing was first found at: the first of its `source` cell's names."""
+    return cell.split(",")[0].strip()
+
+
+def removable(cfg):
+    """Only these conditions can be written to removed_by. The shortlist is recomputed in SQL."""
+    return {k: c for k, c in conditions(cfg, ("read", "score")).items() if c.get("field") not in AXES}
+
+
 def reading(cfg, stage="score"):
     """The conditions of a stage that reading settles: every `read` condition (a program reads it), the `score` ones with no `field`."""
     return [c for c in conditions(cfg, (stage,)).values() if stage == "read" or not c.get("field")]
@@ -109,7 +123,8 @@ def settle(path, cfg, dry):
         if need not in header:
             sys.exit(f"registry.tsv has no column `{need}`")
     col = {name: i for i, name in enumerate(header)}
-    conds = conditions(cfg)
+    copies = republishers(cfg)
+    conds = removable(cfg)
     kind = {}
     for name, cond in conds.items():
         field = (cond or {}).get("field")
@@ -119,19 +134,24 @@ def settle(path, cfg, dry):
             kind[name] = cond
 
     changes, unsettled = [], set()
+    provisional = {k for k, c in kind.items() if c["field"] in ("location", "date_posted")}
     for row in cells:
         if row[col["submission"]] == "closed":
             continue
         rid, out = row[col["id"]], col["removed_by"]
+        copy = bool(copies) and first_source(row[col["source"]]) in copies
+        deferred = provisional if copy else ()
         held = row[out]
         if held and held != REPEAT and (held in kind or held not in conds):
             cond = kind.get(held)
             value = row[col[cond["field"]]] if cond else "-"
-            if cond is None or fails(cond, value, cfg, dict(zip(header, row)))[0] is False:
+            if cond is None or held in deferred or fails(cond, value, cfg, dict(zip(header, row)))[0] is False:
                 changes.append((rid, held, value, "cleared", ""))
                 row[out] = ""
         if not row[out]:
             for name, cond in kind.items():
+                if name in deferred:
+                    continue
                 value = row[col[cond["field"]]]
                 failed, why = fails(cond, value, cfg, dict(zip(header, row)))
                 if why:

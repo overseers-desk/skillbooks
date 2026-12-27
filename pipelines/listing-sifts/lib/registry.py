@@ -15,7 +15,7 @@ what reads it from a pipe tells a file read whole from one cut short. A file tha
 cannot be read prints no such line.
 """
 import fcntl, json, os, re, sqlite3, subprocess, sys
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -47,7 +47,8 @@ def settings(directory, text=None):
     if sqlite3.sqlite_version_info < (3, 42):
         raise Fault(f"{SETTINGS} is read by SQLite 3.42 or later, and Python's sqlite3 is {sqlite3.sqlite_version}")
     text = (Path(directory) / SETTINGS).read_text() if text is None else text
-    at, read = sqlite3.connect(":memory:").execute("SELECT p, CASE p WHEN 0 THEN json(?1) END FROM (SELECT json_error_position(?1) AS p)", (text,)).fetchone()
+    with closing(sqlite3.connect(":memory:")) as db:
+        at, read = db.execute("SELECT p, CASE p WHEN 0 THEN json(?1) END FROM (SELECT json_error_position(?1) AS p)", (text,)).fetchone()
     if at:   # the character it stops at, counted from 1
         line = text[:at - 1].count("\n") + 1
         held = text.split("\n")[line - 1].strip()[:80]
@@ -93,11 +94,11 @@ def update(row, sets, also=(), adds=(), stands=None):
     return (row["id"], f"{body} WHERE id = {lit(row['id'])}{where};")
 
 
-def write_rows(directory, stmts):
+def write_rows(directory, stmts, before=None):
     """Run the (key, statement) pairs in one write; for each, (key, whether it changed its row)."""
     if not stmts:
         return []
-    said = sql(directory, "\n".join(s for _, s in stmts))
+    said = execute(Path(directory), [s for _, s in stmts], before=before)
     if len(said) != len(stmts):
         sys.exit(f"registry.py answered {len(said)} lines to {len(stmts)} statements: {said[:3]}")
     return [(k, line == "1 rows changed") for (k, _), line in zip(stmts, said)]
@@ -122,7 +123,36 @@ def parse(path):
     return header, rows, ends
 
 
-def read_jsonl(path):
+def withheld(directory, cfg):
+    """Case-fold the configured profile values once, before reading any agent results."""
+    import yaml
+    values = []
+    for w in cfg.get("withheld") or []:
+        try:
+            node = yaml.safe_load((Path(directory) / w["profile"]).read_text())
+            for key in str(w["entry"]).split("."):
+                node = node[key]
+        except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
+            raise Fault("cannot read an entry in withheld") from None
+        values.extend(s.casefold() for s in result_values(node) if s)
+    return values
+
+
+def result_values(obj, keys=False):
+    """Strings as they will be used, before nested objects are encoded for the batch handlers."""
+    if isinstance(obj, dict):
+        if keys:
+            yield from map(str, obj)
+        for v in obj.values():
+            yield from result_values(v, keys)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from result_values(v, keys)
+    elif obj is not None:
+        yield str(obj)
+
+
+def read_jsonl(path, private=()):
     """(lines, problems) of a result file (specs/batches.md): `lines` the objects that hold a `key`, `problems` a message for each other non-empty line."""
     lines, problems = [], []
     for n, text in enumerate(Path(path).read_text().split("\n"), 1):
@@ -136,6 +166,19 @@ def read_jsonl(path):
         if not isinstance(obj, dict) or not isinstance(obj.get("key"), str) or not obj["key"].strip():
             problems.append(f"line {n} of {Path(path).name} has no key; its listing is left as it was")
             continue
+        if private:
+            # Some agents encode an object as a JSON string. Check the decoded fields in either representation.
+            values = [s for value in obj.values() for s in result_values(value, keys=True)]
+            for k in ("row", "judged", "others"):
+                if isinstance(obj.get(k), str):
+                    try:
+                        values.extend(result_values(json.loads(obj[k]), keys=True))
+                    except ValueError:
+                        pass   # the job will reject malformed objects
+            if any(w in s.casefold() or w in cell(s).casefold() for s in values for w in private):
+                key = obj["key"] if not any(w in obj["key"].casefold() for w in private) else f"line {n}"
+                problems.append(f"{key}: result repeats a withheld entry and was refused")
+                continue
         lines.append({k: "" if v is None else v if isinstance(v, str) else json.dumps(v) for k, v in obj.items()})
     return lines, problems
 
@@ -150,14 +193,19 @@ def cell(v):
     return re.sub(r"[\t\r\n]+", " ", "" if v is None else str(v)).strip()
 
 
-def write(path, header, rows, ends):
+def write(path, header, rows, ends, publish=()):
     for row in rows:
         if any("\t" in v or "\n" in v for v in row):
             sys.exit(f"row {row[0]}: a value holds a tab or a newline; nothing written")
     tmp = path.with_name(f".{path.name}.{os.getpid()}")
     with open(tmp, "w", newline="") as f:
         f.write("\n".join("\t".join(r) for r in [header] + rows) + ("\n" if ends else ""))
-    os.replace(tmp, path)
+    try:
+        for action in publish:
+            action()
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def session():
@@ -197,6 +245,13 @@ def number(directory, header, rows):
 
 
 def main():
+    if sys.argv[1:] == [".", "casefold"]:
+        # Unicode mappings beyond SQLite's ASCII lower(), for bin/states.sql. The last line proves the pipe ran to completion.
+        for ch in map(chr, range(128, sys.maxunicode + 1)):
+            if ch != ch.casefold():
+                print(ch, ch.casefold(), sep="\x1f")
+        print("\x04\x1f")
+        return
     if len(sys.argv) == 4 and sys.argv[2] == "cat":
         try:
             with locked(Path(sys.argv[1]) / "registry.tsv", fcntl.LOCK_SH):
@@ -210,20 +265,28 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     directory = Path(sys.argv[1])
-    path, sql, one, said, text, pic = directory / "registry.tsv", [], "", [], sys.stdin.read(), None
+    sql, one, text, pic = [], "", sys.stdin.read(), None
     if re.search(r"\b(assay|state)\s*\(", text):   # the states read the registry under its lock, so before this takes it
-        import assay, states
+        import states
         pic = states.picture(directory)
-        worth = assay.of(pic)
     for piece in text.split(";"):
         one += piece + ";"
         if sqlite3.complete_statement(one):
             sql, one = sql + [one] * bool(one.strip("; \t\n")), ""
     sql += [one[:-1]] * bool(one.strip("; \t\n"))
+    print("\n".join(execute(directory, sql, pic)))
+
+
+def execute(directory, sql, pic=None, before=None):
+    """Run SQL under one lock. Publish evidence for successful updates before the rows that depend on it.
+    Each optional callback runs under the same lock and must not acquire it again."""
+    path, said = directory / "registry.tsv", []
+    if pic:
+        import assay
+        worth = assay.of(pic)
     reading = all(re.match(r"\s*select\b", s, re.I) for s in sql)
-    with locked(path, fcntl.LOCK_SH if reading else fcntl.LOCK_EX):
+    with locked(path, fcntl.LOCK_SH if reading else fcntl.LOCK_EX), closing(sqlite3.connect(":memory:")) as db:
         header, rows, ends = parse(path)
-        db = sqlite3.connect(":memory:")
         db.create_function("place", 3, place)
         db.create_function("joined", 2, joined)
         if pic:
@@ -243,8 +306,11 @@ def main():
             rows = [["" if v is None else str(v) for v in r] for r in cur]
             header = [d[0] for d in cur.description]
             number(directory, header, rows)
-            write(path, header, rows, ends)
-    print("\n".join(said))
+            if before is not None and len(before) != len(said):
+                raise ValueError("each statement needs one entry in the list of evidence to publish")
+            publish = [action for result, action in zip(said, before or ()) if result == "1 rows changed" and action]
+            write(path, header, rows, ends, publish)
+    return said
 
 
 if __name__ == "__main__":
