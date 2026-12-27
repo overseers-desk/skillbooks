@@ -6,7 +6,7 @@ Paths are written from the pipeline's folder.
 
 `::spar::transitions::get <T-id>` returns the class that carries a transition (`bin/transitions/`). Its `prepare_for_pool` returns the name of a worker proc and one set of options per row. A row's options may name a `worker_proc` of their own, which is used in place of the batch's.
 
-`dispatch_ready` in `bin/spar-transition` puts those rows on one `spar::Dispatcher`, and sets the send caps beside the line that creates it. The Dispatcher runs each row in the worker proc named for it. How it runs them is in `bin/docs/concurrency.md`.
+`dispatch_ready` in `bin/spar-transition` puts those rows on one `spar::Dispatcher`, and sets the send caps beside the line that creates it. The Dispatcher runs each row in the worker proc named for it. How it runs them is in `docs/concurrency.md`.
 
 A worker that sends or checks mail calls the proc for one row that sits beside the transition classes: `spar::ses::send_one`, `spar::li::send_one` or `spar::imap::check_one`. LinkedIn is the platform sent through the overseer today. Another platform would be another skill for the overseer to run, by the same route.
 

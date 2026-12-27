@@ -9,7 +9,7 @@ The pipeline for outreach (Sweep, Profile, Approach, Reply): it finds contacts, 
 - `resources/validate/` holds the rules `bin/lib/spar/validate-1.0.tm` loads.
 - `bin/` holds the programs a run uses, with their modules (`lib/`), transition classes (`transitions/`), vendored modules (`vendor/`), tests (`test/`) and notes (`docs/`). `spar-transition`, the dispatcher, reports which transitions are ready and dispatches them; `spar-progress` prints the progress table; `spar-validate-cli.tcl` validates an instance; `spar-overseer-health.tcl` probes the overseer before a LinkedIn send; `claude-tether` makes an agent's session die with the dispatcher.
 - `app/` holds the Tk GUI, `spar-ui`, which runs transitions through the same objects as `spar-transition`.
-- For how the code works: `docs/architecture.md` says how the tools fit together, `bin/docs/concurrency.md` covers the job pool and its workers, `bin/docs/FAILURE_MODES.md` records failures seen in real runs and how to trace one, and `app/ui-design.md` covers the app. `spar-transition --help` prints each transition with its wiring status.
+- For how the code works: `docs/architecture.md` says how the tools fit together, `docs/concurrency.md` covers the job pool and its workers, `bin/docs/FAILURE_MODES.md` records failures seen in real runs and how to trace one, and `app/ui-design.md` covers the app. `spar-transition --help` prints each transition with its wiring status.
 - `scripts/` holds the migration of an instance from the layout before spec generation 2.0.
 
 The tests run with `tclsh9.0 bin/test/run.tcl`, which also runs the app's.
