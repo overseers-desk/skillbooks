@@ -47,7 +47,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import batches, enter, states
-from conditions import REPEAT, conditions
+from conditions import REPEAT, removable
 from registry import id_parts, kept, lit, session, settings, sql, submission, update, write_rows
 from sending import account, alike, mark, marks, sent_at, stages, when
 from transitions import Run, in_git
@@ -304,8 +304,8 @@ def main():
         return limit(sys.argv[1], *sys.argv[3:])
     campaign, id, outcome, sets, words = cells(sys.argv[1:])
     cfg = attempt("campaign.json5", settings, campaign) or {}
-    if outcome == "ruled" and sets["removed_by"] not in (*conditions(cfg), REPEAT):
-        sys.exit(f"{sets['removed_by']} is the id of no condition; nothing written")
+    if outcome == "ruled" and sets["removed_by"] not in (*removable(cfg), REPEAT):
+        sys.exit(f"{sets['removed_by']} is not a removal condition; nothing written")
     if outcome == "status" and (known := stages(cfg)) and sets["status"] not in known:
         sys.exit(f"{sets['status']} is none of the stages of `status` ({', '.join(known)}); nothing written")
     was = look(campaign, id)

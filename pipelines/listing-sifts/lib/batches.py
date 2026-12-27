@@ -19,7 +19,7 @@ of them, names what to send, each drawn where its state is submittable.
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
 for each batch and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
-changed meanwhile is left alone), writes the listing files, then runs conditions.py. For the condition checker it names each listing
+changed meanwhile is left alone), publishing descriptions and Fit sections under that lock before their rows. It then runs conditions.py. For the condition checker it names each listing
 whose condition changed, with the words that settled it. Where the configuration names a `repository`, what either wrote of the campaign's
 record is committed and pushed, and `apply` says whether the remote holds it.
 Written for the runs of transition.py, which calls both and the agents between them; by hand it is for a condition judged again
@@ -27,6 +27,7 @@ Written for the runs of transition.py, which calls both and the agents between t
 """
 import argparse, functools, itertools, json, os, random, re, subprocess, sys, time
 from pathlib import Path
+from typing import Callable, NamedTuple, Optional
 
 import yaml
 
@@ -38,7 +39,7 @@ SIZE = 5             # a researcher's or scorer's batch, where the runner names 
 FIT_SIZE = 40        # a fit judge's batch, where the runner names no size; a default
 sys.path.insert(0, str(HERE))
 import enter
-from conditions import REPEAT, conditions, reading
+from conditions import REPEAT, conditions, reading, removable
 import registry as reg
 import states
 
@@ -64,19 +65,12 @@ class Campaign:
         both = [(set(name(r["source_name"])), set(name(r["on_behalf_of"]))) for r in self.rows if r["on_behalf_of"] not in ("", r["source_name"])]
         self.acting = {tuple(sorted(a)) for a, b in both if not a <= b and not b <= a}   # a longer spelling of a name is the same publisher
         self.copies = enter.republishers(self.cfg)
-        self.conds = conditions(self.cfg, ("read", "score"))
+        self.conds = removable(self.cfg)
         self.gained = {}   # {id: what a row gained from its repeats earlier in this write}, which a later statement on it restates
 
     @functools.cached_property
     def withheld(self):
-        """The words nothing written of a listing may hold: what the profile entries named under the configuration's `withheld` say."""
-        out = []
-        for w in self.cfg.get("withheld") or []:
-            node = yaml.safe_load((self.d / w["profile"]).read_text())
-            for k in str(w["entry"]).split("."):
-                node = node[k]
-            out.append(str(node))
-        return out
+        return reg.withheld(self.d, self.cfg)
 
     @functools.cached_property
     def by(self):
@@ -234,16 +228,21 @@ def parts(text):
 
 def put_section(c, i, title, body, **front):
     """Write a section of a listing file, in place of the one of that title where there is one, and the lines given of its front matter."""
-    p = listing_path(c.d, i)
     with c.locked():
-        first, *rest = parts(p.read_text())
-        _, head, desc = first.split("---\n", 2)
-        for k, v in front.items():
-            if v:
-                head = re.sub(rf"^{k}:.*\n", "", head, flags=re.M) + f"{k}: {v}\n"
-        rest = [x for x in rest if not x.startswith(f"## {title}")]
-        rest.insert(0 if title == "Source background" else len(rest), f"## {title}\n\n{body.strip()}")
-        rewrite(p, "\n\n".join([f"---\n{head}---\n{desc}", *rest]) + "\n")
+        write_section(c, i, title, body, **front)
+
+
+def write_section(c, i, title, body, **front):
+    """Replace a section while the caller holds the registry lock."""
+    p = listing_path(c.d, i)
+    first, *rest = parts(p.read_text())
+    _, head, desc = first.split("---\n", 2)
+    for k, v in front.items():
+        if v:
+            head = re.sub(rf"^{k}:.*\n", "", head, flags=re.M) + f"{k}: {v}\n"
+    rest = [x for x in rest if not x.startswith(f"## {title}")]
+    rest.insert(0 if title == "Source background" else len(rest), f"## {title}\n\n{body.strip()}")
+    rewrite(p, "\n\n".join([f"---\n{head}---\n{desc}", *rest]) + "\n")
 
 
 def description(text):
@@ -317,21 +316,13 @@ def closing_lines(c, row, removed=None, estimated="", values=None, note=""):
 
 
 def write_listing(c, row, pg, text, closing):
-    """The listing file, with the page's text as its listing description; none is written over one that exists."""
+    """Publish a description under the registry lock, replacing any left by a read condition or interrupted read."""
     q = lambda v: json.dumps(v, ensure_ascii=False)
     head = f"---\nid: {row['id']}\nsource_name: {q(row['source_name'])}\ntitle: {q(row['title'])}\nurl: {q(row['url'])}\nfetched: {pg['fetched']}\nfetch_method: {pg['by']}\n---\n"
     body = f"{head}\n## Listing description\n\n{text}\n" + "".join(f"\n{l}" for l in closing) + ("\n" if closing else "")
     p = listing_path(c.d, row["id"])
     p.parent.mkdir(exist_ok=True)
-    tmp = p.with_name(f".{p.name}.{os.getpid()}")
-    tmp.write_text(body)
-    try:
-        os.link(tmp, p)
-        return True
-    except FileExistsError:
-        return False
-    finally:
-        tmp.unlink()
+    rewrite(p, body)
 
 
 # ---- the read conditions, by program
@@ -354,27 +345,26 @@ def failing_read(c, text):
 
 def settle_read(c, rows):
     """Remove by program every readable row that fails a `read` condition; the rows left."""
-    left, stmts, plan = [], [], {}
+    left, stmts, evidence = [], [], []
     for r in rows:
         pg = page(c, r["id"])
         text = "\n".join(pg["lines"][pg["start"]:])
         cond = failing_read(c, text)
         if cond:
-            stmts.append(reg.update(r, {"removed_by": cond["id"]}))
-            plan[r["id"]] = (r, pg, text, cond)
+            sets = {"removed_by": cond["id"], "route": ""}
+            stmts.append(reg.update(r, sets))
+            reason = f"the text holds none of the {len(cond['text_holds_one_of'])} words the condition lists"
+            evidence.append(functools.partial(write_listing, c, {**r, **sets}, pg, text, closing_lines(c, r, (cond["id"], reason))))
         else:
             left.append(r)
     done = 0
-    for i, ok in reg.write_rows(c.d, stmts):
-        r, pg, text, cond = plan[i]
+    for i, ok in reg.write_rows(c.d, stmts, before=evidence):
         if ok:
-            reason = f"the text holds none of the {len(cond['text_holds_one_of'])} words the condition lists"
-            write_listing(c, {**r, "removed_by": cond["id"]}, pg, text, closing_lines(c, r, (cond["id"], reason)))
             done += 1
         else:
             print(f"{i}: the row changed meanwhile; its read condition is not applied and it is left out of the batches", file=sys.stderr)
-    if plan:
-        print(f"read conditions: {done} of {len(plan)} failing pages removed by program", file=sys.stderr)
+    if stmts:
+        print(f"read conditions: {done} of {len(stmts)} failing pages removed by program", file=sys.stderr)
     return left
 
 
@@ -689,6 +679,12 @@ def drop_page(c, i):
         p.unlink(missing_ok=True)
 
 
+class Evidence(NamedTuple):
+    """Write under the registry lock after the row matches, then do any follow-up outside the lock."""
+    publish: Callable
+    after: Optional[Callable] = None
+
+
 def apply(c, a):
     files = [(Path(f), Path(f).with_suffix(".md")) for f in a.results]
     if none := [str(inp) for _, inp in files if not inp.exists()]:
@@ -699,7 +695,7 @@ def apply(c, a):
     stands = {}   # {id: the id of the row that stands} of the rows read that repeat another's listing
     lines, settled = [], []
     for result, inp in files:
-        blocks, (got, bad) = parse_input(inp), reg.read_jsonl(result)
+        blocks, (got, bad) = parse_input(inp), reg.read_jsonl(result, c.withheld)
         given |= set(blocks)
         left += bad
         lines += [(l, blocks, inp) for l in got]
@@ -717,8 +713,6 @@ def apply(c, a):
             notes.append(f"{key}\t{l['note'].strip()}")
         pg, others = page(c, key) if b["text"] == "opened listing" else None, []
         try:
-            if held := [w for w in c.withheld if w.lower() in json.dumps(l, ensure_ascii=False).lower()]:
-                raise ValueError(f"it says {held[0]!r}, which the configuration withholds")
             if odd := [k for k in b["row"] if k not in c.header and k != "judge"]:
                 raise ValueError(f"its batch shows {', '.join(odd)}, no column of the registry: it was prepared before the columns changed")
             if key not in now:
@@ -747,11 +741,15 @@ def apply(c, a):
             if sets is not None:
                 (last if first else plain).append((r, sets, then, label, first))
     # A repeat is removed by the statements that come last, each of which looks whether the row that stands does after all the others.
-    stmts = [reg.update(r, sets, also=("url", "source", "notes_sweep") if sets is reg.DELETE else (), adds=("source",) if a.job == "reader" else (),
+    guard = ("value", "fit") if a.job in ("scorer", "fit-judge") else ()
+    stmts = [reg.update(r, sets, also=("url", "source", "notes_sweep", "route") if sets is reg.DELETE else guard, adds=("source",) if a.job == "reader" else (),
                         stands=c.by[first] if first else None) for r, sets, _, _, first in plain + last]
-    for (key, ok), (_, _, then, label, first) in zip(reg.write_rows(c.d, stmts), plain + last):
+    evidence = [then.publish if isinstance(then, Evidence) else None for _, _, then, _, _ in plain + last]
+    for (key, ok), (_, _, then, label, first) in zip(reg.write_rows(c.d, stmts, before=evidence), plain + last):
         if ok:
-            then and then()
+            after = then.after if isinstance(then, Evidence) else then
+            if after:
+                after()
         else:
             count[label] -= 1
             left.append(f"{key}: {UNSETTLED if first else CHANGED}")
@@ -896,13 +894,11 @@ def reader(c, row, b, l, fill, pg, others, stands):
         sets["removed_by"] = removed
     sets |= more
 
-    def then():
-        now = {**row, **sets}
-        listing_path(c.d, row["id"]).unlink(missing_ok=True)   # one left by a condition that removed the listing unread
-        write_listing(c, now, pg, text, closing_lines(c, now, (removed, words) if removed else None, l.get("estimated", ""), l, l.get("note", "")))
-        if m:
-            set_limit(c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})", replace=False)
-    return label, sets, then
+    now = {**row, **sets}
+    closing = closing_lines(c, now, (removed, words) if removed else None, l.get("estimated", ""), l, l.get("note", ""))
+    publish = functools.partial(write_listing, c, now, pg, text, closing)
+    limit = functools.partial(set_limit, c, now, m[1], m[2], f"{m[3]} (listing {row['id']}, {row['url']}; read {today})", replace=False) if m else None
+    return label, sets, Evidence(publish, limit)
 
 
 def researcher(c, row, l, notes, batch):
@@ -933,8 +929,12 @@ def researcher(c, row, l, notes, batch):
 def fit_section(c, i):
     """What a listing file's Fit section holds: (the lines saying who judged, {thing judged: its line}, the notes); empty where there is none.
     A thing computed from a column is not judged, and its line goes."""
-    computed = {w["name"] for w in (c.cfg.get("value") or {}).get("weighs") or [] if w.get("field")}
-    head, _, notes = next((x for x in parts(read_listing(c, i)) if x.startswith("## Fit")), "").partition("### Notes")
+    return fit_lines(c.cfg, read_listing(c, i))
+
+
+def fit_lines(cfg, text):
+    computed = {w["name"] for w in (cfg.get("value") or {}).get("weighs") or [] if w.get("field")}
+    head, _, notes = next((x for x in parts(text) if x.startswith("## Fit")), "").partition("### Notes")
     lines = head.split("\n")
     return [x for x in lines if x.startswith("> ")], {k: x for x in lines if len(cells := x.split("|")) > 4 and (k := cells[1].strip(" `")) not in computed}, notes.strip()
 
@@ -944,12 +944,12 @@ def put_fit(c, i, figures, judged, kept, by, notes, **front):
     line kept, else the figure alone where there is one."""
     cell = lambda v: reg.cell(v).replace("|", "\\|")
     table = [f"| {x} | {f} | {cell(judged[x])} |" if x in judged else kept.get(x) or (f and f"| {x} | {f} | |") for x, f in figures.items()]
-    put_section(c, i, "Fit", "\n".join([*sorted(by, key=lambda x: x.startswith(FITTED)), "", "| Judged | Figure | Rationale |", "|---|---|---|",
+    write_section(c, i, "Fit", "\n".join([*sorted(by, key=lambda x: x.startswith(FITTED)), "", "| Judged | Figure | Rationale |", "|---|---|---|",
                                         *filter(None, table), "", "### Notes", "", "\n\n".join(filter(None, notes))]), **front)
 
 
 def scorer(c, row, now, l, redo):
-    """The judgements as the row's columns. The Fit section is written here, ahead of the row, since `value` puts the row in its next state."""
+    """The judgements as the row's columns. The Fit section is written ahead of the row, since `value` puts the row in its next state."""
     weighs = (c.cfg.get("value") or {}).get("weighs") or []
     asked, got = row["judge"].split(", "), json.loads(l.get("judged") or "{}")
     if any(now[k] != row.get(k, "") for k in ("submission", "removed_by", *["value"] * (not redo))):
@@ -969,14 +969,14 @@ def scorer(c, row, now, l, redo):
     sets = {"value": ",".join(figures.values()), **({"notes_fit": reg.cell(new)} if whole else {})}
     others = any(x in kept and x not in asked for x in figures)   # judged by whoever an earlier line names
     model = reg.cell(l.get("model", ""))
-    put_fit(c, row["id"], {**figures, "fit": now["fit"]}, {x: got[x].get("why", "") for x in asked}, kept,
+    publish = functools.partial(put_fit, c, row["id"], {**figures, "fit": now["fit"]}, {x: got[x].get("why", "") for x in asked}, kept,
             [x for x in by if others or not x.startswith(SCORED)] + [f"{SCORED}{model} ({today}). Subject to audit."], [new] if whole else [notes, new], scored_by=model)
-    row |= {k: now[k] for k in sets}
-    return "judged", sets, None
+    row |= {k: now[k] for k in (*sets, "fit")}
+    return "judged", sets, Evidence(publish)
 
 
 def fit_judge(c, row, now, l, redo):
-    """The two judgements as the row's `fit`, "subject,role". The Fit section is written here, ahead of the row, since `fit` puts the row in its next state."""
+    """The two judgements as the row's `fit`, "subject,role". The Fit section is written ahead of the row, since `fit` puts the row in its next state."""
     if now["submission"] == "closed" or now["removed_by"] or not now["value"].strip():
         raise ValueError(CHANGED)
     if fit_of(now["fit"]) is not None and not redo:
@@ -986,10 +986,10 @@ def fit_judge(c, row, now, l, redo):
         raise ValueError(f"subject and role {figure!r} are not two whole numbers from 0 to 100")
     by, kept, notes = fit_section(c, row["id"])
     names = [w["name"] for w in (c.cfg.get("value") or {}).get("weighs") or []]
-    put_fit(c, row["id"], {**dict(itertools.zip_longest(names, now["value"].split(","), fillvalue="")), "fit": figure}, {"fit": l.get("why", "")}, kept,
+    publish = functools.partial(put_fit, c, row["id"], {**dict(itertools.zip_longest(names, now["value"].split(","), fillvalue="")), "fit": figure}, {"fit": l.get("why", "")}, kept,
             [x for x in by if not x.startswith(FITTED)] + [f"{FITTED}{today}. Subject to audit."], [notes])
-    row |= {k: now[k] for k in ("submission", "removed_by", "fit")}
-    return "judged", {"fit": figure}, None
+    row |= {k: now[k] for k in ("submission", "removed_by", "value", "fit")}
+    return "judged", {"fit": figure}, Evidence(publish)
 
 
 def limits_file(kind):
