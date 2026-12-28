@@ -4,6 +4,8 @@ description: Before drafting prose for a reader other than the user, read its Wr
 argument-hint: <identity> [manner flags] [--reader "<who reads it>"] [--profile <name|path>] [--dialect <varieties>] [--findings <path>] [--two-pass] <draft-path>
 ---
 
+Use the absolute directory containing this SKILL.md for `<base>`. In Codex, launch each fresh agent without conversation history (`fork_turns: "none"` where available). Use the configured model and give the agent the instructions after the front matter of `<base>/../../agents/speak-like-editor.md` with its first prompt path.
+
 # speak-like
 
 The writing skill. It rewrites a draft so the text speaks as the given identity (a human, a director, an aussie developer), rewriting the sentences fresh readers stumble on, and any paragraph a tired reader could not get through, and leaving the rest alone. It is the counterpart of `this-guy-aint`, which judges and edits nothing; this one writes. The two compose through a findings file, described below.
@@ -12,7 +14,7 @@ The writing skill. It rewrites a draft so the text speaks as the given identity 
 
 ## Writing mode
 
-Prose a person other than the user will read is drafted without the em dash and without the signal words that `python3 ${CLAUDE_PLUGIN_ROOT}/skills/prose-stethoscope/marks.py --list signal-word` prints: words a model drifts toward when it tries to improve a text. Read that list, then draft. That is all of writing mode; the procedure below runs only on an explicit `/speak-like`.
+Prose a person other than the user will read is drafted without the em dash and without the signal words that `python3 <base>/../prose-stethoscope/marks.py --list signal-word` prints: words a model drifts toward when it tries to improve a text. Read that list, then draft. That is all of writing mode; the procedure below runs only on an explicit `/speak-like`.
 
 In scope: email, chat and social messages, posts, letters, release notes, publications, code comments and docstrings. Out of scope: the reply to the user, dictation and transcription, and text one AI writes for another (memory, plans, worklogs, prompts, briefs, issue bodies).
 
@@ -40,9 +42,9 @@ A single sweeping rewrite cannot do that, because it cannot tell a sound sentenc
 The draft must already be a file on disk, so that no step reads a shortened copy.
 
 1. **Read.** Run `prose-stethoscope` on the draft as its `SKILL.md` describes in steps 4 and 5, with `--reader` set to the reader line: `--reader`'s value, or else the profile's reader line where a profile gives one. Keep the table it prints in a file in your scratchpad.
-2. **Marks.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/prose-stethoscope/marks.py <draft>` and keep its output in a file beside the table.
+2. **Marks.** Run `python3 <base>/../prose-stethoscope/marks.py <draft>` and keep its output in a file beside the table.
 3. **Copy.** Keep a copy of the draft as it was, beside it as `<name>.orig.<ext>`, until the user accepts.
-4. **Edit.** Write the editor's prompt file: `${CLAUDE_PLUGIN_ROOT}/skills/speak-like/edit-prompt.md` with `$IDENTITY` the identity, `$MANNER` the manner adverbs or `(none)`, `$FILE` the draft's absolute path, `$READER` the reader line or `someone who comes to the draft fresh`, `$TABLE_PATH` and `$MARKS_PATH` the two files, `$PROFILE_PATH` the `--profile` path (for a name, the shipped `${CLAUDE_PLUGIN_ROOT}/skills/speak-like/profile-<name>.md`) or `(none)`, `$DIALECT_TARGETS` the `--dialect` value or `(none)`, and `$FINDINGS_PATH` the `--findings` path or `(none)`. Save it with a name ending `.prompt` and launch this plugin's `speak-like-editor` agent with its path as the whole message. It rewrites every sentence flagged by `faults` or `construction` and every mark, acts on `flow` rows only where the draft's reader would stumble, cuts a sentence flagged as only repeating or telling the reader nothing, then smooths the seams, rewrites any paragraph that fails its two reader tests, and writes the draft back.
+4. **Edit.** Write the editor's prompt file: `<base>/edit-prompt.md` with `$IDENTITY` the identity, `$MANNER` the manner adverbs or `(none)`, `$FILE` the draft's absolute path, `$READER` the reader line or `someone who comes to the draft fresh`, `$TABLE_PATH` and `$MARKS_PATH` the two files, `$PROFILE_PATH` the `--profile` path (for a name, the shipped `<base>/profile-<name>.md`) or `(none)`, `$DIALECT_TARGETS` the `--dialect` value or `(none)`, and `$FINDINGS_PATH` the `--findings` path or `(none)`. Save it with a name ending `.prompt` and launch this plugin's `speak-like-editor` agent with its path as the whole message. It rewrites every sentence flagged by `faults` or `construction` and every mark, acts on `flow` rows only where the draft's reader would stumble, cuts a sentence flagged as only repeating or telling the reader nothing, then smooths the seams, rewrites any paragraph that fails its two reader tests, and writes the draft back.
 5. **Review gate.** Answer any question the editor left from what you hold, such as the conversation or the project, never by inference, and write the answer into its sentence; leave the rest as questions for the author. Then show the user the summary below. Nothing is committed until the user accepts.
 6. With `--two-pass`, read and edit the revised draft once more, to catch what the first edit surfaced.
 
@@ -79,9 +81,9 @@ A project adds its house standard through `--profile`: a file of rules the edito
 
 ## Files
 
-`${CLAUDE_PLUGIN_ROOT}/skills/speak-like/`:
+`<base>/`:
 
 - `edit-prompt.md`: the editor's prompt
 - `profile-economist.md`: the shipped `economist` profile, thirteen rules from *The Economist Style Guide*
 
-The editor runs as `${CLAUDE_PLUGIN_ROOT}/agents/speak-like-editor.md`, a fresh agent that reads only its prompt file and the files it names. It judges the draft on the page, not on the intent the calling context remembers.
+The editor runs as `<base>/../../agents/speak-like-editor.md`, a fresh agent that reads only its prompt file and the files it names. It judges the draft on the page, not on the intent the calling context remembers.

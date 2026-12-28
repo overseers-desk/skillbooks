@@ -4,6 +4,8 @@ description: "Scout a codebase for NSWP violations — a solution that solves no
 argument-hint: "<path to scout> [a feature/area to focus on, optional]"
 ---
 
+Use the absolute directory containing this SKILL.md for `<base>`. In Codex, launch each fresh agent without conversation history (`fork_turns: "none"` where available).
+
 # nswp-scout
 
 Find solutions that solve no problem. The sharpest kind is one problem solved twice: the same need met by two mechanisms in two vocabularies, neither earning more than the other. This skill is a sibling of `drift-scout`; where drift-scout hunts the debris a change left behind (and reads history to find it), nswp-scout hunts a static structural property of the code as it stands, and ignores history on purpose.
@@ -18,7 +20,7 @@ A fresh reader who never heard either statement can catch it. So the scout runs 
 
 1. Take the path to scout (the first argument) and the optional focus area. The scout reads the code at that path directly; it is the codebase, in whatever form, that it audits.
 
-2. Spawn a fresh-context general-purpose agent. Pass it the methodology at `${CLAUDE_PLUGIN_ROOT}/skills/nswp-scout/methodology.md` as its prompt, with `$TARGET` substituted by the absolute path to scout (append the focus area in one plain sentence if one was given, e.g. "Focus on how <feature> is implemented."). Give it the codebase's read and run tools so it can trace and execute (delete-and-ask, step 4). **Add nothing that telegraphs what you expect it to find** — no hint at a feature, a file, a concept, or a suspected redundancy. The skill's value is that the scout finds the problem unled; a leading prompt destroys the test and the tool. If you already suspect where an NSWP sits, that suspicion is exactly the thing to withhold.
+2. Spawn a fresh-context general-purpose agent. Pass it the methodology at `<base>/methodology.md` as its prompt, with `$TARGET` substituted by the absolute path to scout (append the focus area in one plain sentence if one was given, e.g. "Focus on how <feature> is implemented."). Give it the codebase's read and run tools so it can trace and execute (delete-and-ask, step 4). **Add nothing that telegraphs what you expect it to find** — no hint at a feature, a file, a concept, or a suspected redundancy. The skill's value is that the scout finds the problem unled; a leading prompt destroys the test and the tool. If you already suspect where an NSWP sits, that suspicion is exactly the thing to withhold.
 
 3. The agent returns a ranked list of findings (the format is at the end of the methodology): each a suspect solution, the problem it claims, the other solution already meeting that problem, and what delete-and-ask showed, labelled `confirmed` or `suspected`. Relay it.
 

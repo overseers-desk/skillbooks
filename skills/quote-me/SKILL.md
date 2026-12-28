@@ -3,6 +3,8 @@ name: quote-me
 description: Triggered when the user says "quote me", suspecting an AI claim outran its source: quote the exact passage behind the claim, then challenge-and-minimum-edit until a context-free subagent verifies the fix.
 ---
 
+In Codex, launch each fresh agent without conversation history (`fork_turns: "none"` where available).
+
 # quote-me
 
 ## Problem this skill exists to solve
@@ -56,7 +58,7 @@ If the check fails, rewrite the question until it passes. Only then proceed.
 
 ### Step 5 — Verification subagent
 
-Spawn a fresh general-purpose subagent (Agent tool, default model). The subagent must receive:
+Spawn a fresh general-purpose subagent (default model). The subagent must receive:
 
 - **Same contextual access as the calling agent**: the same repository path, the same relevant files. Enough that the failure scenario is reliably reproducible; not so much that the correct answer is implied.
 - **The original question only** — the same wording the user originally asked, with no added framing about the error, the correction, or what answer is expected.

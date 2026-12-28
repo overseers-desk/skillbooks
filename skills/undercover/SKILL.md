@@ -4,6 +4,8 @@ description: "Get the other party's genuine view by running an agent that believ
 argument-hint: "[--check] <run-dir holding brief.md, role.md, debrief.md> <model>... | <party>"
 ---
 
+Use the absolute directory containing this SKILL.md for `<base>`.
+
 # undercover
 
 An agent is told it works for the other party, given what that party holds, and asked the question the party will face: what is this worth to us, what will we offer, where do we walk away. Its answer is the party's view, free of the curse of knowledge that makes our own agents answer from our files. The `other-side` skill assembles what the party holds; this skill is the room the agent works in, and the two tests that say whether the run was genuine.
@@ -14,7 +16,7 @@ The desired outcome, a paper that reads as the party's, is easy to produce and w
 
 ## Files
 
-`${CLAUDE_PLUGIN_ROOT}/skills/undercover/`:
+`<base>/`:
 
 - `run.sh <run-dir> <model>...`: probes a room per model, refuses any that is not clean, runs the brief, then resumes the same session for the debrief.
 - `run.sh --check <run-dir> <party>`: probes a room, then has Sonnet read the brief there from the party's desk, with no tools, on `checker-prompt.md`.

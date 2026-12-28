@@ -3,6 +3,8 @@ name: corpus-management
 description: "Saving, reading or searching text captured in bulk, or meeting a corpus/ folder or *-pages.tar.zst archive: read this first. Triggers: corpus, scrape, crawl, fetched pages, raw HTML, search dump, fetch log."
 ---
 
+Use the absolute directory containing this SKILL.md for `<base>`.
+
 # Corpus management
 
 A corpus is text captured in bulk and kept as it was captured: fetched or scraped web pages, a site crawl, search-result dumps, listing reviews, threads exported from a mailbox. Where it came from does not matter. What makes it a corpus is that nothing in it is edited after capture; a fresh capture is a new dated record beside the old one.
@@ -64,7 +66,7 @@ Stems compare as strings, which orders them by date, and within a date puts the 
 
 ## Commands
 
-The commands sit in this skill's directory, `${CLAUDE_PLUGIN_ROOT}/skills/corpus-management/`. Each prints its usage when run without arguments.
+The commands sit in this skill's directory, `<base>/`. Each prints its usage when run without arguments.
 
 | Command | Does |
 |---|---|

@@ -4,6 +4,8 @@ description: Polish or compose an email so it reads as a person wrote it, not a 
 argument-hint: [--register NAME] [--voice [NAME]]
 ---
 
+Use the absolute directory containing this SKILL.md for `<base>`. In Codex, launch each fresh agent without conversation history (`fork_turns: "none"` where available). Use the configured model for Claude model names.
+
 # edit-email
 
 ## Problem this skill exists to solve
@@ -16,7 +18,7 @@ The rules the drafting agent and the subeditor both work to are in `email-rulebo
 
 ## Standing step: like-human-do
 
-Every email this skill touches passes through `${CLAUDE_PLUGIN_ROOT}/skills/edit-email/like-human-do.md`. This is not a flag and not optional; it runs on warm follow-ups, cold first-contacts, and everything between. Read it before you draft.
+Every email this skill touches passes through `<base>/like-human-do.md`. This is not a flag and not optional; it runs on warm follow-ups, cold first-contacts, and everything between. Read it before you draft.
 
 It is compose-time work, done by you the caller before you assemble the draft, because the thing it fixes (an ask wrapped in warmth, a business takeaway where a real shared moment belongs) lives in the structure of the email, and the subeditor, polishing prose, cannot remove it. The subeditor remains the backstop, not the cure.
 
@@ -40,11 +42,11 @@ Only the staff register is authored so far (`register-staff.md`). Others are add
    - **Does it still do its job.** Before you assemble, check the draft against the original: the reader must be at least as likely to act. If warmth or brevity dropped what earned the action, restore it.
    Then assemble the draft as a text block with the YAML-style header preamble (`to:`, `cc:`, `from:`, `subject:`) and the body below.
 1a. If the draft relies on prior correspondence (a reply, or a fresh message that picks up an unresolved ask from earlier mail), assemble a THREAD block of the relevant prior messages. One issue often spans several threads: include every thread the draft draws on, not only the one the headers say it replies to. Each message in the block carries its own from/date/subject and body. The subeditor cannot fetch mail; whatever the cold reader needs to judge whether the draft omits a fact the recipient is waiting on must be in this block. If the draft stands on its own, the THREAD value is `(none)`.
-2. Spawn a fresh-context agent. Use the prompt template at `${CLAUDE_PLUGIN_ROOT}/skills/edit-email/editor-prompt.md`; substitute `$RULEBOOK_PATH` with the rulebook path, `$EMAIL` with the draft text, `$THREAD` with the THREAD block (or `(none)`), `$REGISTER_GUIDE` with the content of the register guide file (`(none)` by default; otherwise the file named by `--register`, resolved as `register-<NAME>.md`), and `$VOICE_GUIDE` with the content of the named voice guide file (`(none)` when `--voice` is not given; otherwise the file named by `--voice`, resolved as `voice-<NAME>.md`, defaulting to `voice-warm-proprietor.md` when `--voice` is given with no name). When `--voice` is given, use Opus as the agent model. Pass the result as the agent prompt.
+2. Spawn a fresh-context agent. Use the prompt template at `<base>/editor-prompt.md`; substitute `$RULEBOOK_PATH` with the rulebook path, `$EMAIL` with the draft text, `$THREAD` with the THREAD block (or `(none)`), `$REGISTER_GUIDE` with the content of the register guide file (`(none)` by default; otherwise the file named by `--register`, resolved as `register-<NAME>.md`), and `$VOICE_GUIDE` with the content of the named voice guide file (`(none)` when `--voice` is not given; otherwise the file named by `--voice`, resolved as `voice-<NAME>.md`, defaulting to `voice-warm-proprietor.md` when `--voice` is given with no name). When `--voice` is given, use Opus as the agent model. Pass the result as the agent prompt.
 3. Both modes open with GIVENS, the pointing pass: every expression in the draft that arrives as though the recipient already holds its referent, each pointed at the earlier sentence or the THREAD message that supplies it, or marked `ambiguous` (a pronoun with more than one candidate) or `nowhere`. GIVENS-AFTER repeats the pass over the agent's own POLISHED text, because an edit that moves a sentence can strand a reference that resolved before it moved.
    When `$VOICE_GUIDE` is `(none)`: the agent is a cold subeditor. It returns GIVENS, READING (paragraph-by-paragraph log of how the draft landed), POLISHED (mechanical fixes applied), ASSERTIONS (each sentence the draft states on someone's authority, tagged D for what another person will do or a decision about them, N for narration of what the mail is not doing, F for the from address), and QUERIES (rule citations for things needing the brief).
    When `$VOICE_GUIDE` has content: the agent is an impersonator. It returns the same GIVENS pair, READING (first-person friction notes as the named author), POLISHED (the email as the author would send it), ASSERTIONS (the same list), and QUERIES (what the author would need to know to finalise it herself).
-3a. Spawn a second fresh-context agent on `model: "sonnet"` with the template at `${CLAUDE_PLUGIN_ROOT}/skills/edit-email/verifier-prompt.md`, substituting `$RULEBOOK_PATH` and `$EMAIL` with the subeditor's POLISHED text. Withhold the draft and withhold THREAD. This reader settles what GIVENS-AFTER cannot: the subeditor grading its own repairs is the reader that construed in the first place, and a stranded reference is by definition one it could not see. Withholding THREAD matters as much as withholding the draft, since a moved sentence the thread happens to license reads as resolved to anyone holding the thread, and the recipient reads the mail without it. Its `nowhere` and `ambiguous` lines join the first pass's.
+3a. Spawn a second fresh-context agent on `model: "sonnet"` with the template at `<base>/verifier-prompt.md`, substituting `$RULEBOOK_PATH` and `$EMAIL` with the subeditor's POLISHED text. Withhold the draft and withhold THREAD. This reader settles what GIVENS-AFTER cannot: the subeditor grading its own repairs is the reader that construed in the first place, and a stranded reference is by definition one it could not see. Withholding THREAD matters as much as withholding the draft, since a moved sentence the thread happens to license reads as resolved to anyone holding the thread, and the recipient reads the mail without it. Its `nowhere` and `ambiguous` lines join the first pass's.
 4. Read GIVENS first, before READING, because it is the pass you cannot do yourself. Answer every line marked `nowhere` from the conversation, and every line GIVENS-AFTER reports stranded. Three answers, and one of them is the defect:
    - The user's own words carry the referent. Quote them. The phrase stays.
    - The referent is in correspondence the recipient holds that you left out of the THREAD block. Cite the message, and reassemble THREAD.
@@ -61,7 +63,7 @@ Only the staff register is authored so far (`register-staff.md`). Others are add
 
 ## Files
 
-`${CLAUDE_PLUGIN_ROOT}/skills/edit-email/`:
+`<base>/`:
 
 - `like-human-do.md` — the standing compose-time pass: give don't grab, real connection point, person's voice
 - `email-rulebook.md` — the rules

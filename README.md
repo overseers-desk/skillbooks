@@ -4,7 +4,7 @@
 
 Every book read is a stat permanently raised.
 
-skillbooks is a Claude Code plugin of crafts your agent keeps. Most read the work cold, the way its next reader will: the editor who never saw the chat, the reviewer who takes no refactor at its word, the colleague who brings you only the questions that are really yours. That cold read is the one thing you cannot do to your own work, because you were in the room. Claude runs a skill automatically when a request fits its description, or you invoke one directly as `/skillbooks:<skill>`.
+skillbooks is a Codex and Claude Code plugin of crafts your agent keeps. Most read the work cold, the way its next reader will: the editor who never saw the chat, the reviewer who takes no refactor at its word, the colleague who brings you only the questions that are really yours. That cold read is the one thing you cannot do to your own work, because you were in the room. Your agent runs a skill automatically when a request fits its description, or invoke one from the Codex `$` picker or as `/skillbooks:<skill>` in Claude Code.
 
 ## The moments it exists for
 
@@ -50,6 +50,15 @@ becomes
 
 ## Install
 
+In Codex, install from the marketplace and start a fresh session.
+
+```sh
+codex plugin marketplace add overseers-desk/overseers-desk
+codex plugin add skillbooks@overseers-desk
+```
+
+In Claude Code
+
 ```sh
 claude plugin marketplace add overseers-desk/overseers-desk
 claude plugin install skillbooks@overseers-desk
@@ -63,7 +72,7 @@ claude --plugin-dir /path/to/skillbooks
 
 ## Prerequisites
 
-The skills run their own fresh-context subagents and need no credentials and no browser. Only **typst-pdf** has an external dependency: [Typst](https://typst.app) on `PATH`.
+Reader workflows require subagents with fresh context. **undercover** runs its isolated sessions through Claude Code and requires its own setup token. **typst-pdf** needs [Typst](https://typst.app) on `PATH`.
 
 ## License
 

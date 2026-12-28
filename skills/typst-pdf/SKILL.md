@@ -5,6 +5,8 @@ argument-hint: <input.md> --out <file.pdf> [--letterhead | --no-letterhead] [--v
 allowed-tools: Bash, Read
 ---
 
+Use the absolute directory containing this SKILL.md for `<base>`.
+
 ## What this skill does
 
 Converts a single markdown file to PDF using Typst. When run inside a git repository, it auto-discovers template files at `<repo>/.aesop/default.typ` (plain template) and `<repo>/.aesop/letterhead.typ` (letterhead template). The repo owns the look — fonts, margins, page geometry, logo placement — by writing those templates. The skill itself does not know about any specific font, brand, or repo.
@@ -13,12 +15,12 @@ If invoked outside a git repository, or if the repo has no `.aesop/` templates, 
 
 ## How to invoke
 
-Before invoking the driver, ask the user where to save the PDF using `AskUserQuestion`. Offer the platform-default file path as the first option: Linux `$(xdg-user-dir DOCUMENTS)/<stem>.pdf`, macOS `$HOME/Documents/<stem>.pdf`. The path must include the filename, not just a directory.
+Before invoking the driver, ask the user where to save the PDF using `AskUserQuestion` or a direct question. Offer the platform-default file path as the first option: Linux `$(xdg-user-dir DOCUMENTS)/<stem>.pdf`, macOS `$HOME/Documents/<stem>.pdf`. The path must include the filename, not just a directory.
 
-Then invoke the driver at `${CLAUDE_PLUGIN_ROOT}/skills/typst-pdf/typst-pdf.sh`. Run it directly — do not spawn a subagent for this skill.
+Then invoke the driver at `<base>/typst-pdf.sh`. Run it directly — do not spawn a subagent for this skill.
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/typst-pdf/typst-pdf.sh <input.md> --out <file.pdf> [flags]
+<base>/typst-pdf.sh <input.md> --out <file.pdf> [flags]
 ```
 
 Flags:

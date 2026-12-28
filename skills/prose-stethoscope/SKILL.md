@@ -4,6 +4,8 @@ description: Before prose goes to its reader, hear where readers stumble or stop
 argument-hint: <draft-path> [--reader "<who reads it and what they have read>"] [--modules <name or path>,-<name>,!<name>,-<name>:<vector>,...] [--fact <name>="<one sentence>" | <name>=@<path>]... [--runs N] [--parallel]
 ---
 
+In Codex, launch each fresh agent without conversation history (`fork_turns: "none"` where available). Use the configured model and give the agent the instructions after the front matter of `<base>/../../agents/stethoscope-reader.md` with its first prompt path. Send later paths to that same agent.
+
 # prose-stethoscope
 
 A draft can be correct in every sentence and still lose its reader: a paragraph ends on something the next one never takes up, a sentence leans on a link the page never gives, a claim is stated as a total, with no exception allowed, that the passage does not support, a line answers an objection nobody raised. The writer cannot hear these, because the writer holds what the page leaves out. This skill puts fresh readers in front of the draft, model calls that hold only the draft and what the caller says about its reader and its author, and reports, sentence by sentence, where a share of readers would stumble or start to doubt it.

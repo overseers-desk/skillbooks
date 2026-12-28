@@ -4,6 +4,8 @@ description: Shrink a text yet keep doing its job: unlike summariser, specific (
 argument-hint: "[file or text to densify]"
 ---
 
+In Codex, launch each fresh agent without conversation history (`fork_turns: "none"` where available).
+
 # Densify
 
 Densification shrinks a text while keeping every concrete specific and epistemic marker; the office methodology's Densify rule sets the standard, this skill is the method. The output goes back where the input came from and carries the same load, so a result a reader consumes in place of the text is a summary and a failed run. Verification leaves the session: the author, knowing what every fragment means, reads nothing as lost or too tight, so a cold reader and a differ in fresh contexts gate every round.
