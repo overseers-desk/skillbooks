@@ -173,8 +173,8 @@
   // },
 
   shortlist: {
-    // size: ...,              // how many listings the shortlist holds; without it, every listing
-                               // the conditions keep
+    // size: ...,              // at most how many listings the shortlist holds; without it, no such
+                               // limit (the methodology, \"Shortlist\")
     // conditions: [
     //   {
     //     id: ...,

@@ -95,24 +95,9 @@ Before writing a profile, look for a description of the applicant that already e
 
 ## The registry and the states of a row
 
-The registry, `registry.tsv`, has one row per listing: the core columns `specs/registry.md` gives, then the columns of the campaign's kind, so that every campaign of a kind has a registry of the same shape. How far a row has come is read from what it and its listing file hold, and no column states it:
+The registry, `registry.tsv`, has one row per listing: the core columns `specs/registry.md` gives, then the columns of the campaign's kind, so that every campaign of a kind has a registry of the same shape. How far a row has come is read from what it and its listing file hold, and no column states it.
 
-| State | The listing | What is done with it next |
-|---|---|---|
-| Openable | no AI has read it, its assay does not skip it, and its page is not saved | Sweep opens its page and saves it |
-| Readable | no AI has read it, its assay does not skip it, and its page is saved | Sweep reads it |
-| Scorable | read, no condition removed it, and Fit is not through with it: it has no stars yet, or stars that meet the shortlist's conditions and no fit | Fit scores it, once Investigate has researched its publisher, and then judges its fit |
-| Shortlisted | on the ranking, inside its party's write share and the shortlist's `size`, with no hold and no submission written | its submission is written |
-| Held | on the ranking, and `submission` is `held`, or `tried` with its wait not over; or written, with a send place, for a party the applicant sends to by hand (`sending.by_hand`) | what it waits for is settled; for a party sent to by hand, the applicant sends it |
-| Submittable | on the ranking, its submission written (the one file to send stands beside the text `submissions.written` names), not held, and inside its party's send share; or drawn for a submitter | its submission is sent |
-| Submitted | `submission` is `sent` | nothing; the publisher's answer goes in `status` |
-| Skipped | no AI has read it, and a condition not settled on the page's text removed it, or its assay is not above `assay.cutoff` and it is not one of the one in twenty kept to be opened | nothing, unless the condition or the cut-off changes: then it is openable, or readable where its page is saved |
-| Dismissed | no AI has read it, and a condition settled on the page's text removed it | nothing, unless the condition changes: then it is openable, or readable where its page is saved |
-| Discarded | an AI has read it, and a condition removed it | nothing, unless the condition changes: then it is scorable, or, scored already, shortlisted or shelved |
-| Shelved | scored and outside the states above because a figure is missing, a bound fails or is undefined, the write share or shortlist size leaves it out, or it is written with no send place | nothing, until the shortlist or its party's room changes, which is computed anew each time |
-| Closed | `submission` is `closed` | nothing |
-
-Every listing is in one state: where two of these hold, `submission` `sent` is looked at first, then `removed_by`, then `submission` `closed`, then a hold. `bin/states.sql` holds the predicate of each, it and `bin/transition.py` count them, and `methodology/states.html` draws the ways between them. `route`, which the reader fills for every listing and nothing fills before, shows that an AI has read it, `assay`, written as it passes the check of its title, whether the cut-off skips it, and a file under `data/pages/` that its page is saved; where `data/` is emptied, a listing not yet read is openable again.
+Every listing is in one state. `methodology/states.html` says what each state means, what is done with a listing in it, and how a listing moves from one to another; `bin/states.sql` decides which state a listing is in.
 
 A state is what is to be done with a listing next. A step inside that work is no state, though it leaves a file: the research on a publisher. Work cut off inside a state is taken up from the start of that state, using the files that are there. What puts a row in its next state (`route`, `value`, `fit`) is written once the work is done, so that no row shows a state whose work is unfinished. Whoever takes a row looks at its state again just before starting on it.
 
