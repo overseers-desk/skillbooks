@@ -20,7 +20,7 @@ new finds go to data/finds/<searches file's name>.tsv (specs/batches.md) for the
 goes into the run's report file as its `new` column (specs/searches.md). Printed: the counts, then a
 line `unsettled<TAB>key<TAB>row<TAB>reason` for each pair it could not settle (the find stays new).
 `enter` enters each find that has a line in the condition checker's result file as a row with an empty id, numbered by registry.py,
-with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md. Each find that
+with that line's `removed_by`, in one write, and saves a find's page, where its line holds one, as data/pages/<id>.md.gz in the working directory. Each find that
 passed is given its `assay` (lib/assay.py), learned once for the call from the listings read when it starts.
 A find with no line is not entered. Where no condition is settled by reading, every find is entered without a result file. Once the
 registry holds every find of the file, its searches file is marked as entered. A registry with no column `assay` is refused.
@@ -59,7 +59,6 @@ def tsv(path):
 
 
 def page_files(directory, i):
-    """Current captures first, followed by the uncompressed forms."""
     folder = Path(directory) / "data" / "pages"
     return [folder / f"{i}.{ext}" for ext in ("md.gz", "json.gz", "md", "json")]
 

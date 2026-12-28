@@ -61,7 +61,7 @@
                                // assay` shows what the cut-off loses
   // },
 
-  // repository: {             // only where the campaign directory is kept in git
+  // repository: {             // only where the working directory is kept in git
   //   commit_prefix: ...,     // the words each commit of a program of the pipeline opens with
   // },
 

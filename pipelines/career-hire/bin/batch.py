@@ -16,9 +16,9 @@ The settings file (<folder>/settings.json, or the one --settings names) holds wh
   working_directory  optional base for registry, listings and applications on disk, relative to the settings file or absolute
                      (leading ~ expands). Omit to read these inputs from the same commit and place applications in the repository.
   registry           the table with a row for each post, the post's identifier first
-  applications       the folder application folders sit in, there and in a room
+  applications       application folders live here, relative to the working directory and to the room
   document_name      the name an ended run's document takes, with {date}, {time}, {post} and {slug} (the
-                     folder's name after the post's identifier): the application's folder is then put under `applications` there, in
+                     folder's name after the post's identifier): the application's folder is then put under `applications`, in
                      one move, once the document and its PDF are made, without the programs in it and without copied repositories
   destination        where an ended run's folder is copied as it is, where no `document_name` is given
   renderings         the files examine.py takes as --renderings, which replace template markup in the copies readers and judges are
@@ -39,7 +39,7 @@ The queue (<folder>/queue.tsv, or the one --queue names) has a header line and a
   listing  the post's listing file, relative to the working directory (by default the repository) or absolute
   title, party  the post's title and whose post it is
   folder   the application folder's name; where it is empty, the identifier, then the party and the title in lower case with hyphens
-  held     the documents the employer already holds, separated by spaces: each a path with a slash, based as listing is, or the
+  held     the documents the employer already holds, separated by spaces: each a relative path with a slash from the same base as listing, or the
            identifier of a post whose application folder's newest document is meant
 The queue is read again on each pass: a post added is taken up, and one taken out is not started.
 
@@ -227,7 +227,7 @@ def build(folder, s, row, n, known):
     listing_path = row["listing"]
     registry_path = s["registry"]
     if "working_directory" in s:
-        # External paths stay outside the room description. Copy only this listing and row.
+        # An absolute source path would put the copy outside the room.
         listing_path = "listing/" + Path(listing_path).name
         registry_path = "registry.tsv"
     files[listing_path] = record(s, row["listing"])
@@ -398,8 +398,7 @@ def stays(p):
 
 
 def place(app, s, row):
-    """Put an ended run's application folder under applications, its document under the name `document_name` gives, in one
-    move; says what it did, and names what stays in the room."""
+    """Publish the application folder in one move and report what stays in the room."""
     dest = Path(s.get("working_directory", s["candidate"])) / s["applications"] / row["folder"]
     docs = [p for p in app.glob("*.md") if re.match(r"\d{4}-?\d{2}-?\d{2}", p.name)]
     m = re.match(r"(\d{4})-?(\d{2})-?(\d{2})[T_-]?(\d{2}):?(\d{2})", docs[0].name) if len(docs) == 1 else None

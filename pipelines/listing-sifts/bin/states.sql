@@ -417,7 +417,6 @@ CREATE TABLE written AS SELECT id, min(file) AS file, (SELECT min(text) FROM tos
   FROM tosend a WHERE file IS NOT NULL GROUP BY id;
 CREATE INDEX written_id ON written(id);
 CREATE INDEX tosend_id ON tosend(id, text);   -- a listing's text where no file to send stands beside it (`rows`)
--- A saved page: data/pages/<id>.md, or <id>.json, a skill's answer as it came.
 CREATE TABLE page AS SELECT DISTINCT substr(name, 12, length(name) - CASE WHEN name LIKE '%.json' THEN 16 ELSE 14 END) AS id FROM (SELECT CASE WHEN name LIKE '%.gz' THEN substr(name,1,length(name)-3) ELSE name END AS name FROM pl);
 CREATE INDEX page_id ON page(id);
 

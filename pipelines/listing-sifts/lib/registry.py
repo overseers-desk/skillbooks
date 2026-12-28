@@ -23,7 +23,7 @@ from pathlib import Path
 @contextmanager
 def locked(path, how=fcntl.LOCK_EX):
     """For a `with`: the registry at the path locked for this process, or with LOCK_SH kept from being written. The lock is on the
-    campaign's folder: a writer replaces the file, and so does git where the remote changed it (repository.take_in). One process
+    file's parent directory: a writer replaces the file, and so does git where the remote changed it (repository.take_in). One process
     asks for it once at a time: a second `with` inside the first, or a program called inside it that takes the lock, waits for ever."""
     fd = os.open(Path(path).parent, os.O_RDONLY)
     try:
@@ -40,7 +40,7 @@ class Fault(Exception):
 SETTINGS = "campaign.json5"
 
 
-# One command works in one campaign. Children receive the configuration directory.
+# Each process handles one campaign. Children receive its configuration directory to rebuild this mapping.
 _configurations = {}
 
 

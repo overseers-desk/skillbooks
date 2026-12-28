@@ -35,7 +35,7 @@ working directory/
 
 Pass the campaign directory to each command. `working_directory` defaults to that directory. The two trees above then coincide. Profiles, browser notes and the submission command use the campaign directory as their base. Listing evidence, submissions and the records of sending use the working directory.
 
-The two logs have one form, a line for each thing that happened: its date-time, the pid, a kind and a text, tab-separated. A run opens with START, which gives the host, the boot and the command, and closes with END, which gives why it ended. A run with no END is under way while its process is there, was cut off by a reboot where the host has started again since, and was killed otherwise. Keep search results, saved pages and any submitter input awaiting an outcome. A draw can be the sole evidence of an attempted sending. Completed batches and intermediate files can be discarded between runs after their results have been recorded.
+`fetch.log` and `transition.log` have one form, a line for each thing that happened: its date-time, the pid, a kind and a text, tab-separated. A run opens with START, which gives the host, the boot and the command, and closes with END, which gives why it ended. A run with no END is under way while its process is there, was cut off by a reboot where the host has started again since, and was killed otherwise. Keep search results, saved pages and any submitter input awaiting an outcome. A draw can be the sole evidence of an attempted sending. Completed batches and intermediate files can be discarded between runs after their results have been recorded.
 
 ## What the command that writes submissions is given
 

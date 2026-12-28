@@ -88,7 +88,7 @@ def detach(run, names, args):
         sys.exit("a logout would end the run, since the user's services end with the session: `loginctl enable-linger` keeps them, once for good")
     if busy := under_way(run.directory, names or UNATTENDED):
         sys.exit(f"{' '.join(names_of(busy[0].cmd))} is being worked by pid {busy[0].pid}, since {busy[0].since:%d %b %H:%M}")
-    # the campaign's folder in the name, with what tells it from another of the same name
+    # Different working directories can have the same basename.
     slug = re.sub(r"[^A-Za-z0-9]+", "-", run.directory.name) + "-" + hashlib.sha256(str(run.directory).encode()).hexdigest()[:4]
     name = "-".join(["sifts", slug, *(names or ["auto"])])
     began = datetime.now().replace(microsecond=0)

@@ -14,7 +14,7 @@ campaign configuration's `kind`), in order, until one returns the listing's text
 (the yaml's `overseer_command`), the platform's own interface for programs, a plain GET of the url, the overseer command's --dump
 of the url. Of a fetched page it saves the schema.org object the yaml names where the page carries one, else its <main> or
 <article>, else all of it. A route that is refused, comes back empty or gives a page without the listing's title hands the row to the next. The text is saved to
-<campaign>/data/pages/{id}.md (a skill's answer, as it came, to {id}.json); a row with a page saved there is skipped. A listing a
+data/pages/{id}.md.gz in the working directory (a skill's answer to {id}.json.gz); a row with a page saved there is skipped. A listing a
 route shows closed gets submission = closed, unless it was sent; one no route opened gets a line in notes_sweep. Both go through registry.py. Progress goes to
 stderr and a count per host to stdout at the end.
 A host that fails the yaml's `stop_after` rows in a row is left alone for a quarter of an hour and then tried once more. One whose words
@@ -24,18 +24,17 @@ refuse the caller (HTTP 429 or 999, a sign-in, a challenge), or that the oversee
 closed, or kept it from being opened, is on the line before the last. With --ids it opens many again before they are used, and prints a
 line for each, `id<TAB>open`, `closed` or `not opened`; one opened or found closed today is not fetched again, so that a call cut off
 can be made again.
-`search` makes each source's searches (specs/searches.md) and writes its files into data/searches/, nothing to the registry, printing
+`search` makes each source's searches (specs/searches.md) and writes its files under data/searches/ in the working directory, nothing to the registry, printing
 `searches file: PATH` for each searches file as it starts it; --source
 takes one source, and --search the searches of its list with those numbers, so that a source searched as a visitor would is taken search by search.
 After a search that ends on a failed fetch, no other search of its site is made, but for a platform's boards, each asked on its own until
 the platform refuses the caller.
 --dry-run lists the searches and makes none.
 A person or a session that wants a long run of either command to stop before its next call writes a file named HOLD in
-<campaign>/data/pages/; the run stops and exits 9.
+data/pages/ in the working directory; the run stops and exits 9.
 A run that is not a --dry-run appends to <campaign>/data/fetch.log (lib/runlog.py), which several runs share: START with the host's name,
 the boot and the command with its arguments; LOG for each progress line printed to stderr; END with why the run ended: done, HOLD, a site
-that refused (its words), interrupted (SIGINT or SIGTERM), or error and its message. To stop a run, write data/pages/HOLD (it stops before
-its next call, and the file is removed by hand afterwards), or send it SIGTERM. The log is append-only and is not a state of any listing.
+that refused (its words), interrupted (SIGINT or SIGTERM), or error and its message. Remove HOLD by hand afterwards. SIGTERM also stops a run. The log is append-only and is not a state of any listing.
 """
 import argparse, gzip, html as html_lib, json, random, re, shutil, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
