@@ -92,7 +92,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr class="end"><td>closed</td><td>Nothing.</td><td><code>submission</code> is <code>closed</code>.</td></tr>
     </tbody>
   </table></div>
-  <p><strong>Read</strong> means that <code>route</code> is filled. The reader saves the listing file before filling it for every listing, with <code>none stated</code> where the listing names no route, and nothing fills it before. A page is <strong>saved</strong> where <code>data/pages/</code> holds <code>{id}.md</code>, or <code>{id}.json</code>, a skill's answer as it came; <code>data/</code> may be emptied between runs, and a listing not read is then openable again. The <strong>ranking</strong>, the <strong>shortlist</strong>, and a party's <strong>room</strong>, <strong>write share</strong> and <strong>send share</strong> are defined in <code>sifts.md</code>, under “Shortlist”.</p>
+  <p><strong>Read</strong> means that <code>route</code> is filled. The reader saves the listing file before filling it for every listing, with <code>none stated</code> where the listing names no route, and nothing fills it before. A page is <strong>saved</strong> when its Markdown or JSON capture is in the working directory’s <code>data/pages/</code>, plain or gzip-compressed. The <strong>ranking</strong>, the <strong>shortlist</strong>, and a party's <strong>room</strong>, <strong>write share</strong> and <strong>send share</strong> are defined in <code>sifts.md</code>, under “Shortlist”.</p>
   <p class="muted">Where two predicates hold, <code>submission</code> <code>sent</code> is looked at first, then <code>removed_by</code>, then <code>submission</code> <code>closed</code>, then a hold, then a draw for a submitter.</p>
 </section>
 
@@ -105,7 +105,7 @@ svg .way {fill:var(--accent-soft);stroke:var(--accent)} svg .end {fill:var(--out
     <tr><td>new find, no state yet</td><td>readable</td><td>Its title line fails no condition, the cut-off does not skip it, and the search's result carried the listing's whole text, which is saved as its page.</td><td>Opus</td></tr>
     <tr><td>new find, no state yet</td><td>skipped</td><td>Its title line, or a value shown with it, fails a condition; or its assay is not above the cut-off.</td><td>Opus; a program for a value or the assay</td></tr>
     <tr><td>openable</td><td>readable</td><td>Its page is opened and saved.</td><td>a program</td></tr>
-    <tr><td>readable</td><td>openable</td><td>Its saved page goes, with <code>data/</code>.</td><td>whoever empties <code>data/</code></td></tr>
+    <tr><td>readable</td><td>openable</td><td>The saved page belongs to another listing.</td><td>the reader’s write-back removes that page</td></tr>
     <tr><td>readable</td><td>dismissed</td><td>Its page holds none of the words a <code>read</code> condition lists.</td><td>a program</td></tr>
     <tr><td>readable</td><td>scorable</td><td>It is read, and fails no condition.</td><td>Sonnet</td></tr>
     <tr><td>readable</td><td>discarded</td><td>It is read, and fails a condition.</td><td>Sonnet; a program for a value</td></tr>

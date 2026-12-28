@@ -1,6 +1,6 @@
 # SIFTS
 
-SIFTS finds the published calls an applicant could answer (job postings, grant calls, calls for papers, tenders) and records every one it finds. Of those that meet the applicant's conditions, it reads all but the ones whose title and place make them unlikely to be wanted, researches their publishers, and judges what each is worth to the applicant and how well the applicant fits it. It then computes a shortlist and submits to it. Every judgement can be traced to a saved copy of the listing, and a change of the applicant's mind is answered by recomputing, not by reading again. The campaign's files stay in a folder of the applicant's own.
+SIFTS finds the published calls an applicant could answer (job postings, grant calls, calls for papers, tenders) and records every one it finds. Of those that meet the applicant's conditions, it reads all but the ones whose title and place make them unlikely to be wanted, researches their publishers, and judges what each is worth to the applicant and how well the applicant fits it. It then computes a shortlist and submits to it. Every judgement can be traced to a saved copy of the listing, and a change of the applicant's mind is answered by recomputing, not by reading again. The applicant chooses where to keep the campaign’s records.
 
 ## Requirements
 
@@ -11,14 +11,14 @@ SIFTS finds the published calls an applicant could answer (job postings, grant c
 | `mlr` (Miller) | program | agents writing a table other than the registry | depends |
 | `claude`, signed in | program | `bin/transition.py`, calling agents | depends |
 | `systemd-run`, with `loginctl enable-linger` | program | `bin/transition.py --detach`, for a run that goes on without the session | recommends |
-| `git`, 2.40 or later | program | the programs that write the campaign's record, where the campaign directory is kept in git | depends |
+| `git`, 2.40 or later | program | the programs that write the campaign's record, where the working directory is kept in git | depends |
 | `flock` | program | agents writing a table others may write at the same time | depends |
 | /serialised-browsing | skill | `bin/fetch.py`, opening a listing in a browser or through a site's skill | recommends |
 | a site's own skill, where one exists for a source | skill | `bin/fetch.py`, the search planner | recommends |
 
 ## Starting a run
 
-A campaign is a directory in the applicant's own files; `specs/working-folder.md` gives its layout. For a campaign already under way, start with
+Pass the folder containing `campaign.json5` to each command. `specs/working-folder.md` gives the layout. For a campaign already under way, start with
 
 ```
 bin/transition.py <campaign-directory>

@@ -24,7 +24,7 @@ The settings file (<folder>/settings.json, or the one --settings names) holds wh
   renderings         the files examine.py takes as --renderings, which replace template markup in the copies readers and judges are
                      shown: a path in the repository, or an absolute path
   advert             section, a regular expression whose group is the advertisement in a listing file; remove, expressions taken out of it
-  skill              prose-stethoscope's folder; ~, $VARIABLES and * are read, and where several versions of it match, the one changed last is taken
+  skill              prose-stethoscope's folder (relative to settings when working_directory is set); ~, $VARIABLES and * are read, and where several versions of it match, the one changed last is taken
   model              the model of a run's process, by its full name: an Opus, since its agents are started as "opus", which gives them
                      the version of the agent that starts them
   writer_type, reader_type  the agent types of the writer and of the judges and readers
@@ -497,10 +497,13 @@ def read_settings(path):
     if Path(s["applications"]).is_absolute() or ".." in Path(s["applications"]).parts:
         sys.exit("applications must stay inside its base directory")
     s.setdefault("rooms", str(Path.home() / ".local" / "state" / "hire" / "rooms"))
-    found = glob.glob(os.path.expandvars(os.path.expanduser(s["skill"])))
+    pattern = Path(os.path.expandvars(os.path.expanduser(s["skill"])))
+    if "working_directory" in s:
+        pattern = path.resolve().parent / pattern
+    found = glob.glob(str(pattern))
     if not found:
         sys.exit(f"no folder is found for the settings' skill, {s['skill']}")
-    s["skill"] = max(found, key=os.path.getmtime)
+    s["skill"] = str(Path(max(found, key=os.path.getmtime)).resolve())
     return s
 
 

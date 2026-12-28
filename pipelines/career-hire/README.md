@@ -1,6 +1,6 @@
 # HIRE
 
-HIRE writes a CV, and the written answers that travel with it, for one candidate and one post already judged worth answering. Whoever runs it starts the agents that write, read and judge, one step at a time. The candidate's facts, and every file a run writes, stay in the candidate's own repository.
+HIRE writes a CV, and the written answers that travel with it, for one candidate and one post already judged worth answering. Whoever runs it starts the agents that write, read and judge, one step at a time. The batch reads the candidate’s record from Git and can keep applications in a working directory of the candidate’s choice.
 
 ## Requirements
 
