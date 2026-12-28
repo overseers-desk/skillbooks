@@ -589,10 +589,9 @@ class Search:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.base = f"{source}-{time.strftime('%Y%m%d-%H%M%S')}"
         self.cols = ["search", "key", "page", *header]
-        self.out = open(self.dir / f"{self.base}.tsv", "w")
-        self.rep = open(self.dir / f"{self.base}.report.tsv", "w")
-        self.out.write("\t".join(self.cols) + "\n")
-        self.rep.write("search\treturned\ttotal\tpages\tstopped\tearlier\n")
+        self.rows = []
+        self.saved = -1
+        self.reports = []
         self.totals = {}    # search -> the site's own count of matches, where its result gave one
         self.seen = {}      # key -> the search that returned it first
         self.earlier = {}   # search -> how many of its results an earlier search had returned
@@ -612,15 +611,23 @@ class Search:
                 stream.write(f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {by}\nTitle: {row.get('title', '')}\nUrl: {row.get('url', '')}\n---\n\n{text}\n")
             page = f"searches/{self.base}.pages/{safe}.md.gz"
         row = {**row, "search": str(n), "key": key, "page": page}
-        self.out.write("\t".join(cell(row.get(c)) for c in self.cols) + "\n")
-        self.out.flush()
+        self.rows.append([cell(row.get(c)) for c in self.cols])
+
+    def save_page(self):
+        """Close the result table between requests. A slow search can outlive an open writer."""
+        if self.saved != len(self.rows):
+            registry.write(self.dir / f"{self.base}.tsv", self.cols, self.rows, True)
+            self.saved = len(self.rows)
 
     def report(self, n, returned, pages, stopped):
         total = self.totals.get(n)
         if total is not None and returned < total and stopped == "page budget":
             stopped = "page budget (truncated)"
-        self.rep.write(f"{n}\t{returned}\t{'' if total is None else total}\t{pages}\t{stopped}\t{self.earlier.get(n, 0)}\n")
-        self.rep.flush()
+        self.save_page()
+        self.reports.append([str(n), str(returned), "" if total is None else str(total),
+                             str(pages), cell(stopped), str(self.earlier.get(n, 0))])
+        registry.write(self.dir / f"{self.base}.report.tsv",
+                       ["search", "returned", "total", "pages", "stopped", "earlier"], self.reports, True)
 
 
 def made(item, spec, params, source):
@@ -684,6 +691,7 @@ def search_skill(op, site, spec, n, entry, out, source):
             m = made(item, spec, entry, source)
             if m:
                 out.add(n, m[0], m[1], m[2], "skill")
+        out.save_page()
         returned += len(got)
         used += int(res.get("pages") or spec.get("call_pages", 1))
         more = env.get("hasMore", res.get("hasMore"))
@@ -734,6 +742,7 @@ def search_api(op, site, spec, n, entry, out, source):
             new += m[0] not in out.seen
             out.add(n, m[0], m[1], m[2], "interface")
             returned += 1
+        out.save_page()
         total = dig(doc, spec["total"]) if spec.get("total") else None
         if str(total or "").isdigit():
             out.totals[n] = int(total)
@@ -771,6 +780,7 @@ def search_boards(op, site, spec, n, entry, out, source):
             if m:
                 out.add(n, m[0], m[1], m[2], "interface")
                 returned += 1
+        out.save_page()
     return returned, pages, "fetch failed" if failed else "end"
 
 
@@ -867,6 +877,7 @@ def search_page(op, site, spec, n, entry, out, source):
             new += m[0] not in out.seen
             out.add(n, m[0], m[1], m[2], "page")
             returned += 1
+        out.save_page()
         if total:
             out.totals[n] = int(total)
         log(f"search {n}: page {page}, {len(items)} results" + (f" of {total}" if total else ""))
