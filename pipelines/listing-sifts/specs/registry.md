@@ -14,7 +14,7 @@ Every row must have an `id` and a `url`. A row without these is not a listing. T
 
 **Row order:** Rows carry no order, and whoever reads the registry expects them in any order. A ranking is a sort made when someone looks. It changes whenever a judgement, a formula, a condition or the configuration's grouping changes, so no ranked list is kept as a file beside the registry.
 
-**The shortlist** is such a sort (the methodology, "Shortlist"). `bin/states.sql` computes it from the registry, the configuration and the limits file: it reads each row's `value` by the configuration's order, computes what a column decides, applies the formula, computes the fit from the two figures `fit` holds, drops the rows a condition removes, ranks the rest, and takes from each party's listings its share of the party's room. No stored column holds the stars, the computed fit or a place on the list, so the same registry gives another list the moment the configuration changes.
+**The shortlist** is such a sort. The methodology, "Shortlist", says what is on it, and `bin/states.sql` computes it. No stored column holds the stars, the computed fit or a place on the list.
 
 ## Core columns
 
