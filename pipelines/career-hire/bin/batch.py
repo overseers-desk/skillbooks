@@ -10,12 +10,14 @@ its exit status is 3 where the batch stopped before it was through, else 4 where
 
 The settings file (<folder>/settings.json, or the one --settings names) holds what every run of the batch shares:
   candidate          the candidate's repository; where the file gives none, the repository the settings file is in
-  commit             the commit every file is read from; where the file gives none, each run reads the repository's HEAD as its run starts
+  commit             the commit for candidate and style files; where the file gives none, each run reads the repository's HEAD as its run starts
   candidate_file     the candidate file's path there; cut, the files it points to of which a room holds only the values pointed at
   page_style         the page style's folder; page_head, the file of it that finish puts at the top of a CV
+  working_directory  optional base for registry, listings and applications on disk, relative to the settings file or absolute
+                     (leading ~ expands). Omit to read these inputs from the same commit and place applications in the repository.
   registry           the table with a row for each post, the post's identifier first
   applications       the folder application folders sit in, there and in a room
-  document_name      the name an ended run's document takes in the candidate's repository, with {date}, {time}, {post} and {slug} (the
+  document_name      the name an ended run's document takes, with {date}, {time}, {post} and {slug} (the
                      folder's name after the post's identifier): the application's folder is then put under `applications` there, in
                      one move, once the document and its PDF are made, without the programs in it and without copied repositories
   destination        where an ended run's folder is copied as it is, where no `document_name` is given
@@ -34,10 +36,10 @@ The settings file (<folder>/settings.json, or the one --settings names) holds wh
   queue_columns      where the queue names its columns otherwise: this program's name for a column -> the queue's
 The queue (<folder>/queue.tsv, or the one --queue names) has a header line and a row for each post. Its columns, in any order:
   post     the post's identifier
-  listing  the post's listing file, as a path in the repository or a full path
+  listing  the post's listing file, relative to the working directory (by default the repository) or absolute
   title, party  the post's title and whose post it is
   folder   the application folder's name; where it is empty, the identifier, then the party and the title in lower case with hyphens
-  held     the documents the employer already holds, separated by spaces: each a path in the repository, with a slash in it, or the
+  held     the documents the employer already holds, separated by spaces: each a path with a slash, based as listing is, or the
            identifier of a post whose application folder's newest document is meant
 The queue is read again on each pass: a post added is taken up, and one taken out is not started.
 
@@ -192,6 +194,15 @@ def pipeline():
         return "unread", f"a commit that could not be read ({e})"
 
 
+def record(s, path):
+    if "working_directory" in s:
+        try:
+            return (s["working_directory"] / path).read_bytes()
+        except OSError as error:
+            raise Unbuilt(str(error)) from error
+    return show(s, path)
+
+
 def build(folder, s, row, n, known):
     """The room and the attempt folder of attempt n at a post."""
     post = row["post"]
@@ -213,14 +224,20 @@ def build(folder, s, row, n, known):
         else:
             files[ref] = show(s, ref)
     files.update({p: show(s, p) for p in tree(s, s["page_style"])})
-    files[row["listing"]] = show(s, row["listing"])
-    reg = show(s, s["registry"]).decode().split("\n")
+    listing_path = row["listing"]
+    registry_path = s["registry"]
+    if "working_directory" in s:
+        # External paths stay outside the room description. Copy only this listing and row.
+        listing_path = "listing/" + Path(listing_path).name
+        registry_path = "registry.tsv"
+    files[listing_path] = record(s, row["listing"])
+    reg = record(s, s["registry"]).decode().split("\n")
     rows = [line for line in reg[1:] if line.split("\t")[0] == post]
     if not rows:
         raise Unbuilt(f"no row for {post} in {s['registry']}")
-    files[s["registry"]] = ("\n".join([reg[0], *rows]) + "\n").encode()
-    held = [show(s, p if "/" in p else newest_document(s, known, p)) for p in row["held"].split()]
-    listing = files[row["listing"]].decode()
+    files[registry_path] = ("\n".join([reg[0], *rows]) + "\n").encode()
+    held = [record(s, p if "/" in p else newest_document(s, known, p)) for p in row["held"].split()]
+    listing = files[listing_path].decode()
     m = re.search(s["advert"]["section"], listing, re.S | re.M)
     advert = m.group(1) if m else listing
     for x in s["advert"].get("remove", []):
@@ -241,7 +258,7 @@ def build(folder, s, row, n, known):
     hire, commit = pipeline()
     home = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
     run = {"post": post, "title": row["title"], "party": row["party"], "room": str(room), "app": str(app),
-           "app_in_room": str(app.relative_to(room)), "listing": row["listing"], "registry": s["registry"],
+           "app_in_room": str(app.relative_to(room)), "listing": listing_path, "registry": registry_path,
            "candidate_file": s["candidate_file"], "page_style": s["page_style"], "page_head": str(room / s["page_head"]),
            "renderings": [x if os.path.isabs(x) else str(room / x) for x in s["renderings"]],
            "held": [str(att / f"held-{i}.md") for i in range(1, len(held) + 1)], "skill": s["skill"],
@@ -256,6 +273,9 @@ def build(folder, s, row, n, known):
 
 def newest_document(s, known, post):
     """The path of the newest dated document in a post's application folder."""
+    if "working_directory" in s:
+        base = s["working_directory"]
+        known = (str(p.relative_to(base)) for p in (base / s["applications"]).glob(f"{glob.escape(post)}-*/*.md"))
     docs = sorted(p for p in known if re.fullmatch(re.escape(s["applications"]) + "/" + re.escape(post) + r"-[^/]*/\d{4}-?\d{2}-?\d{2}[^/]*\.md", p))
     if not docs:
         raise Unbuilt(f"no dated document in an application folder of {post}, which the queue names as held")
@@ -378,9 +398,9 @@ def stays(p):
 
 
 def place(app, s, row):
-    """Put an ended run's application folder into the candidate's repository, its document under the name `document_name` gives, in one
+    """Put an ended run's application folder under applications, its document under the name `document_name` gives, in one
     move; says what it did, and names what stays in the room."""
-    dest = Path(s["candidate"]) / s["applications"] / row["folder"]
+    dest = Path(s.get("working_directory", s["candidate"])) / s["applications"] / row["folder"]
     docs = [p for p in app.glob("*.md") if re.match(r"\d{4}-?\d{2}-?\d{2}", p.name)]
     m = re.match(r"(\d{4})-?(\d{2})-?(\d{2})[T_-]?(\d{2}):?(\d{2})", docs[0].name) if len(docs) == 1 else None
     if dest.exists():
@@ -406,7 +426,7 @@ def place(app, s, row):
 
 
 def copy_out(att, s, row, say):
-    """An ended run's application folder, placed in the candidate's repository or copied to the batch's destination, unless something is
+    """An ended run's application folder, placed under applications or copied to the batch's destination, unless something is
     there already. One that cannot be filed is left in its room, and the batch goes on."""
     if (att / "copy.txt").exists() or not (att / "end.txt").read_text().startswith("done"):
         return
@@ -470,6 +490,13 @@ def read_settings(path):
         if top.returncode:
             sys.exit(f"{path} names no candidate's repository and is in none")
         s["candidate"] = top.stdout.strip()
+    if "working_directory" in s:
+        base = (path.resolve().parent / Path(s["working_directory"]).expanduser()).resolve(strict=True)
+        if not base.is_dir():
+            sys.exit(f"{base} is not a directory")
+        s["working_directory"] = base
+    if Path(s["applications"]).is_absolute() or ".." in Path(s["applications"]).parts:
+        sys.exit("applications must stay inside its base directory")
     s.setdefault("rooms", str(Path.home() / ".local" / "state" / "hire" / "rooms"))
     found = glob.glob(os.path.expandvars(os.path.expanduser(s["skill"])))
     if not found:
@@ -488,9 +515,11 @@ def read_queue(path, s):
     queue = []
     for line in lines[1:]:
         r = {**dict.fromkeys(COLUMNS, ""), **{k: v for k, v in zip(head, line) if k in COLUMNS}}
-        if os.path.isabs(r["listing"]):
+        if "working_directory" not in s and os.path.isabs(r["listing"]):
             r["listing"] = os.path.relpath(r["listing"], s["candidate"])
         r["folder"] = r["folder"] or f"{r['post']}-{slug(r['party'] + ' ' + r['title'])}"
+        if any(Path(r[k]).name != r[k] or r[k] in ("", "..") for k in ("post", "folder")):
+            raise ValueError("post and folder must be single path components")
         queue.append(r)
     if len({r["post"] for r in queue}) != len(queue):
         raise ValueError(f"{path.name} names a post twice")
