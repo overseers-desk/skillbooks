@@ -18,7 +18,7 @@ from registry import id_parts, locked, settings
 from batches import fit_lines, fit_of
 from registry import Fault
 from sending import shared
-import states
+import states, registry
 
 CORE = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
         "value fit notes_fit removed_by route "
@@ -51,7 +51,7 @@ def check_configuration(cfg, directory):
         if not cfg.get(key):
             find("configuration", "-", f"`{key}` is missing or empty")
     for path in cfg.get("applicant_profile") or []:
-        if not (directory / path).exists():
+        if not (registry.configuration(directory) / path).exists():
             find("configuration", "-", f"applicant_profile names {path}, which is not there")
     for source in cfg.get("sources") or []:
         for key in ("place", "name"):
@@ -69,7 +69,7 @@ def check_configuration(cfg, directory):
     sending = cfg.get("sending") or {}
     if wrong := shared(cfg):
         find("configuration", "-", wrong)
-    if sending.get("browser_notes") and not (directory / sending["browser_notes"]).is_file():
+    if sending.get("browser_notes") and not (registry.configuration(directory) / sending["browser_notes"]).is_file():
         find("configuration", "-", f"`sending.browser_notes` names {sending['browser_notes']}, which is not there")
     value = cfg.get("value") or {}
     if cfg.get("value") and not value.get("weighs"):
@@ -210,7 +210,7 @@ def check_identity(cfg, directory, rows, has, out):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    directory = Path(sys.argv[1])
+    directory = registry.working_directory(sys.argv[1])
     cfg = settings(directory)
     # A field may hold \r as its own line break (registry format), so only \n ends a row.
     with locked(directory / "registry.tsv", fcntl.LOCK_SH), open(directory / "registry.tsv", newline="\n") as f:

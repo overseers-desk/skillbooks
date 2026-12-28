@@ -5,21 +5,13 @@
 ## Layout
 
 ```
-{name}.sifts/
+campaign directory/
   campaign.json5              # the applicant's choices, and where the applicant profile is
-  registry.tsv                # SIFTS registry
-  {limits file}.tsv           # parties' limits on submissions, one row to a party, where the kind has them; the kind's spec names it
-  publishers.jsonl            # research on publishers, a line each time one is researched: name, account, researched (date), public
-  listings/
-    {id}.md                   # one per listing that was read, named by its registry id
   applicant-profile.md        # only if the profile lives here (the methodology, "The applicant profile")
-  submissions/{id}/account.md # the submitter's account of a listing's submission, where `sending.records` names no other place; a sent one opens with the record of the sending
-  data/                       # what programs and agents write in a run, ignored by version control
-    pages/{id}.md             # a listing's page as bin/fetch.py saved it ({id}.json for a skill's answer); a listing not read, removed or skipped is readable where its page is here, openable where not
+  data/
     fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
-    searches/                 # what each source's searches returned, and each file's report with its mark (specs/searches.md)
     finds/{name}.tsv          # the new finds of a searches file, for the condition checker (specs/batches.md)
-    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); a submitter's input shows that its listing was drawn; asked.call, what the account last answered when a run asked it whether it was at a limit
+    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); asked.call, what the account last answered when a run asked it whether it was at a limit
     transition.log            # append-only record of each run of bin/transition.py: start, what was finished, end and why
     transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
     transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
@@ -27,11 +19,23 @@
     transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
     transition-shortlisted.at_once     # the number of submissions that command is to write at once
     transition-shortlisted.log         # what that command printed
+
+working directory/
+  registry.tsv                # SIFTS registry
+  {limits file}.tsv           # parties' limits on submissions, one row to a party, where the kind has them; the kind's spec names it
+  publishers.jsonl            # research on publishers, a line each time one is researched: name, account, researched (date), public
+  listings/
+    {id}.md                   # one per listing that was read, named by its registry id
+  submissions/{id}/account.md # the submitter's account of a listing's submission, where `sending.records` names no other place; a sent one opens with the record of the sending
+  data/
+    batches/                  # submitter inputs until the outcome is recorded
+    pages/{id}.md.gz             # a listing's page as bin/fetch.py saved it ({id}.json.gz for a skill’s answer, either format also readable uncompressed); a listing not read, removed or skipped is readable where its page is here, openable where not
+    searches/                 # what each source's searches returned, and each file's report with its mark (specs/searches.md)
 ```
 
-A campaign is one applicant's evaluation of one kind of listing, kept in one such directory. The directory sits in the applicant's own files, at a place the applicant chooses, and SIFTS writes nothing outside it but the submitter's accounts, where the configuration's `sending.records` places them elsewhere.
+Pass the campaign directory to each command. `working_directory` defaults to that directory. The two trees above then coincide. Profiles, browser notes and the submission command use the campaign directory as their base. Listing evidence, submissions and the records of sending use the working directory.
 
-`data/` holds what a run works from and through and does not keep: what a search returned, the pages opened, agents' inputs and what they return, and the logs. The two logs have one form, a line for each thing that happened: its date-time, the pid, a kind and a text, tab-separated. A run opens with START, which gives the host, the boot and the command, and closes with END, which gives why it ended. A run with no END is under way while its process is there, was cut off by a reboot where the host has started again since, and was killed otherwise. The record is the registry, the listing files, `publishers.jsonl` and the limits file, so `data/` can be emptied between runs at the cost of opening pages again. It is left alone while a listing drawn for the submitter has no outcome recorded, since the input file under `data/batches/` is the one sign that the listing may have been sent. Anything else kept in the directory is the applicant's own.
+The two logs have one form, a line for each thing that happened: its date-time, the pid, a kind and a text, tab-separated. A run opens with START, which gives the host, the boot and the command, and closes with END, which gives why it ended. A run with no END is under way while its process is there, was cut off by a reboot where the host has started again since, and was killed otherwise. Keep search results, saved pages and any submitter input awaiting an outcome. A draw can be the sole evidence of an attempted sending. Completed batches and intermediate files can be discarded between runs after their results have been recorded.
 
 ## What the command that writes submissions is given
 
@@ -46,7 +50,7 @@ The command opens each listing again as its first act for it, with `bin/fetch.py
 
 ## The record of a sending
 
-The submitter's account of a listing's submission is the file `sending.records` places, or `submissions/{id}/account.md` in the campaign directory. Where the submission was sent, the account opens with one record of the sending, a YAML block between two `---` lines, which `bin/submission.py … sent` writes once the row is written, above all the submitter wrote there. What the program cannot find is empty (null) in the record, and it says so and records the sending all the same, since a sending left unrecorded is made a second time. Its fields, in this order:
+The submitter's account of a listing's submission is the file `sending.records` places, or `submissions/{id}/account.md` in the working directory. Where the submission was sent, the account opens with one record of the sending, a YAML block between two `---` lines, which `bin/submission.py … sent` writes once the row is written, above all the submitter wrote there. What the program cannot find is empty (null) in the record, and it says so and records the sending all the same, since a sending left unrecorded is made a second time. Its fields, in this order:
 
 - `id`: the listing's registry id
 - `outcome`: `sent`
@@ -73,15 +77,6 @@ confirmation: Your submission was received. Reference RS-2026-0193.
 ```
 
 Under it stands what the submitter wrote. The questions the form asked are a table there, under the header `| Question | Answer | How reached | Entry |`, which `bin/transition.py … report --answers` prints. `Entry` names what the answer rests on: the profile's file and its entry, followed by `unconfirmed` where the profile says the applicant has not confirmed or read it; or the registry's column, the `sending` choice or the submission. An account written before the table had this header is read as far as it has a table with a column of questions, or of fields, and one of answers.
-
-## Naming convention
-
-Campaign directories are named `{name}.sifts`, where `{name}` is the applicant's lowercase-hyphenated name for what is being evaluated. The `.sifts` suffix identifies it as a SIFTS campaign directory. Examples:
-
-- `jobs.sifts`: job listings
-- `grant-calls.sifts`: grant calls
-- `conference-cfps.sifts`: calls for papers
-- `tenders.sifts`: public tenders
 
 ## Campaign configuration
 

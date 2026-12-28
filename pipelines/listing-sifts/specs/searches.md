@@ -20,7 +20,7 @@ One line per listing a search returned, in the order the searches returned them.
 |---|---|
 | `search` | The search's place in the source's `searches` list, counted from 1 |
 | `key` | A stable name for the listing at its site (the site's own id, with the site's name before it); unique in the file. A listing a later search returns again gets no second line |
-| `page` | Where the result carried the listing's whole text: its path under `data/` (`searches/{source}-{stamp}.pages/{key}.md`); else empty |
+| `page` | Where the result carried the listing's whole text: its path under `data/` (`searches/{source}-{stamp}.pages/{key}.md.gz` (also reads `.md`)); else empty |
 | the registry's columns | Every column of the registry that the source's results can show, under the registry's own names and in the registry's order: `date_posted`, `source_name`, `on_behalf_of`, `title`, `location`, `url`, `source`, then the kind's columns (`work_mode`, `comp_estimate` and so on). A column the result does not show is empty |
 
 `source` is the source's `name`. A value is as the source shows it: `date_posted` as `YYYY-MM-DD`, any other value in the source's words, to be put in the registry's notation by whoever enters it. A page is Markdown headed `fetched: YYYY-MM-DD`, `fetched_by: skill`, `interface` or `page`, then `Title:` and `Url:` lines, then `---` and the text.

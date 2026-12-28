@@ -11,7 +11,7 @@ SQL = Path(__file__).resolve().parent.parent / "bin" / "states.sql"
 def output(directory, what, date=None):
     """The lines of one output of bin/states.sql, each by its header's names. It reads the registry under the registry's lock, so no
     caller holds that lock meanwhile (registry.locked). Fault, with what it said, where it stops."""
-    p = subprocess.run(["sh", str(SQL), str(directory), what, *([date] if date else [])], capture_output=True)
+    p = subprocess.run(["sh", str(SQL), str(registry.configuration(directory)), what, *([date] if date else [])], capture_output=True)
     if p.returncode:
         said = [x for x in p.stderr.decode(errors="replace").split("\n") if x.strip() and not x.startswith("Runtime error")]   # sqlite3's own line after a fault's
         raise Fault(" ".join(" ".join(said).split()) or f"bin/states.sql exited {p.returncode}")

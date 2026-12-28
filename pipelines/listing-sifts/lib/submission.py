@@ -46,7 +46,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import batches, enter, states
+import batches, enter, states, registry
 from conditions import REPEAT, removable
 from registry import id_parts, kept, lit, session, settings, sql, submission, update, write_rows
 from sending import account, alike, mark, marks, sent_at, stages, when
@@ -301,8 +301,9 @@ def limit(campaign, id, number, days, words):
 def main():
     sys.stdout.reconfigure(line_buffering=True)   # a call cut off by its caller has then said what it did
     if len(sys.argv) == 7 and sys.argv[2] == "limit":
-        return limit(sys.argv[1], *sys.argv[3:])
+        return limit(registry.working_directory(sys.argv[1]), *sys.argv[3:])
     campaign, id, outcome, sets, words = cells(sys.argv[1:])
+    campaign = registry.working_directory(campaign)
     cfg = attempt("campaign.json5", settings, campaign) or {}
     if outcome == "ruled" and sets["removed_by"] not in (*removable(cfg), REPEAT):
         sys.exit(f"{sets['removed_by']} is not a removal condition; nothing written")

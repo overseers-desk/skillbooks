@@ -29,7 +29,7 @@ row just read: each row removed is printed with the row it repeats and why that 
 lacked. With --dry-run it is printed and nothing is written.
 Where the campaign's configuration names a `repository`, each call commits what it wrote and pushes it, and says whether the remote holds it.
 """
-import fcntl, re, sys, time, unicodedata
+import gzip, re, sys, time, unicodedata
 import urllib.parse
 from collections import Counter
 from pathlib import Path
@@ -59,8 +59,25 @@ def tsv(path):
 
 
 def page_files(directory, i):
-    """The files a listing's saved page may be: data/pages/<id>.md, or <id>.json, a skill's answer as it came."""
-    return [Path(directory) / "data" / "pages" / f"{i}.{e}" for e in ("md", "json")]
+    """Current captures first, followed by the uncompressed forms."""
+    folder = Path(directory) / "data" / "pages"
+    return [folder / f"{i}.{ext}" for ext in ("md.gz", "json.gz", "md", "json")]
+
+
+def capture(path):
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            return stream.read()
+    return path.read_text()
+
+
+def search_page(directory, name):
+    if name.strip():
+        path = directory / "data" / name
+        for candidate in (path, path.with_name(path.name + ".gz")):
+            if candidate.is_file():
+                return candidate
+
 
 
 # ---- identity
@@ -316,20 +333,19 @@ def report_of(path):
 
 
 def report_column(path, name, value):
-    """Fill a column of the searches file's report, by column name, under the file's lock: `value` gives it from a search's line, and what a
+    """Fill a column of the searches file's report, by column name, under the directory lock: `value` gives it from a search's line, and what a
     line holds already stays. A search with results and no line, because its run was cut off, or no report was kept, is given one."""
-    with open(report_of(path), "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        f.seek(0)
-        head, *lines = [l.split("\t") for l in f.read().split("\n") if l.strip()] or [["search", "returned", "stopped"]]
+    report = report_of(path)
+    with reg.locked(report):
+        text = report.read_text() if report.exists() else ""
+        head, *lines = [l.split("\t") for l in text.split("\n") if l.strip()] or [["search", "returned", "stopped"]]
         rows = [dict(zip(head, l)) for l in lines]
         found = Counter(x.get("search", "") for x in tsv(path)[1])
         rows += [{"search": n, "returned": str(k), "stopped": "cut off"} for n, k in found.items() if n not in {r.get("search") for r in rows}]
         head += [name] * (name not in head)
         for r in rows or (rows := [{}]):
             r[name] = r.get(name) or str(value(r))
-        f.truncate(0)
-        f.write("\n".join("\t".join(r.get(c, "") for c in head) for r in [dict(zip(head, head)), *rows]) + "\n")
+        reg.write(report, head, [[r.get(c, "") for c in head] for r in rows], True)
 
 
 def marked(path):
@@ -345,7 +361,7 @@ def searches_files(directory):
 def in_hand(directory):
     """The names, less their ending, of the searches files a run is still writing, or has written and is yet to enter."""
     from transitions import runs   # here, since it imports this file
-    data = Path(directory) / "data"
+    data = reg.configuration(directory) / "data"
     pid = re.match(r"pid (\d+)", lock.read_text()) if (lock := data / "transition-search.lock").exists() else None
     began = next((r.since for r in runs.under_way(directory, ["search"]) if pid and r.pid == int(pid[1])), None)
     return {m[1] for r in runlog.runs(data / "fetch.log", "fetch.py") if r.state == "working" or began and r.since >= began
@@ -385,7 +401,7 @@ def match(directory, path):
     stmts = [reg.update(held[rid], sets, adds=("source",)) for rid, sets in plans.items() if sets]
     said = reg.write_rows(d, stmts)
     stamp = Path(path).stem
-    out = d / "data" / "finds" / f"{stamp}.tsv"
+    out = reg.configuration(d) / "data" / "finds" / f"{stamp}.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join("\t".join(r) for r in [fh] + [[f[c] for c in fh] for f in new]) + "\n")
     counts = {}
@@ -511,14 +527,16 @@ def enter(directory, finds_path, result_path=None):
         rid = ids.get(reg.cell(row["url"]))
         if rid is None:
             print(f"{f['key']}: no new row with its url after the write")
-        elif f.get("page", "").strip() and (d / "data" / f["page"]).exists():
-            body = [l for l in (d / "data" / f["page"]).read_text().split("\n")]
+        elif found := search_page(d, f.get("page", "")):
+            body = capture(found).split("\n")
             date = next((l[8:].strip() for l in body if l.startswith("fetched: ")), today)
             body = [l for l in body if not re.match(r"fetched(_by)?: ", l)]
             md = page_files(d, rid)[0]
             md.parent.mkdir(parents=True, exist_ok=True)
             try:
-                with open(md, "x") as out:
+                if any(p.exists() for p in page_files(d, rid)):
+                    raise FileExistsError(md)
+                with gzip.open(md, "xt", encoding="utf-8") as out:
                     out.write(f"fetched: {date}\nfetched_by: results\n" + "\n".join(body))
                 saved += 1
             except FileExistsError:
@@ -534,6 +552,7 @@ def enter(directory, finds_path, result_path=None):
 
 def main():
     campaign, verb, *rest = sys.argv[1:] if len(sys.argv) > 2 else sys.exit(__doc__)
+    campaign = reg.working_directory(campaign)
     if verb == "repeats" and rest in ([], ["--dry-run"]):
         import batches   # here, since batches imports this file
         return batches.repeats(campaign, dry=bool(rest))

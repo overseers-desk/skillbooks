@@ -107,7 +107,7 @@ def main():
         sys.exit(__doc__)
     from transitions import by_hand   # which imports this file
     dry = "--dry-run" in sys.argv[1:]
-    directory = Path(args[0])
+    directory = registry.working_directory(args[0])
     cfg = registry.settings(directory)
     path = directory / "registry.tsv"
     with contextlib.nullcontext([]) if dry else by_hand(directory) as did, registry.locked(path):

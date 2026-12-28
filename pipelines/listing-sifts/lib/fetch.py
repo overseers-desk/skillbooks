@@ -37,12 +37,12 @@ the boot and the command with its arguments; LOG for each progress line printed 
 that refused (its words), interrupted (SIGINT or SIGTERM), or error and its message. To stop a run, write data/pages/HOLD (it stops before
 its next call, and the file is removed by hand afterwards), or send it SIGTERM. The log is append-only and is not a state of any listing.
 """
-import argparse, html as html_lib, json, random, re, shutil, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import argparse, gzip, html as html_lib, json, random, re, shutil, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import runlog
+import runlog, registry
 from enter import FETCH, first_source, host_of, kind_yaml, load, page_files, republishers, site_of, words
 from registry import SETTINGS, cell, lit, settings, sql, submission, update, write_rows
 from registry import Fault
@@ -86,7 +86,7 @@ def ended(code):
 
 def under_way(campaign, command):
     """The runs of a command of this file on a campaign that are alive, as its fetch.log tells them."""
-    return [r for r in runlog.runs(Path(campaign) / "data" / "fetch.log", "fetch.py") if r.state == "working" and command in r.cmd.split()]
+    return [r for r in runlog.runs(registry.configuration(campaign) / "data" / "fetch.log", "fetch.py") if r.state == "working" and command in r.cmd.split()]
 
 
 # ---- the registry, only through registry.py
@@ -609,8 +609,9 @@ class Search:
             safe = re.sub(r"[^A-Za-z0-9._-]+", "_", key)[:150]
             d = self.dir / f"{self.base}.pages"
             d.mkdir(exist_ok=True)
-            (d / f"{safe}.md").write_text(f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {by}\nTitle: {row.get('title', '')}\nUrl: {row.get('url', '')}\n---\n\n{text}\n")
-            page = f"searches/{self.base}.pages/{safe}.md"
+            with gzip.open(d / f"{safe}.md.gz", "wt", encoding="utf-8") as stream:
+                stream.write(f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {by}\nTitle: {row.get('title', '')}\nUrl: {row.get('url', '')}\n---\n\n{text}\n")
+            page = f"searches/{self.base}.pages/{safe}.md.gz"
         row = {**row, "search": str(n), "key": key, "page": page}
         self.out.write("\t".join(cell(row.get(c)) for c in self.cols) + "\n")
         self.out.flush()
@@ -1025,10 +1026,13 @@ def cmd_open(campaign, args):
             if kind == "ok":
                 text, ext = res[2], res[3]
                 tmp = pages / f".{i}.{ext}.part"
-                tmp.write_text(text if ext == "json" else f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {route}\n{text}")
-                new, old = page_files(campaign, i)[::1 if ext == "md" else -1]
-                old.unlink(missing_ok=True)   # a refreshed page replaces the old one whichever form it had
+                with gzip.open(tmp, "wt", encoding="utf-8") as stream:
+                    stream.write(text if ext == "json" else f"fetched: {time.strftime('%Y-%m-%d')}\nfetched_by: {route}\n{text}")
+                new = pages / f"{i}.{ext}.gz"
                 tmp.replace(new)
+                for old in page_files(campaign, i):
+                    if old != new:
+                        old.unlink(missing_ok=True)
                 count(g, f"opened by {route}")
                 log(i, g, "opened by", route)
             elif kind == "closed" and first_source(r["source"]) in copies:   # the copier's mark says nothing of the original
@@ -1160,12 +1164,14 @@ def main():
     q.add_argument("--search", type=numbers, help="only these searches of the source's list, counted from 1: 3, or 3,5-7")
     q.add_argument("--dry-run", action="store_true", help="list the searches; make none")
     args = ap.parse_args()
+    args.campaign = registry.working_directory(args.campaign)
     args.saw, args.refused, args.failed = {}, [], []   # what opening each listing showed, what the sites that refused said, the hosts stopped for failures
     if args.dry_run:
         return COMMANDS[args.command](args.campaign, args)
     global RUNLOG
     (args.campaign / "data").mkdir(parents=True, exist_ok=True)
-    RUNLOG = args.campaign / "data" / "fetch.log"
+    RUNLOG = registry.configuration(args.campaign) / "data" / "fetch.log"
+    RUNLOG.parent.mkdir(exist_ok=True)
     signal.signal(signal.SIGINT, interrupt)
     signal.signal(signal.SIGTERM, interrupt)
     runlog.start(RUNLOG, " ".join(sys.argv))

@@ -1,4 +1,5 @@
 """Offline regression tests. Run with python3 -m unittest discover -s bin/tests."""
+import gzip
 import io
 import json
 import os
@@ -67,6 +68,27 @@ class CampaignTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as out:
             batches.apply(campaign, SimpleNamespace(job=job, results=[path], redo=False))
         return out.getvalue()
+
+    def test_working_directory_and_compressed_evidence(self):
+        for relative in (".", "records", "../other files", "../applicant's records"):
+            with self.subTest(relative=relative):
+                d = self.campaign([row(route="", fit="", value="")], working_directory=relative)
+                config = d / "config"
+                work = (config / relative).resolve()
+                config.mkdir()
+                work.mkdir(exist_ok=True)
+                for path in d.iterdir():
+                    if path not in (work, config):
+                        base = config if path.name in ("profile.yml", "campaign.json5") else work
+                        path.rename(base / path.name)
+                rows = self.command(config, "states.sql", "rows")
+                page = work / "data/pages/J001.md"
+                page.with_suffix(".md.gz").write_bytes(gzip.compress(page.read_bytes()))
+                page.unlink()
+                self.assertEqual(rows, self.command(config, "states.sql", "rows"))
+                self.assertIn("Example text", self.prepare(config, "reader").with_suffix(".md").read_text())
+                self.assertIn("J001", self.command(config, "registry.py", "cat", "registry.tsv"))
+                self.command(config, "transition.py")
 
     def test_withheld_checked_before_notes_and_nested_serialization(self):
         d = self.campaign([row(value="", fit="")], withheld=[dict(profile="profile.yml", entry="private")])

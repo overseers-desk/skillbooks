@@ -1,4 +1,5 @@
 """The runs of transition.py on a campaign, as their log tells them: how each stands, and what one call does to another."""
+import registry, shlex
 import hashlib, os, re, shutil, signal, subprocess, sys, time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -12,7 +13,7 @@ HOUR = 3600
 
 
 def all_of(directory):
-    return runlog.runs(Path(directory) / "data" / "transition.log", "transition.py")
+    return runlog.runs(registry.configuration(directory) / "data" / "transition.log", "transition.py")
 
 
 def names_of(cmd):
@@ -99,7 +100,7 @@ def detach(run, names, args):
         sys.exit(f"not started: {made.stderr.strip()}")
     for _ in range(60):
         if mine := [r for r in all_of(run.directory) if r.since >= began and any(kind == "UNIT" and text == name for _, kind, text in r.lines)]:
-            return print(f"{standing(mine[-1])}\n`transition.py {run.directory.name}` shows it, --wait returns when it ends, --until now lets it end, and `systemctl --user stop {name}` cuts it off")
+            return print(f"{standing(mine[-1])}\n`transition.py {shlex.quote(str(run.config_dir))}` shows it, --wait returns when it ends, --until now lets it end, and `systemctl --user stop {name}` cuts it off")
         time.sleep(0.5)
     sys.exit(f"{name} was started and has not begun; `journalctl --user -u {name}` says why")
 

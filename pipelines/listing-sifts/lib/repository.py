@@ -27,7 +27,7 @@ def keep(run, did):
     name = registry.SETTINGS
     run.kept_out.pop(name, None)
     paths, was = record(run), git(run.directory, "show", f"HEAD:./{name}")
-    if not was.returncode and (now := run.cfg().get("at_once")) != registry.settings(run.directory, was.stdout).get("at_once"):
+    if registry.configuration(run.directory) == run.directory and not was.returncode and (now := run.cfg().get("at_once")) != registry.settings(run.directory, was.stdout).get("at_once"):
         rest = lambda text: AT_ONCE.sub("", text, count=1).split()
         if not run.settings.broken and rest(was.stdout) == rest((run.directory / name).read_text()):
             paths.append(name)   # a number changed while the run went on, which nobody may be there to commit

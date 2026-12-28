@@ -32,7 +32,7 @@ def queue(run, pic, rows):
     for r in pic.rows:
         if r["submission"] == "sent" and pic.of[r["id"]]["text"]:
             sent.setdefault(pic.of[r["id"]]["party"], []).append(r["id"])
-    path = run.directory / "data" / "transition-shortlisted.queue.tsv"
+    path = run.config_dir / "data" / "transition-shortlisted.queue.tsv"
     lines = ["\t".join(QUEUE)] + ["\t".join([r["id"], r["title"], r["on_behalf_of"], str(listing_path(run.directory, r["id"])),
                                              " ".join(sent.get(pic.of[r["id"]]["party"], []))]) for r in rows]
     path.with_suffix(".new").write_text("\n".join(lines) + "\n")
@@ -43,8 +43,8 @@ def queue(run, pic, rows):
 def at_limit(run):
     """Ask the account whether the command stands still at a usage limit. The command waits for a reset by itself, and all this run can
     do about one it does not wait out is to empty its queue."""
-    (run.directory / "data" / "batches").mkdir(exist_ok=True)
-    said = pool.ask(run.directory / "data" / "batches")
+    (run.config_dir / "data" / "batches").mkdir(exist_ok=True)
+    said = pool.ask(run.config_dir / "data" / "batches")
     if said and said[0] == "wait":
         run.limited(time.time() + said[1])
     elif said:
@@ -53,7 +53,7 @@ def at_limit(run):
 
 def run(run):
     command = (run.cfg().get("submissions") or {}).get("command")
-    number = run.directory / "data" / "transition-shortlisted.at_once"
+    number = run.config_dir / "data" / "transition-shortlisted.at_once"
     child, had, mine, uncommitted, over = None, None, 0, set(), False
     while True:
         pic = run.picture()
@@ -79,9 +79,9 @@ def run(run):
         if child is None:
             if not rows:
                 return
-            log = (run.directory / "data" / "transition-shortlisted.log").open("a")
+            log = (run.config_dir / "data" / "transition-shortlisted.log").open("a")
             child = subprocess.Popen([a.replace("{queue}", str(path)).replace("{at_once}", str(number)) for a in map(str, command)],
-                                     cwd=run.directory, stdout=log, stderr=subprocess.STDOUT, env=kept())
+                                     cwd=run.config_dir, stdout=log, stderr=subprocess.STDOUT, env=kept())
             heard = time.time()
             run.say(f"shortlisted: {len(rows):,} listings handed to the campaign's command (pid {child.pid}; what it says is in data/transition-shortlisted.log)")
         if run.stop.is_set():

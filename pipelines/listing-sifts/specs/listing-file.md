@@ -1,6 +1,6 @@
 # The listing file
 
-One markdown file for each listing that was read, at `listings/{id}.md` in the campaign directory, where `{id}` is the registry's `id`. Why it is kept, and which phase writes each section, is in the methodology ("The listing file").
+One markdown file for each listing that was read, at `listings/{id}.md` in the working directory, where `{id}` is the registry's `id`. Why it is kept, and which phase writes each section, is in the methodology ("The listing file").
 
 ```markdown
 ---

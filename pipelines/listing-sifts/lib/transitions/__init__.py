@@ -76,6 +76,7 @@ class Run:
 
     def __init__(self, directory, limit=None, ids=None, dry_run=False, source=None, searches=None, until=None):
         self.directory = Path(directory).resolve()
+        self.config_dir = registry.configuration(self.directory)
         self.limit, self.ids, self.dry_run, self.source, self.searches, self.until = limit, ids, dry_run, source, searches, until
         self.stop = threading.Event()
         self.log = None         # data/transition.log, while main has a run under way
@@ -142,9 +143,11 @@ class Run:
         """The configuration: as it last parsed, where what the file holds now does not, since somebody may have it half-changed."""
         s = self.settings
         try:
-            if (at := (self.directory / registry.SETTINGS).stat().st_mtime_ns) != s.at:
+            if (at := (self.config_dir / registry.SETTINGS).stat().st_mtime_ns) != s.at:
                 if not (now := registry.settings(self.directory)):
                     raise registry.Fault(f"{registry.SETTINGS} holds nothing")
+                if s.cfg and s.cfg.get("working_directory") != now.get("working_directory"):
+                    sys.exit("working_directory changed during the run; restart it from the campaign directory")
                 s.at, s.cfg, s.broken = at, now, False
         except (registry.Fault, OSError) as e:
             if not s.cfg:
@@ -195,11 +198,11 @@ class Run:
 
     def lib(self, script, *args):
         self.whole()
-        return subprocess.run([sys.executable, str(LIB / script), str(self.directory), *map(str, args)], capture_output=True, text=True, env=registry.kept())
+        return subprocess.run([sys.executable, str(LIB / script), str(self.config_dir), *map(str, args)], capture_output=True, text=True, env=registry.kept())
 
     def logged(self, child):
         """What fetch.log holds of a child running fetch.py; None before it has written there."""
-        return next((r for r in reversed(runlog.runs(self.directory / "data" / "fetch.log", "fetch.py")) if r.pid == child.pid), None)
+        return next((r for r in reversed(runlog.runs(self.config_dir / "data" / "fetch.log", "fetch.py")) if r.pid == child.pid), None)
 
     def follow(self, child, words, what, before):
         """How many lines of its log a child running fetch.py has written that match the words, those since `before` recorded as finished;
@@ -224,7 +227,7 @@ class Run:
     @contextlib.contextmanager
     def holding(self, state):
         """For a `with`: this run as the one that works a state of the campaign. Gives False where another run is working it."""
-        path = self.directory / "data" / f"transition-{state}.lock"
+        path = self.config_dir / "data" / f"transition-{state}.lock"
         path.parent.mkdir(exist_ok=True)
         with open(path, "a+") as f:
             try:
@@ -262,7 +265,7 @@ class Run:
             self.say(f"{job}: {len(left)} listings were in two batches and are where they were; this run leaves them: {' '.join(left[:40])}")
         if not ids:
             return 0
-        only = self.directory / "data" / f"transition-{job}.ids"
+        only = self.config_dir / "data" / f"transition-{job}.ids"
         only.write_text("\n".join(ids) + "\n")
         if (batches := self.prepare(job, "--ids", only)) is None:
             self.ended.add(state)
@@ -324,7 +327,7 @@ def module(name):
 
 def stopped_for(directory, state):
     """What campaign.json5 says beside a state's 0 under `at_once`, in the comment after it."""
-    block = AT_ONCE.search((directory / registry.SETTINGS).read_text())
+    block = AT_ONCE.search((registry.configuration(directory) / registry.SETTINGS).read_text())
     m = re.search(rf"^[ \t]*[\"']?{state}[\"']?[ \t]*:[ \t]*0[ \t]*,?[ \t]*//[ \t]*(.+)$", block[0], re.M) if block else None
     return f" ({m[1].strip()})" if m else ""
 
@@ -463,6 +466,7 @@ def main():
         ap.add_argument(flag)
     ap.add_argument("--since", type=iso_time)
     a = ap.parse_args()
+    a.campaign = registry.working_directory(a.campaign)
     report, apart = a.names == ["report"], module("runs")
     if a.auto and a.names or a.every and not a.auto or (a.source or a.search) and "search" not in a.names or a.search and not a.source:
         ap.error("--auto takes no name, --every goes with --auto, --source with search, and --search with --source")
@@ -504,8 +508,8 @@ def main():
     if a.dry_run or a.names == ["submittable"]:
         return go(run, a.names, a.every)
     signal.signal(signal.SIGUSR1, lambda *_: setattr(run, "until", time.time()))   # what --until now sends
-    (run.directory / "data").mkdir(exist_ok=True)
-    run.log = run.directory / "data" / "transition.log"
+    (run.config_dir / "data").mkdir(exist_ok=True)
+    run.log = run.config_dir / "data" / "transition.log"
     runlog.start(run.log, " ".join(sys.argv))
     if unit := apart.unit():
         run.note("UNIT", unit)

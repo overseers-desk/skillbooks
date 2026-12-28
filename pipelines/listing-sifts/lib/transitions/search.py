@@ -13,7 +13,7 @@ LOOK = 60   # seconds between two looks at how far the searches are
 
 
 def run(run):
-    command = [sys.executable, str(LIB / "fetch.py"), str(run.directory), "search", *(["--source", run.source] if run.source else []), *(["--search", run.searches] if run.searches else [])]
+    command = [sys.executable, str(LIB / "fetch.py"), str(run.config_dir), "search", *(["--source", run.source] if run.source else []), *(["--search", run.searches] if run.searches else [])]
     if run.dry_run:
         return print(subprocess.run(command + ["--dry-run"], capture_output=True, text=True).stdout.rstrip())
     run.whole()

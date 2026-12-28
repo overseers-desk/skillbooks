@@ -153,12 +153,14 @@ def listing_path(d, i):
 def page(c, i):
     """The saved page as numbered text: {lines, start (index of the first line after the head), fetched, by}, or None. A page saved as
     JSON is written out first, each field under its name."""
-    md, js = enter.page_files(c.d, i)
-    if md.exists():
-        lines = md.read_text().split("\n")
-    elif js.exists():
-        obj = json.loads(js.read_text())
-        lines = [f"fetched: {obj.get('fetched') or time.strftime('%Y-%m-%d', time.localtime(js.stat().st_mtime))}", f"fetched_by: {obj.get('fetched_by') or 'skill'}"]
+    saved = next((p for p in enter.page_files(c.d, i) if p.is_file()), None)
+    if saved is None:
+        return None
+    if ".md" in saved.suffixes:
+        lines = enter.capture(saved).split("\n")
+    else:
+        obj = json.loads(enter.capture(saved))
+        lines = [f"fetched: {obj.get('fetched') or time.strftime('%Y-%m-%d', time.localtime(saved.stat().st_mtime))}", f"fetched_by: {obj.get('fetched_by') or 'skill'}"]
 
         def flat(name, v):
             if isinstance(v, dict):
@@ -174,8 +176,6 @@ def page(c, i):
             lines += obj["result"].split("\n")
         else:
             flat("", obj["result"] if isinstance(obj.get("result"), dict) else {k: v for k, v in obj.items() if k not in ("cursor", "hasMore", "fault", "fetched", "fetched_by")})
-    else:
-        return None
     if lines and lines[-1] == "":
         lines.pop()
     head = {}
@@ -274,15 +274,18 @@ def held(records, r, acc):
 
 def hold(c, r, public, acc, batch):
     """Add what research found of a row's publisher to publishers.jsonl, or, where it says `held`, that the text its batch showed serves this account too."""
-    with c.locked(), open(c.d / "publishers.jsonl", "a+") as f:
-        f.seek(0)
-        records = [json.loads(l) for l in f]
+    path = c.d / "publishers.jsonl"
+    with c.locked():
+        text = path.read_text() if path.exists() else ""
+        records = [json.loads(line) for line in text.splitlines()]
         p = held(records, r, acc) if public == "held" else {"researched": today, "public": public}
         if not p or p["public"] not in batch and public == "held":
             raise ValueError("it says `held`, and its batch showed no research, or other than is held now")
         p = {"name": r["source_name"], "account": acc, "researched": p["researched"], "public": p["public"]}
         if p not in records and (acc or public != "held"):
-            f.write(json.dumps(p, ensure_ascii=False) + "\n")
+            tmp = path.with_suffix(".new")
+            tmp.write_text(text + json.dumps(p, ensure_ascii=False) + "\n")
+            tmp.replace(path)
     return p
 
 
@@ -387,7 +390,7 @@ def entries(c, texts):
             for v in node:
                 walk(v, name)
     for rel in c.cfg.get("applicant_profile") or []:
-        p = (c.d / rel)
+        p = (reg.configuration(c.d) / rel)
         if p.suffix in (".yaml", ".yml") and p.exists():
             walk(yaml.safe_load(p.read_text()), rel)
         elif p.suffix == ".md" and p.exists():
@@ -466,7 +469,8 @@ def put(c, job, preface, texts, header=None, record="", prompt=None, result=None
     prompt = Path(prompt or PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     for n in itertools.count(1):
-        path = c.d / "data" / "batches" / f"{job}-{stamp}-{n}.md"
+        base = c.d if job.startswith("submitter-") else reg.configuration(c.d)
+        path = base / "data" / "batches" / f"{job}-{stamp}-{n}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         try:
             open(path, "x").close()
@@ -571,7 +575,7 @@ def prepare(c, a):
 
 
 def profile_paths(c):
-    return "\n".join(f"- {(c.d / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
+    return "\n".join(f"- {(reg.configuration(c.d) / p).resolve()}" for p in c.cfg.get("applicant_profile") or [])
 
 
 def fit_batches(c, rows, size=FIT_SIZE, max_c=CHARS["fit-judge"], limit=None, job="fit-judge", prompt=None):
@@ -761,7 +765,7 @@ def apply(c, a):
     for kind_, items in (("settled", settled), ("left", left), ("note", notes)):
         for x in items:
             print(f"{kind_}\t{x}")
-    out = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True, env=reg.kept())
+    out = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(reg.configuration(c.d))], capture_output=True, text=True, env=reg.kept())
     print("conditions.py:", out.stdout.strip().split("\n")[-1], out.stderr.strip())
     return f"{a.job}: " + (", ".join(f"{v} {k}" for k, v in sorted(count.items()) if v) or "nothing changed")
 
@@ -864,7 +868,7 @@ def repeats(directory, dry=False):
         for (key, ok), (_, _, then, _) in zip(done, removals):
             then() if ok else print(f"{key}: {UNSETTLED}")
         did.append(f"{sum(ok for _, ok in done)} repeats removed")
-        settled = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(c.d)], capture_output=True, text=True, env=reg.kept())
+        settled = subprocess.run([sys.executable, str(HERE / "conditions.py"), str(reg.configuration(c.d))], capture_output=True, text=True, env=reg.kept())
         print(f"{sum(ok for _, ok in done)} repeats removed, {left} left\nconditions.py:", settled.stdout.strip().split("\n")[-1], settled.stderr.strip())
 
 
@@ -1055,6 +1059,7 @@ def main():
     ap.add_argument("--redo", action="store_true")
     ap.add_argument("results", nargs="+")
     a = p.parse_args()
+    a.campaign = reg.working_directory(a.campaign)
     if a.redo and a.job not in ("scorer", "fit-judge"):
         p.error("--redo is for the scorer and the fit judge")
     if a.cmd == "prepare" and (a.job == "submitter") != bool(a.device):

@@ -40,13 +40,34 @@ class Fault(Exception):
 SETTINGS = "campaign.json5"
 
 
+# One command works in one campaign. Children receive the configuration directory.
+_configurations = {}
+
+
+def configuration(directory):
+    path = Path(directory).absolute()
+    return _configurations.get(path, path)
+
+
+def working_directory(directory):
+    base = Path(directory).resolve()
+    if not (base / SETTINGS).is_file():
+        return base
+    value = settings(base).get("working_directory", ".")
+    work = (base / Path(value).expanduser()).resolve(strict=True)
+    if not work.is_dir():
+        raise NotADirectoryError(work)
+    _configurations[work] = base
+    return work
+
+
 def settings(directory, text=None):
     """The campaign's settings, as nested values: its campaign.json5, or `text`, a copy of that file. SQLite reads the JSON5, as
     bin/states.sql does. JSON5 has no number as a key and no date, so a figure keying a `scale` or a `from` arrives as a string
     ("0.25"), and so does a date ("2026-11-25"). Fault names the line where the file does not parse."""
     if sqlite3.sqlite_version_info < (3, 42):
         raise Fault(f"{SETTINGS} is read by SQLite 3.42 or later, and Python's sqlite3 is {sqlite3.sqlite_version}")
-    text = (Path(directory) / SETTINGS).read_text() if text is None else text
+    text = (configuration(directory) / SETTINGS).read_text() if text is None else text
     with closing(sqlite3.connect(":memory:")) as db:
         at, read = db.execute("SELECT p, CASE p WHEN 0 THEN json(?1) END FROM (SELECT json_error_position(?1) AS p)", (text,)).fetchone()
     if at:   # the character it stops at, counted from 1
@@ -66,7 +87,7 @@ def kept():
 
 def sql(directory, text):
     """The lines this file prints for the statements when run as a command on a campaign; exits where it refuses them."""
-    p = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(directory)], input=text.encode(), capture_output=True)
+    p = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(configuration(directory))], input=text.encode(), capture_output=True)
     if p.returncode:
         sys.exit(f"registry.py: {p.stderr.decode(errors='replace').strip()}")
     return p.stdout.decode().split("\n")[:-1]
@@ -129,7 +150,7 @@ def withheld(directory, cfg):
     values = []
     for w in cfg.get("withheld") or []:
         try:
-            node = yaml.safe_load((Path(directory) / w["profile"]).read_text())
+            node = yaml.safe_load((configuration(directory) / w["profile"]).read_text())
             for key in str(w["entry"]).split("."):
                 node = node[key]
         except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
@@ -245,6 +266,8 @@ def number(directory, header, rows):
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[2] == "working-directory":
+        return print(working_directory(sys.argv[1]))
     if sys.argv[1:] == [".", "casefold"]:
         # Unicode mappings beyond SQLite's ASCII lower(), for bin/states.sql. The last line proves the pipe ran to completion.
         for ch in map(chr, range(128, sys.maxunicode + 1)):
@@ -254,8 +277,9 @@ def main():
         return
     if len(sys.argv) == 4 and sys.argv[2] == "cat":
         try:
-            with locked(Path(sys.argv[1]) / "registry.tsv", fcntl.LOCK_SH):
-                text = (Path(sys.argv[1]) / sys.argv[3]).read_bytes()
+            directory = working_directory(sys.argv[1])
+            with locked(directory / "registry.tsv", fcntl.LOCK_SH):
+                text = (directory / sys.argv[3]).read_bytes()
         except FileNotFoundError:
             text = b""
         except OSError as e:
@@ -264,7 +288,7 @@ def main():
         return
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    directory = Path(sys.argv[1])
+    directory = working_directory(sys.argv[1])
     sql, one, text, pic = [], "", sys.stdin.read(), None
     if re.search(r"\b(assay|state)\s*\(", text):   # the states read the registry under its lock, so before this takes it
         import states

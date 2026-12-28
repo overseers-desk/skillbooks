@@ -125,7 +125,7 @@ def searches(run, since=None):
         m = re.fullmatch(r"(.+?)-(\d{8})(?:-(\d{6}))?", p.stem)
         if since and (not m or datetime.strptime(m[2] + (m[3] or "235959"), "%Y%m%d%H%M%S").astimezone() < since):
             continue
-        source, finds = m[1] if m else p.stem, run.directory / "data" / "finds" / p.name
+        source, finds = m[1] if m else p.stem, run.config_dir / "data" / "finds" / p.name
         for line in enter.tsv(enter.report_of(p))[1] if enter.report_of(p).exists() else []:
             key = source, line.get("search", "")
             found[key].update(files=1, returned=int(line.get("returned") or 0), new=int(line.get("new") or 0), waits=p.name in waiting)
@@ -151,7 +151,7 @@ def kind_of(words):
 def fetching(run, since=None):
     """Pages an hour by site and route, over the time each site was being opened, and the faults by kind."""
     pages, faults, shut = defaultdict(list), defaultdict(list), Counter()
-    for r in runlog.runs(run.directory / "data" / "fetch.log", "fetch.py"):
+    for r in runlog.runs(run.config_dir / "data" / "fetch.log", "fetch.py"):
         for at, _, said in r.lines:
             if since and at.astimezone() < since:
                 continue

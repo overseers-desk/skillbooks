@@ -25,13 +25,13 @@ def run(run):
         return run.say(f"openable: pages are being opened by another run (pid {', '.join(str(r.pid) for r in others)}); none is started beside it")
     named = []
     if run.ids or run.limit:
-        file = run.directory / "data" / "transition-open.ids"
+        file = run.config_dir / "data" / "transition-open.ids"
         file.write_text("\n".join(ids) + "\n")
         named = ["--ids", str(file)]
     if run.shut:
         named += ["--without", ",".join(sorted(run.shut))]
     run.whole()
-    opener = subprocess.Popen([sys.executable, str(LIB / "fetch.py"), str(run.directory), "open", *named], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    opener = subprocess.Popen([sys.executable, str(LIB / "fetch.py"), str(run.config_dir), "open", *named], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     run.tried |= set(ids)
     run.say(f"openable: opening pages (pid {opener.pid}; its progress is in data/fetch.log)")
     n = 0

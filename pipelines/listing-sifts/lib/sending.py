@@ -115,7 +115,7 @@ def draw(c, pic, named):
 
 def opened(c, id):
     """What opening the listing again showed, for the submitter's input. It writes nothing to the registry: the submitter looks on the publisher's own page, and records what it finds."""
-    p = subprocess.run([sys.executable, str(batches.HERE / "fetch.py"), str(c.d), "check", id, "--look"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, str(batches.HERE / "fetch.py"), str(registry.configuration(c.d)), "check", id, "--look"], capture_output=True, text=True)
     said = p.stdout.strip().split("\n")
     if said[-1] not in ("open", "closed", "not opened"):
         said = [batches.reg.cell(p.stderr)[-300:], "not opened"]
@@ -133,7 +133,7 @@ def handed(c, pic, r, device, path, page):
     """The items the submitter is given beside the listing itself, as its handed.md lists them. `mark` reads some of their lines back."""
     choice, conds = c.cfg.get("sending") or {}, list(conditions(c.cfg, ("score",)).values())
     notes = choice.get("browser_notes")
-    if notes and not (c.d / notes).is_file():
+    if notes and not (registry.configuration(c.d) / notes).is_file():
         sys.exit(f"`sending.browser_notes` names {notes}, which is not there; nothing is drawn")
     other, entries = batches.entries(c, batches.yaml.safe_dump([choice, conds], allow_unicode=True))
     x = pic.of[r["id"]]
@@ -142,11 +142,11 @@ def handed(c, pic, r, device, path, page):
     return [batches.section(title, body) for title, body in (
         ("Which listing this is", f"Its id: {r['id']}\nIts title and party: {r['title']}, {r['on_behalf_of']}\n"
                                   f"Drawn: {datetime.now().astimezone().isoformat(timespec='seconds')} by session {registry.session()}"),
-        ("The recording program", f"{batches.PIPE / 'bin' / 'submission.py'}\n\nThe campaign directory: {c.d}"),
+        ("The recording program", f"{batches.PIPE / 'bin' / 'submission.py'}\n\nThe campaign directory: {registry.configuration(c.d)}"),
         ("What to send", f"The file to attach: {sent}\nIts sha256: {hashlib.sha256(sent.read_bytes()).hexdigest()}\nThe text it is made from: {text}\n"
                          f"Beside them in {sent.parent}: " + (", ".join(sorted(p.name for p in sent.parent.iterdir() if p not in (sent, Path(text)))) or "nothing")),
         ("Your account of it", f"Its path: {path}" + ("\n\nAn earlier attempt's account is there." if path.exists() else "")),
-        ("The browser", f"The device: {device}" + (f"\n\n{(c.d / notes).read_text().strip()}" if notes else "")),
+        ("The browser", f"The device: {device}" + (f"\n\n{(registry.configuration(c.d) / notes).read_text().strip()}" if notes else "")),
         ("The listing, opened again", page),
         ("The `sending` choices", "They are written for whoever runs the campaign: what one of them has posted, asked or arranged is that person's to do.\n\n" + batches.yml(choice)),
         ("The conditions", batches.yml(conds)),
