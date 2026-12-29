@@ -640,7 +640,7 @@ def dated(app):
 def approach_files(app):
     """The approaches' tops, in order, and the outline they share; or what is wrong with the folder."""
     files = sorted(p for p in (app / "approaches").glob("*.md") if p.name != "notes.md")
-    outline = [p for p in files if "outline" in p.name.lower()]
+    outline = [p for p in files if re.search(r"outline|body", p.name.lower())]
     tops = [p for p in files if p not in outline]
     if len(outline) != 1 or len(tops) < 2:
         return None, f"approaches/ holds {len(tops)} tops and {len(outline)} outlines (a file whose name holds 'outline')"
