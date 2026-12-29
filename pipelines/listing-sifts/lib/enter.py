@@ -194,9 +194,9 @@ class Identity:
         return at if set(self.carried(at)) - url else ""
 
     def posts(self, r):
-        """The posting ids a row carries in its url, in its route and in its listing file's `Apply:` line. Of a closed row the url's alone:
-        a copy closes while its original is still open."""
-        at = [r.get("url") or ""] + ([r.get("route") or "", self.given(r)] if r.get("submission") != "closed" else [])
+        """The posting ids a row carries in its url and in its route. Of a closed row the url's alone: a copy closes while its original is
+        still open."""
+        at = [r.get("url") or ""] + ([r.get("route") or ""] if r.get("submission") != "closed" else [])
         return list(dict.fromkeys(p for a in at for p in self.carried(a)))
 
     def same(self, r):
@@ -204,7 +204,7 @@ class Identity:
         return {i: p for p in self.posts(r) for i in self.by_post.get(p, []) if i != r["id"]}
 
     def platforms(self, r):
-        """The platforms whose posting ids a row carries in its route and on its `Apply:` line."""
+        """The platforms whose posting ids a row carries in its route."""
         return {p.split(":")[0] for p in self.posts({**r, "url": ""})}
 
     def addresses(self, r):

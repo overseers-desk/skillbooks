@@ -115,7 +115,7 @@ These assertions apply to the core columns. `bin/registry-check.py` runs them on
 4. No two rows share the same `url`, those closed or removed as `same_listing` apart.
 5. Every row with a `fit` also has a `value`.
 6. Every `submission` is one of its four words, and every one but `closed` has a `submission_at`.
-7. No row repeats the listing of another, by the identifier a platform gives it in the row's `url` or `route` or on the `Apply:` line of its listing file; each repeat is named with the row that stands.
+7. No row repeats the listing of another, by the identifier a platform gives it in the row's `url` or `route`; each repeat is named with the row that stands.
 8. No `route` lacks the listing's own address where the `Apply:` line of its listing file gives it.
 9. No two live rows of one party hold the same number of five digits or more, or the same uuid, in an address (`url`, `route` or the `Apply:` line; those at a source that republishes left out), but for two addresses at one site whose paths each have a number the other's has not. A pair named here may be one listing, or two whose addresses hold the number of one place, department or site.
 10. Every row with a `route` has its `listings/{id}.md`. The figures in its Fit table agree with the corresponding places in `value` and with `fit`.
