@@ -49,7 +49,7 @@ The run directory is `sifts/{name}-{hash}` under `$XDG_STATE_HOME`, or under `~/
 
 The command waits at a usage limit by itself, and nothing it is given tells the run so. After half an hour with no submission written the run asks the account, by a call of an agent on nothing, and ends where the limit resets too late to be waited out. It asks three times at most, half an hour apart or more, and ends where an hour and a half has then passed with nothing written.
 
-The command opens each listing again as its first act for it, with `bin/fetch.py <campaign-directory> check <id>`, and writes none for a listing that answers `closed`. It leaves each submission where `submissions.written` looks for it, whole at once, since a file found there counts as a submission written.
+The command opens each listing again as its first act for it, with `bin/fetch.py <campaign-directory> check <id>`, and writes none for a listing that answers `closed`. It leaves each submission where `submissions.written` looks for it, whole at once, since a file found there, or a folder of the listing's own, counts as a submission written.
 
 ## The record of a sending
 

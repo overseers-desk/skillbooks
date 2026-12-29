@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "lib"))
-import batches, enter, registry, repository, states, transitions
+import batches, enter, registry, repository, sending, states, transitions
 
 HEADER = ("id date_found date_posted source_name on_behalf_of title location url source notes_sweep "
           "value fit notes_fit removed_by route submission submission_at submission_session notes_submission "
@@ -137,6 +137,17 @@ class CampaignTest(unittest.TestCase):
         x = states.rows(d, "2026-12-02")["J001"]
         self.assertEqual((x["state"], x["room"], x["sent"]), ("shelved", "0", "1"))
         self.assertEqual(states.output(d, "names"), [])
+
+    def test_folder_shows_a_submission_and_is_opened_to_send(self):
+        d = self.campaign([row(), row(2)], submissions={"written": "docs/{id}-*/*.en.md"})
+        self.assertEqual([x["state"] for x in states.rows(d).values()], ["shortlisted"] * 2)
+        (folder := d / "docs/J001-example").mkdir()
+        text = states.rows(d)["J001"]["text"]
+        self.assertEqual((Path(text).parent, states.rows(d)["J002"]["text"]), (folder.resolve(), ""))
+        self.assertEqual(sending.to_send(text), (None, None))
+        for name in ("cv.en.md", "cv.en.pdf", "cv.en.md.sc", "brief.md"):
+            (folder / name).write_text("sample")
+        self.assertEqual(sending.to_send(text), (str(folder.resolve() / "cv.en.md"), str(folder.resolve() / "cv.en.pdf")))
 
     def test_missing_and_zero_are_distinct_in_either_order(self):
         for scores in [("1,0", "1"), ("1", "1,0")]:

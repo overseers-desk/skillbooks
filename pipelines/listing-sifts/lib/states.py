@@ -20,9 +20,9 @@ def output(directory, what, date=None):
 
 
 def rows(directory, date=None):
-    """{id: its `rows` line}, `text` and `file` as absolute paths, with no link followed."""
+    """{id: its `rows` line}, `text` as an absolute path, with no link followed."""
     place = lambda p: p and os.path.normpath(os.path.join(os.path.abspath(directory), p))
-    return {x["id"]: {**x, "text": place(x["text"]), "file": place(x["file"])} for x in output(directory, "rows", date)}
+    return {x["id"]: {**x, "text": place(x["text"])} for x in output(directory, "rows", date)}
 
 
 def picture(directory, cfg=None, date=None):
@@ -36,6 +36,6 @@ def picture(directory, cfg=None, date=None):
     at = {i: n for n, i in enumerate(of)}
     found = sorted((r for r in (dict(zip(header, c)) for c in cells) if r["id"] in at), key=lambda r: at[r["id"]])
     of = {r["id"]: of[r["id"]] for r in found}
-    written = {i: x["text"] for i, x in of.items() if x["file"]} if (cfg.get("submissions") or {}).get("written") else None
+    written = {i: x["text"] for i, x in of.items() if x["text"]} if (cfg.get("submissions") or {}).get("written") else None
     return types.SimpleNamespace(cfg=cfg, rows=found, of=of, state={i: x["state"] for i, x in of.items()},
                                  ranking=sorted((i for i, x in of.items() if x["rank"]), key=lambda i: int(of[i]["rank"])), written=written)

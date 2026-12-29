@@ -232,7 +232,7 @@ def main():
     except Fault as e:
         of = find("states", "-", f"bin/states.sql: {e}; the repeats are not checked")
     if of is not None and not set(CORE) - set(header) and cfg.get("id_format"):
-        check_identity(cfg, directory, [r for r in rows if r["_width"] >= len(header)], {i for i, x in of.items() if x["file"]}, {i for i, x in of.items() if x["drawn"] == "1"})
+        check_identity(cfg, directory, [r for r in rows if r["_width"] >= len(header)], {i for i, x in of.items() if x["text"]}, {i for i, x in of.items() if x["drawn"] == "1"})
     for check, rid, what in findings:
         print(f"{check}\t{rid}\t{what}")
     print(f"{len(rows)} rows checked; {len(findings)} findings" + ("" if findings else "."))

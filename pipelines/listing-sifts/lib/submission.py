@@ -49,7 +49,7 @@ sys.path.insert(0, str(HERE))
 import batches, enter, states, registry
 from conditions import REPEAT, removable
 from registry import id_parts, kept, lit, session, settings, sql, submission, update, write_rows
-from sending import account, alike, mark, marks, sent_at, stages, when
+from sending import account, alike, mark, marks, sent_at, stages, to_send, when
 from transitions import Run, in_git
 
 WORD = {"sent": "sent", "held": "held", "tried": "tried", "closed": "closed", "ruled": "tried"}
@@ -119,7 +119,7 @@ def attempt(what, do, *args):
 
 def what_was_sent(id, at, text, file, m):
     """(the file sent, its sha256, the text it is made from) of a sending made at the time `at`: what the mark `m` says the submitter was
-    handed, else the written submission's `file` and `text` (bin/states.sql). What is not known of them is None, and it says why: there is
+    handed, else the written submission's (sending.to_send). What is not known of them is None, and it says why: there is
     no such file, or it was made after the sending."""
     if m and m["file"] and at and at >= m["at"].replace(microsecond=0):
         return m["file"], m["sha256"], text
@@ -140,7 +140,7 @@ def place(campaign, cfg, id, m):
         return Path(m["account"]), m["text"], m["file"]
     x = attempt("the written submission", lambda: listings(campaign).get(id)) or {}
     text = x.get("text") or None
-    return attempt("sending.records", account, campaign, cfg, id, text) or account(campaign, {}, id, text), text, x.get("file")
+    return attempt("sending.records", account, campaign, cfg, id, text) or account(campaign, {}, id, text), *(to_send(text) if text else (None, None))
 
 
 def record_in(head, id):

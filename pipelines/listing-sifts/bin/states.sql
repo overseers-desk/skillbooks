@@ -1,5 +1,5 @@
 #!/bin/sh
-D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; C=$(printf %s "$PWD/campaign.json5" | od -An -tx1 | tr -d ' \n'); W=$(python3 "$D/../lib/registry.py" . working-directory) || exit 2; cd -- "$W" || exit 2; P=$(sqlite3 -batch -cmd ".parameter set @config X'$C'" :memory: -cmd ".parameter set @pipe \"'$D'\"" "SELECT 'printf ''%s\n'' ''states.sql: sqlite3 3.42 or later is needed; this is ' || sqlite_version() || ''' >&2; exit 2' WHERE CAST(substr(sqlite_version(), 3) AS INTEGER) < 42 AND CAST(sqlite_version() AS INTEGER) = 3; WITH f(s) AS (SELECT CAST(readfile(@config) AS TEXT)), g AS (SELECT s, json_error_position(s) AS e FROM f), k AS (SELECT s, e, CASE WHEN e = 0 THEN s ->> 'kind' END AS kind, CASE WHEN e = 0 THEN s -> 'submissions' ->> 'written' END AS w FROM g), p AS (SELECT *, CAST(readfile(@pipe || '/../specs/' || kind || '.md') AS TEXT) AS spec FROM k), b AS (SELECT *, substr(spec, 1, instr(spec, char(96) || ', in the form ' || char(96) || 'registry.md' || char(96) || ' gives a limits file') - 1) AS before FROM p), n AS (SELECT *, substr(before, length(rtrim(before, replace(before, char(96), ''))) + 1) AS limits, replace(rtrim(coalesce(w, ''), replace(coalesce(w, ''), '/', '')), '{id}', '*') AS dir FROM b) SELECT CASE WHEN s IS NULL THEN 'printf ''%s\n'' ''states.sql: there is no campaign.json5 in the campaign folder'' >&2; exit 2' WHEN e > 0 THEN 'printf ''%s\n'' ''states.sql: campaign.json5 does not parse at line ' || (1 + length(substr(s, 1, e)) - length(replace(substr(s, 1, e), char(10), ''))) || ''' >&2; exit 2' WHEN before <> '' AND limits NOT REGEXP '^[-A-Za-z0-9._]+$' THEN 'printf ''%s\n'' ''states.sql: specs/' || kind || '.md names a limits file that is no plain file name'' >&2; exit 2' ELSE 'STATES_LIMITS=' || CASE WHEN coalesce(before, '') = '' THEN '' ELSE limits END || '; STATES_GLOB=''' || replace(CASE WHEN w IS NULL OR instr(w, '{id}') = 0 THEN '' ELSE dir || '*' END, '''', '''\''''') || '''' END FROM n;"); R=$?; eval "$P"; [ $R = 0 ] || exit 2; export STATES_LIB="$D/../lib" STATES_GLOB STATES_LIMITS; tail -n +3 "$D/${0##*/}" | sqlite3 -batch -cmd ".parameter set @config X'$C'" -bail :memory: -cmd ".parameter set @show \"'${2:-counts}'\"" -cmd ".parameter set @asof \"'${3:-now}'\""; exit $?
+D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; C=$(printf %s "$PWD/campaign.json5" | od -An -tx1 | tr -d ' \n'); W=$(python3 "$D/../lib/registry.py" . working-directory) || exit 2; cd -- "$W" || exit 2; P=$(sqlite3 -batch -cmd ".parameter set @config X'$C'" :memory: -cmd ".parameter set @pipe \"'$D'\"" "SELECT 'printf ''%s\n'' ''states.sql: sqlite3 3.42 or later is needed; this is ' || sqlite_version() || ''' >&2; exit 2' WHERE CAST(substr(sqlite_version(), 3) AS INTEGER) < 42 AND CAST(sqlite_version() AS INTEGER) = 3; WITH f(s) AS (SELECT CAST(readfile(@config) AS TEXT)), g AS (SELECT s, json_error_position(s) AS e FROM f), k AS (SELECT s, e, CASE WHEN e = 0 THEN s ->> 'kind' END AS kind, CASE WHEN e = 0 THEN s -> 'submissions' ->> 'written' END AS w FROM g), p AS (SELECT *, CAST(readfile(@pipe || '/../specs/' || kind || '.md') AS TEXT) AS spec FROM k), b AS (SELECT *, substr(spec, 1, instr(spec, char(96) || ', in the form ' || char(96) || 'registry.md' || char(96) || ' gives a limits file') - 1) AS before FROM p), n AS (SELECT *, substr(before, length(rtrim(before, replace(before, char(96), ''))) + 1) AS limits, replace(substr(w, 1, instr(w, '{id}') + instr(substr(w, instr(w, '{id}')) || '/', '/') - 2), '{id}', '*') AS named FROM b) SELECT CASE WHEN s IS NULL THEN 'printf ''%s\n'' ''states.sql: there is no campaign.json5 in the campaign folder'' >&2; exit 2' WHEN e > 0 THEN 'printf ''%s\n'' ''states.sql: campaign.json5 does not parse at line ' || (1 + length(substr(s, 1, e)) - length(replace(substr(s, 1, e), char(10), ''))) || ''' >&2; exit 2' WHEN before <> '' AND limits NOT REGEXP '^[-A-Za-z0-9._]+$' THEN 'printf ''%s\n'' ''states.sql: specs/' || kind || '.md names a limits file that is no plain file name'' >&2; exit 2' ELSE 'STATES_LIMITS=' || CASE WHEN coalesce(before, '') = '' THEN '' ELSE limits END || '; STATES_GLOB=''' || replace(CASE WHEN w IS NULL OR instr(w, '{id}') = 0 THEN '' ELSE named END, '''', '''\''''') || '''' END FROM n;"); R=$?; eval "$P"; [ $R = 0 ] || exit 2; export STATES_LIB="$D/../lib" STATES_GLOB STATES_LIMITS; tail -n +3 "$D/${0##*/}" | sqlite3 -batch -cmd ".parameter set @config X'$C'" -bail :memory: -cmd ".parameter set @show \"'${2:-counts}'\"" -cmd ".parameter set @asof \"'${3:-now}'\""; exit $?
 -- This file is protected by the pipeline's INVARIANTS.md: no change deletes it, or moves a state's predicate into a program, unless the owner has first changed that line.
 -- SQL is chosen so that every state is declared by a predicate; in a program a state's boundary can stay hidden until it is found too late, so convenience is no reason to move one.
 --
@@ -14,13 +14,13 @@ D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; C=$
 --         `fill`, each scored listing whose empty places the scorer could be asked, where some figures for them would let it on;
 --         `check`, the file, draw and undefined bounds for the registry checker;
 --         `rows`, a header and a line for every listing, for programs: id state rank party room sent cap days stated stars fit starsok waits
---         text file drawn why assay. `waits` is 1 for a listing that waits for the fit judge; `text` is its written text, set where `file`, the one
---         file to send, is not as well; a submission counts as written exactly where `file` is set.
+--         text drawn why assay. `waits` is 1 for a listing that waits for the fit judge; `text` is its written text, set exactly where its submission
+--         counts as written, with a * of `submissions.written` left standing in the name of a file that is in a folder of the listing's own.
 --   date: the moment the states hold at (default now). A date with no time is midnight UTC; a time with no offset is UTC.
 -- It reads campaign.json5; registry.tsv and the limits file, both by `lib/registry.py . cat`, which holds the registry's lock while it reads;
--- the files beside the written submissions and the pages saved in data/pages, by shell globs; and the submitters' inputs in data/batches. Line 2
+-- the names of the written submissions and the pages saved in data/pages, by shell globs; and the submitters' inputs in data/batches. Line 2
 -- checks that campaign.json5 parses, and hands on the limits file's name, the one the kind's spec names in backquotes before ", in the form
--- `registry.md` gives a limits file", and the folders the written submissions lie in. A campaign with no limits file (none yet, or its kind
+-- `registry.md` gives a limits file", and the names the written submissions have. A campaign with no limits file (none yet, or its kind
 -- names none) has none: every party takes quota.default. Any fault in what it reads stops it with a line naming the fault and a non-zero exit.
 .bail on
 .headers off
@@ -39,7 +39,7 @@ CREATE TABLE fold(letter TEXT PRIMARY KEY, folded TEXT);
 .import '|python3 "$STATES_LIB/registry.py" . casefold' fold
 .import "|python3 \"$STATES_LIB/registry.py\" . cat registry.tsv" line
 .import '|if [ -n "$STATES_LIMITS" ]; then python3 "$STATES_LIB/registry.py" . cat "$STATES_LIMITS"; else printf "\004\n"; fi' lline
-.import '|IFS=; for f in $STATES_GLOB; do [ -f "$f" ] && printf "%s\n" "$f"; done; echo .' fl
+.import '|IFS=; for f in $STATES_GLOB; do [ -e "$f" ] && printf "%s\n" "$f"; done; echo .' fl
 .import '|for f in data/batches/submitter-*.md; do [ -f "$f" ] && printf "%s\n" "$f"; done; echo .' ml
 .import '|for f in data/pages/*.md data/pages/*.json data/pages/*.md.gz data/pages/*.json.gz; do [ -f "$f" ] && printf "%s\n" "$f"; done; echo .' pl
 .mode list
@@ -388,35 +388,18 @@ CREATE TABLE allow AS SELECT *, CAST(room * w / 100.0 AS INTEGER) + (room * w / 
 CREATE INDEX allow_party ON allow(party);
 
 -- ---------------------------------------------------------------- the files on disk: written submissions and saved pages
-CREATE TABLE wpat AS SELECT written AS pat, rtrim(id_format, '0123456789') AS prefix, substr(written, 1, instr(written, '{id}') - 1) AS pre FROM setting
-  WHERE instr(written, '{id}') > 0;
+CREATE TABLE wpat AS SELECT substr(written, 1, n) AS pat, substr(written, n + 1) AS rest, rtrim(id_format, '0123456789') AS prefix, substr(written, 1, instr(written, '{id}') - 1) AS pre
+  FROM (SELECT *, instr(written, '{id}') + instr(substr(written, instr(written, '{id}')) || '/', '/') - 2 AS n FROM setting) WHERE instr(written, '{id}') > 0;
 INSERT INTO fault SELECT 'submissions.written: the part before {id} holds a wildcard or no folder' FROM wpat
   WHERE pre GLOB '*[*?[]*' OR instr(pre, '/') = 0;
-CREATE TABLE files AS SELECT name, rtrim(name, replace(name, '/', '')) AS dir, substr(name, length(rtrim(name, replace(name, '/', ''))) + 1) AS base FROM fl;
-CREATE INDEX files_dir ON files(dir);
--- A text: matches the pattern, '*' kept inside one folder (GLOB's '*' crosses '/').
 -- GLOB matches but captures nothing, so the id is read at the place {id} stands: the prefix of id_format, then its digits.
-CREATE TABLE texts AS SELECT name, dir, base, prefix || substr(after, 1, length(after) - length(ltrim(after, '0123456789'))) AS id
-  FROM (SELECT x.*, w.prefix, substr(x.name, length(w.pre) + length(w.prefix) + 1) AS after
-        FROM files x, wpat w
-        WHERE x.name GLOB replace(w.pat, '{id}', '*') AND length(x.name) - length(replace(x.name, '/', '')) = length(w.pat) - length(replace(w.pat, '/', ''))
-          AND substr(x.name, length(w.pre) + 1, length(w.prefix)) = w.prefix);
+CREATE TABLE texts AS SELECT name, prefix || substr(after, 1, length(after) - length(ltrim(after, '0123456789'))) AS id
+  FROM (SELECT x.name, w.prefix, substr(x.name, length(w.pre) + length(w.prefix) + 1) AS after
+        FROM fl x, wpat w WHERE substr(x.name, length(w.pre) + 1, length(w.prefix)) = w.prefix);
 DELETE FROM texts WHERE id = (SELECT prefix FROM wpat) OR NOT name GLOB replace((SELECT pat FROM wpat), '{id}', id);
--- The file sent: beside a text (.md), the one file of the same name with another ending; any other text is itself sent.
-CREATE TABLE tosend AS SELECT t.id, t.name AS text,
-    CASE WHEN t.base NOT LIKE '%.md' THEN t.name
-         WHEN (SELECT count(*) FROM files b WHERE b.dir = t.dir AND b.name <> t.name
-                 AND CASE WHEN rtrim(b.base, replace(b.base, '.', '')) IN ('', '.') THEN b.base ELSE substr(b.base, 1, length(rtrim(b.base, replace(b.base, '.', ''))) - 1) END
-                     = substr(t.base, 1, length(t.base) - 3)) = 1
-         THEN (SELECT b.name FROM files b WHERE b.dir = t.dir AND b.name <> t.name
-                 AND CASE WHEN rtrim(b.base, replace(b.base, '.', '')) IN ('', '.') THEN b.base ELSE substr(b.base, 1, length(rtrim(b.base, replace(b.base, '.', ''))) - 1) END
-                     = substr(t.base, 1, length(t.base) - 3)) END AS file
-  FROM texts t;
--- Written: some text of the listing has the one file to send beside it.
-CREATE TABLE written AS SELECT id, min(file) AS file, (SELECT min(text) FROM tosend b WHERE b.id = a.id AND b.file = min(a.file)) AS text
-  FROM tosend a WHERE file IS NOT NULL GROUP BY id;
+-- Written: what {id} names is there. Of a folder, `text` ends with the rest of the pattern as it stands, since none is opened here.
+CREATE TABLE written AS SELECT id, min(name) || (SELECT rest FROM wpat) AS text FROM texts GROUP BY id;
 CREATE INDEX written_id ON written(id);
-CREATE INDEX tosend_id ON tosend(id, text);   -- a listing's text where no file to send stands beside it (`rows`)
 CREATE TABLE page AS SELECT DISTINCT substr(name, 12, length(name) - CASE WHEN name LIKE '%.json' THEN 16 ELSE 14 END) AS id FROM (SELECT CASE WHEN name LIKE '%.gz' THEN substr(name,1,length(name)-3) ELSE name END AS name FROM pl);
 CREATE INDEX page_id ON page(id);
 
@@ -507,7 +490,7 @@ CREATE INDEX back_id ON back(id);
 -- Every listing as the outputs print it: the `rows` columns, then its row number and title for the lists.
 CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room, al.sentin AS sent, al.cap, al.days, al.stated, st.stars, fv.fit,
     CASE WHEN st.id IS NOT NULL THEN st.id NOT IN (SELECT id FROM failsbound WHERE needs_fit = 0) END AS starsok,
-    wt.id IS NOT NULL AS waits, coalesce(wr.text, (SELECT min(t.text) FROM tosend t WHERE t.id = r.id), '') AS text, coalesce(wr.file, '') AS file, d.id IS NOT NULL AS drawn, CASE s.state
+    wt.id IS NOT NULL AS waits, coalesce(wr.text, '') AS text, d.id IS NOT NULL AS drawn, CASE s.state
     WHEN 'submitted' THEN 'sent ' || r.submission_at
     WHEN 'skipped' THEN coalesce('removed by ' || nullif(r.removed_by, ''), 'assay ' || printf('%g', r.assay) || ', not above the cut-off ' || (SELECT cutoff FROM setting))
     WHEN 'dismissed' THEN 'removed by ' || r.removed_by
@@ -561,8 +544,8 @@ INSERT INTO took SELECT 'computed', NOT EXISTS (SELECT 1 FROM fault);
 SELECT n.state, (SELECT count(*) FROM state s WHERE s.state = n.state) FROM statename n WHERE @show = 'counts' ORDER BY n.n;
 .headers on
 SELECT id, rank, coalesce(party, '') AS party, round(stars, 2) AS stars, round(fit) AS fit, why, title FROM listing WHERE state = @show ORDER BY rank IS NULL, rank, k, n;
-SELECT id, state, rank, party, room, sent, cap, days, stated, stars, fit, starsok, waits, text, file, drawn, why, assay FROM listing WHERE @show = 'rows' ORDER BY k, n;
-SELECT id, file, drawn, (SELECT group_concat(cond, ', ') FROM failsbound f WHERE f.id = l.id AND f.undefined) AS undefined
+SELECT id, state, rank, party, room, sent, cap, days, stated, stars, fit, starsok, waits, text, drawn, why, assay FROM listing WHERE @show = 'rows' ORDER BY k, n;
+SELECT id, text, drawn, (SELECT group_concat(cond, ', ') FROM failsbound f WHERE f.id = l.id AND f.undefined) AS undefined
   FROM listing l WHERE @show = 'check';
 WITH b(n, band) AS (VALUES (1, 'below -5'), (2, '-5 up to 0'), (3, '0'), (4, 'above 0 to 5'), (5, 'above 5 to 10'), (6, 'above 10'))
 SELECT b.band, count(x.id) AS read, coalesce(sum(x.wanted), 0) AS wanted FROM b LEFT JOIN (SELECT id, CASE WHEN assay < -5 THEN 1 WHEN assay < 0 THEN 2 WHEN assay = 0 THEN 3 WHEN assay <= 5 THEN 4 WHEN assay <= 10 THEN 5 ELSE 6 END AS n,

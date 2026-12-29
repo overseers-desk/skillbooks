@@ -94,7 +94,7 @@ class Campaign:
     @functools.cached_property
     def written(self):
         """id -> text of each listing whose submission is written."""
-        return {i: x["text"] for i, x in self.of.items() if x["file"]}
+        return {i: x["text"] for i, x in self.of.items() if x["text"]}
 
     @functools.cached_property
     def drawn(self):

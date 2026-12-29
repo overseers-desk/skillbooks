@@ -1,6 +1,6 @@
 """Sending a listing's submission: where the account of the sending goes, which listing is drawn next, and the input of the submitter
 that sends it."""
-import fcntl, hashlib, os, re, subprocess, sys
+import fcntl, glob, hashlib, os, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,6 +19,17 @@ def sent_at(text):
     except ValueError:
         return None
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def to_send(text):
+    """(the text, the one file to send) of a written submission, from its `text` by bin/states.sql: beside a text (.md) the file of the same
+    name with another ending, and any other text itself. None for what is not there."""
+    texts = [Path(text)] if os.path.exists(text) else sorted(map(Path, glob.glob(text)))
+    for t in texts:
+        beside = [p for p in t.parent.iterdir() if p.stem == t.stem and p != t] if t.suffix == ".md" else [t]
+        if len(beside) == 1:
+            return str(t), str(beside[0])
+    return str(texts[0]) if texts else None, None
 
 
 def marks(directory, id):
@@ -137,7 +148,10 @@ def handed(c, pic, r, device, path, page):
         sys.exit(f"`sending.browser_notes` names {notes}, which is not there; nothing is drawn")
     other, entries = batches.entries(c, batches.yaml.safe_dump([choice, conds], allow_unicode=True))
     x = pic.of[r["id"]]
-    text, sent = x["text"], Path(x["file"])
+    text, sent = to_send(x["text"])
+    if not sent:
+        sys.exit(f"{r['id']}: no one file to send is at {x['text']}; nothing is drawn")
+    sent = Path(sent)
     limit = f" Its limit, {x['cap']} in {x['days']} days" + (f" ({x['stated']})" if x["stated"] else "") + f", takes {x['room']} more now." if x["cap"] else ""
     return [batches.section(title, body) for title, body in (
         ("Which listing this is", f"Its id: {r['id']}\nIts title and party: {r['title']}, {r['on_behalf_of']}\n"
