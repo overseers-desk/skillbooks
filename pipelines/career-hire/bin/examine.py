@@ -381,6 +381,8 @@ def closing(brief):
             found[name] = m.group(1).strip()
         elif m := re.search(bold + r"\n(?:[ \t]*\n)?((?:[ \t]*[-*+][ \t]+(?!\*\*)\S.*\n?)+)", brief, re.M | re.I):
             found[name] = " ".join(re.sub(r"^\s*[-*+]\s+", "", x).strip() for x in m.group(1).splitlines() if x.strip())
+        elif m := re.search(bold + r"\n(?:[ \t]*\n)*([ \t]*[^-*+#\s].*)$", brief, re.M | re.I):  # the name alone on its line, its sentence on the next
+            found[name] = m.group(1).strip()
         else:
             found[name] = None
     return found
