@@ -25,7 +25,7 @@ def run(run):
         return run.say(f"openable: pages are being opened by another run (pid {', '.join(str(r.pid) for r in others)}); none is started beside it")
     named = []
     if run.ids or run.limit:
-        file = run.config_dir / "data" / "transition-open.ids"
+        file = run.place / "transition-open.ids"
         file.write_text("\n".join(ids) + "\n")
         named = ["--ids", str(file)]
     if run.shut:
@@ -33,7 +33,7 @@ def run(run):
     run.whole()
     opener = subprocess.Popen([sys.executable, str(LIB / "fetch.py"), str(run.config_dir), "open", *named], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     run.tried |= set(ids)
-    run.say(f"openable: opening pages (pid {opener.pid}; its progress is in data/fetch.log)")
+    run.say(f"openable: opening pages (pid {opener.pid}; its progress is in {run.place / 'fetch.log'})")
     n = 0
     while opener.poll() is None and not run.stopped("openable"):
         for _ in range(WAIT // 2):   # count again when it ends, or after WAIT at the latest

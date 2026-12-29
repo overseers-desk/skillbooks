@@ -14,7 +14,7 @@ prints a file of the campaign as it stands while the registry is kept from being
 what reads it from a pipe tells a file read whole from one cut short. A file that is not there prints that line alone; one that
 cannot be read prints no such line.
 """
-import fcntl, json, os, re, sqlite3, subprocess, sys
+import fcntl, hashlib, json, os, re, sqlite3, subprocess, sys
 from contextlib import closing, contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -59,6 +59,15 @@ def working_directory(directory):
         raise NotADirectoryError(work)
     _configurations[work] = base
     return work
+
+
+def run_directory(directory):
+    """Where the runs on a working directory keep their logs, locks and batches: on the machine they run on, since a lock and a pid mean
+    nothing on another, and the applicant's storage need not take an append. It is named for the working directory, whose records the
+    locks guard."""
+    work = Path(directory).resolve()
+    state = Path(os.environ.get("XDG_STATE_HOME") or "~/.local/state").expanduser()
+    return state / "sifts" / f"{work.name}-{hashlib.sha256(str(work).encode()).hexdigest()[:8]}"
 
 
 def settings(directory, text=None):

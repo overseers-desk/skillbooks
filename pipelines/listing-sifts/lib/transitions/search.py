@@ -18,7 +18,7 @@ def run(run):
         return print(subprocess.run(command + ["--dry-run"], capture_output=True, text=True).stdout.rstrip())
     run.whole()
     searching = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-    run.say(f"search: searching (pid {searching.pid}; its progress is in data/fetch.log)")
+    run.say(f"search: searching (pid {searching.pid}; its progress is in {run.place / 'fetch.log'})")
     n, why = 0, ""
     while searching.poll() is None:
         for _ in range(LOOK // 2):

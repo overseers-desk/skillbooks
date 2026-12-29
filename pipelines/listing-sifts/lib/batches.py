@@ -16,8 +16,8 @@ checker, the reader and the fit judge --max-chars N, for the first two also --ma
 For the submitter `prepare` draws one listing, the first on the ranking whose state is submittable and that is not drawn, for the browser on
 the device named, and prints its row and what else of its party was sent, held or tried (the methodology, Submit). --ids, the ids or a file
 of them, names what to send, each drawn where its state is submittable.
-`prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes data/batches/<job>-<stamp>-<n>.md
-for each batch and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
+`prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes an input file for each batch
+(where: specs/batches.md) and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
 changed meanwhile is left alone), publishing descriptions and Fit sections under that lock before their rows. It then runs conditions.py. For the condition checker it names each listing
 whose condition changed, with the words that settled it. Where the configuration names a `repository`, what either wrote of the campaign's
@@ -469,8 +469,8 @@ def put(c, job, preface, texts, header=None, record="", prompt=None, result=None
     prompt = Path(prompt or PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     for n in itertools.count(1):
-        base = c.d if job.startswith("submitter-") else reg.configuration(c.d)
-        path = base / "data" / "batches" / f"{job}-{stamp}-{n}.md"
+        base = c.d / "data" if job.startswith("submitter-") else reg.run_directory(c.d)   # a draw is evidence of a sending, so it stays with the records
+        path = base / "batches" / f"{job}-{stamp}-{n}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         try:
             open(path, "x").close()

@@ -8,17 +8,6 @@
 campaign directory/
   campaign.json5              # the applicant's choices, and where the applicant profile is
   applicant-profile.md        # only if the profile lives here (the methodology, "The applicant profile")
-  data/
-    fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
-    finds/{name}.tsv          # the new finds of a searches file, for the condition checker (specs/batches.md)
-    batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); asked.call, what the account last answered when a run asked it whether it was at a limit
-    transition.log            # append-only record of each run of bin/transition.py: start, what was finished, end and why
-    transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
-    transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
-    transition-open.ids       # the listings the run working openable handed on to bin/fetch.py open, where --ids or --limit named them
-    transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
-    transition-shortlisted.at_once     # the number of submissions that command is to write at once
-    transition-shortlisted.log         # what that command printed
 
 working directory/
   registry.tsv                # SIFTS registry
@@ -31,9 +20,23 @@ working directory/
     batches/                  # submitter inputs until the outcome is recorded
     pages/{id}.md.gz             # a listing's page as bin/fetch.py saved it ({id}.json.gz for a skill’s answer, either format also readable uncompressed); a listing not read, removed or skipped is readable where its page is here, openable where not
     searches/                 # what each source's searches returned, and each file's report with its mark (specs/searches.md)
+    finds/{name}.tsv          # the new finds of a searches file, for the condition checker (specs/batches.md)
+
+run directory/
+  fetch.log                 # append-only record of each run of bin/fetch.py: start, progress, end
+  batches/                  # the inputs and results of agents' batches (specs/batches.md), and for each batch what its agent's process printed ({batch}.call); asked.call, what the account last answered when a run asked it whether it was at a limit
+  transition.log            # append-only record of each run of bin/transition.py: start, what was finished, end and why
+  transition-{name}.lock    # held by the run of bin/transition.py that is working a state, or searching, with its pid
+  transition-{job}.ids      # the listings such a run handed on to a job (reader, researcher, scorer, fit-judge)
+  transition-open.ids       # the listings the run working openable handed on to bin/fetch.py open, where --ids or --limit named them
+  transition-shortlisted.queue.tsv   # the listings whose submission is to be written, for the configuration's `submissions.command`
+  transition-shortlisted.at_once     # the number of submissions that command is to write at once
+  transition-shortlisted.log         # what that command printed
 ```
 
-Pass the campaign directory to each command. `working_directory` defaults to that directory. The two trees above then coincide. Profiles, browser notes and the submission command use the campaign directory as their base. Listing evidence, submissions and the records of sending use the working directory.
+Pass the campaign directory to each command. `working_directory` defaults to that directory, and the first two trees above then coincide. Profiles, browser notes and the submission command use the campaign directory as their base. Programs write there only where it is the working directory too. Listing evidence, finds, submissions and the records of sending use the working directory.
+
+The run directory is `sifts/{name}-{hash}` under `$XDG_STATE_HOME`, or under `~/.local/state` where that is not set: the working directory's name, and a hash of its path. It holds what matters only on the machine the runs are on, and needs a disk that takes locks and appends, which synchronised storage may not. A working directory reached by another path starts a new one.
 
 `fetch.log` and `transition.log` have one form, a line for each thing that happened: its date-time, the pid, a kind and a text, tab-separated. A run opens with START, which gives the host, the boot and the command, and closes with END, which gives why it ended. A run with no END is under way while its process is there, was cut off by a reboot where the host has started again since, and was killed otherwise. Keep search results, saved pages and any submitter input awaiting an outcome. A draw can be the sole evidence of an attempted sending. Completed batches and intermediate files can be discarded between runs after their results have been recorded.
 

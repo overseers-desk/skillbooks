@@ -33,8 +33,12 @@ def row(i=1, **change):
 
 class CampaignTest(unittest.TestCase):
     def campaign(self, rows, **options):
-        tmp = tempfile.TemporaryDirectory()
+        tmp, state = tempfile.TemporaryDirectory(), tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        self.addCleanup(state.cleanup)
+        kept = patch.dict(os.environ, XDG_STATE_HOME=state.name)
+        kept.start()
+        self.addCleanup(kept.stop)
         d = Path(tmp.name)
         for folder in ("data/batches", "data/pages", "data/searches", "docs", "listings"):
             (d / folder).mkdir(parents=True)
@@ -89,6 +93,14 @@ class CampaignTest(unittest.TestCase):
                 self.assertIn("Example text", self.prepare(config, "reader").with_suffix(".md").read_text())
                 self.assertIn("J001", self.command(config, "registry.py", "cat", "registry.tsv"))
                 self.command(config, "transition.py")
+                self.assertEqual(self.prepare(config, "reader").parent, registry.run_directory(work) / "batches")
+                (work / "data/searches/greenhouse-20261201-100000.tsv").write_text(
+                    "key\ttitle\tsource_name\turl\tsource\nnew\tDesign\tOther\thttps://boards.greenhouse.io/other/jobs/99999\tgreenhouse\n")
+                (work / "data/searches/greenhouse-20261201-100000.report.tsv").write_text("search\treturned\n1\t1\n")
+                self.command(config, "enter.py", "match", work / "data/searches/greenhouse-20261201-100000.tsv")
+                self.assertTrue((work / "data/finds/greenhouse-20261201-100000.tsv").is_file())
+                if work != config:   # a run leaves nothing beside the settings
+                    self.assertEqual({p.name for p in config.iterdir()} - {work.name}, {"campaign.json5", "profile.yml"})
 
     def test_withheld_checked_before_notes_and_nested_serialization(self):
         d = self.campaign([row(value="", fit="")], withheld=[dict(profile="profile.yml", entry="private")])

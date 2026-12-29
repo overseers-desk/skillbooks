@@ -8,12 +8,12 @@ import runlog
 from transitions import NAMES, STOP, UNATTENDED
 
 ACCOUNT = ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL")   # what tells the claude command whose account it spends
-ENVIRONMENT = ("PATH", *ACCOUNT, "CLAUDE_CODE_SESSION_ID", "SSH_AUTH_SOCK")   # what a detached run takes from the session: its programs, its account, who started it, and the key a push needs
+ENVIRONMENT = ("PATH", *ACCOUNT, "CLAUDE_CODE_SESSION_ID", "SSH_AUTH_SOCK", "XDG_STATE_HOME")   # what a detached run takes from the session: its programs, its account, who started it, the key a push needs, and where its log is kept
 HOUR = 3600
 
 
 def all_of(directory):
-    return runlog.runs(registry.configuration(directory) / "data" / "transition.log", "transition.py")
+    return runlog.runs(registry.run_directory(directory) / "transition.log", "transition.py")
 
 
 def names_of(cmd):

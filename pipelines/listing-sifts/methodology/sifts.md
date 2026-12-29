@@ -1,6 +1,6 @@
 # SIFTS — evaluating listings and submitting to them
 
-Version 0.2.2
+Version 0.2.3
 
 This text is for whoever runs SIFTS: the jobs, the order of the work, and the rules the runner applies. The agents who do its jobs do not read it: each works from the input in its own folder under `confinement/`, and is given that and nothing else of the pipeline. Paths are from the pipeline's folder.
 
@@ -81,7 +81,7 @@ A run of `bin/transition.py` ends by itself, and says why: when nothing more is 
 
 ## The campaign directory
 
-Commands take the directory containing `campaign.json5`. The registry, listing files and limits live in the working directory, which defaults to that same directory. `specs/working-folder.md` gives its layout and what the configuration holds, and `specs/campaign-schema.json5` the configuration's keys. Every phase starts by reading the configuration.
+Commands take the directory containing `campaign.json5`. The registry, listing files and limits live in the working directory, which defaults to that same directory. The logs, locks and batches of runs are kept apart from both, on the machine the runs are on. `specs/working-folder.md` gives the layout and what the configuration holds, and `specs/campaign-schema.json5` the configuration's keys. Every phase starts by reading the configuration.
 
 Some of the configuration's entries bear on how the work is run and not on what is judged. `at_once` gives, for `readable`, `scorable` and `shortlisted`, how many agents work the state's listings at once (for `shortlisted`, how many submissions the command writes at once), for `openable`, which calls no agent, whether its pages are opened, and for `search` how many condition checkers check the new finds at once; `bin/transition.py` takes the number from there alone and reads it again on every pass, so that 0, or no entry, stops a state's work, or the search, for every session, with what is running left to finish. The reason for a 0 is written beside it as a comment, and is shown with the state. `assay.cutoff` gives the assay a listing's page is opened above, 0 where it gives none (Sweep, below). `repository`, where the working directory is kept in git, has `bin/transition.py` commit and push the record after each write-back, and `bin/submission.py`, `bin/enter.py`, `bin/batches.py` and `bin/conditions.py`, called by hand, after each call, each commit opening with its `commit_prefix`; a change confined to `at_once` is committed with the record when both directories coincide. `submissions.written` says where a listing's submission is written, which counts as written where the one file to send stands beside its text, and `submissions.command` what writes one.
 

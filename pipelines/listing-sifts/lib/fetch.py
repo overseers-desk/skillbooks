@@ -32,7 +32,7 @@ the platform refuses the caller.
 --dry-run lists the searches and makes none.
 A person or a session that wants a long run of either command to stop before its next call writes a file named HOLD in
 data/pages/ in the working directory; the run stops and exits 9.
-A run that is not a --dry-run appends to <campaign>/data/fetch.log (lib/runlog.py), which several runs share: START with the host's name,
+A run that is not a --dry-run appends to fetch.log in the run directory (lib/runlog.py), which several runs share: START with the host's name,
 the boot and the command with its arguments; LOG for each progress line printed to stderr; END with why the run ended: done, HOLD, a site
 that refused (its words), interrupted (SIGINT or SIGTERM), or error and its message. Remove HOLD by hand afterwards. SIGTERM also stops a run. The log is append-only and is not a state of any listing.
 """
@@ -58,7 +58,7 @@ BESIDE = 20            # seconds between two looks at how many runs of this file
 REFUSES = re.compile(r"HTTP (?:429|999)\b|\bsign.?in\b|authwall|checkpoint|challenge|blocking this address", re.I)   # a site's words that refuse the caller, not the row
 
 
-RUNLOG = None          # <campaign>/data/fetch.log while a run that is not a dry run is under way
+RUNLOG = None          # fetch.log while a run that is not a dry run is under way
 INTERRUPTED = None     # the name of the signal that interrupted the run
 
 
@@ -85,7 +85,7 @@ def ended(code):
 
 def under_way(campaign, command):
     """The runs of a command of this file on a campaign that are alive, as its fetch.log tells them."""
-    return [r for r in runlog.runs(registry.configuration(campaign) / "data" / "fetch.log", "fetch.py") if r.state == "working" and command in r.cmd.split()]
+    return [r for r in runlog.runs(registry.run_directory(campaign) / "fetch.log", "fetch.py") if r.state == "working" and command in r.cmd.split()]
 
 
 # ---- the registry, only through registry.py
@@ -1180,8 +1180,8 @@ def main():
         return COMMANDS[args.command](args.campaign, args)
     global RUNLOG
     (args.campaign / "data").mkdir(parents=True, exist_ok=True)
-    RUNLOG = registry.configuration(args.campaign) / "data" / "fetch.log"
-    RUNLOG.parent.mkdir(exist_ok=True)
+    RUNLOG = registry.run_directory(args.campaign) / "fetch.log"
+    RUNLOG.parent.mkdir(parents=True, exist_ok=True)
     signal.signal(signal.SIGINT, interrupt)
     signal.signal(signal.SIGTERM, interrupt)
     runlog.start(RUNLOG, " ".join(sys.argv))

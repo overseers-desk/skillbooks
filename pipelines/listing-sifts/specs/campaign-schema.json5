@@ -33,8 +33,9 @@
   // submissions: {
   //   command: [...],         // what writes the submissions, where the applicant uses something for it:
                                // a command run in the campaign directory, with {queue} where the queue's path
-                               // stands and {at_once} where the path of the file holding the number stands
-                               // (specs/working-folder.md)
+                               // stands, {at_once} where the path of the file holding the number stands
+                               // and {run_directory} where that of the run directory stands, for what the
+                               // command keeps while it runs (specs/working-folder.md)
   //   written: ...,           // the file that shows a listing's submission is written, as a path from the
                                // working directory with {id} where the listing's id stands and * for any
                                // run of characters (`../proposals/{id}-*.md`); without it, a written

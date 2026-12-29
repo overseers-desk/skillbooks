@@ -360,10 +360,10 @@ def searches_files(directory):
 def in_hand(directory):
     """The names, less their ending, of the searches files a run is still writing, or has written and is yet to enter."""
     from transitions import runs   # here, since it imports this file
-    data = reg.configuration(directory) / "data"
-    pid = re.match(r"pid (\d+)", lock.read_text()) if (lock := data / "transition-search.lock").exists() else None
+    place = reg.run_directory(directory)
+    pid = re.match(r"pid (\d+)", lock.read_text()) if (lock := place / "transition-search.lock").exists() else None
     began = next((r.since for r in runs.under_way(directory, ["search"]) if pid and r.pid == int(pid[1])), None)
-    return {m[1] for r in runlog.runs(data / "fetch.log", "fetch.py") if r.state == "working" or began and r.since >= began
+    return {m[1] for r in runlog.runs(place / "fetch.log", "fetch.py") if r.state == "working" or began and r.since >= began
             for *_, text in r.lines if (m := re.search(r" searches into (\S+)$", text))}
 
 
@@ -400,7 +400,7 @@ def match(directory, path):
     stmts = [reg.update(held[rid], sets, adds=("source",)) for rid, sets in plans.items() if sets]
     said = reg.write_rows(d, stmts)
     stamp = Path(path).stem
-    out = reg.configuration(d) / "data" / "finds" / f"{stamp}.tsv"
+    out = d / "data" / "finds" / f"{stamp}.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join("\t".join(r) for r in [fh] + [[f[c] for c in fh] for f in new]) + "\n")
     counts = {}

@@ -45,7 +45,7 @@ A run ends by itself, and says why, when nothing more is ready, at --until, when
 resets more than a day away or too late to leave an hour before --until (one that resets sooner is waited out), when the disk is nearly
 full, when failures come one after another, and when an hour and a half passes with no submission written. It then reports what it did, what it left and what is not committed. Nothing starts it
 again, and one a reboot cut off is shown as that. A listing cut off stays in its state.
-Runs are told from their log, data/transition.log. To cut a run off at once: systemctl --user stop <its unit>, or kill <its pid>, both shown
+Runs are told from their log, transition.log in the run directory (specs/working-folder.md). To cut a run off at once: systemctl --user stop <its unit>, or kill <its pid>, both shown
 with it; the agents at work are ended.
 """
 import argparse, contextlib, fcntl, importlib, os, re, shutil, signal, subprocess, sys, threading, time
@@ -77,9 +77,10 @@ class Run:
     def __init__(self, directory, limit=None, ids=None, dry_run=False, source=None, searches=None, until=None):
         self.directory = Path(directory).resolve()
         self.config_dir = registry.configuration(self.directory)
+        self.place = registry.run_directory(self.directory)
         self.limit, self.ids, self.dry_run, self.source, self.searches, self.until = limit, ids, dry_run, source, searches, until
         self.stop = threading.Event()
-        self.log = None         # data/transition.log, while main has a run under way
+        self.log = None         # transition.log, while main has a run under way
         self.over = ""          # why nothing new starts any more
         self.refused = []       # what the sites that refused it said
         self.waits = 0.0        # until when a usage limit is waited out
@@ -202,7 +203,7 @@ class Run:
 
     def logged(self, child):
         """What fetch.log holds of a child running fetch.py; None before it has written there."""
-        return next((r for r in reversed(runlog.runs(self.config_dir / "data" / "fetch.log", "fetch.py")) if r.pid == child.pid), None)
+        return next((r for r in reversed(runlog.runs(self.place / "fetch.log", "fetch.py")) if r.pid == child.pid), None)
 
     def follow(self, child, words, what, before):
         """How many lines of its log a child running fetch.py has written that match the words, those since `before` recorded as finished;
@@ -227,8 +228,8 @@ class Run:
     @contextlib.contextmanager
     def holding(self, state):
         """For a `with`: this run as the one that works a state of the campaign. Gives False where another run is working it."""
-        path = self.config_dir / "data" / f"transition-{state}.lock"
-        path.parent.mkdir(exist_ok=True)
+        path = self.place / f"transition-{state}.lock"
+        path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a+") as f:
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -265,7 +266,7 @@ class Run:
             self.say(f"{job}: {len(left)} listings were in two batches and are where they were; this run leaves them: {' '.join(left[:40])}")
         if not ids:
             return 0
-        only = self.config_dir / "data" / f"transition-{job}.ids"
+        only = self.place / f"transition-{job}.ids"
         only.write_text("\n".join(ids) + "\n")
         if (batches := self.prepare(job, "--ids", only)) is None:
             self.ended.add(state)
@@ -508,8 +509,8 @@ def main():
     if a.dry_run or a.names == ["submittable"]:
         return go(run, a.names, a.every)
     signal.signal(signal.SIGUSR1, lambda *_: setattr(run, "until", time.time()))   # what --until now sends
-    (run.config_dir / "data").mkdir(exist_ok=True)
-    run.log = run.config_dir / "data" / "transition.log"
+    run.place.mkdir(parents=True, exist_ok=True)
+    run.log = run.place / "transition.log"
     runlog.start(run.log, " ".join(sys.argv))
     if unit := apart.unit():
         run.note("UNIT", unit)
