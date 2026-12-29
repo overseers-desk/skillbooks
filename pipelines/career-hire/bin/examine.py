@@ -38,9 +38,11 @@ application's folder, waits while an agent it sent a message to is at work, and 
 messages included, running step and finish itself; a run that has ended has end.txt, and next says so. A message whose agent leaves
 nothing is given again twice, and then the run stops.
 """
-import contextlib, difflib, html, io, json, re, shlex, subprocess, sys, time
+import contextlib, difflib, html, io, json, os, re, shlex, subprocess, sys, time
 from datetime import datetime
 from pathlib import Path
+
+import writer as cx  # a Codex writer: codex() and outcome()
 
 BRIEFS = Path(__file__).resolve().parent.parent / "confinement"
 RUN, NEAR = 7, 2
@@ -668,6 +670,10 @@ def next_(args):
         busy, unseen = [], []
         for key in dict.fromkeys(x[2] for x in sent):
             times = [float(x[0]) for x in sent if x[2] == key]
+            if key.startswith("writer:") and is_codex(r):
+                if key == [x[2] for x in sent if x[2].startswith("writer:")][-1] and not (run / "writer" / f"exit-{sum(x[2].startswith('writer:') for x in sent)}").exists():
+                    busy.append(key)
+                continue
             aid, at, count = holder(agents, fragment(run, key))
             if count < len(times):
                 unseen.append(time.time() - times[-1])
@@ -686,6 +692,10 @@ def next_(args):
             acts = finished(run, f"stopped: {e.code}")
         with log.open("a") as f:
             f.writelines(f"{time.time():.0f}\t{a[0]}\t{a[-1]}\t{a[1]}\n" for a in acts)
+        if any(a[0] == "CODEX" for a in acts):
+            start_codex(run, r, sum(x.split("\t")[2:3] != [] and x.split("\t")[2].startswith("writer:") for x in log.read_text().split("\n")))
+            print("Agents are at work. Run the command again now.")
+            return
         if acts:
             out = [f"<<< {a[0]} {a[1]}\n{a[2]}\n>>>" for a in sorted(acts, key=lambda a: a[0] != "SEND")]
             starts = any(a[0] == "START" for a in acts)
@@ -694,6 +704,21 @@ def next_(args):
                                            "Send each SEND block with SendMessage, then run the command again at once."))
             return
     print(f"The run is over: {end.read_text().split(chr(10))[0]}\nReturn that line and nothing else.")
+
+
+def is_codex(r):
+    """True where the writer is a Codex model, whose name run.json's writer_type then holds."""
+    return r["writer_type"].startswith("gpt-")
+
+
+def start_codex(run, r, n):
+    """Starts the Codex writer's process for message n, as writer.py does; the record is the run's writer/ folder, whose exit-<n> says it is over."""
+    record = run / "writer"
+    (record / "tmp").mkdir(parents=True, exist_ok=True)
+    env = {k: os.environ[k] for k in ("HOME", "USER", "LANG", "PATH", "CODEX_HOME") if k in os.environ}
+    subprocess.Popen(["bash", "-c", cx.codex(record, Path(r["room"]), r["writer_type"], "medium", n, str(n))], cwd=r["room"],
+                     env=env | {"TMPDIR": str(record / "tmp")}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
 
 
 def fragment(run, key):
@@ -718,6 +743,9 @@ def decide(run, r, sent, agents):
         (run / "writer").mkdir(exist_ok=True)
         (run / "writer" / f"{k}.txt").write_text(text.strip() + "\n")
         key = f"writer:{k}:{s}"
+        if is_codex(r):
+            (run / "writer" / f"message-{len(writes) + 1}.txt").write_text(text.strip() + "\n")
+            return [("CODEX", r["writer_type"], text.strip(), key)]
         if k == 1:
             return [("START", f"{r['writer_type']} model opus effort medium", text.strip(), key)]
         return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
@@ -733,11 +761,16 @@ def decide(run, r, sent, agents):
     k, s, since = int(key.split(":")[1]), int(key.split(":")[2]), float(writes[-1][0])
     aid, at, _ = holder(agents, fragment(run, key))
     words = answer(agents, aid, at)
+    wrong = ""
+    if is_codex(r):
+        words, wrong = cx.outcome(run / "writer", str(len(writes))) if (run / "writer" / f"exit-{len(writes)}").exists() else (None, "no end")
     missing = made(app, s, since) if words is not None else "a reply"
     if missing:
         if tries(key) > TRY:
-            return finished(run, f"stopped: the writer's step {s} left no {missing} after {tries(key)} messages")
+            return finished(run, f"stopped: the writer's step {s} left no {missing} after {tries(key)} messages" + (f" ({wrong})" if wrong else ""))
         text = (run / "writer" / f"{k}.txt").read_text()
+        if is_codex(r):
+            return writer(k, s, text)
         if k == 1 and aid is None:
             return [("START", f"{r['writer_type']} model opus effort medium", text.strip(), key)]
         return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
