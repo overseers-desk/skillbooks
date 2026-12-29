@@ -28,7 +28,7 @@ Make the second version from them. A report says how the document read, and what
 
 A reader in the seat of whoever the post reports to has said what should be different on the second version. The comments are in <where>. The reader knows the candidate only from the document, so a comment says how it read; what to do about it is yours to choose from what the candidate file holds. Someone asked what should be different names something whether or not anything needs changing, so weigh each comment against the level of the document before adding anything. Read them all before changing anything, then make the third version once. What a comment asks for that the candidate file keeps out goes to the register.
 
-Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/`. A superlative needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
+Then check every claim of the third version against its source, the whole document and not only what changed. Write the source's words beside the document's in `examine/`. A superlative stands where the candidate file has it; one of your own needs a source a reader could open. Read the document against each held-back fact, pitfall and default in the candidate file, and see that it carries the candidate's contact details from that file. Correct what fails, and stop.
 
 ## 6. The fourth version
 
