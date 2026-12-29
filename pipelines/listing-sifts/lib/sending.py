@@ -108,7 +108,7 @@ def draw(c, pic, named):
                 print(f"not drawn\t{i}\t{r['title']}\tits state is {x['state']}: {x['why']}")
             continue
         if (same := [by[s] for s in ident.same(r) if enter.live(by[s])]) and (first := enter.standing(same + [r], written, drawn))[0] is not r:
-            sys.exit(f"{i} repeats {first[0]['id']}, which stands ({first[1]}): `enter.py {c.d} repeats` settles it; nothing is drawn")
+            sys.exit(f"{i} repeats {first[0]['id']}, which stands ({first[1]}): `enter.py {registry.configuration(c.d)} repeats` settles it; nothing is drawn")
         if named or not (near := {s: how for s, how in alike(ident, by, r).items() if s in past}):
             return r, held
         note = "looks like " + "; ".join(f"{s}, {by[s]['submission'] or 'drawn'} {by[s]['submission_at']}".rstrip() + f" ({how})" for s, how in near.items()) + (

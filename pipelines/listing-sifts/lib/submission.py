@@ -212,7 +212,7 @@ def write(campaign, cfg, id, outcome, sets):
     if more:
         print(f"{first['id']} gained {', '.join(f'{k} {v}' for k, v in more.items())}" if said[1][1] else f"{first['id']} changed meanwhile and gained nothing")
     if set(more) - {"source"}:
-        print("conditions.py:", subprocess.run([sys.executable, str(HERE / "conditions.py"), campaign], capture_output=True, text=True, env=kept()).stdout.strip())
+        print("conditions.py:", subprocess.run([sys.executable, str(HERE / "conditions.py"), str(registry.configuration(campaign))], capture_output=True, text=True, env=kept()).stdout.strip())
     if outcome == "sent" and not (stage or was["status"]):
         print(f"{id}: neither the configuration nor the kind's spec lists the stages of `status`, which is left empty")
     return {**was, **now, "address": now.get("url") or was["route"]}, now
@@ -272,7 +272,7 @@ def likenesses(campaign, id):
     for i, post in same.items():
         first = enter.standing([me, by[i]], c.written, c.drawn)[0]["id"]
         gone = i if first == id else id
-        print(f"{i} repeats it ({post}): remove {gone}{settled(gone)} with  submission.py {campaign} {gone} ruled now \"repeats {first}\" {REPEAT}")
+        print(f"{i} repeats it ({post}): remove {gone}{settled(gone)} with  submission.py {registry.configuration(campaign)} {gone} ruled now \"repeats {first}\" {REPEAT}")
     for i, how in alike(c.live, by, me).items():
         if i not in same and by[i]["submission"] != "sent":
             print(f"{i} looks like it, {how} ({by[i]['title']}; {by[i]['location']}): where it is the same listing, remove it as a repeat{settled(i)}, `ruled` with {REPEAT}")

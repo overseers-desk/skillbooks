@@ -357,7 +357,7 @@ def overview(run):
     shown = [r for r in all_ if r.state == "working" or datetime.now() - r.last < timedelta(days=1)] or all_[-1:]
     lines += ["", "runs:" if shown else "runs: none yet", *(apart.standing(r) for r in sorted(shown, key=lambda r: (r.state == "working", r.last)))]
     if files := enter.waiting(run.directory):
-        lines += ["", f"{len(files)} searches files wait to be entered (enter.py {run.directory.name} take <file>, or leave \"<why>\" <file>): " + " ".join(f.name for f in files[:8]) + " …" * (len(files) > 8)]
+        lines += ["", f"{len(files)} searches files wait to be entered (enter.py {run.config_dir} take <file>, or leave \"<why>\" <file>): " + " ".join(f.name for f in files[:8]) + " …" * (len(files) > 8)]
     return "\n".join(lines)
 
 
