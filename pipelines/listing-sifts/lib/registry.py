@@ -231,9 +231,10 @@ def write(path, header, rows, ends, publish=()):
     try:
         for action in publish:
             action()
-        os.replace(tmp, path)
-    finally:
+    except BaseException:
         tmp.unlink(missing_ok=True)
+        raise
+    os.replace(tmp, path)   # some storage deletes the old file first: where this then fails, `tmp` is the only copy, and stays
 
 
 def session():
