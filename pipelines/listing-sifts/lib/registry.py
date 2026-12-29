@@ -62,9 +62,7 @@ def working_directory(directory):
 
 
 def run_directory(directory):
-    """Where the runs on a working directory keep their logs, locks and batches: on the machine they run on, since a lock and a pid mean
-    nothing on another, and the applicant's storage need not take an append. It is named for the working directory, whose records the
-    locks guard."""
+    """The run directory of a working directory (specs/working-folder.md)."""
     work = Path(directory).resolve()
     state = Path(os.environ.get("XDG_STATE_HOME") or "~/.local/state").expanduser()
     return state / "sifts" / f"{work.name}-{hashlib.sha256(str(work).encode()).hexdigest()[:8]}"

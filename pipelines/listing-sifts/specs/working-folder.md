@@ -34,9 +34,9 @@ run directory/
   transition-shortlisted.log         # what that command printed
 ```
 
-Pass the campaign directory to each command. `working_directory` defaults to that directory, and the first two trees above then coincide. Profiles, browser notes and the submission command use the campaign directory as their base. Programs write there only where it is the working directory too. Listing evidence, finds, submissions and the records of sending use the working directory.
+Pass the campaign directory to each command. `working_directory` defaults to that directory, and the first two trees above then coincide. Profiles, browser notes and the submission command use the campaign directory as their base. Listing evidence, finds, submissions and the records of sending use the working directory.
 
-The run directory is `sifts/{name}-{hash}` under `$XDG_STATE_HOME`, or under `~/.local/state` where that is not set: the working directory's name, and a hash of its path. It holds what matters only on the machine the runs are on, and needs a disk that takes locks and appends, which synchronised storage may not. A working directory reached by another path starts a new one.
+The run directory is `sifts/{name}-{hash}` under `$XDG_STATE_HOME`, or under `~/.local/state` where that is not set: the working directory's name, and a hash of its path. It holds what matters only on the machine the runs are on, and needs a disk that takes locks and appends, which synchronised storage may not.
 
 `fetch.log` and `transition.log` have one form, a line for each thing that happened: its date-time, the pid, a kind and a text, tab-separated. A run opens with START, which gives the host, the boot and the command, and closes with END, which gives why it ended. A run with no END is under way while its process is there, was cut off by a reboot where the host has started again since, and was killed otherwise. Keep search results, saved pages and any submitter input awaiting an outcome. A draw can be the sole evidence of an attempted sending. Completed batches and intermediate files can be discarded between runs after their results have been recorded.
 
@@ -49,7 +49,7 @@ The run directory is `sifts/{name}-{hash}` under `$XDG_STATE_HOME`, or under `~/
 
 The command waits at a usage limit by itself, and nothing it is given tells the run so. After half an hour with no submission written the run asks the account, by a call of an agent on nothing, and ends where the limit resets too late to be waited out. It asks three times at most, half an hour apart or more, and ends where an hour and a half has then passed with nothing written.
 
-The command opens each listing again as its first act for it, with `bin/fetch.py <campaign-directory> check <id>`, and writes none for a listing that answers `closed`. It leaves each submission where `submissions.written` looks for it, whole at once, since a file found there, or a folder where `{id}` stands in a folder's name, counts as a submission written.
+The command opens each listing again as its first act for it, with `bin/fetch.py <campaign-directory> check <id>`, and writes none for a listing that answers `closed`. It leaves each submission where `submissions.written` looks for it, whole at once, since what is found there counts as a submission written.
 
 ## The record of a sending
 

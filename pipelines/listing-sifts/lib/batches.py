@@ -469,7 +469,7 @@ def put(c, job, preface, texts, header=None, record="", prompt=None, result=None
     prompt = Path(prompt or PIPE / "confinement" / job / "prompt.md").read_text().replace("{RECORD}", record).rstrip("\n").split("\n")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     for n in itertools.count(1):
-        base = c.d / "data" if job.startswith("submitter-") else reg.run_directory(c.d)   # a draw is evidence of a sending, so it stays with the records
+        base = c.d / "data" if job.startswith("submitter-") else reg.run_directory(c.d)   # a draw is evidence of a sending
         path = base / "batches" / f"{job}-{stamp}-{n}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         try:
