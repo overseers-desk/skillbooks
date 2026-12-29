@@ -60,7 +60,7 @@ The submitter's account of a listing's submission is the file `sending.records` 
 - `at`: the time of the sending, as the row's `submission_at` holds it
 - `session`: who recorded it, as the row's `submission_session` holds it
 - `route`: where it was sent: the address filed at where one was given, and otherwise the row's `route`
-- `file`: the full path of the file sent: for a listing drawn for a submitter, the one its input named, and else the one `submissions.written` leads to (beside a text (`.md`), the file of the same name with another ending; otherwise the file it finds). Empty where there is no such file, or several, and where the submission was made before the file was
+- `file`: the full path of the file sent: for a listing drawn for a submitter, the one its input named, and else the one `submissions.written` leads to (beside a text (`.md`), the file of the same name with another ending; otherwise the file it finds). Empty where there is no such file, or several beside one text, and where the submission was made before the file was
 - `sha256`: the sha256 of that file's bytes, for a listing drawn as its input gave it, and empty with `file`
 - `commit`: the last commit that changed the file `submissions.written` finds for the listing, in the repository that holds it: the text the file sent is made from, since a file made again from the same text may not hash the same. It is followed by `+dirty` where that file has changes not committed, and is empty where the configuration names no `repository`, there is no such text, no commit of it is found, or the submission was made before the file was
 - `confirmation`: the publisher's reference or words, as the row's `notes_submission` holds them

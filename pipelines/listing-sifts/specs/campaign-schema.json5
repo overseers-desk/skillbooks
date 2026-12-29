@@ -42,7 +42,7 @@
                                // submission cannot be told from the registry's side. Where {id} names a folder,
                                // the folder alone shows it. Where the file is a text (.md),
                                // what is sent is the file of the same name beside it with another ending;
-                               // any other file is itself what is sent
+                               // any other file is itself what is sent. Of several, the first by name is sent
   // },
 
   // at_once: {                // how many agents work a state's listings at once when bin/transition.py
