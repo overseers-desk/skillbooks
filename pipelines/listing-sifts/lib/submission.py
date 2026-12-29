@@ -119,7 +119,7 @@ def attempt(what, do, *args):
 
 def what_was_sent(id, at, text, file, m):
     """(the file sent, its sha256, the text it is made from) of a sending made at the time `at`: what the mark `m` says the submitter was
-    handed, else the written submission's (sending.to_send). What is not known of them is None, and it says why: there is
+    handed, else the written submission's `file` and `text`, from sending.to_send. What is not known of them is None, and it says why: there is
     no such file, or it was made after the sending."""
     if m and m["file"] and at and at >= m["at"].replace(microsecond=0):
         return m["file"], m["sha256"], text

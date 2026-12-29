@@ -22,8 +22,9 @@ def sent_at(text):
 
 
 def to_send(text):
-    """(the text, the one file to send) of a written submission, from its `text` by bin/states.sql: beside a text (.md) the file of the same
-    name with another ending, and any other text itself. None for what is not there."""
+    """(text, file to send) of a written submission, from the `text` of bin/states.sql, which may still hold a * where {id} names a folder.
+    Beside a text (.md) the file to send is the one file of the same name with another ending; any other text is itself sent. None for
+    what is not found."""
     texts = [Path(text)] if os.path.exists(text) else sorted(map(Path, glob.glob(text)))
     for t in texts:
         beside = [p for p in t.parent.iterdir() if p.stem == t.stem and p != t] if t.suffix == ".md" else [t]

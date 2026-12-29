@@ -40,8 +40,8 @@
                                // working directory with {id} where the listing's id stands and * for any
                                // run of characters (`../proposals/{id}-*.md`); without it, a written
                                // submission cannot be told from the registry's side. Where {id} names a folder,
-                               // the folder's being there shows it, and none is opened until its submission is
-                               // sent, so the command puts the folder in place whole. Where the file is a text (.md),
+                               // its being there shows it written, and the states do not look inside, so the
+                               // command puts the folder in place whole. Where the file is a text (.md),
                                // what is sent is the file of the same name beside it with another ending;
                                // any other file is itself what is sent
   // },

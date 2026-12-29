@@ -12,10 +12,10 @@ D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; C=$
 --         `assay`, by band of assay, how many listings were read and how many of those the campaign wanted (on the ranking, or sent,
 --         held or tried), so that a person sees what the cut-off loses;
 --         `fill`, each scored listing whose empty places the scorer could be asked, where some figures for them would let it on;
---         `check`, the file, draw and undefined bounds for the registry checker;
+--         `check`, the text, draw and undefined bounds for the registry checker;
 --         `rows`, a header and a line for every listing, for programs: id state rank party room sent cap days stated stars fit starsok waits
---         text drawn why assay. `waits` is 1 for a listing that waits for the fit judge; `text` is its written text, set exactly where its submission
---         counts as written, with a * of `submissions.written` left standing in the name of a file that is in a folder of the listing's own.
+--         text drawn why assay. `waits` is 1 for a listing that waits for the fit judge; `text` is the written submission's path, empty where none is
+--         written; where {id} names a folder it ends with the rest of `submissions.written`, its * unexpanded, since no folder is opened here.
 --   date: the moment the states hold at (default now). A date with no time is midnight UTC; a time with no offset is UTC.
 -- It reads campaign.json5; registry.tsv and the limits file, both by `lib/registry.py . cat`, which holds the registry's lock while it reads;
 -- the names of the written submissions and the pages saved in data/pages, by shell globs; and the submitters' inputs in data/batches. Line 2
@@ -397,7 +397,7 @@ CREATE TABLE texts AS SELECT name, prefix || substr(after, 1, length(after) - le
   FROM (SELECT x.name, w.prefix, substr(x.name, length(w.pre) + length(w.prefix) + 1) AS after
         FROM fl x, wpat w WHERE substr(x.name, length(w.pre) + 1, length(w.prefix)) = w.prefix);
 DELETE FROM texts WHERE id = (SELECT prefix FROM wpat) OR NOT name GLOB replace((SELECT pat FROM wpat), '{id}', id);
--- Written: what {id} names is there. Of a folder, `text` ends with the rest of the pattern as it stands, since none is opened here.
+-- Written: what {id} names is there.
 CREATE TABLE written AS SELECT id, min(name) || (SELECT rest FROM wpat) AS text FROM texts GROUP BY id;
 CREATE INDEX written_id ON written(id);
 CREATE TABLE page AS SELECT DISTINCT substr(name, 12, length(name) - CASE WHEN name LIKE '%.json' THEN 16 ELSE 14 END) AS id FROM (SELECT CASE WHEN name LIKE '%.gz' THEN substr(name,1,length(name)-3) ELSE name END AS name FROM pl);
