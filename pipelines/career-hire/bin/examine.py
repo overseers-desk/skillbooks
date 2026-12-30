@@ -15,7 +15,7 @@ Usage:
              [--held <file>...] [--stands <file>...] [--sources <file or folder>...] [--skill <prose-stethoscope folder>] [--outline <file>]
              [--title <t>] [--where <w>] [--wait]
   examine.py version <application>
-  examine.py finish <application> [<document>] [--head <file>...]
+  examine.py finish <application> [<document>] [--head <file>...] [--writer <model>]
   examine.py next <run>
 
 advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
@@ -37,7 +37,7 @@ files in it), also looks up the words examine/claims.md quotes and names to the 
 version begins the next version of the document: the one dated document moves to superseded/ with its PDF, and a copy of it, whose name it
 prints, takes the name the clock gives.
 finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup into the PDF of
-the same name beside it, printing what the writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, and each version
+the same name beside it, printing what the writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, the model that wrote it where --writer gives one, and each version
 of prose-stethoscope that the application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
 next is what the relay of a run started by batch.py runs: it reads the run folder's run.json, its next.log, the agents' transcripts and the
 application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
@@ -45,10 +45,14 @@ messages included, running step and finish itself; a run that has ended has end.
 nothing is given again twice, and then the run stops. A message whose agent's turn was ended by an API error is given again too, after a pause
 that grows (PAUSES), to the writer as a step that was cut off; when an error ends it after the last pause, next writes cut.txt, and the post is
 batch.py's to take up again.
+Where run.json names a writer_model, the writer is a Codex model: next starts its turn as a process of its own (bin/writer.py), reads its reply and its
+errors from the run's writer/ folder, and treats a failed turn as an API error that ended an agent's turn.
 """
-import contextlib, difflib, html, io, json, re, shlex, shutil, subprocess, sys, time
+import contextlib, difflib, html, io, json, os, re, shlex, shutil, subprocess, sys, time
 from datetime import datetime
 from pathlib import Path
+
+import writer as cx  # a Codex writer: codex() and outcome()
 
 BRIEFS = Path(__file__).resolve().parent.parent / "confinement"
 RUN, NEAR = 7, 2
@@ -394,6 +398,8 @@ def closing(brief):
             found[name] = m.group(1).strip()
         elif m := re.search(bold + r"\n(?:[ \t]*\n)?((?:[ \t]*[-*+][ \t]+(?!\*\*)\S.*\n?)+)", brief, re.M | re.I):
             found[name] = " ".join(re.sub(r"^\s*[-*+]\s+", "", x).strip() for x in m.group(1).splitlines() if x.strip())
+        elif m := re.search(bold + r"\n(?:[ \t]*\n)*([ \t]*[^-*+#\s].*)$", brief, re.M | re.I):  # the name alone on its line, its sentence on the next
+            found[name] = m.group(1).strip()
         else:
             found[name] = None
     return found
@@ -645,7 +651,7 @@ def typeset(text, pdf):
 
 
 def finish(args):
-    pos, opts = split_options(args, "--head")
+    pos, opts = split_options(args, "--head", "--writer")
     app = Path(pos[0]).resolve()
     doc = document(app, pos[1] if len(pos) > 1 else None)
     hire = re.search(r"^Version (\S+)$", (BRIEFS.parent / "methodology" / "hire.md").read_text(), re.M).group(1)
@@ -662,8 +668,9 @@ def finish(args):
     if "{=typst}" in text and (said := typeset(text, doc.with_suffix(".pdf"))):
         doc.write_text(text + "\n")
         sys.exit("Send the writer this, by continuing the same agent, and run this again when it has stopped:\n\n" + turn(7).replace("<what it said>", said.strip()))
-    doc.write_text(f"{text}\n\n<!-- Made with HIRE {hire}, prose-stethoscope {heard} -->\n")
-    print(f"{doc}: HIRE {hire}, prose-stethoscope {heard}")
+    by = f", written by {opts['--writer'][0]}" if opts["--writer"] else ""
+    doc.write_text(f"{text}\n\n<!-- Made with HIRE {hire}{by}, prose-stethoscope {heard} -->\n")
+    print(f"{doc}: HIRE {hire}{by}, prose-stethoscope {heard}")
     return doc
 
 
@@ -723,7 +730,7 @@ def dated(app):
 def approach_files(app):
     """The approaches' tops, in order, and the outline they share; or what is wrong with the folder."""
     files = sorted(p for p in (app / "approaches").glob("*.md") if p.name != "notes.md")
-    outline = [p for p in files if "outline" in p.name.lower()]
+    outline = [p for p in files if re.search(r"outline|body", p.name.lower())]
     tops = [p for p in files if p not in outline]
     if len(outline) != 1 or len(tops) < 2:
         return None, f"approaches/ holds {len(tops)} tops and {len(outline)} outlines (a file whose name holds 'outline')"
@@ -760,6 +767,18 @@ def next_(args):
         busy, unseen, errors = [], [], {}
         for key in dict.fromkeys(x[2] for x in sent):
             times = [float(x[0]) for x in sent if x[2] == key]
+            if key.startswith("writer:") and is_codex(r):   # its turns are read from the record: only the last message can be at work
+                if key == [x[2] for x in sent if x[2].startswith("writer:")][-1]:
+                    n = sum(x[2].startswith("writer:") for x in sent)
+                    over_turn = run / "writer" / f"exit-{n}"
+                    if not over_turn.exists():
+                        busy.append(key)
+                    elif (wrong := cx.outcome(run / "writer", n)[1]) is not None:
+                        if again(key) < len(PAUSES) and time.time() < over_turn.stat().st_mtime + PAUSES[again(key)]:
+                            busy.append(key)
+                        else:
+                            errors[key] = wrong
+                continue
             aid, at, count = holder(agents, fragment(run, key))
             if count < len(times):
                 unseen.append(time.time() - times[-1])
@@ -787,6 +806,10 @@ def next_(args):
             acts = []
         with log.open("a") as f:
             f.writelines("\t".join([f"{time.time():.0f}", a[0], a[-1], a[1], *([AFTER] if a[-1] in errors else [])]) + "\n" for a in acts)
+        if any(a[0] == "CODEX" for a in acts):
+            start_codex(run, r, sum(line.split("\t")[2].startswith("writer:") for line in log.read_text().split("\n") if line))
+            print("Nothing is due yet. Run the command again now.")
+            return
         if acts:
             out = [f"<<< {a[0]} {a[1]}\n{a[2]}\n>>>" for a in sorted(acts, key=lambda a: a[0] != "SEND")]
             starts = any(a[0] == "START" for a in acts)
@@ -795,6 +818,21 @@ def next_(args):
                                            "Send each SEND block with SendMessage, then run the command again at once."))
             return
     print(f"The run is over: {over().read_text().split(chr(10))[0]}\nReturn that line and nothing else.")
+
+
+def is_codex(r):
+    """Whether the writer is a Codex model, which run.json's writer_model then names."""
+    return bool(r.get("writer_model"))
+
+
+def start_codex(run, r, n):
+    """Starts the Codex writer's turn on message n, whose file decide has written, in a session and a process group of its own."""
+    record = run / "writer"
+    (record / "tmp").mkdir(parents=True, exist_ok=True)
+    env = {k: os.environ[k] for k in ("HOME", "USER", "LANG", "PATH", "CODEX_HOME") if k in os.environ}
+    subprocess.Popen(["bash", "-c", cx.codex(record, Path(r["room"]), r["writer_model"], "medium", n)], cwd=r["room"],
+                     env=env | {"TMPDIR": str(record / "tmp")}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
 
 
 def fragment(run, key):
@@ -815,10 +853,17 @@ def decide(run, r, sent, agents, errors):
     tries = lambda key: sum(x[2] == key and x[-1] != AFTER for x in sent)
     writes = [x for x in sent if x[2].startswith("writer:")]
 
+    def codex(key, text):
+        """The message to the Codex writer, in a file of its own, since a message given again is a new one."""
+        (run / "writer" / f"message-{len(writes) + 1}.txt").write_text(text.strip() + "\n")
+        return [("CODEX", r["writer_model"], text.strip(), key)]
+
     def writer(k, s, text):
         (run / "writer").mkdir(exist_ok=True)
         (run / "writer" / f"{k}.txt").write_text(text.strip() + "\n")
         key = f"writer:{k}:{s}"
+        if is_codex(r):
+            return codex(key, text)
         if k == 1:
             return [("START", f"{r['writer_type']} model opus effort medium", text.strip(), key)]
         return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
@@ -828,13 +873,15 @@ def decide(run, r, sent, agents, errors):
         place = (BRIEFS / "writer" / "working-place.md").read_text().strip()
         for k in ("room", "listing", "registry", "candidate_file", "page_style", "app_in_room"):
             place = place.replace("{" + k + "}", r[k])
-        return writer(1, 1, "\n\n".join([r["ceremony"]["writer"], (BRIEFS / "writer" / "prompt.md").read_text().strip(), place,
+        return writer(1, 1, "\n\n".join([r["ceremony"]["codex" if is_codex(r) else "writer"], (BRIEFS / "writer" / "prompt.md").read_text().strip(), place,
                                           turn(1).replace("<title>", r["title"]).replace("<where>", str(Path(r["room"]) / listing))]))
     key = writes[-1][2]
     k, s = int(key.split(":")[1]), int(key.split(":")[2])
     since = max(float(x[0]) for x in writes if x[2] == key and x[-1] != AFTER)  # a message given again after an error does not count: the step cut off may already have left what made() looks for
     aid, at, _ = holder(agents, fragment(run, key))
     words = answer(agents, aid, at)
+    if is_codex(r):
+        words = cx.outcome(run / "writer", len(writes))[0] if (run / "writer" / f"exit-{len(writes)}").exists() else None
     missing = made(app, s, since) if words is not None else "reply"
     if missing:
         if tries(key) > TRY and key not in errors:
@@ -842,6 +889,8 @@ def decide(run, r, sent, agents, errors):
         text = (run / "writer" / f"{k}.txt").read_text()
         if key in errors:
             text = turn(8).replace("<the step>", text)
+        if is_codex(r):
+            return codex(key, text)
         if k == 1 and aid is None:
             return [("START", f"{r['writer_type']} model opus effort medium", text.strip(), key)]
         return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
@@ -869,7 +918,7 @@ def decide(run, r, sent, agents, errors):
         return readers_due(r, due, agents, tries, errors)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            doc = finish([str(app), "--head", r["page_head"]])
+            doc = finish([str(app), "--head", r["page_head"], "--writer", r.get("writer_model") or r["model"]])
     except SystemExit as e:
         said = str(e.code)
         if not said.startswith("Send the writer this") or len({x[2] for x in writes if x[2].endswith(":7")}) >= TRY:

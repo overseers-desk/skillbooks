@@ -28,11 +28,17 @@ The settings file (<folder>/settings.json, or the one --settings names) holds wh
   model              the model of a run's process, by its full name: an Opus, since its agents are started as "opus", which gives them
                      the version of the agent that starts them
   writer_type, reader_type  the agent types of the writer and of the judges and readers
+  writer_model       optional: where it is given, a Codex model of that name writes, at medium effort, in place of the Claude agent writer_type
+                     names; the judges, the readers and the relay stay Claude. It is copied into run.json. The writer's process is in a group of its own,
+                     and the batch ends it with its run
+  withheld           optional, {file: [dotted keys]}, applied only where writer_model is given, after `cut`: each such file of a room is without those keys
+                     and without its comments. A key the file does not hold, or a file the room does not hold, stops the room's building
   open_check         a command, as a list, that opens a post's page: run with the post's identifier after it as the first act of a run. Where
                      the last line it prints is `closed`, the post gets no document and <folder>/runs/<post>/closed.txt; with any other
                      the run goes on. Without it, no page is opened
   rooms              the folder rooms are made in, outside any repository; ~/.local/state/hire/rooms where the file gives none
-  ceremony           relay, writer, reader: lines this environment requires at the top of such an agent's first message
+  ceremony           relay, writer, reader: lines this environment requires at the top of such an agent's first message; codex, the line for a
+                     Codex writer, which the writer line is not sent to (required where writer_model is given)
   queue_columns      where the queue names its columns otherwise: this program's name for a column -> the queue's
 The queue (<folder>/queue.tsv, or the one --queue names) has a header line and a row for each post. Its columns, in any order:
   post     the post's identifier
@@ -48,15 +54,17 @@ and as it ends, and names each document whose run ended at another commit than i
 run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and process.err, next.log, writer/, and end.txt once the run
 has ended, or cut.txt where it was cut off, by the batch or, where API errors kept ending an agent's turn, by `examine.py next`. A run is one
 `claude -p` process in the pipeline's folder whose one agent, the relay, carries out what `examine.py next` prints. A run whose room,
-attempt folder and transcripts show no change for STALL seconds, or that has run LONGEST seconds, is ended with its process group. A usage limit with a stated reset pauses the batch until then; one without, or a refused account, stops it.
+attempt folder and transcripts show no change for STALL seconds, or that has run LONGEST seconds, is ended with its process group. A usage limit, Claude's or Codex's, with a stated reset pauses the batch until then; one without, a reset more than a day away,
+or a refused account stops it, and the run it cut is cut as "usage limit", which counts as neither an attempt nor a failure. An ended run's folder is
+filed in a thread, four at a time, while the loop goes on; the batch ends when the last filing has ended, and one that fails is said in the log.
 """
-import argparse, contextlib, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time, uuid
+import argparse, contextlib, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time, uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 PIPE = Path(__file__).resolve().parent.parent
-STALL, LONGEST, PASS, ATTEMPTS = 20 * 60, 2 * 3600, 30, 2
+STALL, LONGEST, PASS, ATTEMPTS, FILINGS = 20 * 60, 2 * 3600, 30, 2, 4
 BREAK = (4, 15 * 60)  # this many runs failing within this many seconds stop the batch: at a limit no reset names, every run fails at once
 COLUMNS = ("post", "folder", "title", "party", "listing", "held")
 DOCUMENTS = {".md", ".txt", ".tsv", ".csv", ".prompt", ".reply", ".pdf", ".docx", ".tex", ".typ", ".typst", ".html", ".htm", ".xml", ".json", ".yaml", ".yml", ".xlsx",
@@ -64,7 +72,7 @@ DOCUMENTS = {".md", ".txt", ".tsv", ".csv", ".prompt", ".reply", ".pdf", ".docx"
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
 # questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
-RESET = re.compile(r"(?:resets|reinicia|restablece)\s+(?:([A-Z][a-z]{2}) (\d{1,2}),?\s+(?:at\s+)?)?(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?|\d{1,2}:\d{2}(?::\d{2})?)", re.I)
+RESET = re.compile(r"(?:resets|reinicia|restablece|try again at)\s+(?:([A-Z][a-z]{2})[a-z]* (\d{1,2})(?:st|nd|rd|th)?,?\s+(?:(\d{4}),?\s+)?(?:at\s+)?)?(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?|\d{1,2}:\d{2}(?::\d{2})?)", re.I)
 WINDOW = re.compile(r"usage limit|session limit|weekly limit|monthly limit|spend limit|fast limit|hour limit|límite de", re.I)
 
 
@@ -93,10 +101,10 @@ def reset_secs(text):
     at = now.replace(hour=h, minute=minute, second=0, microsecond=0)
     if m.group(1):
         try:
-            at = at.replace(month=datetime.strptime(m.group(1), "%b").month, day=int(m.group(2)))
+            at = at.replace(month=datetime.strptime(m.group(1), "%b").month, day=int(m.group(2)), **({"year": int(m.group(3))} if m.group(3) else {}))
         except ValueError:
             return None
-        if at < now - timedelta(days=1):  # a date in January, read in December
+        if not m.group(3) and at < now - timedelta(days=1):  # a date in January, read in December
             at = at.replace(year=at.year + 1)
     else:
         at += timedelta(days=1) if at <= now else timedelta()
@@ -114,6 +122,8 @@ def limit(att):
     text = " ".join([str(d.get("result", ""))] + [(att / f).read_text(errors="replace") for f in ("process.err", "cut.txt") if (att / f).exists()])
     secs = reset_secs(text)
     if secs and re.search(r"limit|límite", text, re.I):
+        if secs > 24 * 3600:   # a limit that far off ends the batch, for Claude's account as for Codex's
+            return "halt", f"a usage limit that resets in {secs / 3600:.0f} hours: " + " ".join(text.split())[:300]
         return "wait", secs
     if WINDOW.search(text):
         return "halt", "a usage limit with no reset time that reads: " + " ".join(text.split())[:300]
@@ -148,37 +158,88 @@ def pointers(candidate, known):
     return found
 
 
+def key_lines(lines):
+    """Each line of a block-mapping YAML text that opens a key: (its index, its indent, its name)."""
+    keyed = []
+    for i, line in enumerate(lines):
+        m = re.match(r"^( *)([A-Za-z_][A-Za-z0-9_-]*):(\s|$)", line)
+        if m:
+            keyed.append((i, len(m.group(1)), m.group(2)))
+    return keyed
+
+
+def locate(lines, keyed, path, name, what):
+    """The lines of the key at the dotted path: the lines of the keys above it, then its own first line and the line its block ends before."""
+    lo, hi, above = 0, len(lines), []
+    keys = path.split(".")
+    for depth, key in enumerate(keys):
+        inside = [(i, n, k) for i, n, k in keyed if lo <= i < hi]
+        level = min((n for _, n, _ in inside), default=None)
+        found = [(i, n) for i, n, k in inside if n == level and k == key]
+        if len(found) != 1:
+            raise Unbuilt(f"{name}: {what} {path} does not resolve (at {key})")
+        i, n = found[0]
+        end = min([hi] + [j for j, m, _ in keyed if j > i and m <= n])
+        if depth < len(keys) - 1:
+            above.append(i)
+        lo, hi = i + 1, end
+    return above, i, end
+
+
+def uncomment(line):
+    """The line without its trailing comment, a # after a space outside quotes; a quote opens only where a value does, so that an apostrophe in a word hides nothing."""
+    quote = None
+    for i, c in enumerate(line):
+        if quote:
+            quote = None if c == quote else quote
+        elif c in "'\"" and (not line[:i].strip() or line[:i].rstrip().endswith((":", "-", "[", "{", ","))):
+            quote = c
+        elif c == "#" and (i == 0 or line[i - 1] in " \t"):
+            return line[:i].rstrip()
+    return line
+
+
+def withhold_yaml(text, paths, name):
+    """The text of a block-mapping YAML file without the keys at the dotted paths and without its comments."""
+    lines = text.split("\n")
+    keyed = key_lines(lines)
+    gone = set()
+    for path in paths:
+        _, i, end = locate(lines, keyed, path, name, "the withheld key")
+        gone.update(range(i, end))
+    kept, block = [], None
+    for i, line in enumerate(lines):
+        if i in gone:
+            continue
+        indent = len(line) - len(line.lstrip())
+        if block is not None and (not line.strip() or indent > block):   # a block scalar's lines are text, whatever they start with
+            kept.append(line)
+            continue
+        block = None
+        plain = uncomment(line)
+        if line.strip() and not plain.strip():
+            continue
+        if re.search(r"[:-]\s+[|>][+-]?\d*$", plain):
+            block = indent
+        kept.append(plain)
+    return "\n".join(kept)
+
+
 def cut_yaml(text, paths, name):
     """The lines of a block-mapping YAML text that hold the values at the dotted paths, under their keys' names alone."""
     lines = text.split("\n")
-    keyed = []
-    for i, line in enumerate(lines):
-        m = re.match(r"^( *)([A-Za-z_][A-Za-z0-9_]*):(\s|$)", line)
-        if m:
-            keyed.append((i, len(m.group(1)), m.group(2)))
+    keyed = key_lines(lines)
     ancestors, leaves = set(), set()
     for path in paths:
-        lo, hi = 0, len(lines)
-        keys = path.split(".")
-        for depth, key in enumerate(keys):
-            inside = [(i, n, k) for i, n, k in keyed if lo <= i < hi]
-            level = min((n for _, n, _ in inside), default=None)
-            found = [(i, n) for i, n, k in inside if n == level and k == key]
-            if len(found) != 1:
-                raise Unbuilt(f"{name}: the candidate file's pointer {path} does not resolve (at {key})")
-            i, n = found[0]
-            end = min([hi] + [j for j, m, _ in keyed if j > i and m <= n])
-            if depth < len(keys) - 1:
-                ancestors.add(i)
-            else:
-                leaves.update(j for j in range(i, end) if lines[j].strip() and not lines[j].lstrip().startswith("#"))
-            lo, hi = i + 1, end
+        above, i, end = locate(lines, keyed, path, name, "the candidate file's pointer")
+        ancestors.update(above)
+        leaves.update(j for j in range(i, end) if lines[j].strip() and not lines[j].lstrip().startswith("#"))
     out = []
     for i in sorted(ancestors | leaves):
         if i in leaves:
             out.append(lines[i])
         else:
-            m = re.match(r"^( *)([A-Za-z_][A-Za-z0-9_]*):", lines[i])
+            m = re.match(r"^( *)([A-Za-z_][A-Za-z0-9_-]*):", lines[i])
             out.append(f"{m.group(1)}{m.group(2)}:")
     return "\n".join(out) + "\n"
 
@@ -224,6 +285,13 @@ def build(folder, s, row, n, known):
         else:
             files[ref] = show(s, ref)
     files.update({p: show(s, p) for p in tree(s, s["page_style"])})
+    if s.get("writer_model"):   # a writer that is another company's is not shown what the candidate keeps private
+        if "codex" not in s["ceremony"]:
+            raise Unbuilt("the settings name a writer_model and no ceremony.codex")
+        for ref, paths in s.get("withheld", {}).items():
+            if ref not in files:
+                raise Unbuilt(f"withheld names {ref}, which the room does not hold")
+            files[ref] = withhold_yaml(files[ref].decode(), paths, ref).encode()
     listing_path = row["listing"]
     registry_path = s["registry"]
     if "working_directory" in s:
@@ -264,7 +332,7 @@ def build(folder, s, row, n, known):
            "held": [str(att / f"held-{i}.md") for i in range(1, len(held) + 1)], "skill": s["skill"],
            "writer_type": s["writer_type"], "reader_type": s["reader_type"], "ceremony": s["ceremony"], "model": s["model"],
            "commit": s["commit"], "hire": hire, "pipeline": commit,
-           "session": session, "subagents": str(home / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(PIPE)) / session / "subagents")}
+           "session": session, **({"writer_model": s["writer_model"]} if s.get("writer_model") else {}), "subagents": str(home / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(PIPE)) / session / "subagents")}
     (att / "run.json").write_text(json.dumps(run, indent=1, ensure_ascii=False) + "\n")
     command = shlex.join(["python3", str(PIPE / "bin" / "examine.py"), "next", str(att)])
     (att / "relay.txt").write_text(s["ceremony"]["relay"].strip() + "\n\n" + (PIPE / "confinement" / "relay" / "prompt.md").read_text().replace("{command}", command))
@@ -331,6 +399,17 @@ def end_group(pid):
             except ProcessLookupError:
                 return
             time.sleep(0.5)
+
+
+def end_writer(att):
+    """Ends the Codex process of a run's writer, which has a session of its own and so outlives the run's process group."""
+    try:
+        pid = int((att / "writer" / "pid").read_text())
+        mine = str(att / "writer") in Path(f"/proc/{pid}/cmdline").read_text()   # the pid may be another process's by now
+    except (OSError, ValueError):
+        return
+    if mine:
+        end_group(pid)
 
 
 def newest(att, r):
@@ -554,13 +633,33 @@ def main():
     known = set(tree(s)) if s.get("commit") else None   # without a commit named, each run looks at the repository as its run starts
     logf = (folder / "batch.log").open("a")
 
-    def say(text):
-        line = f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}"
-        print(line, flush=True)
-        logf.write(line + "\n")
-        logf.flush()
+    lock = threading.RLock()   # re-entered where the signal handler runs while the loop is saying something
 
-    procs, checks, unbuilt, paused_until, halted, failed, straddled = {}, {}, {}, 0.0, None, [], []
+    def say(text):
+        with lock:
+            line = f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}"
+            print(line, flush=True)
+            logf.write(line + "\n")
+            logf.flush()
+
+    procs, checks, unbuilt, paused_until, halted, failed, straddled, filings = {}, {}, {}, 0.0, None, [], [], []
+    places = threading.BoundedSemaphore(FILINGS)
+
+    def table():
+        with lock:
+            status(folder, queue, unbuilt, paused_until, halted)
+
+    def file_away(att, row):
+        """Files an ended run's folder in a thread, so that the loop goes on starting and watching runs; FILINGS at once."""
+        def work():
+            with places:
+                try:
+                    copy_out(att, s, row, say)
+                except Exception as e:
+                    say(f"{row['post']}: filing failed: {type(e).__name__}: {str(e)[:500]}")
+            table()
+        filings.append(threading.Thread(target=work, daemon=True))   # a stopped batch does not wait for the copies; the next batch files them again
+        filings[-1].start()
 
     def close():
         """The log's last lines; returns the posts that got no document and will get none."""
@@ -576,8 +675,9 @@ def main():
             end_group(p.pid)
         for post, (att, p) in procs.items():
             end_group(p.pid)
+            end_writer(att)
             cut(att, "the batch was stopped while it ran")
-        status(folder, queue, unbuilt, paused_until, halted)
+        table()
         say(f"stopped by signal {signum}; {len(procs)} runs cut off")
         close()
         sys.exit(130)
@@ -594,9 +694,10 @@ def main():
                     mine = False
                 if mine:
                     end_group(pid)
+                end_writer(att)
                 cut(att, "the batch ended while it ran")
             elif (att / "end.txt").exists():
-                copy_out(att, s, row, say)
+                file_away(att, row)
     hire, commit = pipeline()
     say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {commit}, {s['model']}, "
         f"the candidate's repository at {s['commit'][:9] if s.get('commit') else 'its HEAD as each run starts'}")
@@ -616,15 +717,17 @@ def main():
                 idle, age = time.time() - newest(att, r), time.time() - float((att / "started").read_text().split("\t")[0])
                 if idle > STALL or age > LONGEST:
                     end_group(p.pid)
+                    end_writer(att)
                     cut(att, f"stalled: nothing changed for {idle / 60:.0f} minutes" if idle > STALL else f"ran {age / 60:.0f} minutes")
                 continue
             end_group(p.pid)
+            end_writer(att)
             del procs[post]
             row = rows[post]
             if (att / "end.txt").exists():
                 line = (att / "end.txt").read_text().split("\n")[0]
                 say(f"{post}: {line}")
-                copy_out(att, s, row, say)
+                file_away(att, row)
                 if not line.startswith("done"):
                     failed.append((time.time(), f"{post} {line}"))
                 elif (was := json.loads((att / "run.json").read_text())["pipeline"]) != (now := pipeline()[1]):
@@ -685,10 +788,11 @@ def main():
                     continue
                 procs[post] = (att, launch(att, s))
                 say(f"{post}: attempt {att.name} started, room {json.loads((att / 'run.json').read_text())['room']}")
-        status(folder, queue, unbuilt, paused_until, halted)
-        if not procs and (halted or not checks and all(r["post"] in unbuilt or final(folder, r["post"]) for r in queue)):
+        table()
+        if not procs and not any(f.is_alive() for f in filings) and (halted or not checks and all(r["post"] in unbuilt or final(folder, r["post"]) for r in queue)):
             break
         time.sleep(PASS)
+    table()   # the filings have all ended, and the table says what they did
     say("stopped: " + halted if halted else "every post's run has ended")
     left = [r["post"] for r in queue if (a := attempts(folder, r["post"])) and (a[-1] / "copy.txt").exists()
             and (a[-1] / "copy.txt").read_text().startswith("left in the room")]
