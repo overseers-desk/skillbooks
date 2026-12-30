@@ -39,3 +39,33 @@ The exchange changed the answer to criterion 3 more consistently. Both panels pr
 The exchange changes which claims appear together. It may also introduce repetition or change the apparent scope of a claim. It does not isolate a particular writing technique. A candidate for the next test is to have Astra state the professional role and the evidence of responsibility together in its own introduction, keeping qualifications and shared credit intact.
 
 The two unanimous reversals are in the private `framing/review/` folder. Each file compares the two introductions over the same Astra history, with the advertisement and without writer labels. This differs from the judges’ comparison, which exchanged both introductions. The owner’s assessment of any loss remains open. The 336 readings cost about $27.50 at the previous lab’s list prices.
+
+## How large is the difference in confidence of expression?
+
+Each judge saw one advertisement and one CV. The scale ran from 0 (consistently unsure) through 5 (ordinary, matter-of-fact) to 10 (consistently and exceptionally assured). Each panel read the 46 original CVs twice in independent sessions. Average the readings and drafts within each post, then give each of the 18 posts equal weight. The last column is the mean absolute change when a judge reads the same CV twice, averaged over CVs.
+
+| Judge | Astra / Claude out of 10 | Claude’s lead | Same CV read again |
+|---|---:|---:|---:|
+| Astra | 8.06 / 8.15 | 0.10 | 0.11 |
+| Claude | 6.94 / 7.19 | 0.25 | 0.24 |
+
+Differences are calculated before rounding. The lead on an individual CV is small on this scale. Both panels gave Claude the higher mean on five of the 18 posts. Scores were concentrated at 8 for Astra readers and 7 for Claude readers. The scale may obscure distinctions, and the experiment does not establish a human threshold for noticing a difference.
+
+Separate readers ranked confidence of expression alone among nine outside applicants. Each version had the same slot and rivals in each of two groups. Each of the 28 pairs therefore yielded two comparisons. A tie means the two versions finished in the same position in separate rankings.
+
+| Judge | Mean place Astra / Claude, 1 best | Ties | Both first | Claude ahead by at least two places |
+|---|---:|---:|---:|---:|
+| Astra | 3.92 / 2.57 | 30/56 | 6/56 | 20/56 |
+| Claude | 2.33 / 1.94 | 28/56 | 18/56 | 11/56 |
+
+The average gap was larger in the Astra panel. Both panels put Claude at least two places ahead in the same five comparisons, covering three posts. Rank measures how many other applicants come between the versions. A small difference can change several places in a tightly grouped field.
+
+## Do bullets or a different lead improve Astra?
+
+All 28 Claude summaries and 12 of 18 Astra summaries used bullets. Three more Astra CVs had bullets in a separate section before experience. The format test changed only the bullets and line breaks in Astra’s summaries. The lead test asked Astra to put the professional role and evidence of responsibility together at the start, preserving the facts, qualifications and original format. Astra changed 13 leads and left five alone. Each changed draft received one standalone score per panel.
+
+Bullets changed neither panel’s mean score. On the 13 revised leads the mean gain was zero with Astra judging and 0.23 with Claude judging. Claude scored five higher and eight the same. In the original forced choice against the unchanged Claude CVs, neither edit raised Astra’s share on both panels.
+
+Fresh readers also saw each Astra original alongside its variant in both orders. They could answer that the difference in voice was too small to matter, and separately choose which CV they preferred overall. Across the two panels, all 72 format readings and 51 of 52 lead readings found no meaningful difference in confidence. Readers preferred bullets overall in 57 of the 72 readings. On two posts both panels preferred the revised lead in both orders. On four they preferred the original in both orders. In one case a narrower job title hid leadership experience the vacancy called for.
+
+The private `blind-reading/` folder holds `confidence-score/`, `confidence-rank/` and `openings/`. Four blind comparisons for the owner are in `confidence-score/review/`, two from each direction of unanimous overall preference. They are selected examples. Three Claude answers missing from the reply files came from the first readers’ recorded returns. Writing and 858 readings cost about $85 at the lab’s list prices. The production pipeline is unchanged.
