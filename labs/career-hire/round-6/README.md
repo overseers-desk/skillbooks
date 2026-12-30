@@ -14,7 +14,7 @@ Of the five criteria in the [blind readings and diction experiment](blind-readin
 
 Criterion 1 asks who sounds more confident. Both panels chose Claude in over nine out of ten comparisons. The owner saw little difference in the matched sentences. A forced choice measures how often readers prefer one version. It leaves the size and practical importance of the difference unknown. Revising the words that readers flagged did not narrow the gap. The framing test asks whether the preference follows the introduction when the same words appear elsewhere or over the other writer’s work history.
 
-The next question is how to improve Astra on criterion 1. If a change raises the score, the owner will compare the CVs to judge whether the change made the work worse overall.
+The [interview judge test](interview.md) compares HIRE’s existing decision with one informed by competence, job orientation and high standards. A fourth question tests fit. On 18 posts the three questions changed which opening advanced twice. Repeating the existing judge changed it three times. The owner can compare the two disputed cases blind before deciding whether the new judge improves the choice.
 
 The source CVs retain the versions under which they were written. HIRE added the choice of a Codex writer in 0.5.8. Keep experimental changes in the lab or on a separate branch. The owner decides whether to close Round 6 and which results, if any, to release as HIRE 0.6.
 
