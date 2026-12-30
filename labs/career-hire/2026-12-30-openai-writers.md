@@ -1,6 +1,6 @@
 # OpenAI models as the writer, with the text changed for them, and an OpenAI model as judge
 
-**Open.** gpt-6.2-sol loses before both makers' judges and is out. gpt-6.3-astra writes as well as Claude before Astra's own judging and worse before Claude's, so the question is not answered for it. The owner judges next, on 30 December 2026: six jobs, one a role, those where the two makers' judges disagreed most, each with Claude's CV and Astra's side by side. Until then Claude stays the writer, and nothing in the pipeline has changed.
+**Closed, 30 December 2026.** gpt-6.3-astra is taken as a writer beside Claude: the owner read six pairs of CVs and finds Astra's "either comparable or better than Claude". gpt-6.2-sol lost before both makers' judges and is out. HIRE 0.5.8 can have a Codex model write.
 
 ## The question
 
@@ -30,6 +30,10 @@ The share of choices an OpenAI CV won against Claude's for the same job, the mea
 - **The changed text brought facts back.** By a rough search, the number of clients stands in 11 of Sol's 18 CVs and 13 of Astra's; in round 5 it stood in none of the 16 from OpenAI's models. The defence against prompt injection is in none of the 36, and in 13 of Claude's 28.
 - **The ranking among other people's CVs could not tell the makers apart.** The means run from 1.2 to 1.6 of ten. The rivals are too weak for these jobs.
 
+## The owner's reading
+
+Judges of the two makers disagreed about Astra, so a person had to say. The owner read six jobs, one of each role, those where the two makers' judges had disagreed most, with Claude's CV on the left and Astra's on the right and the advertisement beside them. The sides were labelled, and the judges' choices were not told beforehand. The finding is of the six together, and not job by job: comparable, or better than Claude's. Six pairs chosen in this way say that Astra's CVs hold up where its case was most in doubt. They do not measure by how much.
+
 ## Cost
 
 | Dollars a CV at list price | Writer | With the Claude agents around it |
@@ -42,7 +46,8 @@ The whole test took about 340 dollars and moved the ChatGPT Pro weekly allowance
 
 ## What it does not say
 
-- Which judge is nearer to a recruiter. Every judge and reader inside the pipeline is Claude, and the rounds have tuned it to them. A judge of a third maker on the same prompts would show which taste stands alone.
+- Which judge is nearer to a recruiter. Every judge and reader inside the pipeline is Claude, and the rounds have tuned it to them. The owner's reading went against Claude's judges on Astra, which is a reason to ask it.
+- Whether Astra can judge or read inside the pipeline. Only its writing was tried.
 - How much of the difference is the text. The OpenAI CVs were written under the changed text and with the candidate's private entries cut; Claude's were not.
 - Anything firm about one role, at three jobs each. Six of the eighteen jobs are one employer's; without them the shares are 0.01 and 0.14 for Sol and 0.11 and 0.46 for Astra.
 
