@@ -85,7 +85,7 @@ def reset_secs(text):
     m = RESET.search(text)
     if not m:
         return None
-    t = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(?::\d{2})?([ap]m)?", re.sub(r"[.\s]", "", m.group(3).lower()))
+    t = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(?::\d{2})?([ap]m)?", re.sub(r"[.\s]", "", m.group(4).lower()))
     zone = re.search(r"\(([^)]+)\)", text[m.end():])
     try:
         now = datetime.now(ZoneInfo(zone.group(1))) if zone else datetime.now().astimezone()
