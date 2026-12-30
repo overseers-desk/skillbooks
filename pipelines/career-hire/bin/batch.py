@@ -58,13 +58,14 @@ attempt folder and transcripts show no change for STALL seconds, or that has run
 or a refused account stops it, and the run it cut is cut as "usage limit", which counts as neither an attempt nor a failure. An ended run's folder is
 filed in a thread, four at a time, while the loop goes on; the batch ends when the last filing has ended, and one that fails is said in the log.
 """
-import argparse, contextlib, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time, uuid
+import argparse, contextlib, ctypes, errno, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time, uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 PIPE = Path(__file__).resolve().parent.parent
-STALL, LONGEST, PASS, ATTEMPTS, FILINGS = 20 * 60, 2 * 3600, 30, 2, 4
+STALL, LONGEST, PASS, ATTEMPTS, FILINGS = 20 * 60, 2 * 3600, 30, 2, 2
+WAITS = (5, 10, 20, 40, 60)  # seconds before each new try of a filing's operation that failed with an input/output error
 BREAK = (4, 15 * 60)  # this many runs failing within this many seconds stop the batch: at a limit no reset names, every run fails at once
 COLUMNS = ("post", "folder", "title", "party", "listing", "held")
 DOCUMENTS = {".md", ".txt", ".tsv", ".csv", ".prompt", ".reply", ".pdf", ".docx", ".tex", ".typ", ".typst", ".html", ".htm", ".xml", ".json", ".yaml", ".yml", ".xlsx",
@@ -476,6 +477,29 @@ def stays(p):
         return p.suffix.lower() not in DOCUMENTS or f.read(2) == b"#!"
 
 
+def again(fn, *args):
+    """fn(*args), tried again after each of WAITS where it fails with an input/output error, which a drive mounted over the network gives now and then."""
+    for wait in (*WAITS, None):
+        try:
+            return fn(*args)
+        except OSError as e:
+            if e.errno != errno.EIO or wait is None:
+                raise
+            time.sleep(wait)
+
+
+def copy_tree(src, dst, ignore=lambda folder, names: []):
+    """shutil.copytree, each folder made and each file copied by a step that is tried again as `again` says."""
+    again(os.makedirs, dst, 0o777, True)
+    names = os.listdir(src)
+    skip = set(ignore(src, names))
+    for n in names:
+        if n not in skip and os.path.isdir(os.path.join(src, n)):
+            copy_tree(os.path.join(src, n), os.path.join(dst, n), ignore)
+        elif n not in skip:
+            again(shutil.copy2, os.path.join(src, n), os.path.join(dst, n))
+
+
 def place(app, s, row):
     """Publish the application folder in one move and report what stays in the room."""
     dest = Path(s.get("working_directory", s["candidate"])) / s["applications"] / row["folder"]
@@ -496,10 +520,10 @@ def place(app, s, row):
         return [p.name for p in here]
 
     with whole(stage):
-        shutil.copytree(app, stage, ignore=ignore)
+        copy_tree(app, stage, ignore)
         for suffix in (".md", ".pdf"):
-            (stage / docs[0].with_suffix(suffix).name).rename(stage / (name + suffix))
-        stage.rename(dest)
+            again((stage / docs[0].with_suffix(suffix).name).rename, stage / (name + suffix))
+        again(stage.rename, dest)
     return f"placed at {dest}" + (f"; left in the room: {', '.join(left)}" if left else "")
 
 
@@ -516,7 +540,7 @@ def copy_out(att, s, row, say):
             did = f"left in the room: {dest} exists"
         else:
             with whole(dest):
-                shutil.copytree(app, dest)
+                copy_tree(app, dest)
             did = f"copied to {dest}"
     except Exception as e:
         did = f"left in the room: {type(e).__name__}: {str(e)[:500]}"
@@ -697,6 +721,8 @@ def main():
                 end_writer(att)
                 cut(att, "the batch ended while it ran")
             elif (att / "end.txt").exists():
+                if (att / "copy.txt").exists() and "[Errno 5]" in (att / "copy.txt").read_text():   # left in its room by an input/output error: filed again
+                    (att / "copy.txt").unlink()
                 file_away(att, row)
     hire, commit = pipeline()
     say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {commit}, {s['model']}, "
