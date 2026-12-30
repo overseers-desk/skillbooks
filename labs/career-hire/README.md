@@ -2,6 +2,8 @@
 
 Versions of HIRE, `pipelines/career-hire/`, that are being compared with each other, and what the comparisons found. A consumer runs the methodology in `pipelines/career-hire/methodology/`. Nothing in this folder is the method.
 
+[Round 6](round-6/README.md) compares Astra and Claude as CV writers and tests how reliably readers can judge their work.
+
 ## Where to test a change
 
 Experimental changes belong in the lab or on a separate branch. The released pipeline stays unchanged until the owner closes the round and decides which improvements to adopt.

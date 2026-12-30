@@ -1,10 +1,10 @@
 # OpenAI models as the writer, with the text changed for them, and an OpenAI model as judge
 
-**Closed, 30 December 2026.** gpt-6.3-astra is taken as a writer beside Claude: the owner read six pairs of CVs and finds Astra's "either comparable or better than Claude". gpt-6.2-sol lost before both makers' judges and is out. HIRE 0.5.8 can have a Codex model write.
+**Writer decision, 30 December 2026.** gpt-6.3-astra is taken as a writer beside Claude: the owner read six pairs of CVs and finds Astra's "either comparable or better than Claude". gpt-6.2-sol lost before both makers' judges and is out. HIRE 0.5.8 can have a Codex model write.
 
 ## The question
 
-Whether a CV is as good when an OpenAI model writes it, once the pipeline's text is changed so that such a model can use it, and whether the loss of 22 December (`round-5/h3-writers.md`) was the taste of judges who were all Claude.
+Whether a CV is as good when an OpenAI model writes it, once the pipeline's text is changed so that such a model can use it, and whether the loss of 22 December ([Round 5](../round-5/h3-writers.md)) was the taste of judges who were all Claude.
 
 ## What was run
 
