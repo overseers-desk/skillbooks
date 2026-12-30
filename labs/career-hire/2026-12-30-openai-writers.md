@@ -1,6 +1,6 @@
 # OpenAI models as the writer, with the text changed for them, and an OpenAI model as judge
 
-**Closed, 30 December 2026.** Claude stays the writer. gpt-6.2-sol loses before both makers' judges. gpt-6.3-astra writes as well as Claude before Astra's own judging and worse before Claude's, so it did not pass the lines fixed beforehand. Nothing in the pipeline changed.
+**Open.** gpt-6.2-sol loses before both makers' judges and is out. gpt-6.3-astra writes as well as Claude before Astra's own judging and worse before Claude's, so the question is not answered for it. The owner judges next, on 30 December 2026: six jobs, one a role, those where the two makers' judges disagreed most, each with Claude's CV and Astra's side by side. Until then Claude stays the writer, and nothing in the pipeline has changed.
 
 ## The question
 
