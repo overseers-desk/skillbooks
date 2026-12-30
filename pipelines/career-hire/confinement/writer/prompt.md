@@ -31,6 +31,8 @@ Your record of the candidate is the candidate file and the description it points
 - A gap a default in the file covers is decided by the default, and the row names it.
 - A gap about the candidate that no default covers is decided by you and written in the register at low confidence, marked as a default proposed and not yet confirmed.
 
+**What the candidate file says may be said at its full strength.** An entry the file does not hold back is one the candidate stands behind: a claim to be the first or the largest, a number of clients, a place on the board. Give it as the file gives it, with its date where it has one, and do not leave it out or weaken it because the reader cannot check it from the page. The strongest of these are what tell this candidate from the other applicants, so the first draft carries them. Caution is for what the file holds back and for what you infer yourself.
+
 Each entry in `brief.md` carries its source: the candidate file's id for a fact, a path for a document's words. Either is quoted to the end of its sentence. A sentence of the CV that rests on a decision of your own has its row in the register. In your notes, which are all your files but the CV, name a held-back entry by its id. Where a sentence you would quote names what is held back, the id stands in place of the quotation, for the candidate file's sentences and the advertisement's alike.
 
 ## The CV

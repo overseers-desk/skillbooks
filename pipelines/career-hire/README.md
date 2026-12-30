@@ -10,6 +10,8 @@ HIRE writes a CV, and the written answers that travel with it, for one candidate
 | a command-line YAML tool | program | whoever writes the candidate file | depends |
 | `pandoc`, `typst` | program | `bin/examine.py finish`, where the document holds Typst markup | depends |
 | prose-stethoscope | skill | the sentence readers | depends |
+| `claude`, signed in | program | `bin/batch.py`: relay, judges and readers, and the writer where no other is named | depends |
+| `codex`, signed in | program | `bin/batch.py`, where a Codex model is named as the writer | suggests |
 
 ## Starting a run
 
