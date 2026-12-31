@@ -1,18 +1,17 @@
 # The working folder
 
-## Above the single application
+The candidate keeps their candidate file and provenance in their repository. The settings locate these inputs and the working directory. Each application has its own folder under `applications`. Use the posting identifier for the first run, then append `-2`, `-3` and so on. Different identifiers have separate folders. A registry can relate them. HIRE leaves submission choices to the caller.
 
-In the candidate's own repository: the candidate file and its provenance file, whose form `candidate-file.md` gives, and the assumption register.
+The batch writes in place under a hidden name such as `.J1234.writing` and renames the directory to `J1234` when the deliverables are ready. An interrupted attempt stays hidden. A reader given a prompt sees only its own question. The writer has this application and a separate room with filtered inputs and a bench. The relay’s dispatches and temporary skill files stay outside both.
 
-**The assumption register** is one table for the whole search. A row gives the application, by the posting's identifier; the assumption; a confidence score; what it rests on; what in the document depends on it; and the candidate's mark, agreed or not.
+| Place | What the run records |
+|---|---|
+| `01-brief/01-brief.md` | Posting, reader, candidate facts and sources. Append assumptions here with confidence, basis, what depends on them and the candidate’s mark. |
+| `02-approaches/01-approaches.md` | The three openings, shared outline and writer’s notes. The runner appends the tally and decision. |
+| `02-approaches/` alongside that record | One numbered reply per judge who answered, with the two versions in the order shown and the vote. |
+| `03-drafting/` | 01 first draft with selection, 02 sentence table, 03 common-sense reply, 04 revision with decisions, 05 fresh judge’s reply, 06 revision with source checks, 07 sentence table, 08 last draft and remaining concerns. |
+| Application root | The editable dated Markdown and its PDF. Only the CV between the draft’s markers goes to readers and typesetting. The Markdown closes with a production credit. |
 
-## One folder for each application
+The writer uses the headings and markers in its turns. Each revision starts with the preceding CV and a fresh space for notes. Keep the skill’s TSV untouched. The runner puts known HIRE version, run and author model in Markdown front matter. The assessed draft also records the skill version, reader model, modules, reader facts and run count. The register across applications is the set of assumptions tables in the briefs.
 
-| File | Written in | Holds |
-|---|---|---|
-| `brief.md` | H and I | A first line, "Posting" and the posting's identifier; what H established, and the four sentences about the reader; what was taken from the candidate file, each item with its source; each decision made where the record was silent |
-| `approaches/` | R | The competing tops of the document with their outlines, and how one was chosen |
-| `selection.md` | R | Each fact considered: the reader's question it answers, what it says of the candidate beyond itself, and whether it is kept, recast or left out |
-| the document | R | Named by the date and time it was made; earlier versions move to `superseded/`. The one that ends a run closes on a comment naming the versions of HIRE and of prose-stethoscope it was made with, and the model that wrote it |
-| `examine.md`, with `examine/` | R and E | Each check run, what it raised and what was done; what the candidate said on reading; when the document was sent. In `examine/`, the evidence of each check, with the claims of the third version beside their sources' words in `claims.md` |
-| another application's folder, whole | after the run | A second document written for the same post, where two postings proved to be one: kept as another answer to the post, not as an earlier version |
+For a run by hand, create the application folder and run `bin/examine.py step 1` with the title, listing location, advertisement, party, sources and skill. Supply `--writer` and `--judge` where known. Continue the same writer with each instruction printed. Use `--renderings` for the template replacements the readers need.

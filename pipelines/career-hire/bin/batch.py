@@ -5,7 +5,7 @@ Runs HIRE once for each post of a queue, N runs at a time, and returns when ever
 a file holding a number (<folder>/jobs, or the one --jobs-file names) overrides it and is read on each pass, 0 letting the running ones
 end and starting none. It can be stopped and started again: a post whose run has ended is passed over, and a run that was cut off starts
 again from step 1 in a fresh room, twice at most, a cut by a usage limit not counted. BREAK runs failing close together stop the batch
-from starting more. As it ends it names the posts whose run was stopped or cut off for good and those whose CV was left in its room, and
+from starting more. As it ends it names the posts whose run was stopped or cut off for good and those whose CV could not be published, and
 its exit status is 3 where the batch stopped before it was through, else 4 where it named any, else 0.
 
 The settings file (<folder>/settings.json, or the one --settings names) holds what every run of the batch shares:
@@ -16,11 +16,10 @@ The settings file (<folder>/settings.json, or the one --settings names) holds wh
   working_directory  optional base for registry, listings and applications on disk, relative to the settings file or absolute
                      (leading ~ expands). Omit to read these inputs from the same commit and place applications in the repository.
   registry           the table with a row for each post, the post's identifier first
-  applications       application folders live here, relative to the working directory and to the room
-  document_name      the name an ended run's document takes, with {date}, {time}, {post} and {slug} (the
-                     folder's name after the post's identifier): the application's folder is then put under `applications`, in
-                     one move, once the document and its PDF are made, without the programs in it and without copied repositories
-  destination        where an ended run's folder is copied as it is, where no `document_name` is given
+  applications       base for a post's runs, relative to working_directory or the candidate's repository
+  document_name      final stem with {date}, {time}, {post} and {slug}. The application is written here throughout,
+                     hidden until the completed Markdown and PDF are in place.
+  destination        base for runs without a document_name, where the final stem is the date and time
   renderings         the files examine.py takes as --renderings, which replace template markup in the copies readers and judges are
                      shown: a path in the repository, or an absolute path
   advert             section, a regular expression whose group is the advertisement in a listing file; remove, expressions taken out of it
@@ -44,8 +43,8 @@ The queue (<folder>/queue.tsv, or the one --queue names) has a header line and a
   post     the post's identifier
   listing  the post's listing file, relative to the working directory (by default the repository) or absolute
   title, party  the post's title and whose post it is
-  folder   the application folder's name; where it is empty, the identifier, then the party and the title in lower case with hyphens
-  held     the documents the employer already holds, separated by spaces: each a relative path with a slash from the same base as listing, or the
+  folder   optional post-slug label used for {slug}. Application folders use the post identifier and a run suffix
+  held     documents the employer already holds, separated by spaces (quote paths containing spaces): each a relative path with a slash from the same base as listing, or the
            identifier of a post whose application folder's newest document is meant
 The queue is read again on each pass: a post added is taken up, and one taken out is not started.
 
@@ -55,21 +54,17 @@ run.json, advert.txt, held-<n>.md, relay.txt, the process's process.json and pro
 has ended, or cut.txt where it was cut off, by the batch or, where API errors kept ending an agent's turn, by `examine.py next`. A run is one
 `claude -p` process in the pipeline's folder whose one agent, the relay, carries out what `examine.py next` prints. A run whose room,
 attempt folder and transcripts show no change for STALL seconds, or that has run LONGEST seconds, is ended with its process group. A usage limit, Claude's or Codex's, with a stated reset pauses the batch until then; one without, a reset more than a day away,
-or a refused account stops it, and the run it cut is cut as "usage limit", which counts as neither an attempt nor a failure. An ended run's folder is
-filed in a thread, four at a time, while the loop goes on; the batch ends when the last filing has ended, and one that fails is said in the log.
+or a refused account stops it, and the run it cut is cut as "usage limit", which counts as neither an attempt nor a failure. A completed run becomes visible by a single directory rename.
 """
-import argparse, contextlib, ctypes, errno, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time, uuid
+import argparse, ctypes, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time, uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 PIPE = Path(__file__).resolve().parent.parent
-STALL, LONGEST, PASS, ATTEMPTS, FILINGS = 20 * 60, 2 * 3600, 30, 2, 2
-WAITS = (5, 10, 20, 40, 60)  # seconds before each new try of a filing's operation that failed with an input/output error
+STALL, LONGEST, PASS, ATTEMPTS = 20 * 60, 2 * 3600, 30, 2
 BREAK = (4, 15 * 60)  # this many runs failing within this many seconds stop the batch: at a limit no reset names, every run fails at once
 COLUMNS = ("post", "folder", "title", "party", "listing", "held")
-DOCUMENTS = {".md", ".txt", ".tsv", ".csv", ".prompt", ".reply", ".pdf", ".docx", ".tex", ".typ", ".typst", ".html", ".htm", ".xml", ".json", ".yaml", ".yml", ".xlsx",
-             ".log", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
 
 # The usage-limit wording is coachman's (_credit_wait_secs, _classify_usage_limit, _usage_window_marker and _is_api_access_wall in
 # questlog's coachman 1.17), ported so the two can be compared when the CLI's wording drifts.
@@ -305,7 +300,7 @@ def build(folder, s, row, n, known):
     if not rows:
         raise Unbuilt(f"no row for {post} in {s['registry']}")
     files[registry_path] = ("\n".join([reg[0], *rows]) + "\n").encode()
-    held = [record(s, p if "/" in p else newest_document(s, known, p)) for p in row["held"].split()]
+    held = [record(s, p if "/" in p else newest_document(s, known, p)) for p in shlex.split(row["held"])]
     listing = files[listing_path].decode()
     m = re.search(s["advert"]["section"], listing, re.S | re.M)
     advert = m.group(1) if m else listing
@@ -316,8 +311,10 @@ def build(folder, s, row, n, known):
     for p, data in files.items():
         (room / p).parent.mkdir(parents=True, exist_ok=True)
         (room / p).write_bytes(data)
-    app = room / s["applications"] / row["folder"]
-    app.mkdir(parents=True)
+    base = Path(s.get("working_directory", s["candidate"])) / s["applications"]
+    if not s.get("document_name") and s.get("destination"):
+        base = Path(s["destination"]).expanduser().resolve()
+    app, dest = reserve(base, post)
     (room / "bench").mkdir(exist_ok=True)
     att.mkdir(parents=True)
     (att / "advert.txt").write_text(advert)
@@ -327,7 +324,8 @@ def build(folder, s, row, n, known):
     hire, commit = pipeline()
     home = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
     run = {"post": post, "title": row["title"], "party": row["party"], "room": str(room), "app": str(app),
-           "app_in_room": str(app.relative_to(room)), "listing": listing_path, "registry": registry_path,
+           "target": str(dest), "document_name": s.get("document_name"),
+           "slug": row["folder"].removeprefix(post + "-"), "listing": listing_path, "registry": registry_path,
            "candidate_file": s["candidate_file"], "page_style": s["page_style"], "page_head": str(room / s["page_head"]),
            "renderings": [x if os.path.isabs(x) else str(room / x) for x in s["renderings"]],
            "held": [str(att / f"held-{i}.md") for i in range(1, len(held) + 1)], "skill": s["skill"],
@@ -340,15 +338,51 @@ def build(folder, s, row, n, known):
     return att
 
 
+def reserve(base, post):
+    """Own one directory on the destination filesystem, including while a run is incomplete."""
+    base.mkdir(parents=True, exist_ok=True)
+    number = 1
+    while True:
+        name = post if number == 1 else f"{post}-{number}"
+        dest, app = base / name, base / f".{name}.writing"
+        number += 1
+        if os.path.lexists(dest):
+            continue
+        try:
+            app.mkdir()
+        except FileExistsError:
+            continue
+        if not os.path.lexists(dest):
+            return app.absolute(), dest.absolute()
+        app.rmdir()  # another run published between the check and mkdir
+
+
 def newest_document(s, known, post):
-    """The path of the newest dated document in a post's application folder."""
+    """Compare document dates across numbered runs and previously filed applications."""
+    root = Path(s["applications"])
     if "working_directory" in s:
         base = s["working_directory"]
-        known = (str(p.relative_to(base)) for p in (base / s["applications"]).glob(f"{glob.escape(post)}-*/*.md"))
-    docs = sorted(p for p in known if re.fullmatch(re.escape(s["applications"]) + "/" + re.escape(post) + r"-[^/]*/\d{4}-?\d{2}-?\d{2}[^/]*\.md", p))
+        if not (base / root).is_dir():
+            raise Unbuilt(f"no applications found in {base / root}")
+        known = (str(p.relative_to(base)) for d in (base / root).iterdir()
+                 if (d.name == post or d.name.startswith(post + "-")) and d.is_dir() for p in d.glob("*.md"))
+    fmt = s.get("document_name")
+    if fmt:
+        fmt = re.escape(fmt).replace(r"\{post\}", re.escape(post))
+        for field in ("date", "time", "slug"):
+            fmt = fmt.replace(re.escape("{" + field + "}"), ".+")
+    docs = []
+    for path in known:
+        p = Path(path)
+        if p.parent.parent != root or not (p.parent.name == post or p.parent.name.startswith(post + "-")):
+            continue
+        if not re.match(r"\d{4}-?\d{2}-?\d{2}", p.name) or p.suffix != ".md":
+            continue
+        if not fmt or re.fullmatch(fmt, p.stem):
+            docs.append((p.name, path))
     if not docs:
         raise Unbuilt(f"no dated document in an application folder of {post}, which the queue names as held")
-    return docs[-1]
+    return max(docs)[1]
 
 
 def die_with_parent():
@@ -417,7 +451,7 @@ def newest(att, r):
     """The last time anything of the run changed: its room, its attempt folder, its transcripts."""
     t = 0
     sub = Path(r["subagents"])
-    for base in (Path(r["room"]), att, sub, sub.parent.with_suffix(".jsonl")):
+    for base in (Path(r["room"]), Path(r["app"]), att, sub, sub.parent.with_suffix(".jsonl")):
         for f in ([base] if base.is_file() else base.rglob("*") if base.exists() else []):
             try:
                 t = max(t, f.stat().st_mtime)
@@ -452,101 +486,27 @@ def final(folder, post):
     return None
 
 
-@contextlib.contextmanager
-def whole(folder):
-    """Removes a folder that an exception kept from being written whole."""
-    try:
-        yield
-    except Exception:
-        shutil.rmtree(folder, ignore_errors=True)
-        raise
-
-
-def stays(p):
-    """Whether a file or a folder of an ended run stays in its room: a file unless it is a document (a name ending in DOCUMENTS, no
-    interpreter on its first line), a folder where the run built it to look at its own pages or where it is a copy of another project's
-    repository. The writer has its bench for such things, and this is the last guard. A folder with a .git or a .gitignore and no README or
-    licence is taken for the writer's own, and is placed."""
-    if p.is_dir():
-        held = {x.name for x in p.iterdir()}
-        return (p.name in ("bench", "render", "preview", ".git") or {"HEAD", "objects", "refs"} <= held
-                or bool(held & {".git", ".gitignore"}) and any(n.upper().startswith(("README", "LICEN")) for n in held))
-    if not p.is_file():  # a pipe, which would never be read to its end, or a link to nothing
-        return True
-    with p.open("rb") as f:
-        return p.suffix.lower() not in DOCUMENTS or f.read(2) == b"#!"
-
-
-def again(fn, *args):
-    """fn(*args), tried again after each of WAITS where it fails with an input/output error, which a drive mounted over the network gives now and then."""
-    for wait in (*WAITS, None):
-        try:
-            return fn(*args)
-        except OSError as e:
-            if e.errno != errno.EIO or wait is None:
-                raise
-            time.sleep(wait)
-
-
-def copy_tree(src, dst, ignore=lambda folder, names: []):
-    """shutil.copytree, each folder made and each file copied by a step that is tried again as `again` says."""
-    again(os.makedirs, dst, 0o777, True)
-    names = os.listdir(src)
-    skip = set(ignore(src, names))
-    for n in names:
-        if n not in skip and os.path.isdir(os.path.join(src, n)):
-            copy_tree(os.path.join(src, n), os.path.join(dst, n), ignore)
-        elif n not in skip:
-            again(shutil.copy2, os.path.join(src, n), os.path.join(dst, n))
-
-
-def place(app, s, row):
-    """Publish the application folder in one move and report what stays in the room."""
-    dest = Path(s.get("working_directory", s["candidate"])) / s["applications"] / row["folder"]
-    docs = [p for p in app.glob("*.md") if re.match(r"\d{4}-?\d{2}-?\d{2}", p.name)]
-    m = re.match(r"(\d{4})-?(\d{2})-?(\d{2})[T_-]?(\d{2}):?(\d{2})", docs[0].name) if len(docs) == 1 else None
-    if dest.exists():
-        return f"left in the room: {dest} exists"
-    if not m or not docs[0].with_suffix(".pdf").exists():
-        return "left in the room: it has no one dated document with its PDF"
-    name = s["document_name"].format(date="-".join(m.groups()[:3]), time="".join(m.groups()[3:]), post=row["post"], slug=row["folder"].removeprefix(row["post"] + "-"))
-    stage = dest.with_name(f".{dest.name}.being-placed")   # beside its place, so that the last step is one rename
-    shutil.rmtree(stage, ignore_errors=True)
-    left = []
-
-    def ignore(folder, names):
-        here = [Path(folder) / n for n in sorted(names) if stays(Path(folder) / n)]
-        left.extend(str(p.relative_to(app)) for p in here)
-        return [p.name for p in here]
-
-    with whole(stage):
-        copy_tree(app, stage, ignore)
-        for suffix in (".md", ".pdf"):
-            again((stage / docs[0].with_suffix(suffix).name).rename, stage / (name + suffix))
-        again(stage.rename, dest)
-    return f"placed at {dest}" + (f"; left in the room: {', '.join(left)}" if left else "")
-
-
-def copy_out(att, s, row, say):
-    """An ended run's application folder, placed under applications or copied to the batch's destination, unless something is
-    there already. One that cannot be filed is left in its room, and the batch goes on."""
-    if (att / "copy.txt").exists() or not (att / "end.txt").read_text().startswith("done"):
+def publish(att):
+    """Resume a pending rename after interruption. Never replace another run."""
+    run = json.loads((att / "run.json").read_text())
+    if not run.get("target"):  # the batch may contain finished attempts from an earlier release
         return
-    try:
-        app = Path(json.loads((att / "run.json").read_text())["app"])
-        if s.get("document_name"):
-            did = place(app, s, row)
-        elif (dest := Path(s["destination"]) / row["folder"]).exists():
-            did = f"left in the room: {dest} exists"
-        else:
-            with whole(dest):
-                copy_tree(app, dest)
-            did = f"copied to {dest}"
-    except Exception as e:
-        did = f"left in the room: {type(e).__name__}: {str(e)[:500]}"
-    did = " ".join(did.encode(errors="replace").decode().split())
-    (att / "copy.txt").write_text(did + "\n")
-    say(f"{row['post']}: {did}")
+    app, dest = Path(run["app"]), Path(run["target"])
+    first = (att / "end.txt").read_text().splitlines()[0]
+    if not first.startswith("done: "):
+        return
+    doc = Path(first.removeprefix("done: "))
+    if doc.parent != dest or doc.suffix != ".md":
+        raise ValueError(f"unexpected document {doc}")
+    if app.exists():
+        if os.path.lexists(dest):
+            raise FileExistsError(dest)
+        present = app / doc.name
+        if not present.is_file() or not present.with_suffix(".pdf").is_file():
+            raise ValueError(f"incomplete output in {app}")
+        app.rename(dest)
+    if not doc.is_file() or not doc.with_suffix(".pdf").is_file():
+        raise ValueError(f"incomplete output in {dest}")
 
 
 def status(folder, queue, unbuilt, paused_until, halted):
@@ -568,8 +528,9 @@ def status(folder, queue, unbuilt, paused_until, halted):
         ended = [f for f in ("end.txt", "cut.txt") if (att / f).exists()]
         stop = (att / ended[0]).stat().st_mtime if ended else time.time()
         state = ("ended" if ended[0] == "end.txt" else "cut off") if ended else "running"
-        note = " ".join(((att / ended[0]).read_text().split("\n")[0] if ended else "",
-                         (att / "copy.txt").read_text().strip() if (att / "copy.txt").exists() else ""))
+        note = (att / ended[0]).read_text().splitlines()[0] if ended else ""
+        if post in unbuilt:
+            state, note = "unpublished", unbuilt[post]
         rows.append("\t".join([post, att.name, state, f"step {steps[-1]}" if steps else "", f"{(stop - started) / 60:.0f}",
                                f"{d['total_cost_usd']:.2f}" if d.get("total_cost_usd") else "", " ".join(d.get("modelUsage", {})),
                                made["hire"], made.get("pipeline", ""), " ".join(note.split())[:300]]))
@@ -666,24 +627,18 @@ def main():
             logf.write(line + "\n")
             logf.flush()
 
-    procs, checks, unbuilt, paused_until, halted, failed, straddled, filings = {}, {}, {}, 0.0, None, [], [], []
-    places = threading.BoundedSemaphore(FILINGS)
+    procs, checks, unbuilt, paused_until, halted, failed, straddled = {}, {}, {}, 0.0, None, [], []
 
     def table():
         with lock:
             status(folder, queue, unbuilt, paused_until, halted)
 
     def file_away(att, row):
-        """Files an ended run's folder in a thread, so that the loop goes on starting and watching runs; FILINGS at once."""
-        def work():
-            with places:
-                try:
-                    copy_out(att, s, row, say)
-                except Exception as e:
-                    say(f"{row['post']}: filing failed: {type(e).__name__}: {str(e)[:500]}")
-            table()
-        filings.append(threading.Thread(target=work, daemon=True))   # a stopped batch does not wait for the copies; the next batch files them again
-        filings[-1].start()
+        try:
+            publish(att)
+        except (OSError, ValueError) as e:
+            unbuilt[row["post"]] = f"publication failed: {e}"
+            say(f"{row['post']}: {unbuilt[row['post']]}")
 
     def close():
         """The log's last lines; returns the posts that got no document and will get none."""
@@ -721,8 +676,6 @@ def main():
                 end_writer(att)
                 cut(att, "the batch ended while it ran")
             elif (att / "end.txt").exists():
-                if (att / "copy.txt").exists() and "[Errno 5]" in (att / "copy.txt").read_text():   # left in its room by an input/output error: filed again
-                    (att / "copy.txt").unlink()
                 file_away(att, row)
     hire, commit = pipeline()
     say(f"batch of {len(queue)} posts, {a.jobs} at a time: HIRE {hire} from {PIPE} at {commit}, {s['model']}, "
@@ -815,15 +768,14 @@ def main():
                 procs[post] = (att, launch(att, s))
                 say(f"{post}: attempt {att.name} started, room {json.loads((att / 'run.json').read_text())['room']}")
         table()
-        if not procs and not any(f.is_alive() for f in filings) and (halted or not checks and all(r["post"] in unbuilt or final(folder, r["post"]) for r in queue)):
+        if not procs and (halted or not checks and all(r["post"] in unbuilt or final(folder, r["post"]) for r in queue)):
             break
         time.sleep(PASS)
-    table()   # the filings have all ended, and the table says what they did
+    table()
     say("stopped: " + halted if halted else "every post's run has ended")
-    left = [r["post"] for r in queue if (a := attempts(folder, r["post"])) and (a[-1] / "copy.txt").exists()
-            and (a[-1] / "copy.txt").read_text().startswith("left in the room")]
+    left = [post for post, msg in unbuilt.items() if msg.startswith("publication failed:")]
     if left:
-        say("left in their rooms: " + " ".join(left))
+        say("unpublished: " + " ".join(left))
     lost = close()
     sys.exit(3 if halted else 4 if left or lost else 0)
 

@@ -5,7 +5,7 @@ again included. The first message starts a session and each later one resumes it
 For message <n> the record keeps events-<n>.jsonl, errors-<n>.txt, reply-<n>.txt, times-<n>, exit-<n> where the turn is over, and pid,
 the process group the turn runs in, which batch.py ends with the run.
 
-The writer can read and write the room and its own temporary folder (writer/tmp), and can read the system's programs; it can read neither
+The writer can read and write the room, this application and its own temporary folder (writer/tmp), and can read the system's programs; it can read neither
 the record nor any other folder of the user's. The user's Codex configuration is not loaded.
 """
 import json
@@ -19,10 +19,10 @@ LIMIT = 2400  # seconds after which a step's process is ended
 OFF = ("plugins", "apps", "image_generation", "browser_use", "computer_use", "in_app_browser")
 
 
-def codex(record, room, model, effort, n):
+def codex(record, room, model, effort, n, app):
     """The shell line that gives the writer message n and leaves its exit code in the record."""
     home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
-    access = {":minimal": "read", str(home / "packages"): "read", "/usr/local/src": "deny", str(record / "tmp"): "write", str(room): "write"}
+    access = {":minimal": "read", str(home / "packages"): "read", "/usr/local/src": "deny", str(record / "tmp"): "write", str(room): "write", str(app): "write"}
     table = "{" + ", ".join(f"{json.dumps(k)}={json.dumps(v)}" for k, v in access.items()) + "}"
     session = record / "session"
     cmd = [shutil.which("codex") or sys.exit("codex is not installed"), "exec"] + (["resume", session.read_text().strip()] if session.exists() else [])

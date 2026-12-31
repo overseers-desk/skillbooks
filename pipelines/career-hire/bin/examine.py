@@ -11,11 +11,11 @@ Usage:
   examine.py tally <round-dir>
   examine.py readers <table.tsv> [-o <file>]
   examine.py compare <document> <held document>... [--stands <file>...] [-o <file>]
-  examine.py step <1|2|4|5|6> <application> [<document> | <top>...] [--advert <text>] [--party <name>] [--renderings <file>...]
-             [--held <file>...] [--stands <file>...] [--sources <file or folder>...] [--skill <prose-stethoscope folder>] [--outline <file>]
-             [--title <t>] [--where <w>] [--wait]
+  examine.py step <1|2|4|5|6> <application> [--advert <text>] [--party <name>] [--renderings <file>...]
+             [--held <file>...] [--stands <file>...] [--sources <file or folder>...] [--skill <prose-stethoscope folder>]
+             [--writer <model>] [--judge <model>] [--title <t>] [--where <w>] [--wait]
   examine.py version <application>
-  examine.py finish <application> [<document>] [--head <file>...] [--writer <model>]
+  examine.py finish <application> [--head <file>...] [--writer <model>]
   examine.py next <run>
 
 advert writes the text of a posting as it was saved: a page's HTML (its JobPosting description where it carries one), a JSON reply (the field at the dotted --field
@@ -28,17 +28,12 @@ wordings kept in confinement/, a folder a job; agents answer them, each into the
 tally reads the replies present, names those missing, and exits. readers summarises prose-stethoscope's table.
 compare sets each sentence of the document against every sentence of each held document named; a shared run found
 in a --stands file (a named source, or the record whose wording stands) is left out.
-step does a step of methodology/hire.md outside the writer, in examine/<approaches|draft-1|version-2|version-3>/: it writes the inputs
-once, prints each agent due (start, send, again) and logs it to that folder's commands.txt with each call's output, and once every reply
-is in prints the writer's next step with its brackets filled and the command for the next step. The version read is <document>, or the one
-dated document in the application's folder. --wait watches for replies until an agent is due or the step is done. Nothing here starts an agent.
-With --held, each step tells the writer which sentences the version read shares with those documents. Step 6, which needs --sources (the writer's room, or
-files in it), also looks up the words examine/claims.md quotes and names to the writer those it does not find. Steps 4, 5 and 6 each run version once every reply is in.
-version begins the next version of the document: the one dated document moves to superseded/ with its PDF, and a copy of it, whose name it
-prints, takes the name the clock gives.
-finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets a document that holds Typst markup into the PDF of
+step reads the numbered records and prints each dispatch due and the next writer message. --wait watches for replies.
+--held compares each version to the named documents. Step 6 looks up the third draft's quotations under --sources.
+version starts the next draft with just the preceding CV. Steps 4, 5 and 6 do this once the readers have replied.
+finish puts the candidate's page style (--head) at the top of a document that lacks it, and typesets the document into the PDF of
 the same name beside it, printing what the writer is to be sent where that fails. It then closes the document on a comment naming the version of HIRE, from methodology/hire.md, the model that wrote it where --writer gives one, and each version
-of prose-stethoscope that the application's commands.txt files show was run. copy, step and compare leave comments out, so no reader is shown it.
+of prose-stethoscope recorded on the drafts. copy, step and compare leave comments out, so no reader is shown it.
 next is what the relay of a run started by batch.py runs: it reads the run folder's run.json, its next.log, the agents' transcripts and the
 application's folder, waits while an agent it sent a message to is at work, and then prints each agent to start or send to, the writer's
 messages included, running step and finish itself; a run that has ended has end.txt, and next says so. A message whose agent leaves
@@ -48,10 +43,11 @@ batch.py's to take up again.
 Where run.json names a writer_model, the writer is a Codex model: next starts its turn as a process of its own (bin/writer.py), reads its reply and its
 errors from the run's writer/ folder, and treats a failed turn as an API error that ended an agent's turn.
 """
-import contextlib, difflib, html, io, json, os, re, shlex, shutil, subprocess, sys, time
+import contextlib, difflib, hashlib, html, io, json, os, re, shlex, shutil, subprocess, sys, time
 from datetime import datetime
 from pathlib import Path
 
+import records as rec
 import writer as cx  # a Codex writer: codex() and outcome()
 
 BRIEFS = Path(__file__).resolve().parent.parent / "confinement"
@@ -94,8 +90,12 @@ def build(args):
     print(out)
 
 
+def public(text):
+    return rec.parts(text)[0] if rec.CV in text or rec.NOTES in text else text
+
+
 def rendered(t, renderings):
-    t = COMMENT.sub("", t)
+    t = COMMENT.sub("", public(t))
     for f in renderings:
         for line in Path(f).read_text().splitlines():
             if "\t" in line and not line.startswith("#"):
@@ -110,14 +110,17 @@ def copy(args):
     print(pos[0])
 
 
-def judges(round_dir, advert, party, x, y):
+def judges(round_dir, advert, party, x, y, selected=None):
     d, x, y = Path(round_dir), Path(x), Path(y)
     d.mkdir(parents=True, exist_ok=True)
-    (d / "pair.txt").write_text(f"X = {x.name}\nY = {y.name}\n")
+    if selected is None:
+        (d / "pair.txt").write_text(f"X = {x.name}\nY = {y.name}\n")
     jd = Path(advert).read_text()
     for w in "ab":
         brief = (BRIEFS / "judge-choice" / f"judges-{w}.md").read_text().replace("{party}", party).strip()
         for order, (one, two) in {"XY": (x, y), "YX": (y, x)}.items():
+            if selected is not None and f"{w}-{order}" not in selected:
+                continue
             p = d / f"{w}-{order}.prompt"
             p.write_text(f"{brief}\n\n=== THE ADVERTISEMENT ===\n\n{jd}\n\n=== VERSION 1 ===\n\n{one.read_text()}\n\n"
                          f"=== VERSION 2 ===\n\n{two.read_text()}\n\nWrite your answer as instructed above.\n")
@@ -199,7 +202,7 @@ def words(s):
 
 
 def sentences(t):
-    t = COMMENT.sub("\n", t)
+    t = COMMENT.sub("\n", public(t))
     t = re.sub(r"```.*?```", "\n", t, flags=re.S)
     t = re.sub(r"`#\w+\[([^\]]*)\]\[([^\]]*)\]`\{=\w+\}", r"\n\1\n\2\n", t)
     t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t)
@@ -295,11 +298,21 @@ def advert(args):
     emit(s.strip(), opts["-o"])
 
 
-FOLDER = {2: "approaches", 4: "draft-1", 5: "version-2", 6: "version-3"}
+def handoffs(app):
+    """The relay and the external skill exchange files outside the writer's view."""
+    key = hashlib.sha256(str(app.resolve()).encode()).hexdigest()
+    return Path.home() / ".local/state/hire/handoffs" / key
+
+
+def provenance(app, author=None):
+    hire = re.search(r"^Version (\S+)$", (BRIEFS.parent / "methodology" / "hire.md").read_text(), re.M).group(1)
+    return dict(hire=hire, run=app.name[1:-8] if app.name.startswith(".") and app.name.endswith(".writing") else app.name,
+                author=author)
+
 CV_MODULES = "stance,impression,selection,detraction,construction"  # the modules prose-stethoscope's SKILL.md lists for a CV
 FACTS = {"reader line": "reader-line", "reading-for": "reading-for", "taken-for": "taken-for", "must-not-conclude": "unwanted"}
 WAIT = 100  # seconds --wait watches for replies: inside a shell command's default two minutes, and the five a session's cache lives
-OPTIONS = ("--advert", "--party", "--renderings", "--held", "--stands", "--sources", "--skill", "--outline", "--title", "--where")
+OPTIONS = ("--advert", "--party", "--renderings", "--held", "--stands", "--sources", "--skill", "--writer", "--judge", "--title", "--where")
 
 
 def turn(n):
@@ -322,8 +335,7 @@ def captured(fn, *args):
 
 
 def ask(due, prompt, verb="start", after=None):
-    """True when the prompt's reply is in. Otherwise the prompt is due now, or awaited where the step's commands.txt
-    (due["told"]) shows an earlier call asked for it."""
+    """Ask once, then wait for the reply."""
     if prompt.with_suffix(".reply").exists() and prompt.with_suffix(".reply").read_text().strip():
         return True
     due["awaited" if f"{verb}: {prompt}" in due["told"] else "now"].append((verb, prompt, after))
@@ -347,46 +359,52 @@ def choice(due, prompt):
     return prompt.stem.split("-")[1][int(m[-1]) - 1]
 
 
-def approaches(d, o, due, notes):
-    """Step 2: the approaches in pairs, the winner of each meeting the next. Returns the writer's next message once one has won."""
-    tops, letters, outline = o["tops"], "abcdefghij"[:len(o["tops"])], o["--outline"][0]
-    for letter, top in zip(letters, tops):
-        c = d / f"{letter}.txt"
-        if not c.exists():
-            text = re.sub(r"(?s)<!--.*?-->\n*", "", Path(top).read_text()).strip() + "\n\n" + Path(outline).read_text().strip()
-            c.write_text(rendered(text, o["--renderings"]))
-            notes.append(f"{c}: {top} over {outline}, HTML comments and template markup taken out")
-    win, level = letters[0], []
-    for new in letters[1:]:
-        pair = d / f"{win.upper()}-{new.upper()}"
-        if not pair.exists():
-            notes.append(captured(judges, pair, o["--advert"][0], " ".join(o["--party"]), d / f"{win}.txt", d / f"{new}.txt"))
-        votes = [choice(due, pair / f"{s}.prompt") for s in ("a-XY", "b-YX")]
-        if None not in votes and votes[0] != votes[1]:
-            votes += [choice(due, pair / f"{s}.prompt") for s in ("a-YX", "b-XY")]
-        if None in votes:
-            return None
-        captured(tally, pair)
-        if votes.count("Y") > votes.count("X"):
+def approaches(app, d, o, due):
+    path = app / rec.OPENINGS
+    options = rec.openings(path.read_text())
+    for letter in "ABC":
+        top = COMMENT.sub("", options[letter]).strip()
+        content = rendered(top + "\n\n" + options["Outline"], o["--renderings"])
+        if not (d / letter).exists():
+            (d / letter).write_text(content)
+        elif (d / letter).read_text() != content:
+            sys.exit("An approach changed during the vote.")
+    win, tally_lines, replies = "A", [], []
+    for new in "BC":
+        pair = d / f"{win}-{new}"
+        votes = []
+        for batch in (("a-XY", "b-YX"), ("a-YX", "b-XY")):
+            if votes and votes[0] == votes[1]:
+                break
+            missing = [key for key in batch if not (pair / (key + ".prompt")).exists()]
+            if missing:
+                captured(judges, pair, o["--advert"][0], " ".join(o["--party"]), d / win, d / new, missing)
+            for key in batch:
+                prompt = pair / (key + ".prompt")
+                target = path.parent / f"{len(replies)+2:02}-judge-{pair.name}-{key}.md"
+                one, two = (win, new) if key.endswith("XY") else (new, win)
+                vote = choice(due, prompt)
+                votes.append(vote)
+                if vote and not target.exists():
+                    target.write_text(rec.record(prompt.with_suffix(".reply").read_text(), **o["reader"],
+                                                 versions=[one, two], choice=win if vote == "X" else new))
+                replies.append(f"- `{target.relative_to(app)}`: Version 1 is {one}, Version 2 is {two}")
+            if None in votes:
+                return None
+        x, y = votes.count("X"), votes.count("Y")
+        line = f"{win} {x}, {new} {y}."
+        if x == y:
+            line += f" No preference. {win} went forward."
+        if y > x:
             win = new
-        elif votes.count("Y") == votes.count("X"):
-            level.append(f"{pair.name} is level, so shows no preference: {win.upper()} went forward.")
-    tallies = "\n".join(f"{t.parent.name}: " + t.read_text().strip().replace("\n", "; ") for t in sorted(d.glob("*/tally.txt")))
-    app = d.parent.parent
-    top = {x: f"`{Path(t).relative_to(app)}`" for x, t in zip(letters, tops)}
-    replies = []
-    for pair in sorted(p for p in d.iterdir() if (p / "pair.txt").exists()):
-        x, y = pair.name.lower().split("-")
-        for r in sorted(pair.glob("*.reply")):
-            one, two = (x, y) if r.stem.endswith("XY") else (y, x)
-            replies.append(f"- `{r.relative_to(app)}`: Version 1 is {top[one]}, Version 2 is {top[two]}")
-        if f"{pair.name} is level" in " ".join(level):
-            replies.append(f"- The judges of {top[x]} against {top[y]} were split, so that pair shows no preference and {top[x]} went forward.")
-    text = turn(3)
-    if "<replies>" not in text:
-        sys.exit("Step 3 of confinement/writer/turns.md has no <replies> for the judges' replies to go in.")
-    return (f"Approach {win.upper()} has won.\n{tallies}\n" + "".join(x + "\n" for x in level),
-            text.replace("<approach>", top[win]).replace("<replies>", "\n".join(replies)))
+        tally_lines.append(line)
+    decision = f"Approach {win} has won.\n" + "\n".join(tally_lines)
+    if "Decision" not in options:
+        with path.open("a") as out:
+            out.write("\n\n## Decision\n\n" + decision + "\n")
+    elif options["Decision"] != decision:
+        sys.exit("The recorded decision differs from the tally.")
+    return decision, turn(3).replace("<approach>", win).replace("<replies>", "\n".join(replies))
 
 
 def closing(brief):
@@ -405,54 +423,53 @@ def closing(brief):
     return found
 
 
-def facts(app):
-    """The brief's closing sentences, a file each in examine/facts/, taken from brief.md unless they are there already."""
-    d = app / "examine" / "facts"
-    files = {v: d / f"{v}.txt" for v in FACTS.values()}
-    if all(f.exists() for f in files.values()):
-        return files
-    found = closing((app / "brief.md").read_text())
-    for name, v in FACTS.items():
-        if not found[name]:
-            sys.exit(f"brief.md has no sentence under the name {name}. Write each of {', '.join(map(str, files.values()))} from the brief's closing "
-                     "sentences, one sentence a file, and run this again.")
-        d.mkdir(parents=True, exist_ok=True)
-        if not files[v].exists():
-            files[v].write_text(found[name] + "\n")
-    return files
-
-
-def sentence_readers(app, d, o, due, notes):
-    """prose-stethoscope's prompts for the step's copy, one run; True when every module has its reply."""
-    f, s = facts(app), d / "stethoscope"
-    cmd = ["python3", str(Path(o["--skill"][0]) / "stethoscope.py"), str(d / "copy.txt"), "--reader", f["reader-line"].read_text().strip(),
-           "--modules", f"{CV_MODULES},{BRIEFS / 'sentence-readers' / 'grain.md'}"] + \
-        [x for k in ("taken-for", "unwanted", "reading-for") for x in ("--fact", f"{k}=@{f[k]}")]
+def sentence_readers(app, n, d, o, due):
+    """The skill exchanges temporary files. Its validated stdout is the stored table."""
+    table, draft = app / rec.TABLES[n], app / rec.DRAFTS[n-4]
+    if table.exists():
+        return True
+    s = d / "skill"
+    facts = {FACTS[key]: value for key, value in closing((app / rec.BRIEF).read_text()).items()}
+    if not all(facts.values()):
+        sys.exit("The brief lacks one or more reader sentences.")
+    skill = Path(o["--skill"][0])
+    cmd = ["python3", str(skill / "stethoscope.py"), str(d / "copy.txt"), "--reader", facts["reader-line"],
+           "--modules", f"{CV_MODULES},{BRIEFS / 'sentence-readers' / 'grain.md'}"]
+    for k in ("taken-for", "unwanted", "reading-for"):
+        cmd += ["--fact", f"{k}={facts[k]}"]
     if not (s / "lines.txt").exists():
         r = subprocess.run(cmd + ["--prompts", str(s)], capture_output=True, text=True)
-        if r.returncode:
-            sys.exit(r.stdout + r.stderr)
+        if r.returncode or not r.stdout.strip():
+            sys.exit(r.stderr or "The skill returned no prompts.")
+        modules = [Path(p).name.split(".")[0] for line in r.stdout.splitlines() for p in line.split("\t")]
+        rec.stamp(draft, stethoscope=stethoscope_version(skill), modules=modules, reader=o["reader"]["author"],
+                  facts=facts, runs=1)
         (s / "lines.txt").write_text(r.stdout)
-        notes.append(f"$ {shlex.join(cmd + ['--prompts', str(s)])}\n{r.stdout.strip()}")
     whole = True
-    for line in (s / "lines.txt").read_text().split("\n"):
+    for line in (s / "lines.txt").read_text().splitlines():
         ps = [Path(p) for p in line.split("\t") if p]
         for i, p in enumerate(ps):
-            if not ask(due, p, "send" if i else "start", ps[i - 1].name if i else None):
+            if not ask(due, p, "send" if i else "start", ps[i-1] if i else None):
                 whole = False
                 break
     if not whole:
         return False
-    r = subprocess.run(cmd + ["--replies", str(s)], capture_output=True, text=True)
-    (s / "table.tsv").write_text(r.stdout)
-    (s / "table-notes.txt").write_text(r.stderr)
-    captured(readers, [str(s / "table.tsv"), "-o", str(s / "readers.txt")])
-    rows = [dict(zip(r.stdout.split("\n")[0].split("\t"), row.split("\t"))) for row in r.stdout.split("\n")[1:] if row.startswith("-\t")]
-    for row in rows:
+    r = subprocess.run(cmd + ["--replies", str(s)], capture_output=True)
+    lines = r.stdout.decode().splitlines()
+    if not lines or not lines[0].startswith("sentence\trun\t") or not lines[0].endswith("\twhy\ttext"):
+        sys.exit(r.stderr.decode() or "Invalid sentence table.")
+    missing = [line for line in lines[1:] if line.startswith("-\t")]
+    for line in missing:
+        row = dict(zip(lines[0].split("\t"), line.split("\t")))
         for module, cell in row.items():
             if cell == "no complete reply":
                 again(due, s / f"{module.split(':')[0]}.{row['run']}.prompt")
-    return not rows
+    if missing and (due["now"] or due["awaited"]):
+        return False
+    if r.returncode or missing:
+        sys.exit(r.stderr.decode() or "Incomplete sentence table.")
+    table.write_bytes(r.stdout)
+    return True
 
 
 def shared(compared):
@@ -479,19 +496,19 @@ def flat_file(f):
 
 
 def look_up(app, sources):
-    """The words examine/claims.md quotes in its table's second column that were not found, each with the source its row names, and, where
+    """The words quoted in the second column of the third draft’s source table that were not found, each with the source its row names, and, where
     nothing was looked up, why. They are searched in the sources outside the application's folder and in any file the row names. What lies on
     the writer's bench is searched for a row that names it or gives an address, and for no other, since the bench may hold trial copies of the
     CV, in which its own words would be found. Case, punctuation and line breaks do not count."""
-    claims = app / "examine" / "claims.md"
+    claims = app / rec.DRAFTS[2]
     try:
-        lines = claims.read_text(errors="replace").split("\n")
+        lines = rec.parts(claims.read_text())[1].splitlines()
     except OSError:
-        return "", "there is no `examine/claims.md` that can be read"
+        return "", "the third draft’s notes could not be read"
     rows = [r for r in (re.split(r"(?<!\\)\|", line.strip())[1:-1] for line in lines) if len(r) > 2]
     parts = [(p.strip(), r[2].strip()) for r in rows for q in re.findall(r'["“]([^"“”]+)["”]', r[1]) for p in re.split(r"\.\.\.|…|\[[^\]]*\]", q)]
     if not parts:
-        return "", "no row of `examine/claims.md` has words in double quotes in its second column"
+        return "", "no row in the third draft’s notes has words in double quotes in its second column"
     given, bench = [], []
     for s in map(Path, sources):
         for f in s.rglob("*") if s.is_dir() else [s]:
@@ -506,68 +523,68 @@ def look_up(app, sources):
     return "\n".join(f'- "{p}" ({source})' for p, source in parts if flat(p).strip() and not found(p, source)), ""
 
 
-def version(app, named=None):
-    """The document goes to superseded/, with every file of its name, and a copy of it takes the name the clock gives."""
-    app = Path(app).resolve()
-    old, kept = document(app, named), app / "superseded"
-    kept.mkdir(exist_ok=True)
-    for f in app.glob(f"{old.stem}.*"):
-        f.rename(kept / f.name)
-    names = [app / f"{datetime.now():{form}}.md" for form in ("%Y-%m-%d-%H%M", "%Y-%m-%d-%H%M%S")]
-    new = next(p for p in names if not p.exists() and not (kept / p.name).exists())
-    shutil.copy(kept / old.name, new)
-    print(new)
+def version(app, index=None, writer=None):
+    """Seed each revision once. Keep the notes and private metadata with the version they concern."""
+    app = Path(app)
+    if index is None:
+        index = next((i for i in range(1, 4) if not (app / rec.DRAFTS[i]).exists()), None)
+        if index is None:
+            sys.exit("All four versions are present.")
+    target = app / rec.DRAFTS[index]
+    if not target.exists():
+        cv, _ = rec.parts((app / rec.DRAFTS[index - 1]).read_text())
+        target.write_text(rec.record(rec.draft(cv, ""), **provenance(app, writer)))
+    print(target.relative_to(app))
 
 
-def document(app, named):
-    """The document named, or the one dated document in the application's folder."""
-    found = dated(app)
-    if not named and len(found) != 1:
-        sys.exit(f"Name the document after the application's folder: the folder holds {len(found)} dated documents.")
-    return Path(named or found[0])
-
-
-def reading(n, app, d, o, due, notes):
-    """Steps 4, 5 and 6: the version's copy and its readers or judges. Returns the writer's next message once every reply is in."""
-    held = lambda doc: [str(doc), *o["--held"], *(["--stands", *o["--stands"]] if o["--stands"] else [])]
-    if not (d / "copy.txt").exists():
-        doc = document(app, o["doc"])
-        text = rendered(doc.read_text(), o["--renderings"])
-        left = [line for line in text.split("\n") if re.search(r"\{=\w+\}|^:::|<[a-z][\w-]*>|^#\w+\[", line)]
-        if left:
-            sys.exit("The reader's copy would still hold template markup; give a renderings file for it with --renderings and run this again:\n" + "\n".join(left))
-        (d / "copy.txt").write_text(text)
-        notes.append(f"{d / 'copy.txt'}: the reader's copy of {doc}")
-        if n == 4 and o["--held"]:
-            captured(compare, [*held(doc), "-o", str(d / "compare.txt")])
-            notes.append(f"{d / 'compare.txt'}: {doc} against " + ", ".join(o["--held"]))
-        elif n == 4:
-            notes.append("No document this employer holds was named (--held), so compare was not run.")
-    if n == 5:
-        if not (d / "comments").exists():
-            notes.append(captured(comments, d / "comments", o["--advert"][0], d / "copy.txt"))
-        p = d / "comments" / "comments.prompt"
-        whole, where = ask(due, p), f"`{p.with_suffix('.reply')}`"
-    else:
-        whole, where = sentence_readers(app, d, o, due, notes), f"`{d / 'stethoscope' / 'readers.txt'}`, with the table in `{d / 'stethoscope' / 'table.tsv'}`"
-    if n > 4:
-        if not whole:
-            return None
-        text = fill(turn(n).replace("<where>", where), "shares wording", o["--held"] and shared(captured(compare, held(document(app, o["doc"])))))
-        if n == 6:
-            missing, why = look_up(app, o["--sources"])
-            text = fill(fill(text, "not found", missing), "not looked up", why)
-        return "", text
-    if not (d / "common-sense").exists():
-        notes.append(captured(common_sense, d / "common-sense", o["--advert"][0], d / "copy.txt"))
-    reply = d / "common-sense" / "common-sense.reply"
-    chose = sorted((app / "examine" / FOLDER[2]).glob("*/a-XY.prompt"))[-1]  # the first judge of the last pair, who goes on to read the draft
-    if not (ask(due, reply.with_suffix(".prompt"), "send", chose) and whole):
+def reading(n, app, d, o, due):
+    doc = app / rec.DRAFTS[n-4]
+    text = rendered(doc.read_text(), o["--renderings"])
+    left = [line for line in text.splitlines() if re.search(r"\{=\w+\}|^:::|<[a-z][\w-]*>|^#\w+\[", line)]
+    if left:
+        sys.exit("Reader copy still contains template markup:\n" + "\n".join(left))
+    copy_path = d / "copy.txt"
+    if not copy_path.exists():
+        copy_path.write_text(text)
+    elif copy_path.read_text() != text:
+        sys.exit("The draft changed during its reading.")
+    whole = n == 5 or sentence_readers(app, n, d, o, due)
+    where = []
+    if n in rec.TABLES and whole:
+        table = rec.TABLES[n]
+        summary = captured(readers, [str(app / table)])
+        where.append(f"`{table}` (flagged sentences follow)\n\n{summary}\n")
+    head = ""
+    if n in rec.COMMENTS:
+        report = app / rec.COMMENTS[n]
+        if not report.exists():
+            folder = d / "review"
+            if n == 4:
+                p = folder / "common-sense.prompt"
+                chosen = sorted((handoffs(app) / "2").glob("*/a-XY.prompt"))[-1]
+                if not p.exists():
+                    captured(common_sense, folder, o["--advert"][0], copy_path)
+                ready = ask(due, p, "send", chosen)
+            else:
+                p = folder / "comments.prompt"
+                if not p.exists():
+                    captured(comments, folder, o["--advert"][0], copy_path)
+                ready = ask(due, p)
+            if not ready:
+                return None
+            report.write_text(rec.record(p.with_suffix(".reply").read_text(), **o["reader"]))
+        where.append(f"`{report.relative_to(app)}`")
+        if n == 4:
+            one = re.search(r"(?ms)^\W*4\. ONE SENTENCE\W*\n+(.*?)(?=^\W*\d\. [A-Z]|\Z)", report.read_text())
+            head = one.group(1).strip() if one else "Read the common-sense report."
+    if not whole:
         return None
-    text = turn(4).replace("<where>", f"`{d / 'stethoscope' / 'readers.txt'}` (the table is `{d / 'stethoscope' / 'table.tsv'}`) and `{reply}`")
-    text = fill(text, "shares wording", (d / "compare.txt").exists() and shared((d / "compare.txt").read_text()))
-    one = re.search(r"(?ms)^\W*4\. ONE SENTENCE\W*\n+(.*?)(?=^\W*\d\. [A-Z]|\Z)", reply.read_text())
-    return (f"The common-sense reader's ONE SENTENCE, in {reply}:\n\n" + (one.group(1).strip() if one else "(not found under that name: read the reply)"), text)
+    held = [str(doc), *o["--held"], *(["--stands", *o["--stands"]] if o["--stands"] else [])]
+    text = fill(turn(n).replace("<where>", " and ".join(where)), "shares wording", o["--held"] and shared(captured(compare, held)))
+    if n == 6:
+        missing, why = look_up(app, o["--sources"])
+        text = fill(fill(text, "not found", missing), "not looked up", why)
+    return head, text
 
 
 def step(args):
@@ -576,38 +593,47 @@ def step(args):
     if len(pos) < 2 or pos[0] not in ("1", "2", "4", "5", "6"):
         sys.exit(__doc__)
     n, app = int(pos[0]), Path(pos[1]).resolve()
-    text_options = ("--party", "--title", "--where")
+    text_options = ("--party", "--title", "--where", "--writer", "--judge")
     o = {k: ([" ".join(v)] if v else []) if k in text_options else [str(Path(p).resolve()) for p in v] for k, v in opts.items()}
-    common = [x for k in OPTIONS if o[k] and k not in ("--outline", "--title", "--where") for x in (k, *o[k])]
+    common = [x for k in OPTIONS if o[k] and k not in ("--title", "--where") for x in (k, *o[k])]
     me = ["python3", str(Path(__file__).resolve()), "step"]
     if n == 1:
+        for stage in (rec.BRIEF.parent, rec.OPENINGS.parent, rec.DRAFTING):
+            (app / stage).mkdir(parents=True, exist_ok=True)
         if not (o["--title"] and o["--where"]):
             sys.exit("step 1 takes --title <the post's title> and --where <where the advertisement and the research on file are>")
         print("The writer's first message is the text of prompt.md, then what its working place holds (confinement/writer/handed.md), then step 1. "
               "Send each later step by continuing the same agent.\n\n=== prompt.md ===\n\n" + (BRIEFS / "writer" / "prompt.md").read_text().strip() +
               "\n\n=== step 1 ===\n\n" + turn(1).replace("<title>", o["--title"][0]).replace("<where>", o["--where"][0]) +
-              "\n\n=== step 2, once the writer has stopped ===\n\n" + turn(2) + "\n\n=== once it has named its files, run ===\n\n" +
-              shlex.join(me + ["2", str(app)]) + " <each approach's top, in order> --outline <the outline they share> " + shlex.join(common))
+              "\n\n=== step 2, once the writer has stopped ===\n\n" + turn(2) + "\n\n=== once it has written the approaches, run ===\n\n" +
+              shlex.join(me + ["2", str(app)]) + " " + shlex.join(common))
         return
-    need = {2: ("--advert", "--party", "--outline"), 4: ("--advert", "--skill"), 5: ("--advert",), 6: ("--skill", "--sources")}[n]
-    if [k for k in need if not o[k]] or (n == 2 and len(pos) < 4):
-        sys.exit(f"step {n} needs {', '.join(need)}" + (" and the approaches' top files" if n == 2 else ""))
-    o["tops"], o["doc"] = [str(Path(p).resolve()) for p in pos[2:]], (str(Path(pos[2]).resolve()) if n > 2 and len(pos) > 2 else None)
-    cmd = shlex.join(me + [str(n), str(app)] + (o["tops"] + ["--outline", *o["--outline"]] if n == 2 else [o["doc"]] if o["doc"] else []) + common)
-    d = app / "examine" / FOLDER[n]
-    d.mkdir(parents=True, exist_ok=True)
-    log, notes, until = d / "commands.txt", [], time.time() + WAIT
+    need = {2: ("--advert", "--party"), 4: ("--advert", "--skill"), 5: ("--advert",), 6: ("--skill", "--sources")}[n]
+    if len(pos) != 2 or any(not o[k] for k in need):
+        sys.exit(f"step {n} needs the application and {', '.join(need)}")
+    writer = next(iter(o["--writer"]), None)
+    o["reader"] = provenance(app, next(iter(o["--judge"]), None))
+    cmd = shlex.join(me + [str(n), str(app), *common])
+    work = handoffs(app)
+    d = work / str(n)
+    d.mkdir(mode=0o700, parents=True, exist_ok=True)
+    log, until = d / "dispatch", time.time() + WAIT
+    if n == 2:
+        for path in (rec.BRIEF, rec.OPENINGS):
+            rec.stamp(app / path, **provenance(app, writer))
+        (app / rec.DRAFTING).mkdir(exist_ok=True)
+    else:
+        rec.stamp(app / rec.DRAFTS[n-4], **provenance(app, writer))
     while True:
         due = {"told": log.read_text() if log.exists() else "", "now": [], "awaited": []}
-        done = approaches(d, o, due, notes) if n == 2 else reading(n, app, d, o, due, notes)
+        done = approaches(app, d, o, due) if n == 2 else reading(n, app, d, o, due)
         if done or due["now"] or not wait or not due["awaited"] or time.time() > until:
             break
         time.sleep(5)
     if done and n > 2:
-        if not (begun := re.search(r"^version: (.+)$", due["told"], re.M)):
-            notes.append(f"version: {captured(version, app, o['doc'])}")
-        done = done[0], done[1].replace("<version>", Path(begun.group(1) if begun else notes[-1]).name)
-    out = notes[:]
+        new = captured(version, app, n-3, writer)
+        done = done[0], done[1].replace("<version>", new)
+    out = []
     if due["now"]:
         out += ["Due now. Each line names a prompt: start a fresh agent on it (start), continue the agent that answered the prompt named "
                 "after it (send), or give it again to the agent that answered it (again). In each case the agent's whole message is: "
@@ -622,21 +648,30 @@ def step(args):
         head, message = done
         nxt = {2: 4, 4: 5, 5: 6}.get(n)
         out += [f"Step {n}: every reply is in.", head, "Send the writer this, by continuing the same agent:", "", message, ""]
+        last = shlex.join(me[:-1] + ["finish", str(app)] + (["--writer", writer] if writer else []))
         out += [f"When the writer has stopped, run: {shlex.join(me + [str(nxt), str(app)] + common)}" if nxt else
-                f"When the writer has written the fourth version and its account, run: {shlex.join(me[:-1] + ['finish', str(app)])} --head <the candidate's page style, where there is one>"]
+                f"When the writer has written the fourth version and its account, run: {last} (add --head and the page style’s path where there is one)"]
     text = "\n".join(x for x in out if x is not None)
-    with log.open("a") as f:
-        f.write(f"$ {cmd}{' --wait' if wait else ''}\n{text}\n\n")
+    if due["now"]:
+        with log.open("a") as f:
+            for verb, prompt, _ in due["now"]:
+                f.write(f"{verb}: {prompt} @{time.time()}\n")
+    if done and n > 2:
+        shutil.rmtree(d)
+        if n == 4 and (work / "2").exists():
+            shutil.rmtree(work / "2")
+        if not any(work.iterdir()):
+            work.rmdir()
     print(text)
     return due, done
 
 
 def stethoscope_version(skill):
     """An installed plugin's folder is named by its commit; a checkout is asked for the last commit that changed the skill."""
-    installed = skill.parents[1].name
+    installed = skill.resolve().parents[1].name
     if re.fullmatch(r"[0-9a-f]{12}", installed):
         return installed
-    return subprocess.run(["git", "-C", str(skill), "log", "-1", "--format=%h", "--abbrev=12", "--", "."], capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(["git", "-C", str(skill), "log", "-1", "--format=%h", "--abbrev=12", "--", "."], capture_output=True, text=True).stdout.strip() or None
 
 
 def typeset(text, pdf):
@@ -650,27 +685,35 @@ def typeset(text, pdf):
     return ""
 
 
-def finish(args):
+def finish(args, run=None):
     pos, opts = split_options(args, "--head", "--writer")
     app = Path(pos[0]).resolve()
-    doc = document(app, pos[1] if len(pos) > 1 else None)
-    hire = re.search(r"^Version (\S+)$", (BRIEFS.parent / "methodology" / "hire.md").read_text(), re.M).group(1)
-    logs = "".join(p.read_text() for p in (app / "examine").glob("*/commands.txt"))
-    skills = dict.fromkeys(re.findall(r"(/\S+)/stethoscope\.py", logs))
-    if not skills:
-        sys.exit(f"No commands.txt under {app / 'examine'} shows a run of prose-stethoscope.")
-    heard = " and ".join(dict.fromkeys(stethoscope_version(Path(s)) for s in skills))
-    text = re.sub(r"\n*<!-- Made with HIRE .*?-->\s*\Z", "", doc.read_text(), flags=re.S).rstrip()
+    writer = next(iter(opts["--writer"]), None)
+    last = app / rec.DRAFTS[-1]
+    writer = writer or rec.metadata(last.read_text())[0].get("author")
+    rec.stamp(last, **provenance(app, writer))
+    text, _ = rec.parts(last.read_text())
+    text = text.rstrip()
+    versions = [rec.metadata((app / rec.DRAFTS[i]).read_text())[0].get("stethoscope") for i in (0, 2)]
+    heard = " and ".join(dict.fromkeys(v or "unknown" for v in versions))
+    hire = provenance(app)["hire"]
+    fmt = (run or {}).get("document_name") or "{date}-{time}"
+    at = datetime.fromtimestamp(last.stat().st_mtime)
+    stem = fmt.format(date=at.strftime("%Y-%m-%d"), time=at.strftime("%H%M"),
+                      post=(run or {}).get("post", app.name), slug=(run or {}).get("slug", "cv"))
+    if Path(stem).name != stem or not stem:
+        sys.exit("document_name must produce a single filename")
+    doc = app / (stem + ".md")
     for head in (Path(h).read_text().rstrip() for h in opts["--head"]):
-        if head.split("\n")[1] not in text:  # the line after the block's fence
+        if (head.split("\n", 2)[1] if "\n" in head else head) not in text:  # the line after the block's fence
             text = f"{head}\n\n{text}"
             print(f"{doc} lacked the page style, which is now at its top.")
-    if "{=typst}" in text and (said := typeset(text, doc.with_suffix(".pdf"))):
-        doc.write_text(text + "\n")
+    if said := typeset(text, doc.with_suffix(".pdf")):
         sys.exit("Send the writer this, by continuing the same agent, and run this again when it has stopped:\n\n" + turn(7).replace("<what it said>", said.strip()))
-    by = f", written by {opts['--writer'][0]}" if opts["--writer"] else ""
+    by = f", written by {writer}" if writer else ""
     doc.write_text(f"{text}\n\n<!-- Made with HIRE {hire}{by}, prose-stethoscope {heard} -->\n")
-    print(f"{doc}: HIRE {hire}{by}, prose-stethoscope {heard}")
+    print(f"{doc} and {doc.with_suffix('.pdf')}: HIRE {hire}{by}, prose-stethoscope {heard}")
+    print(f"Review the notes in {last} for outstanding concerns and any form answers.")
     return doc
 
 
@@ -723,33 +766,20 @@ def answer(agents, aid, at):
     return next(("\n".join(said).strip() for i, said in agents[aid][1] if i > at), None) if aid else None
 
 
-def dated(app):
-    return [p for p in app.glob("*.md") if re.search(r"\d{4}-?\d{2}-?\d{2}", p.name)]  # a version is named by its date, with hyphens or without
-
-
-def approach_files(app):
-    """The approaches' tops, in order, and the outline they share; or what is wrong with the folder."""
-    files = sorted(p for p in (app / "approaches").glob("*.md") if p.name != "notes.md")
-    outline = [p for p in files if re.search(r"outline|body", p.name.lower())]
-    tops = [p for p in files if p not in outline]
-    if len(outline) != 1 or len(tops) < 2:
-        return None, f"approaches/ holds {len(tops)} tops and {len(outline)} outlines (a file whose name holds 'outline')"
-    return (tops, outline[0]), None
-
-
 def made(app, s, since):
-    """What the writer's step s should have left, where it is there and newer than the message; else what is missing."""
-    if s == 1:
-        f = app / "brief.md"
-        return None if f.exists() and f.stat().st_mtime > since else "brief.md"
-    if s == 2:
-        found, wrong = approach_files(app)
-        return wrong or (None if max(p.stat().st_mtime for p in [*found[0], found[1]]) > since else "approaches newer than the message")
-    docs = dated(app)
-    if len(docs) != 1:
-        return f"single dated document (the folder holds {len(docs)})"
-    # every version after the first draft is begun by the program, and the writer may find nothing to change in it
-    return None if s > 3 or docs[0].stat().st_mtime > since else "dated document newer than the message"
+    """Check that the requested work is present before advancing the same writer."""
+    path = rec.BRIEF if s == 1 else rec.OPENINGS if s == 2 else rec.DRAFTS[min(s, 6)-3]
+    f = app / path
+    if not f.is_file() or s <= 3 and f.stat().st_mtime <= since:
+        return str(path)
+    try:
+        if s == 2:
+            rec.openings(f.read_text())
+        if s >= 3 and not rec.parts(f.read_text())[1]:
+            return f"notes in {path}"
+    except ValueError as exc:
+        return f"{path}: {exc}"
+    return None
 
 
 def next_(args):
@@ -797,8 +827,8 @@ def next_(args):
     if not over():
         try:
             acts = decide(run, r, sent, agents, errors)
-        except SystemExit as e:
-            acts = finished(run, f"stopped: {e.code}")
+        except (SystemExit, ValueError) as e:
+            acts = finished(run, f"stopped: {e}")
         spent = [k for *_, k in acts if k in errors and again(k) >= len(PAUSES)]
         if spent:
             what = f"the writer's step {spent[0].split(':')[2]}" if spent[0].startswith("writer:") else f"the agent on {spent[0]}"
@@ -830,7 +860,7 @@ def start_codex(run, r, n):
     record = run / "writer"
     (record / "tmp").mkdir(parents=True, exist_ok=True)
     env = {k: os.environ[k] for k in ("HOME", "USER", "LANG", "PATH", "CODEX_HOME") if k in os.environ}
-    subprocess.Popen(["bash", "-c", cx.codex(record, Path(r["room"]), r["writer_model"], "medium", n)], cwd=r["room"],
+    subprocess.Popen(["bash", "-c", cx.codex(record, Path(r["room"]), r["writer_model"], "medium", n, Path(r["app"]))], cwd=r["room"],
                      env=env | {"TMPDIR": str(record / "tmp")}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      start_new_session=True)
 
@@ -869,9 +899,11 @@ def decide(run, r, sent, agents, errors):
         return [("SEND", holder(agents, fragment(run, "writer:1:1"))[0], text.strip(), key)]
 
     if not writes:
+        for stage in (rec.BRIEF.parent, rec.OPENINGS.parent, rec.DRAFTING):
+            (app / stage).mkdir(exist_ok=True)
         listing = r["listing"]
         place = (BRIEFS / "writer" / "working-place.md").read_text().strip()
-        for k in ("room", "listing", "registry", "candidate_file", "page_style", "app_in_room"):
+        for k in ("room", "listing", "registry", "candidate_file", "page_style", "app"):
             place = place.replace("{" + k + "}", r[k])
         return writer(1, 1, "\n\n".join([r["ceremony"]["codex" if is_codex(r) else "writer"], (BRIEFS / "writer" / "prompt.md").read_text().strip(), place,
                                           turn(1).replace("<title>", r["title"]).replace("<where>", str(Path(r["room"]) / listing))]))
@@ -889,6 +921,8 @@ def decide(run, r, sent, agents, errors):
         text = (run / "writer" / f"{k}.txt").read_text()
         if key in errors:
             text = turn(8).replace("<the step>", text)
+        elif words is not None:
+            text += f"\n\nThe step is missing {missing}."
         if is_codex(r):
             return codex(key, text)
         if k == 1 and aid is None:
@@ -897,20 +931,18 @@ def decide(run, r, sent, agents, errors):
     (run / "writer" / f"{k}.reply").write_text(words + "\n")
     common = ["--advert", str(run / "advert.txt"), "--party", r["party"], "--renderings", *r["renderings"], "--skill", r["skill"]]
     common += ["--sources", r["room"]] + (["--held", *r["held"]] if r["held"] else [])
+    common += ["--writer", r.get("writer_model") or r["model"], "--judge", r["model"]]
     if s == 1:
-        brief = (app / "brief.md").read_text()
+        rec.stamp(app / rec.BRIEF, **provenance(app, r.get("writer_model") or r["model"]))
+        brief = (app / rec.BRIEF).read_text()
         found = closing(brief)
         if not all(found.values()):
-            return finished(run, "stopped: brief.md does not give " + ", ".join(n for n, v in found.items() if not v) +
+            return finished(run, "stopped: the brief does not give " + ", ".join(n for n, v in found.items() if not v) +
                             " under its name in a form the step command reads")
         return writer(k + 1, 2, turn(2))
     if s in (2, 3, 4, 5):
         n = {2: 2, 3: 4, 4: 5, 5: 6}[s]
-        if s == 2:
-            (tops, outline), _ = approach_files(app)
-            args = ["2", str(app), *map(str, tops), "--outline", str(outline)]
-        else:
-            args = [str(n), str(app)]
+        args = [str(n), str(app)]
         with contextlib.redirect_stdout(io.StringIO()):
             due, done = step(args + common)
         if done:
@@ -918,14 +950,14 @@ def decide(run, r, sent, agents, errors):
         return readers_due(r, due, agents, tries, errors)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            doc = finish([str(app), "--head", r["page_head"], "--writer", r.get("writer_model") or r["model"]])
+            doc = finish([str(app), "--head", r["page_head"], "--writer", r.get("writer_model") or r["model"]], r)
     except SystemExit as e:
         said = str(e.code)
         if not said.startswith("Send the writer this") or len({x[2] for x in writes if x[2].endswith(":7")}) >= TRY:
             raise
         return writer(k + 1, 7, said.split("\n\n", 1)[1])
     account = (run / "writer" / f"{max(int(x[2].split(':')[1]) for x in writes if x[2].endswith(':6'))}.reply").read_text()
-    return finished(run, f"done: {doc}\n\n{account}")
+    return finished(run, f"done: {Path(r['target']) / doc.name}\n\n{account}")
 
 
 def readers_due(r, due, agents, tries, errors):
