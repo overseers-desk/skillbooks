@@ -58,7 +58,7 @@ Each runs on Python with PyYAML, and SQLite 3.42 or later in its `sqlite3`, with
   - `reading` has the saved pages read;
   - `scoring` has the publishers researched, the listings scored and their fit judged;
   - `shortlisted` has the submissions written, by the command the configuration gives;
-  - `staged` lists what may be sent;
+  - `staged` lists staged submissions on the ranking, including outstanding draws;
   - `search`, which is no state and runs only when it is named, takes Sweep's steps 1 to 4 for every source, or for the one `--source` names and the searches of its list `--search` numbers. It lists the pairs matching could not settle for the runner to decide;
   - `report` counts the listings by what became of them and names them, and says how far down the ranking submissions are written; with `--answers` it prints each question answered in sending them, with the answer, how it was reached and the entry it rests on, out of the submitters' accounts; with `--searches` it says what each search brought and how many of its new finds are wanted so far, and with `--fetching` how fast pages are opened and what goes wrong.
 
@@ -92,20 +92,22 @@ Each campaign has an applicant profile: a description of whoever submits, such a
 
 Before writing a profile, look for a description of the applicant that already exists: reference data about the applicant that the runner's own instructions point to, a description the applicant already keeps, a record kept of the applicant for other work, or a profile that serves several campaigns. Each is named by its path and stays where it is, outside the campaign directory, and what it lacks is asked of the applicant rather than written into a second profile. Only where none exists is a profile written for this campaign alone, as `applicant-profile.md` in the campaign directory. One file may serve as the profile and as a record kept for other work; SIFTS leaves the rest of it alone.
 
-## The registry and the states of a row
+## The registry, workflow states and sets
 
 The registry, `registry.tsv`, has one row per listing: the core columns `specs/registry.md` gives, then the columns of the campaign's kind, so that every campaign of a kind has a registry of the same shape. How far a row has come is read from what it and its listing file hold, and no column states it.
 
 Each listing has one workflow state. It tells the runner what comes next and includes work waiting its turn. `bin/states.sql` determines the state. `methodology/states.html` gives the states and transitions.
 
-`bin/sets.sql <campaign-directory>` counts the listings in each set. Add a set name to list its members. The sets narrow as the evidence grows. Completing an operation preserves the qualification.
-
-- **Openable** covers listings whose text SIFTS has obtained and those still open for fetching under the preliminary checks and assay rule.
-- Of these, the **readable** ones have their text in a saved page or the permanent listing description.
-- Of the readable listings, the **scorable** ones have been read (`route` filled) and have an empty `removed_by`.
-- Of the scorable listings, the **submittable** ones have stars and a fit meeting all the campaign's `shortlist` conditions.
-
 If work stops midway, resume from the start of the state using the files already there. Write the values that advance the row (`route`, `value`, `fit`) on completion. Check the state again just before starting.
+
+For a population count use `bin/sets.sql <campaign-directory>`. To list its members, append the set name. Each listing counts in every set it qualifies for, even after the work is done.
+
+| Set name | Listings included |
+|---|---|
+| `openable` | Those whose text SIFTS has obtained or which remain eligible for fetching under the preliminary checks and assay rule |
+| `readable` | Openable listings with their text in a saved page or the permanent listing description |
+| `scorable` | Readable listings that have been read (`route` filled) and have an empty `removed_by` |
+| `submittable` | Scorable listings with stars and a fit meeting all the campaign's `shortlist` conditions |
 
 ## Listings and their identity
 
@@ -158,8 +160,8 @@ A requirement the applicant does not meet lowers the fit and does not by itself 
 Stars answer "what is this worth to the applicant?", and fit "does the applicant know its subject, and could the applicant do its work?". The shortlist ranks by the one multiplied by the other, so that neither carries a listing that falls short on the other. They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `shortlist` condition can bear on one alone.
 
 ## Shortlist
+
 When reviewing a change of policy, apply both policies to the same scorable listings and account for any missing judgements. The live ranking takes the submittable listings except those already sent or known to be closed, in descending order of stars multiplied by fit.
-Which listings the applicant may submit to is computed from the registry; no phase marks it on a row. The ranking is the listings that are not known to be closed and not sent, have stars and a fit, are removed by no condition and meet every `shortlist` condition, ranked by stars multiplied by fit.
 
 A kind whose parties limit how many submissions one applicant may send them in a period keeps the limits in a file its spec names, one row to a party; the configuration's `quota.default` is the limit of a party that states none, and without it such a party has no limit. The registry, limits file and `sending.by_hand` use the same Unicode case folding when matching party names. A party's room is its limit, less what was sent to it inside the period and the listings drawn for a submitter with no outcome recorded. Of each party's listings, from the top of the ranking, submissions are written for those inside the `quota.write` share of its room, and sent for those not held inside the `quota.send` share; each is a percentage, 100 where not given, rounded up. The listings inside the write shares are the shortlist, down to the number `shortlist` gives as its `size`, or all of them where it gives none. A held listing keeps its place in the write share and takes no send place.
 

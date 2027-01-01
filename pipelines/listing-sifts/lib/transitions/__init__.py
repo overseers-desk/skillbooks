@@ -8,7 +8,7 @@ Usage: transition.py <campaign-directory>                 what is in each state,
        transition.py <campaign-directory> report          what became of the listings
 A name is a state whose work is done: opening (the page is opened and saved), reading (the saved page is read), scoring (the publisher is
 researched, the listing scored and its fit judged) or shortlisted (the submission is written, by the command the campaign gives as
-`submissions.command`). staged lists what may be sent, since a session with a browser sends. search is no state, since a find has no
+`submissions.command`). staged lists submissions on the ranking awaiting sending, including those already drawn. search is no state, since a find has no
 row yet, and runs only when named: it makes the searches, matches what they returned, has the condition checker settle what reading settles
 on the result lines, and enters the finds; the pairs matching could not settle are listed, for a person to decide. Names given together
 (`opening reading`) are worked side by side, each taking up what the one before it brings.

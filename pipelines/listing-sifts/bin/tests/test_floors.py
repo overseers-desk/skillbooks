@@ -142,8 +142,9 @@ class CampaignTest(unittest.TestCase):
         d = self.campaign([row(route="", value="", fit=""), row(2, removed_by="limit"),
                            row(3, fit=""), row(4, submission="closed"), row(5, submission="sent"),
                            row(6, route="", value="", fit="", assay="-1")])
-        for i in (1, 4):
+        for i in (1, 4, 6):
             (d / f"data/pages/J{i:03}.md").unlink()
+        (d / "listings/J006.md").write_text("## Listing description\n\nExample text\n")
         self.assertEqual(self.command(d, "sets.sql").splitlines(),
                          ["openable\t6", "readable\t5", "scorable\t3", "submittable\t2"])
         self.assertEqual([line.split("\t")[0] for line in self.command(d, "sets.sql", "submittable").splitlines()],

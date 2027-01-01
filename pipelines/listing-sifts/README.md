@@ -55,7 +55,7 @@ which prints how many listings are in each state, how much of the work is ready,
 
 Each program's `--help` gives the rest. No script is written for a campaign: what differs between campaigns is in its `campaign.json5`, and a step that seems to need one is a gap in these programs.
 
-`methodology/sifts.md` is ordered by phase. Its sections "The jobs", "The programs" and "The registry and the states of a row" serve every request; the rest depends on what was asked:
+`methodology/sifts.md` is ordered by phase. Its sections "The jobs", "The programs" and "The registry, workflow states and sets" serve every request; the rest depends on what was asked:
 
 | Asked to | Work | Sections |
 |---|---|---|

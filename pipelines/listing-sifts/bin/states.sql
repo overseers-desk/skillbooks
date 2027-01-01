@@ -142,7 +142,7 @@ CREATE TABLE registry AS WITH r AS MATERIALIZED (SELECT rowid AS n, jsonb('["' |
     CASE WHEN trim(cells ->> c.assay) REGEXP '^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)$' THEN CAST(trim(cells ->> c.assay) AS REAL) END AS assay,
     coalesce(nullif(cells ->> c.date_posted, ''), cells ->> c.date_found) AS posted, cells ->> c.date_found AS date_found,
     length(cells ->> c.notes_sweep) - length(replace(cells ->> c.notes_sweep, ' not opened: ', '')) > 13 AS failed,   -- could not be opened twice (fetch.py's note)
-    CASE WHEN (cells ->> c.removed_by) = '' AND (@population IS NOT NULL OR (cells ->> c.submission) <> 'closed') AND trim(cells ->> c.value, ' ' || char(9, 10, 13)) <> '' THEN cells END AS cells   -- retain scored rows for the requested population
+    CASE WHEN (cells ->> c.removed_by) = '' AND (@population IS NOT NULL OR (cells ->> c.submission) <> 'closed') AND trim(cells ->> c.value, ' ' || char(9, 10, 13)) <> '' THEN cells END AS cells
   FROM r, col c;
 INSERT INTO fault SELECT 'registry.tsv line ' || n || ' has ' || nf || ' fields and the header ' || (SELECT count(*) FROM header)
   FROM registry WHERE nf <> (SELECT count(*) FROM header) LIMIT 3;
@@ -351,7 +351,7 @@ CREATE VIEW failed AS SELECT e.id, e.eid AS cond, bn.name, bn.needs_fit, e.v IS 
   WHERE e.v IS NULL OR CASE bn.side WHEN 'floor' THEN f.v < e.v ELSE f.v > e.v END;
 CREATE TABLE failsbound AS SELECT * FROM failed;
 CREATE INDEX failsbound_id ON failsbound(id);
--- On the ranking: stars and a fit, every bound met; not sent, since a sent listing counts against its party's limit instead.
+-- A sent listing can still qualify. It counts against its party's limit instead of competing for a place.
 CREATE VIEW qualified AS SELECT s.id, s.stars, f.fit, s.stars * f.fit AS score, c.on_behalf_of, c.key, c.submission FROM stars s JOIN fitv f USING (id) JOIN cand c USING (id)
   WHERE s.id NOT IN (SELECT id FROM failsbound);
 CREATE TABLE ranked AS SELECT * FROM qualified WHERE submission NOT IN ('sent', 'closed');

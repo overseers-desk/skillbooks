@@ -1,5 +1,5 @@
 """Scoring: read, removed by no condition, and Fit is not through with it. Its publisher is researched, it is scored, and its fit is
-judged where its stars meet the shortlist's conditions. The three are steps: a listing cut off between them remains in scoring."""
+judged where its stars meet the shortlist's conditions. An interruption between steps leaves the listing in scoring."""
 from batches import listing_path, researched
 
 JOBS = ("researcher", "scorer", "fit-judge")
