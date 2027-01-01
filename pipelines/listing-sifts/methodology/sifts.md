@@ -155,13 +155,13 @@ A listing's fit is computed from the two: the square root of `subject` multiplie
 
 A requirement the applicant does not meet lowers the fit and does not by itself remove the listing. It removes one only where a condition says so, and such a condition is settled before Fit, like any other.
 
-### The two axes together
-
-Stars answer "what is this worth to the applicant?", and fit "does the applicant know its subject, and could the applicant do its work?". The shortlist ranks by the one multiplied by the other, so that neither carries a listing that falls short on the other. They are kept apart so that the applicant can see which of the two a listing owes its place to, and so that a `shortlist` condition can bear on one alone.
-
 ## Shortlist
 
-When reviewing a change of policy, apply both policies to the same scorable listings and account for any missing judgements. The live ranking takes the submittable listings except those already sent or known to be closed, in descending order of stars multiplied by fit.
+The live ranking orders submittable listings by stars multiplied by fit, highest first. It excludes closed listings and those already sent.
+
+Keeping the two axes separate shows how much a listing owes its place to its value to the applicant and how much to the applicant's fit. A `shortlist` condition can set a floor on either axis.
+
+To assess a proposed ranking rule on past results, start with the scorable set and apply each rule to it. Account for missing judgements. Restricting the comparison to today’s ranking would let the existing rule select its own evidence.
 
 A kind whose parties limit how many submissions one applicant may send them in a period keeps the limits in a file its spec names, one row to a party; the configuration's `quota.default` is the limit of a party that states none, and without it such a party has no limit. The registry, limits file and `sending.by_hand` use the same Unicode case folding when matching party names. A party's room is its limit, less what was sent to it inside the period and the listings drawn for a submitter with no outcome recorded. Of each party's listings, from the top of the ranking, submissions are written for those inside the `quota.write` share of its room, and sent for those not held inside the `quota.send` share; each is a percentage, 100 where not given, rounded up. The listings inside the write shares are the shortlist, down to the number `shortlist` gives as its `size`, or all of them where it gives none. A held listing keeps its place in the write share and takes no send place.
 
