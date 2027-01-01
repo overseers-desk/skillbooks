@@ -31,8 +31,8 @@ which prints how many listings are in each state, how much of the work is ready,
 | To | Call `bin/transition.py <campaign-directory>` with |
 |---|---|
 | sweep every source, or some searches of one | `search`, or `search --source NAME --search 3,5-7` |
-| open and read what was found, and score it | `openable readable scorable` |
-| open pages only, and read them later | `openable` |
+| open and read what was found, and score it | `opening reading scoring` |
+| open pages only, and read them later | `opening` |
 | have the submissions of the shortlist written | `shortlisted` |
 | leave any of these to go on without you | the same, with `--detach`, and `--until 07:30` where it is to end by a time; `--auto` in place of the names works every state the campaign lets run |
 | be told when it ends | `--wait` |
@@ -43,6 +43,7 @@ which prints how many listings are in each state, how much of the work is ready,
 
 | To | Call |
 |---|---|
+| count the listings in each set, or list the members of one | `bin/sets.sql <campaign-directory> [<set>]` |
 | see why each listing of a state is there, and when a shelved one comes back | `bin/states.sql <campaign-directory> <state>` |
 | see what the cut-off on the assay loses | `bin/states.sql <campaign-directory> assay` |
 | enter what an earlier run's searches returned, or say that it is not to be entered | `bin/enter.py <campaign-directory> take <searches file>`, or `leave "<why>" <searches file>...` |
@@ -60,7 +61,7 @@ Each program's `--help` gives the rest. No script is written for a campaign: wha
 |---|---|---|
 | start a campaign | set up the directory with the applicant, then sweep | The campaign directory |
 | find new listings (sweep) | each source's six steps | Sweep |
-| rank what has been found | research the publishers of the scorable listings, score them, judge the fit of those whose stars let them through, print the shortlist | Investigate, Fit, Shortlist |
+| rank what has been found | research the publishers of listings in `scoring`, score them, judge the fit of those whose stars let them through, print the shortlist | Investigate, Fit, Shortlist |
 | find and rank | the two above side by side: a listing is researched and scored as soon as it is read | Sweep, Investigate, Fit, Shortlist |
 | prepare or send submissions | hand over a listing from the shortlist, then submit | Target, Submit |
 | apply a changed condition, weight or prompt | settle again, go back to fill, or judge one turn again, only what the change touches | Conditions and the rule of work, Fit |

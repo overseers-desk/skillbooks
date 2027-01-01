@@ -1,6 +1,6 @@
 """A listing's assay: over the words of its title, their pairs and the places of its `location`, how much likelier each was on the
 listings the campaign wanted than on the others it read, as logarithms added up. `bin/enter.py enter` writes it on each listing it
-enters that passed the check of its title, and bin/states.sql counts a listing openable only where it is above the campaign's `assay.cutoff`."""
+enters that passed the check of its title, and bin/states.sql uses the campaign's `assay.cutoff`."""
 import math, re
 from collections import Counter
 
@@ -35,7 +35,7 @@ def learned(judged, want):
 def of(pic):
     """A function giving a listing's assay as the registry's cell holds it, from its title and location, learned from the listings of the
     picture (states.picture) read and scored; empty where fewer than ENOUGH are, or none was wanted."""
-    judged, want = [r for r in pic.rows if r["route"].strip() and pic.state[r["id"]] != "scorable"], wanted(pic)
+    judged, want = [r for r in pic.rows if r["route"].strip() and pic.state[r["id"]] != "scoring"], wanted(pic)
     if len(judged) < ENOUGH or not want:
         return lambda row: ""
     score = learned(judged, want)

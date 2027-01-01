@@ -89,7 +89,7 @@ def alike(ident, by, r):
 
 def draw(c, pic, named):
     """(the row to send or None, [(a row held now, the note it was held with)]): the first listing on the ranking, or of the ids `named`, whose
-    state is submittable and that is not drawn. A listing that repeats a posting another live row holds, where that row stands before it, stops
+    state is staged and that is not drawn. A listing that repeats a posting another live row holds, where that row stands before it, stops
     the draw. One that looks like a row sent, held or drawn is recorded held, with a note naming that row, and the next is taken; a named one
     is not compared, since a person has judged the two different."""
     from transitions import by_hand   # here, since it imports batches, which imports this file
@@ -98,11 +98,11 @@ def draw(c, pic, named):
         sys.exit(f"no row of the registry is {', '.join(none)}")
     written, drawn = pic.written or {}, {i for i, x in pic.of.items() if x["drawn"] == "1"}
     past = {r["id"] for r in pic.rows if r["submission"] in ("sent", "held")} | drawn
-    ready = {i for i in pic.ranking if pic.state[i] in ("submittable", "held")}
+    ready = {i for i in pic.ranking if pic.state[i] in ("staged", "held")}
     ident = enter.Identity(c.cfg, [r for r in pic.rows if r["id"] in past | ready], c.d)   # a repeat among other rows is enter.py repeats' to find
     for i in named or pic.ranking:
         r, x = by[i], pic.of[i]
-        if x["state"] != "submittable" or i in drawn:
+        if x["state"] != "staged" or i in drawn:
             if named:
                 print(f"not drawn\t{i}\t{r['title']}\tits state is {x['state']}: {x['why']}")
             continue

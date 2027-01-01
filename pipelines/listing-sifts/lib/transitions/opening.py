@@ -1,4 +1,4 @@
-"""Openable: no AI has read the listing, its page is not saved, and its assay does not skip it. fetch.py opens its page."""
+"""Opening: no AI has read the listing, its page is not saved, and its assay does not skip it. fetch.py opens its page."""
 import re, subprocess, sys
 
 import fetch
@@ -10,7 +10,7 @@ WAIT = 300   # seconds between two counts of the pages opened, while they are be
 
 def ready(run, pic):
     others = fetch.under_way(run.directory, "open")
-    return [r for r in pic.rows if pic.state[r["id"]] == "openable"], f"pages are being opened (pid {', '.join(str(r.pid) for r in others)})" if others else ""
+    return [r for r in pic.rows if pic.state[r["id"]] == "opening"], f"pages are being opened (pid {', '.join(str(r.pid) for r in others)})" if others else ""
 
 
 def run(run):
@@ -18,11 +18,11 @@ def run(run):
     gives. None is started where another run is opening pages, or where this run has tried every listing that waits."""
     pic = run.picture()
     rows = ready(run, pic)[0]
-    ids = [r["id"] for r in run.narrowed("openable", rows)]
+    ids = [r["id"] for r in run.narrowed("opening", rows)]
     if not set(ids) - run.tried:   # what an opening before this one could not open waits for a later run, or for new rows
         return
     if others := fetch.under_way(run.directory, "open"):
-        return run.say(f"openable: pages are being opened by another run (pid {', '.join(str(r.pid) for r in others)}); none is started beside it")
+        return run.say(f"opening: pages are being opened by another run (pid {', '.join(str(r.pid) for r in others)}); none is started beside it")
     named = []
     if run.ids or run.limit:
         file = run.place / "transition-open.ids"
@@ -33,11 +33,11 @@ def run(run):
     run.whole()
     opener = subprocess.Popen([sys.executable, str(LIB / "fetch.py"), str(run.config_dir), "open", *named], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     run.tried |= set(ids)
-    run.say(f"openable: opening pages (pid {opener.pid}; its progress is in {run.place / 'fetch.log'})")
+    run.say(f"opening: opening pages (pid {opener.pid}; its progress is in {run.place / 'fetch.log'})")
     n = 0
-    while opener.poll() is None and not run.stopped("openable"):
+    while opener.poll() is None and not run.stopped("opening"):
         for _ in range(WAIT // 2):   # count again when it ends, or after WAIT at the latest
-            if opener.poll() is not None or run.stopped("openable"):
+            if opener.poll() is not None or run.stopped("opening"):
                 break
             run.stop.wait(2)
         n, _ = run.follow(opener, SEEN, "pages", n)
@@ -46,7 +46,7 @@ def run(run):
     n, why = run.follow(opener, SEEN, "pages", n)
     told = run.logged(opener)
     run.shut |= {m[1] for *_, text in (told.lines if told else ()) if (m := re.match(r"(\S+) (?:refused|stopped): ", text))}
-    run.say(f"openable: {n:,} pages opened or found closed; the opening ended: {why or 'its log does not say why'}")
+    run.say(f"opening: {n:,} pages opened or found closed; the opening ended: {why or 'its log does not say why'}")
     with run.keep() as did:
         did.append("what opening the pages found")
     if " refused: " in why or why.startswith("HOLD") or not n and "stopped for failures" in why:

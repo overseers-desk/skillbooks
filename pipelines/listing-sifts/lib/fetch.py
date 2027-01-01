@@ -4,8 +4,8 @@
 Usage: fetch.py <campaign-directory> open [--source NAME] [--ids FILE] [--without SITE,...] [--refresh] [--limit N] [--dry-run]
        fetch.py <campaign-directory> check (<id> | --ids FILE) [--look]
        fetch.py <campaign-directory> search [--source NAME] [--search 3,5-7] [--dry-run]
-`transition.py <campaign-directory> openable`, or `search`, calls these and does what follows them; called by hand they do this and no more.
-`open` takes the rows whose state is openable (bin/states.sql: no AI has read them, no page of theirs is saved, and their assay does not
+`transition.py <campaign-directory> opening`, or `search`, calls these and does what follows them; called by hand they do this and no more.
+`open` takes the rows whose state is opening (bin/states.sql: no AI has read them, no page of theirs is saved, and their assay does not
 skip them) in the order bin/states.sql gives, optionally only those whose first source is NAME, and looks every half hour for rows
 entered since, ordering them anew; or
 the rows whose ids --ids lists, one per line, in the order they stand there. --without names sites to leave alone, as the log names them.
@@ -133,7 +133,7 @@ def load_rows(campaign, args):
         rows = [by[i] for i in dict.fromkeys(want) if i in by]
     else:
         pic = picture(campaign)
-        rows = [r for r in pic.rows if pic.state[r["id"]] == "openable"]
+        rows = [r for r in pic.rows if pic.state[r["id"]] == "opening"]
     if args.source:
         rows = [r for r in rows if first_source(r["source"]) == args.source]
     return rows[: args.limit] if args.limit else rows

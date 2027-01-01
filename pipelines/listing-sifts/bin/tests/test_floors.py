@@ -138,6 +138,33 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual((x["state"], x["room"], x["sent"]), ("shelved", "0", "1"))
         self.assertEqual(states.output(d, "names"), [])
 
+    def test_set_membership_across_states(self):
+        d = self.campaign([row(route="", value="", fit=""), row(2, removed_by="limit"),
+                           row(3, fit=""), row(4, submission="closed"), row(5, submission="sent"),
+                           row(6, route="", value="", fit="", assay="-1")])
+        for i in (1, 4):
+            (d / f"data/pages/J{i:03}.md").unlink()
+        self.assertEqual(self.command(d, "sets.sql").splitlines(),
+                         ["openable\t6", "readable\t5", "scorable\t3", "submittable\t2"])
+        self.assertEqual([line.split("\t")[0] for line in self.command(d, "sets.sql", "submittable").splitlines()],
+                         ["id", "J004", "J005"])
+        self.assertIn("expected counts", self.command(d, "sets.sql", "scoring", status=1))
+
+    def test_workflow_and_outstanding_draw(self):
+        d = self.campaign([row(route="", value="", fit=""), row(2, fit=""),
+                           row(3, submission="closed"), row(4)])
+        (d / "data/pages/J001.md").unlink()
+        (d / "docs/J004-text.md").touch()
+        pic = states.picture(d)
+        self.assertEqual(pic.state, {"J001": "opening", "J002": "scoring",
+                                     "J003": "closed", "J004": "staged"})
+        campaign = batches.Campaign(d)
+        self.assertEqual(sending.draw(campaign, pic, [])[0]["id"], "J004")
+        (d / "data/batches/submitter-J004-1-2-3.md").touch()
+        pic = states.picture(d)
+        self.assertEqual(pic.state["J004"], "staged")
+        self.assertIsNone(sending.draw(campaign, pic, [])[0])
+
     def test_folder_shows_a_submission_and_is_opened_to_send(self):
         d = self.campaign([row(), row(2)], submissions={"written": "docs/{id}-*/*.en.md"})
         self.assertEqual([x["state"] for x in states.rows(d).values()], ["shortlisted"] * 2)
@@ -210,9 +237,9 @@ class CampaignTest(unittest.TestCase):
                 result = dict(page="listing", lines="3", route="none stated")
                 with patch(target, side_effect=OSError("interrupted")), self.assertRaises(OSError):
                     self.apply(batches.Campaign(d), "reader", path, **result)
-                self.assertEqual(states.rows(d)["J001"]["state"], "readable")
+                self.assertEqual(states.rows(d)["J001"]["state"], "reading")
                 self.apply(batches.Campaign(d), "reader", path, **result)
-                self.assertEqual(states.rows(d)["J001"]["state"], "scorable")
+                self.assertEqual(states.rows(d)["J001"]["state"], "scoring")
                 self.assertIn("Example text", (d / "listings/J001.md").read_text())
                 self.assertIn("0 findings", self.command(d, "registry-check.py"))
 

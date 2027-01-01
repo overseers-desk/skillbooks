@@ -1,12 +1,18 @@
 #!/bin/sh
-D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; C=$(printf %s "$PWD/campaign.json5" | od -An -tx1 | tr -d ' \n'); W=$(python3 "$D/../lib/registry.py" . working-directory) || exit 2; cd -- "$W" || exit 2; P=$(sqlite3 -batch -cmd ".parameter set @config X'$C'" :memory: -cmd ".parameter set @pipe \"'$D'\"" "SELECT 'printf ''%s\n'' ''states.sql: sqlite3 3.42 or later is needed; this is ' || sqlite_version() || ''' >&2; exit 2' WHERE CAST(substr(sqlite_version(), 3) AS INTEGER) < 42 AND CAST(sqlite_version() AS INTEGER) = 3; WITH f(s) AS (SELECT CAST(readfile(@config) AS TEXT)), g AS (SELECT s, json_error_position(s) AS e FROM f), k AS (SELECT s, e, CASE WHEN e = 0 THEN s ->> 'kind' END AS kind, CASE WHEN e = 0 THEN s -> 'submissions' ->> 'written' END AS w FROM g), p AS (SELECT *, CAST(readfile(@pipe || '/../specs/' || kind || '.md') AS TEXT) AS spec FROM k), b AS (SELECT *, substr(spec, 1, instr(spec, char(96) || ', in the form ' || char(96) || 'registry.md' || char(96) || ' gives a limits file') - 1) AS before FROM p), n AS (SELECT *, substr(before, length(rtrim(before, replace(before, char(96), ''))) + 1) AS limits, replace(substr(w, 1, instr(w, '{id}') + instr(substr(w, instr(w, '{id}')) || '/', '/') - 2), '{id}', '*') AS named FROM b) SELECT CASE WHEN s IS NULL THEN 'printf ''%s\n'' ''states.sql: there is no campaign.json5 in the campaign folder'' >&2; exit 2' WHEN e > 0 THEN 'printf ''%s\n'' ''states.sql: campaign.json5 does not parse at line ' || (1 + length(substr(s, 1, e)) - length(replace(substr(s, 1, e), char(10), ''))) || ''' >&2; exit 2' WHEN before <> '' AND limits NOT REGEXP '^[-A-Za-z0-9._]+$' THEN 'printf ''%s\n'' ''states.sql: specs/' || kind || '.md names a limits file that is no plain file name'' >&2; exit 2' ELSE 'STATES_LIMITS=' || CASE WHEN coalesce(before, '') = '' THEN '' ELSE limits END || '; STATES_GLOB=''' || replace(CASE WHEN w IS NULL OR instr(w, '{id}') = 0 THEN '' ELSE named END, '''', '''\''''') || '''' END FROM n;"); R=$?; eval "$P"; [ $R = 0 ] || exit 2; export STATES_LIB="$D/../lib" STATES_GLOB STATES_LIMITS; tail -n +3 "$D/${0##*/}" | sqlite3 -batch -cmd ".parameter set @config X'$C'" -bail :memory: -cmd ".parameter set @show \"'${2:-counts}'\"" -cmd ".parameter set @asof \"'${3:-now}'\""; exit $?
+D=$(cd -- "$(dirname -- "$0")" && pwd) || exit 2; cd -- "${1:-.}" || exit 2; C=$(printf %s "$PWD/campaign.json5" | od -An -tx1 | tr -d ' \n'); W=$(python3 "$D/../lib/registry.py" . working-directory) || exit 2; cd -- "$W" || exit 2; P=$(sqlite3 -batch -cmd ".parameter set @config X'$C'" :memory: -cmd ".parameter set @pipe \"'$D'\"" "SELECT 'printf ''%s\n'' ''states.sql: sqlite3 3.42 or later is needed; this is ' || sqlite_version() || ''' >&2; exit 2' WHERE CAST(substr(sqlite_version(), 3) AS INTEGER) < 42 AND CAST(sqlite_version() AS INTEGER) = 3; WITH f(s) AS (SELECT CAST(readfile(@config) AS TEXT)), g AS (SELECT s, json_error_position(s) AS e FROM f), k AS (SELECT s, e, CASE WHEN e = 0 THEN s ->> 'kind' END AS kind, CASE WHEN e = 0 THEN s -> 'submissions' ->> 'written' END AS w FROM g), p AS (SELECT *, CAST(readfile(@pipe || '/../specs/' || kind || '.md') AS TEXT) AS spec FROM k), b AS (SELECT *, substr(spec, 1, instr(spec, char(96) || ', in the form ' || char(96) || 'registry.md' || char(96) || ' gives a limits file') - 1) AS before FROM p), n AS (SELECT *, substr(before, length(rtrim(before, replace(before, char(96), ''))) + 1) AS limits, replace(substr(w, 1, instr(w, '{id}') + instr(substr(w, instr(w, '{id}')) || '/', '/') - 2), '{id}', '*') AS named FROM b) SELECT CASE WHEN s IS NULL THEN 'printf ''%s\n'' ''states.sql: there is no campaign.json5 in the campaign folder'' >&2; exit 2' WHEN e > 0 THEN 'printf ''%s\n'' ''states.sql: campaign.json5 does not parse at line ' || (1 + length(substr(s, 1, e)) - length(replace(substr(s, 1, e), char(10), ''))) || ''' >&2; exit 2' WHEN before <> '' AND limits NOT REGEXP '^[-A-Za-z0-9._]+$' THEN 'printf ''%s\n'' ''states.sql: specs/' || kind || '.md names a limits file that is no plain file name'' >&2; exit 2' ELSE 'STATES_LIMITS=' || CASE WHEN coalesce(before, '') = '' THEN '' ELSE limits END || '; STATES_GLOB=''' || replace(CASE WHEN w IS NULL OR instr(w, '{id}') = 0 THEN '' ELSE named END, '''', '''\''''') || '''' END FROM n;"); R=$?; eval "$P"; [ $R = 0 ] || exit 2; export STATES_LIB="$D/../lib" STATES_GLOB STATES_LIMITS; query=show
+if [ "${0##*/}" = sets.sql ]; then query=population; fi
+{
+    sed '1,/^exit /d' "$D/states.sql"
+    if [ "$query" = population ]; then tail -n +3 "$D/sets.sql"; fi
+} | sqlite3 -batch -cmd ".parameter set @config X'$C'" -bail :memory: -cmd ".parameter set @$query \"'${2:-counts}'\"" -cmd ".parameter set @asof \"'${3:-now}'\""
+exit $?
 -- This file is protected by the pipeline's INVARIANTS.md: no change deletes it, or moves a state's predicate into a program, unless the owner has first changed that line.
 -- SQL is chosen so that every state is declared by a predicate; in a program a state's boundary can stay hidden until it is found too late, so convenience is no reason to move one.
 --
 -- Every listing's state in a SIFTS campaign, worked out from the campaign's files and a date. Nothing is stored and nothing is written.
 -- Usage: bin/states.sql [campaign folder] [what] [date]
 --   what: `counts` (the default), how many listings are in each state;
---         a state's name, its listings in rank order (`openable`: in the order their pages are opened), with why each is there and,
+--         a state's name, its listings in rank order (`opening`: in the order their pages are opened), with why each is there and,
 --         for `shelved`, when it comes back;
 --         `names`, the registry's spellings that look like a party of the limits file and are not among its names;
 --         `assay`, by band of assay, how many listings were read and how many of those the campaign wanted (on the ranking, or sent,
@@ -63,7 +69,7 @@ CREATE TABLE asof(t REAL);
 INSERT INTO asof VALUES (julianday(coalesce(nullif(@asof, ''), 'now')));
 INSERT INTO fault SELECT 'the date ' || @asof || ' is not one sqlite3 reads (2027-01-25 or 2027-01-25T12:00:00Z)' FROM asof WHERE t IS NULL;
 CREATE TABLE statename(n INTEGER, state TEXT);
-INSERT INTO statename VALUES (1,'openable'), (2,'readable'), (3,'scorable'), (4,'shortlisted'), (5,'held'), (6,'submittable'), (7,'submitted'), (8,'skipped'), (9,'dismissed'), (10,'discarded'), (11,'shelved'), (12,'closed');
+INSERT INTO statename VALUES (1,'opening'), (2,'reading'), (3,'scoring'), (4,'shortlisted'), (5,'held'), (6,'staged'), (7,'submitted'), (8,'skipped'), (9,'dismissed'), (10,'discarded'), (11,'shelved'), (12,'closed');
 INSERT INTO fault SELECT 'there is no output ' || @show || '; the outputs are counts, names, fill, rows, check, assay and the states: ' || (SELECT group_concat(state, ', ') FROM statename)
   WHERE @show NOT IN ('counts', 'names', 'fill', 'rows', 'check', 'assay') AND @show NOT IN (SELECT state FROM statename);
 
@@ -136,7 +142,7 @@ CREATE TABLE registry AS WITH r AS MATERIALIZED (SELECT rowid AS n, jsonb('["' |
     CASE WHEN trim(cells ->> c.assay) REGEXP '^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)$' THEN CAST(trim(cells ->> c.assay) AS REAL) END AS assay,
     coalesce(nullif(cells ->> c.date_posted, ''), cells ->> c.date_found) AS posted, cells ->> c.date_found AS date_found,
     length(cells ->> c.notes_sweep) - length(replace(cells ->> c.notes_sweep, ' not opened: ', '')) > 13 AS failed,   -- could not be opened twice (fetch.py's note)
-    CASE WHEN (cells ->> c.removed_by) = '' AND (cells ->> c.submission) <> 'closed' AND trim(cells ->> c.value, ' ' || char(9, 10, 13)) <> '' THEN cells END AS cells   -- kept only where a row can rank
+    CASE WHEN (cells ->> c.removed_by) = '' AND (@population IS NOT NULL OR (cells ->> c.submission) <> 'closed') AND trim(cells ->> c.value, ' ' || char(9, 10, 13)) <> '' THEN cells END AS cells   -- retain scored rows for the requested population
   FROM r, col c;
 INSERT INTO fault SELECT 'registry.tsv line ' || n || ' has ' || nf || ' fields and the header ' || (SELECT count(*) FROM header)
   FROM registry WHERE nf <> (SELECT count(*) FROM header) LIMIT 3;
@@ -264,9 +270,9 @@ CREATE VIEW ev AS WITH RECURSIVE e(id, eid, j, d, s1, s2, s3, s4, s5, s6, s7, s8
     FROM e JOIN rpn r ON r.eid = e.eid AND r.j = e.j LEFT JOIN fig f ON f.id = e.id AND f.name = r.val AND r.kind = 'v')
   SELECT e.id, e.eid, CASE WHEN d = 1 THEN s1 END AS v, d FROM e JOIN rpnlen l ON l.eid = e.eid WHERE e.j = l.n + 1;
 
--- ---------------------------------------------------------------- the rows that can rank: not removed, not closed, scored
+-- ---------------------------------------------------------------- scored rows, including closed ones for set queries
 CREATE TABLE cand AS SELECT id, value, fit, submission, on_behalf_of, key, cells FROM registry
-  WHERE removed_by = '' AND submission <> 'closed' AND trim(value, ' ' || char(9, 10, 13)) <> '';
+  WHERE cells IS NOT NULL;
 CREATE TABLE place AS SELECT c.id, CAST(p.key AS INTEGER) AS i, trim(replace(p.value, '−', '-'), ' ' || char(9, 10, 13)) AS cell
   FROM cand c, json_each('["' || replace(replace(replace(c.value, '\', '\\'), '"', '\"'), ',', '","') || '"]') p;
 -- An amount as the listing states it (a weighed thing's `field`): sign, currency code, a figure or a range with k/m, a unit; the middle of a range;
@@ -346,8 +352,9 @@ CREATE VIEW failed AS SELECT e.id, e.eid AS cond, bn.name, bn.needs_fit, e.v IS 
 CREATE TABLE failsbound AS SELECT * FROM failed;
 CREATE INDEX failsbound_id ON failsbound(id);
 -- On the ranking: stars and a fit, every bound met; not sent, since a sent listing counts against its party's limit instead.
-CREATE TABLE ranked AS SELECT s.id, s.stars, f.fit, s.stars * f.fit AS score, c.on_behalf_of, c.key, c.submission FROM stars s JOIN fitv f USING (id) JOIN cand c USING (id)
-  WHERE c.submission <> 'sent' AND s.id NOT IN (SELECT id FROM failsbound);
+CREATE VIEW qualified AS SELECT s.id, s.stars, f.fit, s.stars * f.fit AS score, c.on_behalf_of, c.key, c.submission FROM stars s JOIN fitv f USING (id) JOIN cand c USING (id)
+  WHERE s.id NOT IN (SELECT id FROM failsbound);
+CREATE TABLE ranked AS SELECT * FROM qualified WHERE submission NOT IN ('sent', 'closed');
 -- Waiting for the fit judge: stars, no fit, the bounds on stars alone met.
 CREATE TABLE waits AS SELECT s.id FROM stars s JOIN cand c USING (id)
   WHERE c.submission <> 'sent' AND s.id NOT IN (SELECT id FROM fitv) AND s.id NOT IN (SELECT id FROM failsbound WHERE needs_fit = 0);
@@ -418,7 +425,7 @@ CREATE INDEX heldwhy_id ON heldwhy(id);
 -- Each party's line: its listings on the ranking in rank order. Positions count neither sent listings (off the ranking) nor drawn ones;
 -- `pos` counts listings on a recorded hold, `posnh` does not. Inside the write share: pos <= W, then cut at shortlist.size over the whole
 -- ranking. A send place: no recorded hold, and posnh <= S. A party of sending.by_hand is sent to by the applicant and no submitter, so its
--- listing with a send place is held for him rather than submittable; it takes its place like any other.
+-- listing with a send place is held for him rather than staged; it takes its place like any other.
 CREATE TABLE line0 AS SELECT k.id, k.stars, k.fit, k.score, p.party, row_number() OVER (ORDER BY k.score DESC, k.stars DESC, k.id) AS rank,
     h.why AS held, w.id IS NOT NULL AS written, d.id IS NOT NULL AS drawn, p.party IN (SELECT q.party FROM by_hand b JOIN party q ON q.key = b.name) AS byhand
   FROM ranked k JOIN party p ON p.key = k.key LEFT JOIN heldwhy h ON h.id = k.id
@@ -437,7 +444,7 @@ CREATE INDEX quota_id ON quota(id);
 CREATE TABLE low AS SELECT id, CAST(substr(id, length(rtrim(id, '0123456789')) + 1) AS INTEGER) % 20 = 0 AS kept FROM registry
   WHERE assay <= (SELECT cutoff FROM setting);
 CREATE INDEX low_id ON low(id);
--- The state: the first WHEN that holds. A drawn listing is submittable whatever its place, since it is being sent. Of a listing no AI has
+-- The state: the first WHEN that holds. A drawn listing is staged whatever its place, since it is being sent. Of a listing no AI has
 -- read, removed: dismissed where a condition settled on the page's text removed it, skipped where any other did.
 CREATE TABLE state AS SELECT r.id, CASE
     WHEN r.submission = 'sent'                     THEN 'submitted'
@@ -446,17 +453,17 @@ CREATE TABLE state AS SELECT r.id, CASE
     WHEN r.removed_by <> ''                        THEN 'skipped'
     WHEN r.submission = 'closed'                   THEN 'closed'
     WHEN q.held IS NOT NULL                        THEN 'held'
-    WHEN d.id IS NOT NULL                          THEN 'submittable'
+    WHEN d.id IS NOT NULL                          THEN 'staged'
     WHEN q.written AND q.place AND q.byhand        THEN 'held'
-    WHEN q.written AND q.place                     THEN 'submittable'
+    WHEN q.written AND q.place                     THEN 'staged'
     WHEN q.written                                 THEN 'shelved'
     WHEN q.inw                                     THEN 'shortlisted'
     WHEN q.id IS NOT NULL                          THEN 'shelved'
     WHEN r.value <> '' AND wt.id IS NULL           THEN 'shelved'
-    WHEN r.route <> ''                             THEN 'scorable'
+    WHEN r.route <> ''                             THEN 'scoring'
     WHEN NOT lo.kept                               THEN 'skipped'
-    WHEN pg.id IS NOT NULL                         THEN 'readable'
-    ELSE                                                'openable'
+    WHEN pg.id IS NOT NULL                         THEN 'reading'
+    ELSE                                                'opening'
   END AS state FROM registry r LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN waits wt USING (id) LEFT JOIN page pg USING (id)
     LEFT JOIN low lo USING (id);
 CREATE INDEX state_id ON state(id);
@@ -467,7 +474,7 @@ CREATE INDEX state_id ON state(id);
 CREATE TABLE opening AS SELECT id, row_number() OVER (ORDER BY failed, assay IS NULL, CASE WHEN kept THEN 20 * j ELSE j + (j - 1) / 19 END, posted DESC, date_found DESC, n) AS k
   FROM (SELECT s.id, r.failed, r.assay, r.posted, r.date_found, r.n, coalesce(lo.kept, 0) AS kept,
           row_number() OVER (PARTITION BY r.failed, r.assay IS NULL, coalesce(lo.kept, 0) ORDER BY CASE WHEN NOT coalesce(lo.kept, 0) THEN r.assay END DESC, r.posted DESC, r.date_found DESC, r.n) AS j
-        FROM state s JOIN registry r USING (id) LEFT JOIN low lo USING (id) WHERE s.state = 'openable');
+        FROM state s JOIN registry r USING (id) LEFT JOIN low lo USING (id) WHERE s.state = 'opening');
 CREATE INDEX opening_id ON opening(id);
 
 -- ---------------------------------------------------------------- why each listing is where it is, and when a shelved one comes back
@@ -497,13 +504,13 @@ CREATE VIEW listing AS SELECT r.id, s.state, q.rank, al.pname AS party, al.room,
     WHEN 'discarded' THEN 'removed by ' || r.removed_by
     WHEN 'closed' THEN 'closed: ' || r.notes_submission
     WHEN 'held' THEN coalesce(q.held, 'written, with a send place, and sent by hand (sending.by_hand)')
-    WHEN 'submittable' THEN CASE WHEN d.id IS NOT NULL THEN 'drawn for a submitter: ' || d.mark ELSE 'written, with a send place' END
+    WHEN 'staged' THEN CASE WHEN d.id IS NOT NULL THEN 'drawn for a submitter: ' || d.mark ELSE 'written, with a send place' END
     WHEN 'shortlisted' THEN 'inside the write share' || CASE WHEN q.wn IS NOT NULL THEN ': ' || q.pos || ' of ' || q.wn ELSE '' END
     WHEN 'shelved' THEN coalesce(CASE WHEN NOT q.written AND q.share AND NOT q.inw
                                    THEN 'rank ' || q.rank || ', position ' || q.write_pos || ' inside write shares, beyond shortlist.size ' || q.size || ', back when a place opens or the size increases' END,
                                  b.why || '; ' || b.back, (SELECT 'no stars: ' || why FROM unstarred u WHERE u.id = r.id),
                                  (SELECT 'not met: ' || group_concat(coalesce(f.name, f.cond) || CASE WHEN f.undefined THEN ' (undefined ' || f.cond || ')' ELSE '' END, ', ') FROM failsbound f WHERE f.id = r.id))
-    WHEN 'scorable' THEN CASE WHEN wt.id IS NOT NULL THEN 'waits for the fit judge' ELSE 'read, not scored' END
+    WHEN 'scoring' THEN CASE WHEN wt.id IS NOT NULL THEN 'waits for the fit judge' ELSE 'read, not scored' END
     ELSE CASE WHEN lo.kept THEN 'assay ' || printf('%g', r.assay) || ', not above the cut-off: one in twenty kept' ELSE '' END END AS why, CASE WHEN r.assay IS NOT NULL THEN printf('%g', r.assay) END AS assay, o.k, r.n, r.title
   FROM registry r JOIN state s USING (id) LEFT JOIN quota q USING (id) LEFT JOIN drawn d USING (id) LEFT JOIN back b USING (id) LEFT JOIN waits wt USING (id)
     LEFT JOIN stars st USING (id) LEFT JOIN fitv fv USING (id) LEFT JOIN written wr USING (id) LEFT JOIN party p ON p.key = r.key LEFT JOIN allow al ON al.party = p.party

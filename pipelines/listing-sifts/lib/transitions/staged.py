@@ -1,4 +1,4 @@
-"""Submittable: its state by bin/states.sql. It is sent, by a session that has a browser: this command lists what may be sent and sends
+"""Staged: its state by bin/states.sql. It is sent, by a session that has a browser: this command lists what may be sent and sends
 nothing."""
 
 WHY_NOT = "a submission is sent by a session with a browser, one at a time; batches.py prepare submitter draws the next"
@@ -6,7 +6,7 @@ WHY_NOT = "a submission is sent by a session with a browser, one at a time; batc
 
 def ready(run, pic):
     by = {r["id"]: r for r in pic.rows}
-    rows = [by[i] for i in pic.ranking if pic.state[i] == "submittable"]
+    rows = [by[i] for i in pic.ranking if pic.state[i] == "staged"]
     return rows, "sent by a session with a browser"
 
 

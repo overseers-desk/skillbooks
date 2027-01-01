@@ -13,9 +13,9 @@ checker, the reader and the fit judge --max-chars N, for the first two also --ma
 --redo draws the rows the job has judged already too, and lets `apply` put the new judgement in place of the one a row holds.
 --stars-from draws the rows from that many stars up, in place of those whose stars the shortlist's conditions let through.
 --fill asks the scorer the empty places bin/states.sql's `fill` names.
-For the submitter `prepare` draws one listing, the first on the ranking whose state is submittable and that is not drawn, for the browser on
+For the submitter `prepare` draws one listing, the first on the ranking whose state is staged and that is not drawn, for the browser on
 the device named, and prints its row and what else of its party was sent, held or tried (the methodology, Submit). --ids, the ids or a file
-of them, names what to send, each drawn where its state is submittable.
+of them, names what to send, each drawn where its state is staged.
 `prepare` draws the rows in random order, settles the `read` conditions on each saved page by program, writes an input file for each batch
 (where: specs/batches.md) and prints its path, the model its job takes and its size. `apply` reads the result files and the input file beside each,
 changes the registry through registry.py (one write for them all; each change restates the row as the batch held it, and a row that
@@ -347,7 +347,7 @@ def failing_read(c, text):
 
 
 def settle_read(c, rows):
-    """Remove by program every readable row that fails a `read` condition; the rows left."""
+    """Remove by program every row in reading that fails a `read` condition; the rows left."""
     left, stmts, evidence = [], [], []
     for r in rows:
         pg = page(c, r["id"])
@@ -524,7 +524,7 @@ def prepare(c, a):
         else:
             again(c, a, cols, header, max_n, max_c)
     elif job == "reader":
-        rows = [r for r in c.rows if (c.of.get(r["id"]) or {}).get("state") == "readable"]
+        rows = [r for r in c.rows if (c.of.get(r["id"]) or {}).get("state") == "reading"]
         random.shuffle(rows)
         rows = settle_read(c, rows)
         header = ["key", "page", "lines", *PAGE_COLUMNS, *[x for x in kind if x in sweep], "limit", "removed_by", "words", "estimated", "note"]

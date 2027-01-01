@@ -18,11 +18,11 @@ A batch's input file is `batches/{job}-{stamp}-{n}.md` in the run directory (`wo
 |---|---|
 | `condition-checker --finds FILE` | the new finds `bin/enter.py match` left in FILE, each by the key that file gives it; these are not rows yet |
 | `condition-checker --again ID[,ID…]` | every row removed by one of the named conditions, and every row neither removed nor closed: each with its listing description, or with its columns where it has no listing file |
-| `reader` | readable rows |
-| `researcher` | scorable rows with no source background; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
-| `scorer` | scorable rows with no `value` and with a source background; with `--fill`, also the scored rows Fit goes back to (the methodology, Fit); with `--redo`, also every scored row |
+| `reader` | rows in `reading` |
+| `researcher` | unsent, unclosed scorable rows with no source background; of a publisher or an account new to `publishers.jsonl`, one row, the others waiting for its research |
+| `scorer` | unsent, unclosed scorable rows with no `value` and with a source background; with `--fill`, also the scored rows Fit goes back to (the methodology, Fit); with `--redo`, also every scored row |
 | `fit-judge` | rows with a `value` and no `fit` whose stars meet every `shortlist` condition that rests on them alone, or, with `--stars-from N`, are N or more; with `--redo`, also those that have a `fit` |
-| `submitter --device ID` | the first submittable listing of the ranking that is not drawn, or the first submittable one of `--ids` (the methodology, Submit) |
+| `submitter --device ID` | the first staged listing of the ranking that is not drawn, or the first staged one of `--ids` (the methodology, Submit) |
 
 No row that is removed, closed or submitted to is drawn for the researcher, the scorer or the fit judge.
 
@@ -113,7 +113,7 @@ A result file is JSON Lines, in UTF-8: one JSON object on each line, one line fo
 
 Every registry change goes through `lib/registry.py`. Each change restates `submission`, `removed_by` and the columns it replaces. The scorer and fit judge also check both `value` and `fit` against the row they read when applying the batch, including with `--redo`. A changed row keeps its evidence. A batch that shows a column the registry no longer has is refused.
 
-Under the registry lock the program checks which changes still apply, writes their listing descriptions or Fit sections, then replaces the registry. If a reader stops before the replacement, the row is still readable. Replaying the result replaces any description left by that attempt. Research adds the source background after the row is written. A limit is written to its party's row of the limits file, under the registry's lock; one for a party that has another is said and not written. `apply` prints a count for each outcome, for the condition checker each listing whose condition changed (`settled`, the key, the condition or `cleared`, the words), the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
+Under the registry lock the program checks which changes still apply, writes their listing descriptions or Fit sections, then replaces the registry. If a reader stops before the replacement, the row stays in `reading`. Replaying the result replaces any description left by that attempt. Research adds the source background after the row is written. A limit is written to its party's row of the limits file, under the registry's lock; one for a party that has another is said and not written. `apply` prints a count for each outcome, for the condition checker each listing whose condition changed (`settled`, the key, the condition or `cleared`, the words), the keys it left alone, the listings the result file left out, and the lines of the file it could not read.
 
 The listing file it writes has its front matter from the row and the page (`fetched` and `fetch_method` from the `fetched:` and `fetched_by:` lines `bin/fetch.py` wrote into the page's head), the page's named lines as its listing description (the whole page where `lines` is empty), and its closing lines as `specs/listing-file.md` gives them: `Removed by {id}: {words}`, `Estimated {column} {value}: {basis}`, `Reader's note: {note}`, and for a copy `Read as a copy at {url}.`
 

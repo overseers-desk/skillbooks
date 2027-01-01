@@ -76,7 +76,7 @@ Columns are ordered left-to-right by pipeline phase: discovery, judgement, then 
 A registry made before `assay` has none: `bin/states.sql` reads every assay as empty, so every listing waits to be opened, and `bin/enter.py enter` enters nothing. This adds the column and fills it for the listings that wait to be opened:
 
 ```
-echo "ALTER TABLE registry ADD COLUMN assay; UPDATE registry SET assay = assay(title, location) WHERE state(id) = 'openable';" | bin/registry.py <campaign-directory>
+echo "ALTER TABLE registry ADD COLUMN assay; UPDATE registry SET assay = assay(title, location) WHERE state(id) = 'opening';" | bin/registry.py <campaign-directory>
 ```
 
 Columns 11–21 are empty when Sweep writes a row and filled as the listing moves on. Empty columns are expected: work on a listing stops at the condition that removes it, and the columns nothing needed by then stay empty.

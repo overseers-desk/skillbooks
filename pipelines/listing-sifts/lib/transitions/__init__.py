@@ -6,12 +6,12 @@ Usage: transition.py <campaign-directory>                 what is in each state,
                                                           work every state the campaign lets run unattended; with --every, look again
                                                           after that long when nothing is ready, until stopped
        transition.py <campaign-directory> report          what became of the listings
-A name is a state whose work is done: openable (the page is opened and saved), readable (the saved page is read), scorable (the publisher is
+A name is a state whose work is done: opening (the page is opened and saved), reading (the saved page is read), scoring (the publisher is
 researched, the listing scored and its fit judged) or shortlisted (the submission is written, by the command the campaign gives as
-`submissions.command`). submittable lists what may be sent, since a session with a browser sends. search is no state, since a find has no
+`submissions.command`). staged lists what may be sent, since a session with a browser sends. search is no state, since a find has no
 row yet, and runs only when named: it makes the searches, matches what they returned, has the condition checker settle what reading settles
 on the result lines, and enters the finds; the pairs matching could not settle are listed, for a person to decide. Names given together
-(`openable readable`) are worked side by side, each taking up what the one before it brings.
+(`opening reading`) are worked side by side, each taking up what the one before it brings.
 
 Use this for a state's work, however much waits. It calls the single commands (fetch.py, enter.py, batches.py, conditions.py) in their
 order, calls the agents, and commits. Call one of them by hand for what this does not do: a
@@ -38,7 +38,7 @@ A report:
   --searches        instead: what each search returned, what was new, and how many of those are wanted so far
   --fetching        instead: pages an hour by site and route, and the faults by kind
 
-How many agents work a state at once, and for search how many condition checkers, is `at_once` in campaign.json5 and nowhere else; openable
+How many agents work a state at once, and for search how many condition checkers, is `at_once` in campaign.json5 and nowhere else; opening
 calls none, and any number above 0 lets it run. It is read again on every pass, and 0, or no entry, stops that state, or search, for every
 run: nothing new starts, and what is running finishes. One run works a state at a time; a second one says so and leaves it.
 A run ends by itself, and says why, when nothing more is ready, at --until, when a site has refused it and the rest is done, when a usage limit
@@ -59,16 +59,16 @@ from batches import limits_file, parse_input
 
 LIB = Path(__file__).resolve().parent.parent
 STOP = 600   # seconds a stopped child process is given to end by itself
-NAMES = ("openable", "readable", "scorable", "shortlisted", "submittable", "search")
-UNATTENDED = ("openable", "readable", "scorable", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
-FEEDS = ("search", "openable", "readable", "scorable", "shortlisted", "submittable")   # each brings listings to those after it
+NAMES = ("opening", "reading", "scoring", "shortlisted", "staged", "search")
+UNATTENDED = ("opening", "reading", "scoring", "shortlisted")   # what runs with no name given, each while the campaign's `at_once` gives it a number above 0
+FEEDS = ("search", "opening", "reading", "scoring", "shortlisted", "staged")   # each brings listings to those after it
 AGAIN = 120          # seconds after which a state with nothing ready is looked at again, while one that feeds it is being worked
 HOUR = 3600
 FAR = 24 * HOUR      # a usage limit that resets later than this is not waited out
 SPARE = HOUR         # nor one whose reset leaves less than this before --until: about what one submission takes to write
 AT_ONCE = re.compile(r"^[ \t]*[\"']?at_once[\"']?[ \t]*:[ \t]*\{[^{}]*\}[ \t]*,?", re.M)   # the block of campaign.json5 that a run may commit
 ROOM = 2 * 2 ** 30   # bytes free on the campaign's disk under which a run starts nothing new
-SHOWN = ("openable", "readable", "scorable", "shortlisted", "held", "submittable", "submitted", "skipped", "dismissed", "discarded", "shelved", "closed")   # the states' names, in the order the overview prints them
+SHOWN = ("opening", "reading", "scoring", "shortlisted", "held", "staged", "submitted", "skipped", "dismissed", "discarded", "shelved", "closed")   # the states' names, in the order the overview prints them
 
 
 class Run:
@@ -506,7 +506,7 @@ def main():
     signalled = []
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda s, _: (signalled.append(signal.Signals(s).name), run.stop.set()))
-    if a.dry_run or a.names == ["submittable"]:
+    if a.dry_run or a.names == ["staged"]:
         return go(run, a.names, a.every)
     signal.signal(signal.SIGUSR1, lambda *_: setattr(run, "until", time.time()))   # what --until now sends
     run.place.mkdir(parents=True, exist_ok=True)
@@ -515,7 +515,7 @@ def main():
     if unit := apart.unit():
         run.note("UNIT", unit)
     try:
-        if a.names != ["openable"]:   # the one state that calls no agent
+        if a.names != ["opening"]:   # the one state that calls no agent
             run.say(f"the account it spends: {pool.account()}")
         go(run, a.names, a.every)
         if signalled and apart.going_down():

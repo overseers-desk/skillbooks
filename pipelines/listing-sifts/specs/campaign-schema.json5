@@ -46,9 +46,9 @@
   // },
 
   // at_once: {                // how many agents work a state's listings at once when bin/transition.py
-  //   openable: ...,          // runs; it is read again on every pass, and 0, or no entry, stops that
-  //   readable: ...,          // state's work for every session, what is running being left to finish.
-  //   scorable: ...,          // openable calls no agent: any number above 0 lets its pages be opened.
+  //   opening: ...,          // runs; it is read again on every pass, and 0, or no entry, stops that
+  //   reading: ...,          // state's work for every session, what is running being left to finish.
+  //   scoring: ...,          // opening calls no agent: any number above 0 lets its pages be opened.
                                // The reason for a 0 goes beside it as a comment (`0,   // until the
                                // applicant has read the drafts`), and is shown with the state
   //   shortlisted: ...,       // how many submissions are written at once
